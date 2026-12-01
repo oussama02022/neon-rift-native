@@ -35,6 +35,7 @@ private:
     void drawLandmark(const Game& g, const Fx& fx, int biome, float alpha);
     void drawWorld(const Game& g, const Fx& fx);
     void drawBoss(const Game& g, const Fx& fx);
+    void drawOrbs(const Game& g, const Fx& fx);
     void drawBullets(const Game& g, const Fx& fx);
     void drawParticles(const Game& g, const Fx& fx);
     void drawOverlays(const Game& g, const Fx& fx);

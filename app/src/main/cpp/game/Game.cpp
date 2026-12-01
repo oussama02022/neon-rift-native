@@ -93,7 +93,7 @@ void Game::beginWave() {
     spawnLeft = (wave % 10 == 0) ? 0 : std::min(8 + wave * 2, 80);
     spawnTimer_ = .2f;
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
-    if (wave % 5 == 0) playerHp = 100;
+    if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) {
         const float a = rnd(0, 2 * kPi), rad = std::max(width, height) * 1.1f;
         const float reach = rad * 2.0f / height;
@@ -105,6 +105,10 @@ void Game::beginWave() {
 
 void Game::start() {
     wave = 1;
+    level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP;
+    for (int& l : upLevel) l = 0;
+    levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
+    orbs.clear();
     playerX = playerY = 0;
     playerHp = 100;
     hitTimer = 0;
@@ -127,8 +131,9 @@ void Game::updatePlayer(float dt, float aspect) {
         float dy = (joy.cy - touchY) / joy.maxTravel;
         const float magnitude = std::hypot(dx, dy);
         if (magnitude > 1.0f) { dx /= magnitude; dy /= magnitude; }
-        playerX += dx * 245.0f * dt * 2.0f / height;
-        playerY += dy * 245.0f * dt * 2.0f / height;
+        const float spd = base::SPEED * speedMul();
+        playerX += dx * spd * dt * 2.0f / height;
+        playerY += dy * spd * dt * 2.0f / height;
     }
     playerX = std::clamp(playerX, -aspect + .04f, aspect - .04f);
     playerY = std::clamp(playerY, -.94f, .94f);
@@ -165,8 +170,8 @@ void Game::updateCompanion(float dt) {
                 if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 115 * 2 / height) e.hp -= comp.damage * .8f;
         }
         companionTimer_ = comp.interval;
-    } else if (comp.behavior == 3 && playerHp < 100) {  // medic
-        playerHp = std::min(100.0f, playerHp + 4);
+    } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
+        playerHp = std::min(playerMaxHp, playerHp + 4);
         companionTimer_ = comp.interval;
     }
 }
@@ -190,10 +195,17 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     }
     const float sp = 650 * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
-        const float dx = tx - playerX, dy = ty - playerY, d = std::max(.001f, std::hypot(dx, dy));
-        bullets.push_back({playerX + dx / d * .04f, playerY + dy / d * .04f, dx / d * sp, dy / d * sp, 1.2f, 4, 18, false, KIND_PRIMARY});
+        const float aim = std::atan2(ty - playerY, tx - playerX);
+        const int n = 1 + multiShot();
+        for (int k = 0; k < n; k++) {
+            const float a = aim + ((float)k - (n - 1) * .5f) * .14f;
+            const bool crit = rnd(0, 1) < critChance();
+            const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * upLevel[UP_GIANT]) * (crit ? critMul() : 1.0f);
+            bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
+                               1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit});
+        }
         emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY);
-        fireTimer_ = .5f;
+        fireTimer_ = fireInterval();
     };
     if (best >= 0) fireAt(enemies[best].x, enemies[best].y);
     else if (boss.active) fireAt(boss.x, boss.y);
@@ -206,7 +218,9 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         for (int k = 0; k < count; k++) {
             const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * w.spread / (count - 1));
             const float v = w.speed * 2.0f / height;
-            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius, w.damage, false, KIND_WEAPON + secondaryIndex_});
+            const bool crit = rnd(0, 1) < critChance();
+            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
+                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -319,6 +333,7 @@ void Game::cleanup() {
     for (auto it = enemies.begin(); it != enemies.end();) {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
+            dropOrbs(*it);
             if (it->type == SPLITTER) {
                 for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
@@ -343,6 +358,8 @@ void Game::cleanup() {
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
+        for (int i = 0; i < 15 && orbs.size() < 600; i++)
+            orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, 50.0f, 0});
         boss.active = false;
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
     }
@@ -357,6 +374,7 @@ void Game::cleanup() {
 }
 
 void Game::update(float dt) {
+    if (levelUpPending) return;  // paused while the player picks an upgrade
     dt = std::clamp(dt, 0.0f, .05f);
     const float aspect = (float)width / height;
     updatePlayer(dt, aspect);
@@ -373,6 +391,104 @@ void Game::update(float dt) {
     updateEnemies(dt);
     updateBullets(dt);
     cleanup();
+    updateOrbs(dt);
+}
+
+
+// ------------------------------------------------------------------ progression
+float Game::damageMul() const { return std::min(base::DMG_MUL_CAP, 1.0f + base::DMG_STEP * upLevel[UP_CALIBER]); }
+float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * upLevel[UP_REACTOR]); }
+float Game::fireInterval() const {
+    const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * upLevel[UP_OVERCLOCK]);
+    return std::max(base::RATE_MIN, 1.0f / sps);
+}
+float Game::magnetRadius() const { return base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * upLevel[UP_MAGNET]); }
+float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * upLevel[UP_CRIT]); }
+float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * upLevel[UP_CRITDMG]); }
+
+void Game::dropOrbs(const Enemy& e) {
+    if (orbs.size() >= 600) return;
+    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, kEnemyDefs[e.type].val, 0});
+}
+
+void Game::updateOrbs(float dt) {
+    orbMergeTimer_ -= dt;
+    if (orbMergeTimer_ <= 0) {  // merge crowded orbs to keep counts low (ORB_MERGE_* in orb.js)
+        orbMergeTimer_ = .5f;
+        const int n = (int)orbs.size();
+        if (n >= 20) {
+            const float rad = 48.0f * 2.0f / height;
+            std::vector<char> dead(n, 0);
+            for (int i = 0; i < n && i < 300; i++) {
+                if (dead[i]) continue;
+                for (int j = i + 1; j < n && j < 300; j++)
+                    if (!dead[j] && orbs[i].kind == orbs[j].kind && std::hypot(orbs[i].x - orbs[j].x, orbs[i].y - orbs[j].y) < rad) {
+                        orbs[i].v += orbs[j].v;
+                        dead[j] = 1;
+                    }
+            }
+            size_t w = 0;
+            for (int i = 0; i < n; i++) if (!dead[i]) orbs[w++] = orbs[i];
+            orbs.resize(w);
+        }
+    }
+    const float mag = magnetRadius() * 2.0f / height, pickup = (16 + 9) * 2.0f / height;
+    for (int i = (int)orbs.size() - 1; i >= 0; i--) {
+        Orb& o = orbs[i];
+        float d = std::hypot(playerX - o.x, playerY - o.y);
+        if (d < mag) {
+            const float a = std::atan2(playerY - o.y, playerX - o.x);
+            const float sp = (180.0f + (mag - d) * height) * 2.0f / height;
+            o.x += std::cos(a) * sp * dt;
+            o.y += std::sin(a) * sp * dt;
+            d = std::hypot(playerX - o.x, playerY - o.y);
+        }
+        if (d < pickup) {
+            emit(EvType::OrbPickup, o.x, o.y, 6, .32f, .95f, 1.0f);
+            gainXp(o.v);
+            orbs.erase(orbs.begin() + i);
+            if (levelUpPending) break;
+        }
+    }
+}
+
+void Game::gainXp(float v) {
+    xp += v;
+    while (xp >= xpNext) {
+        xp -= xpNext;
+        xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
+        level++;
+        pendingLevels_++;
+    }
+    if (pendingLevels_ > 0 && !levelUpPending) openLevelUp();
+}
+
+void Game::openLevelUp() {
+    pendingLevels_--;
+    int pool[kUpgradeCount], n = 0;
+    for (int i = 0; i < kUpgradeCount; i++) if (upLevel[i] < kUpgrades[i].maxLevel) pool[n++] = i;
+    if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
+    choiceCount = std::min(3, n);
+    for (int k = 0; k < choiceCount; k++) {
+        const int j = k + (int)rnd(0, (float)(n - k)) % (n - k);
+        std::swap(pool[k], pool[j]);
+        choices[k] = pool[k];
+    }
+    levelUpPending = true;
+    emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
+}
+
+void Game::pickUpgrade(int slot) {
+    if (!levelUpPending || slot < 0 || slot >= choiceCount) return;
+    const int id = choices[slot];
+    upLevel[id]++;
+    if (id == UP_ARMOR) {
+        playerMaxHp = std::min(base::HP_CAP, base::HP + base::HP_STEP * upLevel[UP_ARMOR]);
+        playerHp = std::min(playerMaxHp, playerHp + base::HP_STEP);
+    }
+    levelUpPending = false;
+    choiceCount = 0;
+    if (pendingLevels_ > 0) openLevelUp();
 }
 
 }  // namespace neon

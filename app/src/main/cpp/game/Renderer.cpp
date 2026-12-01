@@ -313,11 +313,24 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             c = kCompanionColors[g.companionIndex]; widthK = .9f;
         }
         const float speed = std::hypot(b.vx, b.vy) * halfH;
+        if (b.crit) { c = {1.0f, .82f, .3f}; glowK *= 1.4f; }
         const float len = std::max(b.r * 2.2f, speed * streak);
         const float ang = std::atan2(-b.vy, b.vx);
         quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
         glow(px, py, b.r * glowK, C(c, .4f));
         disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+    }
+}
+
+void Renderer::drawOrbs(const Game& g, const Fx& fx) {
+    for (const Orb& o : g.orbs) {
+        float px, py;
+        toPx(g, o.x, o.y, px, py);
+        const float pulse = 1.0f + .18f * std::sin(fx.time * 5.0f + o.x * 9.0f);
+        const float r = 4.5f + std::min(4.0f, o.v * .06f);  // bigger when merged
+        glow(px, py, r * 3.2f * pulse, C({.32f, .95f, 1.0f}, .45f));
+        disc(px, py, r, C({.55f, 1.0f, 1.0f}, 1), true);
+        disc(px, py, r * .45f, C({1, 1, 1}, 1), true);
     }
 }
 
@@ -382,10 +395,16 @@ void Renderer::drawHud(const Game& g, const Fx& fx) {
     const float s = std::max(1.0f, g.density * .75f);
     const float y = H * .5f * (1.0f - .91f) * 1.0f + 6 * s;
     for (int i = 0; i < 10; i++) {
-        const bool filled = g.playerHp > (float)i * 10.0f;
+        const bool filled = g.playerHp / g.playerMaxHp * 100.0f > (float)i * 10.0f;
         const float x = 24.0f * s + i * 13.0f * s;
         if (filled) glow(x, y, 9 * s, C({.12f, .95f, .72f}, .35f));
         disc(x, y, 4.5f * s, filled ? Col{.12f, .95f, .72f, 1} : Col{.16f, .20f, .24f, 1});
+    }
+    {  // XP bar along the top edge
+        const float frac = std::clamp(g.xp / g.xpNext, 0.0f, 1.0f), h = 3.0f * s;
+        rect(0, 0, W, h, C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), false);
+        rect(0, 0, W * frac, h, C(fx.accent, .95f), C(lighten(fx.accent, .5f), 1), C(lighten(fx.accent, .5f), 1), C(fx.accent, .95f), false);
+        glow(W * frac, h * .5f, 10 * s, C(fx.accent, .5f));
     }
     if (g.boss.active) {
         const float total = 220.0f * s, left = W * .5f - total * .5f;
@@ -415,6 +434,7 @@ void Renderer::render(const Game& g, const Fx& fx) {
     flush();
 
     glUniform2f(offsetU_, fx.shakeX, fx.shakeY);  // screen shake affects the world layer only
+    drawOrbs(g, fx);
     drawWorld(g, fx);
     drawBullets(g, fx);
     drawParticles(g, fx);

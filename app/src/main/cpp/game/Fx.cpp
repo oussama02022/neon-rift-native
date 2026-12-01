@@ -112,6 +112,14 @@ void Fx::update(float dt, Game& g) {
                 shake = .05f;
                 biomeFlash = std::max(biomeFlash, .6f);
                 break;
+            case EvType::OrbPickup:
+                burst(g, e.x, e.y, 2, 80, 2.5f, c, .2f);
+                break;
+            case EvType::LevelUp:
+                burst(g, e.x, e.y, 40, 320, 5.0f, Rgb{1, .85f, .4f}, .9f);
+                ring(e.x, e.y, 14, 260, Rgb{1, .85f, .4f}, .7f);
+                ring(e.x, e.y, 10, 420, accent, .9f);
+                break;
             case EvType::WaveStart: {
                 bannerWave = e.a;
                 waveBanner = 2.0f;

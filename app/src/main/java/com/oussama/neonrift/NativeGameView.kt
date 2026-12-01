@@ -90,6 +90,15 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         return true
     }
 
+    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending] */
+    fun stats(): FloatArray = nativeStats()
+    /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
+    fun choices(): IntArray = nativeChoices()
+    fun pick(slot: Int) = nativePick(slot)
+
+    private external fun nativeStats(): FloatArray
+    private external fun nativeChoices(): IntArray
+    private external fun nativePick(slot: Int)
     private external fun nativeTouch(x: Float, y: Float, action: Int)
 
     private inner class GameRenderer : Renderer {

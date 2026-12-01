@@ -26,23 +26,29 @@ int main() {
         g.start();
         fx.reset(g);
         size_t maxParticles = 0;
+        int maxLevel = 1;
         CHECK(g.wave == 1 && g.spawnLeft > 0, "wave 1 starts with spawns");
         int maxWave = 1;
         size_t maxEnemies = 0;
         for (int i = 0; i < 60 * 600; i++) {  // 10 simulated minutes @60fps
             const auto j = g.joystick();
             g.touch(j.cx + std::cos(i * .01f) * j.maxTravel, j.cy + std::sin(i * .013f) * j.maxTravel, i ? 1 : 0);
+            if (g.levelUpPending) g.pickUpgrade(i % 3 % g.choiceCount);
             g.update(1.0f / 60);
             fx.update(1.0f / 60, g);
             if (fx.particles.size() > maxParticles) maxParticles = fx.particles.size();
             if (!std::isfinite(fx.shakeX) || !std::isfinite(fx.damageFlash)) { CHECK(false, "fx non-finite"); break; }
             if (!finite(g)) { CHECK(false, "non-finite state"); break; }
             if (g.wave > maxWave) maxWave = g.wave;
+            if (g.level > maxLevel) maxLevel = g.level;
+            if (g.playerHp > g.playerMaxHp + .01f || !std::isfinite(g.xp)) { CHECK(false, "hp/xp invalid"); break; }
             if (g.enemies.size() > maxEnemies) maxEnemies = g.enemies.size();
-            if (g.playerHp < 0 || g.playerHp > 100) { CHECK(false, "hp out of range"); break; }
+            if (g.playerHp < 0 || g.playerHp > g.playerMaxHp + .01f) { CHECK(false, "hp out of range"); break; }
         }
         CHECK((int)maxEnemies <= neon::kMaxEnemies, "enemy cap respected");
         CHECK(maxParticles > 0 && maxParticles <= 700, "particles active and capped");
+        CHECK(maxLevel > 1, "player levels up from orbs");
+        std::printf("lvl=%d ", maxLevel);
         std::printf("%dx%d: maxWave=%d maxEnemies=%zu bullets=%zu\n", s[0], s[1], maxWave, maxEnemies, g.bullets.size());
     }
     // Biomes: switch every 10 waves, cycle after 5 biomes, transition blends over time.
@@ -59,6 +65,26 @@ int main() {
         g.emit(neon::EvType::BossKill, 0, 0, 52, 1, .3f, .5f);
         fx.update(.016f, g);
         CHECK(fx.particles.size() > 50 && fx.shake > 0, "boss kill makes burst and shake");
+    }
+    // Progression math
+    {
+        neon::Game g(3); g.resize(1920, 1080, 2); g.start();
+        CHECK(std::abs(g.fireInterval() - .5f) < 1e-4f && g.damageMul() == 1.0f && g.playerMaxHp == 100, "base stats");
+        g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_CALIBER] = 20; g.upLevel[neon::UP_MAGNET] = 99;
+        CHECK(std::abs(g.fireInterval() - .2f) < 1e-4f, "fire rate capped");
+        CHECK(g.damageMul() <= neon::base::DMG_MUL_CAP && g.magnetRadius() <= neon::base::MAGNET * neon::base::MAGNET_MUL_CAP + .01f, "caps");
+        g.start();
+        g.orbs.push_back({g.playerX, g.playerY, 100.0f, 0});
+        g.update(1.0f / 60);
+        CHECK(g.levelUpPending && g.choiceCount == 3 && g.level >= 2, "level up opens with 3 choices");
+        const int pick = g.choices[0];
+        g.pickUpgrade(0);
+        CHECK(!g.levelUpPending && g.upLevel[pick] >= 1, "pick applies upgrade and resumes");
+        g.orbs.push_back({g.playerX, g.playerY, 600.0f, 0});  // several levels at once queue up
+        g.update(1.0f / 60);
+        int picks = 0;
+        while (g.levelUpPending && picks < 10) { g.pickUpgrade(0); picks++; }
+        CHECK(picks >= 3 && !g.levelUpPending, "queued level-ups are offered one after another");
     }
     // Determinism: same seed + same inputs => same result.
     neon::Game a(7), b(7);

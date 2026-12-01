@@ -27,6 +27,7 @@ struct EnemyDef {
     int unlock, weight;
     float cr, cg, cb;
     bool ranged;
+    float val;  // XP value of the orb(s) dropped on death (ENEMY_TYPES[].val)
 };
 
 inline constexpr int kWeaponCount = 12;
@@ -57,15 +58,33 @@ inline constexpr CompanionDef kCompanions[kCompanionCount] = {
     {"tesla", 16, 1.6f, 280, 70, 55, 8, 1, .90f, .43f}, {"phoenix", 70, 5, 460, 95, 90, 9, 1, .42f, .17f}};
 
 inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
-    {13, 45, 7, 78, 1.8f, 3, 0, 1, 5, .32f, .95f, 1.0f, false},
-    {10, 28, 4, 155, 2.2f, 2, 0, 2, 4, .30f, 1.0f, .72f, false},
-    {8, 18, 3, 105, 2, 2, 0, 3, 3, .32f, .95f, 1.0f, false},
-    {15, 65, 9, 62, 1, 3, 8, 4, 1, .78f, .49f, 1.0f, true},
-    {26, 200, 22, 40, .6f, 7, 0, 6, 2, 1.0f, .62f, .26f, false},
-    {16, 55, 6, 95, 1.5f, 5, 0, 8, 1, 1.0f, .30f, .20f, false},
-    {18, 85, 9, 70, 1, 3, 0, 11, 2, 1.0f, .82f, .40f, false},
-    {15, 60, 6, 72, 1.2f, 4, 0, 5, 2, 1.0f, .48f, .05f, false},
-    {16, 50, 6, 48, .8f, 4, 15, 14, 1, 1.0f, .30f, .43f, true},
-    {14, 60, 6, 120, 1.5f, 3, 10, 18, 1, .60f, .42f, 1.0f, true}};
+    {13, 45, 7, 78, 1.8f, 3, 0, 1, 5, .32f, .95f, 1.0f, false, 10},
+    {10, 28, 4, 155, 2.2f, 2, 0, 2, 4, .30f, 1.0f, .72f, false, 12},
+    {8, 18, 3, 105, 2, 2, 0, 3, 3, .32f, .95f, 1.0f, false, 5},
+    {15, 65, 9, 62, 1, 3, 8, 4, 1, .78f, .49f, 1.0f, true, 17},
+    {26, 200, 22, 40, .6f, 7, 0, 6, 2, 1.0f, .62f, .26f, false, 25},
+    {16, 55, 6, 95, 1.5f, 5, 0, 8, 1, 1.0f, .30f, .20f, false, 18},
+    {18, 85, 9, 70, 1, 3, 0, 11, 2, 1.0f, .82f, .40f, false, 15},
+    {15, 60, 6, 72, 1.2f, 4, 0, 5, 2, 1.0f, .48f, .05f, false, 16},
+    {16, 50, 6, 48, .8f, 4, 15, 14, 1, 1.0f, .30f, .43f, true, 22},
+    {14, 60, 6, 120, 1.5f, 3, 10, 18, 1, .60f, .42f, 1.0f, true, 16}};
+
+
+// ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
+namespace base {
+inline constexpr float HP = 100, HP_STEP = 15, SPEED = 245, DMG = 18, RATE_BASE_SPS = 2.0f, RATE_SPS_STEP = .5f,
+                       RATE_MIN = .2f, MAGNET = 90, MAGNET_STEP = .5f, DMG_STEP = .2f, SPEED_STEP = .1f,
+                       CRIT = .08f, CRIT_STEP = .065f, CRITDMG = 1.5f, CRITDMG_STEP = .2f,
+                       BULLET_SIZE_STEP = .35f, BULLET_SIZE_DMG_BONUS = .05f,
+                       XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300;
+inline constexpr int XP_LINEAR_AFTER = 30;
+inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
+}  // namespace base
+
+enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, kUpgradeCount };
+struct UpgradeDef { const char* id; int maxLevel; };
+inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
+    {"overclock", 6}, {"caliber", 9}, {"reactor", 11}, {"armor", 18}, {"multishot", 3},
+    {"magnet", 18},   {"crit", 7},    {"critdmg", 10}, {"giant", 3}};
 
 }  // namespace neon

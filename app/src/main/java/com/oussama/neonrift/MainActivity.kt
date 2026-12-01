@@ -200,10 +200,82 @@ class MainActivity : Activity() {
         showLanguageSelection()
     }
 
+    private var root: FrameLayout? = null
+    private var hudText: TextView? = null
+    private var levelUpOverlay: View? = null
+    private val hudTick = object : Runnable {
+        override fun run() {
+            val view = gameView ?: return
+            val s = view.stats()
+            if (s.size >= 7) {
+                val ar = selectedLanguage == "ar"
+                hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
+                if (s[6] > 0.5f && levelUpOverlay == null) {
+                    val c = view.choices()
+                    if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
+                }
+            }
+            handler.postDelayed(this, 120)
+        }
+    }
+
     private fun startGame() {
         val view = NativeGameView(this)
         gameView = view
-        setContentView(view)
+        val frame = FrameLayout(this)
+        frame.addView(view, FrameLayout.LayoutParams(-1, -1))
+        val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
+        frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
+        hudText = hud
+        root = frame
+        setContentView(frame)
+        handler.post(hudTick)
+    }
+
+    private fun stopGame() {
+        handler.removeCallbacks(hudTick)
+        levelUpOverlay = null
+        hudText = null
+        root = null
+        gameView?.onPause()
+        gameView = null
+    }
+
+    private fun showLevelUp(view: NativeGameView, choices: IntArray, level: Int) {
+        val ar = selectedLanguage == "ar"
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(205, 3, 6, 14))
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            isClickable = true
+        }
+        overlay.addView(text(if (ar) "ترقية المستوى $level" else "LEVEL UP  •  LV $level", 22f, cyan, true), LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(if (ar) "اختر ترقية" else "Choose an upgrade", 12f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        for (i in 0 until choices.size / 2) {
+            val info = UpgradeStrings.list.getOrNull(choices[i * 2]) ?: continue
+            val lvl = choices[i * 2 + 1]
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = panelBackground(cyan, Color.rgb(10, 18, 36))
+                setPadding(dp(10), dp(12), dp(10), dp(12))
+                setOnClickListener {
+                    view.pick(i)
+                    root?.removeView(overlay)
+                    levelUpOverlay = null
+                }
+            }
+            card.addView(text(info.icon, 34f, Color.WHITE))
+            card.addView(text(info.name, 14f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            card.addView(text(if (ar) info.ar else info.en, 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            card.addView(text("${lvl} → ${lvl + 1} / ${info.max}", 11f, purple, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
+        }
+        overlay.addView(row, LinearLayout.LayoutParams(-1, -2))
+        levelUpOverlay = overlay
+        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -224,8 +296,7 @@ class MainActivity : Activity() {
 
     override fun onBackPressed() {
         if (gameView != null) {
-            gameView?.onPause()
-            gameView = null
+            stopGame()
             showMainMenu()
         } else {
             super.onBackPressed()

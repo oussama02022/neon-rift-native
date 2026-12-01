@@ -22,10 +22,13 @@ struct Bullet {
     float x, y, vx, vy, life, r, damage;
     bool enemy;
     int kind = KIND_PRIMARY;
+    bool crit = false;
 };
 
+struct Orb { float x, y, v; int kind; };  // kind 0 = XP
+
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
-enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart };
+enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup };
 struct Event {
     EvType type;
     float x, y, r;     // position and radius (px)
@@ -53,6 +56,17 @@ public:
     void update(float dt);
 
     JoystickGeometry joystick() const;
+
+    // --- progression ---
+    float damageMul() const;
+    float speedMul() const;
+    float fireInterval() const;
+    float magnetRadius() const;  // px
+    float critChance() const;
+    float critMul() const;
+    int multiShot() const { return upLevel[UP_MULTISHOT]; }
+    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * upLevel[UP_GIANT]; }
+    void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
     // --- state (read by the renderer / tests) ---
@@ -68,6 +82,14 @@ public:
     std::vector<Bullet> bullets;
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()
+    std::vector<Orb> orbs;
+    float playerMaxHp = base::HP;
+    int level = 1;
+    float xp = 0, xpNext = base::XP_BASE;
+    int upLevel[kUpgradeCount] = {};
+    bool levelUpPending = false;
+    int choices[3] = {0, 0, 0};
+    int choiceCount = 0;
 
 private:
     float rnd(float a, float b);
@@ -82,6 +104,12 @@ private:
     void updateEnemies(float dt);
     void updateBullets(float dt);
     void cleanup();
+    void updateOrbs(float dt);
+    void dropOrbs(const Enemy& e);
+    void gainXp(float v);
+    void openLevelUp();
+    float orbMergeTimer_ = .5f;
+    int pendingLevels_ = 0;
 
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;
