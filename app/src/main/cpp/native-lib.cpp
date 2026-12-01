@@ -22,6 +22,7 @@ struct Enemy { int type; float x,y,hp,r,speed,touch,bullet,shot,phase,touchCd; }
 struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
 std::vector<Enemy> enemies;
 std::vector<Bullet> bullets;
+struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; } boss;
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER };
 struct Def { float r,hp,hpW,speed,spW,touch,bullet; int unlock,weight; float cr,cg,cb; bool ranged; };
@@ -75,7 +76,7 @@ void spawnEnemy(){
  if(chosen==SWARM){int n=3+g_wave/10;for(int i=0;i<n&&enemies.size()<80;i++)spawnOne(chosen,a+rnd(-.5f,.5f),rnd(-40,40));}
  else spawnOne(chosen,a);
 }
-void beginWave(){g_spawn_left=std::min(8+g_wave*2,80);g_spawn_timer=.2f;if(g_wave%5==0)g_player_hp=100;}
+void beginWave(){g_spawn_left=(g_wave%10==0)?0:std::min(8+g_wave*2,80);g_spawn_timer=.2f;if(g_wave%5==0)g_player_hp=100;if(g_wave%10==0){float a=rnd(0,2*PI),rad=std::max(g_width,g_height)*1.1f;float reach=rad*2.0f/g_height;boss={true,g_player_x+std::cos(a)*reach,g_player_y+std::sin(a)*reach,(600+g_wave*90)*1.25f,(600+g_wave*90)*1.25f,52+std::min(20,g_wave/10),58,1.5f,0,0,1,(g_wave/10-1)%18};}}
 void update(float dt){
  dt=std::clamp(dt,0.0f,.05f);
  float aspect=(float)g_width/g_height;
@@ -85,8 +86,9 @@ void update(float dt){
  g_fire_timer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
  if(g_fire_timer<=0&&!enemies.empty()){
   int best=-1;float bd=1e9f;for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-g_player_x,dy=enemies[i].y-g_player_y;if(std::abs(dx)>aspect+.2f||std::abs(dy)>1.2f)continue;float d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}
-  if(best>=0){auto&e=enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}
+  if(best>=0){auto&e=enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}else if(boss.active){float dx=boss.x-g_player_x,dy=boss.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}
  }
+ if(boss.active){float dx=g_player_x-boss.x,dy=g_player_y-boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);boss.phase=boss.hp>boss.maxHp*.66f?1:(boss.hp>boss.maxHp*.33f?2:3);float speed=boss.speed*(1+(boss.phase-1)*.25f);if(d>280){boss.x+=std::cos(a)*speed*dt;boss.y+=std::sin(a)*speed*dt;}else if(d<220){boss.x-=std::cos(a)*speed*.6f*dt;boss.y-=std::sin(a)*speed*.6f*dt;}boss.shot-=dt;boss.touchCd=std::max(0.0f,boss.touchCd-dt);if(boss.shot<=0){boss.shot=boss.phase==3?.8f:(boss.phase==2?1.25f:1.8f);int n=boss.phase==3?16:(boss.phase==2?12:8);boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=boss.spiral+2*PI*k/n,sp=(220+boss.phase*35)*2.0f/g_height;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g_player_y-boss.y,g_player_x-boss.x),sp=330*2.0f/g_height;for(int k=0;k<boss.phase*2+1;k++){float aa=aim+(k-boss.phase)*.13f;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(boss.r+16)*2.0f/g_height&&boss.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-7);boss.touchCd=.6f;g_hit_timer=.15f;}}
  for(auto&e:enemies){
   float dx=g_player_x-e.x,dy=g_player_y-e.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);
   e.touchCd=std::max(0.0f,e.touchCd-dt);
@@ -101,11 +103,12 @@ void update(float dt){
  }
  for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
  for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
- else for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}}
+ else {for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}if(b.life>0&&boss.active&&std::hypot(b.x-boss.x,b.y-boss.y)<(b.r+boss.r)*2/g_height){boss.hp-=b.damage;b.life=0;}}}
  std::vector<Enemy> splitChildren;for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()+splitChildren.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-40,40)*2.0f/g_height;child.y+=rnd(-40,40)*2.0f/g_height;child.touchCd=0;splitChildren.push_back(child);}}it=enemies.erase(it);}else ++it;}enemies.insert(enemies.end(),splitChildren.begin(),splitChildren.end());
  bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.5f||std::abs(b.y)>2;}),bullets.end());
- if(g_player_hp<=0){g_player_hp=100;g_wave=1;enemies.clear();bullets.clear();beginWave();}
- if(g_spawn_left<=0&&enemies.empty()){g_wave++;beginWave();}
+ if(boss.active&&boss.hp<=0){boss.active=false;bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.enemy;}),bullets.end());}
+ if(g_player_hp<=0){g_player_hp=100;g_wave=1;enemies.clear();bullets.clear();boss.active=false;beginWave();}
+ if(g_spawn_left<=0&&enemies.empty()&&!boss.active){g_wave++;beginWave();}
 }
 }
 
@@ -119,6 +122,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;update(dt);glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);
  for(auto&e:enemies){const Def&d=defs[e.type];circle(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
  for(auto&b:bullets)circle(b.x,b.y,b.r,b.enemy?1.0f:.25f,b.enemy?.12f:.92f,b.enemy?.16f:1.0f);
+ if(boss.active){circle(boss.x,boss.y,boss.r,1.0f,.12f,.42f);circle(boss.x,boss.y,boss.r*.72f,.22f,.04f,.24f);circle(boss.x,boss.y,boss.r*.22f,1.0f,.55f,.18f);}
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }
