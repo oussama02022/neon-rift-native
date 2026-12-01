@@ -26,7 +26,8 @@ int main() {
         g.start();
         fx.reset(g);
         size_t maxParticles = 0;
-        int maxLevel = 1;
+        int maxLevel = 1, deaths = 0;
+        float maxDist = 0;
         CHECK(g.wave == 1 && g.spawnLeft > 0, "wave 1 starts with spawns");
         int maxWave = 1;
         size_t maxEnemies = 0;
@@ -34,6 +35,7 @@ int main() {
             const auto j = g.joystick();
             g.touch(j.cx + std::cos(i * .01f) * j.maxTravel, j.cy + std::sin(i * .013f) * j.maxTravel, i ? 1 : 0);
             if (g.levelUpPending) g.pickUpgrade(i % 3 % g.choiceCount);
+            if (g.gameOver) { deaths++; g.start(); fx.reset(g); }
             g.update(1.0f / 60);
             fx.update(1.0f / 60, g);
             if (fx.particles.size() > maxParticles) maxParticles = fx.particles.size();
@@ -41,14 +43,17 @@ int main() {
             if (!finite(g)) { CHECK(false, "non-finite state"); break; }
             if (g.wave > maxWave) maxWave = g.wave;
             if (g.level > maxLevel) maxLevel = g.level;
+            for (auto& e : g.enemies) maxDist = std::max(maxDist, std::hypot(e.x - g.playerX, e.y - g.playerY));
+            if (g.boss.active) maxDist = std::max(maxDist, std::hypot(g.boss.x - g.playerX, g.boss.y - g.playerY));
             if (g.playerHp > g.playerMaxHp + .01f || !std::isfinite(g.xp)) { CHECK(false, "hp/xp invalid"); break; }
             if (g.enemies.size() > maxEnemies) maxEnemies = g.enemies.size();
             if (g.playerHp < 0 || g.playerHp > g.playerMaxHp + .01f) { CHECK(false, "hp out of range"); break; }
         }
         CHECK((int)maxEnemies <= neon::kMaxEnemies, "enemy cap respected");
         CHECK(maxParticles > 0 && maxParticles <= 700, "particles active and capped");
+        CHECK(maxDist < 6.0f, "enemies and boss stay near the player (no runaway units)");
         CHECK(maxLevel > 1, "player levels up from orbs");
-        std::printf("lvl=%d ", maxLevel);
+        std::printf("lvl=%d deaths=%d maxDist=%.2f ", maxLevel, deaths, maxDist);
         std::printf("%dx%d: maxWave=%d maxEnemies=%zu bullets=%zu\n", s[0], s[1], maxWave, maxEnemies, g.bullets.size());
     }
     // Biomes: switch every 10 waves, cycle after 5 biomes, transition blends over time.
@@ -85,6 +90,28 @@ int main() {
         int picks = 0;
         while (g.levelUpPending && picks < 10) { g.pickUpgrade(0); picks++; }
         CHECK(picks >= 3 && !g.levelUpPending, "queued level-ups are offered one after another");
+    }
+    // New enemies + temp upgrades + game over
+    {
+        neon::Game g(5); g.resize(1920, 1080, 2); g.start();
+        g.wave = 50;
+        for (int t : {neon::HEALER, neon::GHOST, neon::ELITE, neon::DASHER}) {
+            g.enemies.clear();
+            g.enemies.push_back({t, 1.0f, 0.0f, 100, 14, 70, 3, 0, 1, 0, 0});
+            g.enemies.back().maxHp = 100; g.enemies.back().uid = 900 + t;
+            for (int i = 0; i < 600 && !g.gameOver; i++) g.update(1.0f / 60);
+            CHECK(std::isfinite(g.enemies.empty() ? 0.f : g.enemies[0].x), "new enemy stays finite");
+        }
+        g.start();
+        g.upLevel[neon::UP_REGEN] = 3; g.tempTimer[neon::UP_REGEN] = .5f; g.playerHp = 50;
+        for (int i = 0; i < 20; i++) g.update(1.0f / 60);
+        CHECK(g.playerHp > 50, "regen heals");
+        for (int i = 0; i < 60; i++) g.update(1.0f / 60);
+        CHECK(g.upLevel[neon::UP_REGEN] == 0, "temp upgrade expires");
+        g.playerHp = 0; g.update(1.0f / 60);
+        CHECK(g.gameOver, "dying ends the run");
+        g.start();
+        CHECK(!g.gameOver && g.playerHp == 100, "restart resets the run");
     }
     // Determinism: same seed + same inputs => same result.
     neon::Game a(7), b(7);

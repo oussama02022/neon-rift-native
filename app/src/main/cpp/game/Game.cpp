@@ -60,6 +60,10 @@ void Game::spawnOne(int type, float angle, float extra) {
     const float hp = d.hp + wave * d.hpW;
     const float speed = std::min(d.speed + std::min(wave, 40) * d.spW, 196.0f);
     enemies.push_back({type, x, y, hp, d.r, speed, d.touch, d.bullet, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0});
+    Enemy& ne = enemies.back();
+    ne.uid = nextUid_++;
+    ne.maxHp = hp;
+    ne.timer = type == HEALER ? 3.0f : (type == GHOST ? 3.5f : 0.0f);
 }
 
 void Game::spawnEnemy() {
@@ -108,6 +112,8 @@ void Game::start() {
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP;
     for (int& l : upLevel) l = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
+    gameOver = false; kills = 0;
+    for (float& t : tempTimer) t = 0;
     orbs.clear();
     playerX = playerY = 0;
     playerHp = 100;
@@ -202,7 +208,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const bool crit = rnd(0, 1) < critChance();
             const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * upLevel[UP_GIANT]) * (crit ? critMul() : 1.0f);
             bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
-                               1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit});
+                               1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE]});
         }
         emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY);
         fireTimer_ = fireInterval();
@@ -220,7 +226,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit});
+                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit, upLevel[UP_PIERCE]});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -235,29 +241,30 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
 void Game::updateBoss(float dt) {
     if (!boss.active) return;
+    const float k = 2.0f / height;  // px -> world
     const float dx = playerX - boss.x, dy = playerY - boss.y;
-    const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx);
+    const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
     boss.phase = boss.hp > boss.maxHp * .66f ? 1 : (boss.hp > boss.maxHp * .33f ? 2 : 3);
-    const float speed = boss.speed * (1 + (boss.phase - 1) * .25f);
-    if (d > 280) { boss.x += std::cos(a) * speed * dt; boss.y += std::sin(a) * speed * dt; }
-    else if (d < 220) { boss.x -= std::cos(a) * speed * .6f * dt; boss.y -= std::sin(a) * speed * .6f * dt; }
+    const float speed = boss.speed * (1 + (boss.phase - 1) * .25f) * k;
+    if (dpx > 280) { boss.x += std::cos(a) * speed * dt; boss.y += std::sin(a) * speed * dt; }
+    else if (dpx < 220) { boss.x -= std::cos(a) * speed * .6f * dt; boss.y -= std::sin(a) * speed * .6f * dt; }
     boss.shot -= dt;
     boss.touchCd = std::max(0.0f, boss.touchCd - dt);
     if (boss.shot <= 0) {
         boss.shot = boss.phase == 3 ? .8f : (boss.phase == 2 ? 1.25f : 1.8f);
         const int n = boss.phase == 3 ? 16 : (boss.phase == 2 ? 12 : 8);
         boss.spiral += .23f;
-        for (int k = 0; k < n; k++) {
-            const float aa = boss.spiral + 2 * kPi * k / n, sp = (220 + boss.phase * 35) * 2.0f / height;
+        for (int i = 0; i < n; i++) {
+            const float aa = boss.spiral + 2 * kPi * i / n, sp = (220 + boss.phase * 35) * k;
             bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
         }
-        const float aim = std::atan2(playerY - boss.y, playerX - boss.x), sp = 330 * 2.0f / height;
-        for (int k = 0; k < boss.phase * 2 + 1; k++) {
-            const float aa = aim + (k - boss.phase) * .13f;
+        const float aim = std::atan2(playerY - boss.y, playerX - boss.x), sp = 330 * k;
+        for (int i = 0; i < boss.phase * 2 + 1; i++) {
+            const float aa = aim + (i - boss.phase) * .13f;
             bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
         }
     }
-    if (d < (boss.r + 16) * 2.0f / height && boss.touchCd <= 0) {
+    if (d < (boss.r + 16) * k && boss.touchCd <= 0) {
         playerHp = std::max(0.0f, playerHp - 7);
         boss.touchCd = .6f;
         hitTimer = .15f;
@@ -267,30 +274,72 @@ void Game::updateBoss(float dt) {
 
 void Game::updateEnemies(float dt) {
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
+    const float k = 2.0f / height;  // px -> world
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
-        const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx);
+        const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
+        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k;
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.type == SHOOTER || e.type == SNIPER || e.type == ORBITER) {
             const float desired = e.type == SHOOTER ? 270 : (e.type == SNIPER ? 490 : 180);
-            if (d > desired + 35) { e.x += std::cos(a) * e.speed * dt; e.y += std::sin(a) * e.speed * dt; }
-            else if (d < desired - 35) { e.x -= std::cos(a) * e.speed * dt; e.y -= std::sin(a) * e.speed * dt; }
+            if (dpx > desired + 35) { e.x += c * sp * dt; e.y += s * sp * dt; }
+            else if (dpx < desired - 35) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
             if (e.type == ORBITER) {
-                e.x += std::cos(a + kPi / 2) * e.speed * .7f * dt;
-                e.y += std::sin(a + kPi / 2) * e.speed * .7f * dt;
+                e.x += std::cos(a + kPi / 2) * sp * .7f * dt;
+                e.y += std::sin(a + kPi / 2) * sp * .7f * dt;
             }
             e.shot -= dt;
             if (e.shot <= 0) {
                 e.shot = e.type == SNIPER ? 2.4f : (e.type == ORBITER ? 1.6f : 1.9f);
-                const float sp = e.type == SNIPER ? 520 : (e.type == ORBITER ? 260 : 280);
-                const float v = sp * 2 / height;
-                bullets.push_back({e.x, e.y, std::cos(a) * v, std::sin(a) * v, 3, e.type == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
+                const float bs = e.type == SNIPER ? 520 : (e.type == ORBITER ? 260 : 280);
+                const float v = bs * k;
+                bullets.push_back({e.x, e.y, c * v, s * v, 3, e.type == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
+            }
+        } else if (e.type == HEALER) {
+            if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
+            else if (dpx > 340) { e.x += c * sp * dt; e.y += s * sp * dt; }
+            e.timer -= dt;
+            if (e.timer <= 0) {
+                e.timer = 3.0f;
+                const float amount = 25.0f + wave * 2.0f;
+                bool any = false;
+                for (auto& ally : enemies) {
+                    if (&ally == &e || ally.hp <= 0 || ally.hp >= ally.maxHp) continue;
+                    if (std::hypot(ally.x - e.x, ally.y - e.y) < 200 * k) { ally.hp = std::min(ally.maxHp, ally.hp + amount); any = true; }
+                }
+                if (any) emit(EvType::Heal, e.x, e.y, 200, .49f, 1.0f, .69f);
+            }
+        } else if (e.type == GHOST) {
+            e.timer -= dt;
+            if (e.timer <= 0 && dpx > 160) {  // blink to a random spot around the player
+                e.timer = 3.5f;
+                emit(EvType::Teleport, e.x, e.y, e.r, 1, 1, 1);
+                const float ta = rnd(0, 2 * kPi), tr = rnd(150, 240) * k;
+                e.x = playerX + std::cos(ta) * tr;
+                e.y = playerY + std::sin(ta) * tr;
+                emit(EvType::Teleport, e.x, e.y, e.r, .88f, .88f, 1);
+            } else {
+                e.x += c * sp * dt;
+                e.y += s * sp * dt;
+            }
+        } else if (e.type == DASHER) {
+            e.timer -= dt;
+            if (e.state == 0) {
+                e.x += c * sp * .6f * dt;
+                e.y += s * sp * .6f * dt;
+                if (dpx < 260 && e.timer <= 0) { e.state = 1; e.timer = .4f; }
+            } else if (e.state == 1) {
+                if (e.timer <= 0) { e.state = 2; e.timer = .35f; e.phase = a; }  // lock the dash direction
+            } else {
+                e.x += std::cos(e.phase) * sp * 3 * dt;
+                e.y += std::sin(e.phase) * sp * 3 * dt;
+                if (e.timer <= 0) { e.state = 0; e.timer = 1.2f; }
             }
         } else {
-            e.x += std::cos(a) * e.speed * dt * 2 / height;
-            e.y += std::sin(a) * e.speed * dt * 2 / height;
+            e.x += c * sp * dt;
+            e.y += s * sp * dt;
         }
-        if (d < (e.r + 16) * 2.0f / height && e.touchCd <= 0) {
+        if (d < (e.r + 16) * k && e.touchCd <= 0) {
             playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
             e.touchCd = .5f;
             hitTimer = .12f;
@@ -299,8 +348,34 @@ void Game::updateEnemies(float dt) {
     }
 }
 
+void Game::explode(float x, float y, float radiusPx, float damage) {
+    const float r = radiusPx * 2.0f / height;
+    for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - x, e.y - y) < r + e.r * 2.0f / height) e.hp -= damage;
+    if (boss.active && std::hypot(boss.x - x, boss.y - y) < r + boss.r * 2.0f / height) boss.hp -= damage * .35f;
+    emit(EvType::Explosion, x, y, radiusPx, 1.0f, .55f, .2f);
+}
+
 void Game::updateBullets(float dt) {
-    for (auto& b : bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }
+    const int homing = upLevel[UP_HOMING];
+    for (auto& b : bullets) {
+        if (homing > 0 && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
+            int best = -1;
+            float bd = 1e9f;
+            for (int i = 0; i < (int)enemies.size(); i++) {
+                const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
+                if (enemies[i].hp > 0 && dd < bd) { bd = dd; best = i; }
+            }
+            if (best >= 0) {
+                const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
+                const float want = std::atan2(enemies[best].y - b.y, enemies[best].x - b.x);
+                const float maxTurn = (2.0f + homing) * dt;
+                const float diff = std::clamp(std::remainder(want - cur, 2 * kPi), -maxTurn, maxTurn);
+                b.vx = std::cos(cur + diff) * speed;
+                b.vy = std::sin(cur + diff) * speed;
+            }
+        }
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    }
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
     for (auto& b : bullets) {
         if (b.life <= 0) continue;
@@ -313,10 +388,13 @@ void Game::updateBullets(float dt) {
             }
         } else {
             for (auto& e : enemies)
-                if (e.hp > 0 && std::hypot(b.x - e.x, b.y - e.y) < (b.r + e.r) * 2 / height) {
+                if (e.hp > 0 && e.uid != b.lastUid && std::hypot(b.x - e.x, b.y - e.y) < (b.r + e.r) * 2 / height) {
                     e.hp -= b.damage;
-                    b.life = 0;
                     emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
+                    const int ex = upLevel[UP_EXPLOSIVE];
+                    if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
+                    if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
+                    else b.life = 0;
                     break;
                 }
             if (b.life > 0 && boss.active && std::hypot(b.x - boss.x, b.y - boss.y) < (b.r + boss.r) * 2 / height) {
@@ -334,6 +412,8 @@ void Game::cleanup() {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
+            kills++;
+            if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
             if (it->type == SPLITTER) {
                 for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
@@ -344,6 +424,8 @@ void Game::cleanup() {
                     child.x += rnd(-40, 40) * 2.0f / height;
                     child.y += rnd(-40, 40) * 2.0f / height;
                     child.touchCd = 0;
+                    child.uid = nextUid_++;
+                    child.maxHp = child.hp;
                     splitChildren.push_back(child);
                 }
             }
@@ -363,8 +445,9 @@ void Game::cleanup() {
         boss.active = false;
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
     }
-    if (playerHp <= 0) {  // prototype behaviour: restart the run
-        start();
+    if (playerHp <= 0) {
+        gameOver = true;
+        emit(EvType::PlayerDeath, playerX, playerY, 16, .08f, .88f, 1.0f);
         return;
     }
     if (spawnLeft <= 0 && enemies.empty() && !boss.active) {
@@ -374,7 +457,7 @@ void Game::cleanup() {
 }
 
 void Game::update(float dt) {
-    if (levelUpPending) return;  // paused while the player picks an upgrade
+    if (levelUpPending || gameOver) return;  // paused: picking an upgrade / run finished
     dt = std::clamp(dt, 0.0f, .05f);
     const float aspect = (float)width / height;
     updatePlayer(dt, aspect);
@@ -392,6 +475,12 @@ void Game::update(float dt) {
     updateBullets(dt);
     cleanup();
     updateOrbs(dt);
+    for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire
+        if (kUpgrades[i].temp && upLevel[i] > 0) {
+            tempTimer[i] -= dt;
+            if (tempTimer[i] <= 0) upLevel[i] = 0;
+        }
+    if (upLevel[UP_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + .8f * upLevel[UP_REGEN] * dt);
 }
 
 
@@ -453,7 +542,7 @@ void Game::updateOrbs(float dt) {
 }
 
 void Game::gainXp(float v) {
-    xp += v;
+    xp += v * (1.0f + .3f * upLevel[UP_XPBOOST]);
     while (xp >= xpNext) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
@@ -482,6 +571,7 @@ void Game::pickUpgrade(int slot) {
     if (!levelUpPending || slot < 0 || slot >= choiceCount) return;
     const int id = choices[slot];
     upLevel[id]++;
+    if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
     if (id == UP_ARMOR) {
         playerMaxHp = std::min(base::HP_CAP, base::HP + base::HP_STEP * upLevel[UP_ARMOR]);
         playerHp = std::min(playerMaxHp, playerHp + base::HP_STEP);

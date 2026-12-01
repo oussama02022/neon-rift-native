@@ -13,6 +13,13 @@ object UpgradeStrings {
         Info("magnet", "🧲", "VOID MAGNET", "مدى الالتقاط +50% (حد 1000%)", "Pickup range +50%", 18),
         Info("crit", "🎯", "CRIT MATRIX", "فرصة حرجة +7% (حد 70%)", "Crit chance +7%", 7),
         Info("critdmg", "💀", "DEADLY STRIKE", "ضرر حرج +0.5x (حد 5x)", "Crit damage +0.5x", 10),
-        Info("giant", "⚫", "HEAVY ROUNDS", "حجم الرصاص +35% (3 مستويات)", "Bullet size +35%", 3)
+        Info("giant", "⚫", "HEAVY ROUNDS", "حجم الرصاص +35% (3 مستويات)", "Bullet size +35%", 3),
+        Info("duration", "⏳", "TIME BENDER", "مدة القدرات المؤقتة +10ث (حد 120ث)", "Temp powers +10s", 6),
+        Info("pierce", "➡️", "RAILGUN", "مؤقت — الرصاص يخترق عدوًا إضافيًا", "Temp — pierce +1", 5),
+        Info("lifesteal", "🩸", "VAMPIRIC CORE", "مؤقت — استعادة HP عند القتل", "Temp — heal on kill", 3),
+        Info("explosive", "🔴", "PLASMA BURST", "مؤقت — انفجار عند الإصابة", "Temp — explode on hit", 5),
+        Info("homing", "🎯", "SEEKER AI", "مؤقت — الرصاص يتبع الأعداء", "Temp — homing bullets", 5),
+        Info("regen", "💚", "NANO REGEN", "مؤقت — استعادة HP تلقائيًا", "Temp — auto regen", 5),
+        Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5)
     )
 }

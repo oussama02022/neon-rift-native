@@ -120,6 +120,25 @@ void Fx::update(float dt, Game& g) {
                 ring(e.x, e.y, 14, 260, Rgb{1, .85f, .4f}, .7f);
                 ring(e.x, e.y, 10, 420, accent, .9f);
                 break;
+            case EvType::Heal:
+                burst(g, e.x, e.y, 6, 70, 3.0f, c, .5f);
+                ring(e.x, e.y, 10, e.r * .9f, c, .5f);
+                break;
+            case EvType::Teleport:
+                burst(g, e.x, e.y, 10, 130, 3.5f, c, .4f);
+                ring(e.x, e.y, e.r * .5f, e.r * 4.0f, c, .3f);
+                break;
+            case EvType::Explosion:
+                burst(g, e.x, e.y, 14, 260, 5.0f, c, .5f);
+                ring(e.x, e.y, e.r * .3f, e.r * 3.2f, c, .35f);
+                shake = std::min(.02f, shake + .004f);
+                break;
+            case EvType::PlayerDeath:
+                burst(g, e.x, e.y, 60, 380, 6.0f, c, 1.0f);
+                burst(g, e.x, e.y, 25, 220, 7.0f, Rgb{1, 1, 1}, .7f);
+                ring(e.x, e.y, 16, 520, c, .9f);
+                shake = .05f;
+                break;
             case EvType::WaveStart: {
                 bannerWave = e.a;
                 waveBanner = 2.0f;

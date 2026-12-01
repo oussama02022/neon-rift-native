@@ -49,13 +49,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_renderer.render(g_game, g_fx);
 }
 
-// [level, xp, xpNext, wave, hp, maxHp, levelUpPending]
+// [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStats(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    const float v[7] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
-                        g_game.levelUpPending ? 1.0f : 0.0f};
-    jfloatArray out = env->NewFloatArray(7);
-    env->SetFloatArrayRegion(out, 0, 7, v);
+    const float v[9] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
+                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills};
+    jfloatArray out = env->NewFloatArray(9);
+    env->SetFloatArrayRegion(out, 0, 9, v);
     return out;
 }
 
@@ -74,4 +74,10 @@ extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativePick(JNIEnv*, jobject, jint slot) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.pickUpgrade(slot);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.start();
+    g_fx.reset(g_game);
 }

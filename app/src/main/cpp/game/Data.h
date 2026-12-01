@@ -20,7 +20,7 @@ struct CompanionDef {
     float cr, cg, cb;
 };
 
-enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, kEnemyTypeCount };
+enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, kEnemyTypeCount };
 
 struct EnemyDef {
     float r, hp, hpW, speed, spW, touch, bullet;
@@ -67,7 +67,11 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {18, 85, 9, 70, 1, 3, 0, 11, 2, 1.0f, .82f, .40f, false, 15},
     {15, 60, 6, 72, 1.2f, 4, 0, 5, 2, 1.0f, .48f, .05f, false, 16},
     {16, 50, 6, 48, .8f, 4, 15, 14, 1, 1.0f, .30f, .43f, true, 22},
-    {14, 60, 6, 120, 1.5f, 3, 10, 18, 1, .60f, .42f, 1.0f, true, 16}};
+    {14, 60, 6, 120, 1.5f, 3, 10, 18, 1, .60f, .42f, 1.0f, true, 16},
+    {14, 75, 8, 55, .8f, 2, 0, 23, 1, .49f, 1.0f, .69f, false, 22},   // healer
+    {14, 55, 6, 65, 1, 4, 0, 29, 1, 1.0f, 1.0f, 1.0f, false, 18},     // ghost
+    {20, 150, 16, 88, 1.5f, 5, 0, 36, 1, 1.0f, 0, 1.0f, false, 35},   // elite
+    {15, 70, 7, 70, 1, 6, 0, 44, 1, 1.0f, .43f, .78f, false, 20}};    // dasher
 
 
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
@@ -81,10 +85,13 @@ inline constexpr int XP_LINEAR_AFTER = 30;
 inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
 }  // namespace base
 
-enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, kUpgradeCount };
-struct UpgradeDef { const char* id; int maxLevel; };
+enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST, kUpgradeCount };
+struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
 inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
-    {"overclock", 6}, {"caliber", 9}, {"reactor", 11}, {"armor", 18}, {"multishot", 3},
-    {"magnet", 18},   {"crit", 7},    {"critdmg", 10}, {"giant", 3}};
+    {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
+    {"magnet", 18, false},   {"crit", 7, false},    {"critdmg", 10, false}, {"giant", 3, false}, {"duration", 6, false},
+    {"pierce", 5, true},     {"lifesteal", 3, true}, {"explosive", 5, true}, {"homing", 5, true},
+    {"regen", 5, true},      {"xpboost", 5, true}};
+inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
 }  // namespace neon

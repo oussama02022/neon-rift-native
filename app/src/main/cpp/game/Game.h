@@ -13,6 +13,9 @@ namespace neon {
 struct Enemy {
     int type;
     float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
+    int uid = 0;
+    float maxHp = 0, timer = 0;  // timer: heal / teleport / dash state timer
+    int state = 0;               // dasher: 0 chase, 1 wind-up, 2 dash
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -23,12 +26,13 @@ struct Bullet {
     bool enemy;
     int kind = KIND_PRIMARY;
     bool crit = false;
+    int pierce = 0, lastUid = -1;
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
 
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
-enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup };
+enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath };
 struct Event {
     EvType type;
     float x, y, r;     // position and radius (px)
@@ -83,6 +87,9 @@ public:
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()
     std::vector<Orb> orbs;
+    int kills = 0;
+    bool gameOver = false;
+    float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
     float playerMaxHp = base::HP;
     int level = 1;
     float xp = 0, xpNext = base::XP_BASE;
@@ -110,6 +117,8 @@ private:
     void openLevelUp();
     float orbMergeTimer_ = .5f;
     int pendingLevels_ = 0;
+    int nextUid_ = 1;
+    void explode(float x, float y, float radiusPx, float damage);
 
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;

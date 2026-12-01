@@ -8,7 +8,8 @@
 | 1 | **نواة C++ منظمة**: فصل المحاكاة (`game/Game`) عن الرسم (`game/Renderer`) وعن JNI، بيانات في `Data.h`، اختبار headless على الجهاز المضيف | ✅ هذه الدفعة |
 | 1.5 | **طبقة بصرية**: biomes (5 بيئات كل 10 موجات مع انتقال ووميض)، خلفية بـ3 طبقات parallax وجسيمات البيئة ومعالم (كوكب/شمس/قمر/ثقب)، رسم batched مع توهج additive، رصاص لكل سلاح بلون وخط أثر، جسيمات الضرب/القتل/موجات صدمة، اهتزاز الشاشة، وميض الضرر، أثر دخان للصاروخ ولهب | ✅ هذه الدفعة |
 | 2a | **التقدّم**: أوربات XP من كل قتل (قيم `ENEMY_TYPES.val`) مع مغناطيس ودمج، منحنى المستويات الأصلي، شاشة اختيار ترقية (9 ترقيات دائمة: overclock/caliber/reactor/armor/multishot/magnet/crit/critdmg/giant)، ضربات حرجة، شريط XP | ✅ هذه الدفعة |
-| 2b | المتبقي من المرحلة 2: الترقيات المؤقتة (pierce/lifesteal/explosive/homing/regen/xpboost) والـ perks والنووي، ندرة الترقيات، الأعداء الناقصون (healer/ghost/elite/dasher/minelayer/vortex/lancer/hive)، شاشة game over | ⏳ التالية |
+| 2b | **ترقيات مؤقتة** (pierce/lifesteal/explosive/homing/regen/xpboost + duration)، أعداء healer/ghost/elite/dasher، شاشة game over بإحصائيات وإعادة، إصلاح وحدات حركة الأعداء البعيدين والزعيم | ✅ هذه الدفعة |
+| 2c | المتبقي من المرحلة 2: أعداء minelayer/vortex/lancer/hive/bomber الانفجاري، الـ perks (streak/brainchip/plating/adrenaline/blades/scavenger/surge/orbmagnet/luck) والنووي، ندرة الترقيات (common..legendary) | ⬜ |
 | 3 | الزعماء (18)، المرافقون (12) بمهاراتهم، الأسلحة الثانوية والتطورات، الـ relics، الـ biomes ومؤثرات الرسم | ⬜ |
 | 4 | واجهة native: رسم نصوص (atlas/FreeType) + i18n (12 لغة)، HUD كامل، المتجر، الإعدادات، الحفظ (save/meta) | ⬜ |
 | 5 | الصوت (Oboe/AAudio + ogg)، الموسيقى التكيفية، التحديات اليومية، Play Games، الإعلانات، الأداء والإصدار | ⬜ |

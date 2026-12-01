@@ -203,14 +203,16 @@ class MainActivity : Activity() {
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var levelUpOverlay: View? = null
+    private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
         override fun run() {
             val view = gameView ?: return
             val s = view.stats()
-            if (s.size >= 7) {
+            if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
-                if (s[6] > 0.5f && levelUpOverlay == null) {
+                if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
+                else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
                 }
@@ -235,10 +237,48 @@ class MainActivity : Activity() {
     private fun stopGame() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
+        gameOverOverlay = null
         hudText = null
         root = null
         gameView?.onPause()
         gameView = null
+    }
+
+    private fun showGameOver(view: NativeGameView, s: FloatArray) {
+        val ar = selectedLanguage == "ar"
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(225, 12, 3, 8))
+            isClickable = true
+        }
+        overlay.addView(text(if (ar) "انتهت اللعبة" else "GAME OVER", 30f, Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
+        val stats = if (ar) "الموجة ${s[3].toInt()}   •   المستوى ${s[0].toInt()}   •   القتلى ${s[8].toInt()}"
+                    else "WAVE ${s[3].toInt()}   •   LV ${s[0].toInt()}   •   KILLS ${s[8].toInt()}"
+        overlay.addView(text(stats, 15f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(56)))
+        val retry = Button(this).apply {
+            text = if (ar) "إعادة المحاولة" else "TRY AGAIN"
+            isAllCaps = false
+            textSize = 16f
+            setTextColor(Color.rgb(4, 14, 25))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
+            setOnClickListener {
+                view.restart()
+                root?.removeView(overlay)
+                gameOverOverlay = null
+            }
+        }
+        overlay.addView(retry, LinearLayout.LayoutParams(dp(260), dp(52)))
+        val menu = Button(this).apply {
+            text = if (ar) "القائمة الرئيسية" else "MAIN MENU"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = panelBackground()
+            setOnClickListener { stopGame(); showMainMenu() }
+        }
+        overlay.addView(menu, LinearLayout.LayoutParams(dp(260), dp(46)).apply { topMargin = dp(10) })
+        gameOverOverlay = overlay
+        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
 
     private fun showLevelUp(view: NativeGameView, choices: IntArray, level: Int) {

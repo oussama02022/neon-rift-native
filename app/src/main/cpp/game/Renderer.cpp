@@ -256,12 +256,21 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const Rgb c{d.cr, d.cg, d.cb};
         float gl = 2.4f;
         if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
-        glow(px, py, e.r * gl, C(c, .28f));
-        disc(px, py, e.r, C(scale(c, .5f), 1));
-        disc(px, py, e.r * .74f, C(c, 1));
+        const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
+        glow(px, py, e.r * gl, C(c, .28f * alpha));
+        disc(px, py, e.r, C(scale(c, .5f), alpha));
+        disc(px, py, e.r * .74f, C(c, alpha));
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
         if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
         if (e.type == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
+        if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
+        if (e.type == HEALER) {  // green cross
+            rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
+            rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
+        }
+        if (e.type == DASHER && e.state == 1)  // wind-up warning
+            ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
+        if (e.type == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
         // "eye" looks at the player
         const float a = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
