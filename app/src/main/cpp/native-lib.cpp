@@ -60,7 +60,7 @@ void circle(float x,float y,float radius,float r,float gr,float b){
 int maxRanged(){if(g_wave<4)return 0;if(g_wave<10)return 1;if(g_wave<22)return 2;if(g_wave<40)return 3;return 3+(g_wave-40)/12;}
 void spawnOne(int type,float angle,float extra=0){
  const Def&d=defs[type];float rad=std::max(g_width,g_height)*.62f+80+extra;
- float x=g_player_x+std::cos(angle)*rad,y=g_player_y+std::sin(angle)*rad;
+ float reach=rad*2.0f/g_height;float x=g_player_x+std::cos(angle)*reach,y=g_player_y+std::sin(angle)*reach;
  float hp=(d.hp+g_wave*d.hpW);
  float speed=std::min(d.speed+std::min(g_wave,40)*d.spW,196.0f);
  enemies.push_back({type,x,y,hp,d.r,speed,d.touch,d.bullet,rnd(.6f,1.6f),rnd(0,2*PI),0});
@@ -97,7 +97,7 @@ void update(float dt){
    if(e.type==ORBITER){e.x+=std::cos(a+PI/2)*e.speed*.7f*dt;e.y+=std::sin(a+PI/2)*e.speed*.7f*dt;}
    e.shot-=dt;if(e.shot<=0){e.shot=e.type==SNIPER?2.4f:(e.type==ORBITER?1.6f:1.9f);float sp=e.type==SNIPER?520:(e.type==ORBITER?260:280);float v=sp*2/g_height;bullets.push_back({e.x,e.y,std::cos(a)*v,std::sin(a)*v,3,e.type==SNIPER?5.0f:6.0f,e.bullet,true});}
   }else{e.x+=std::cos(a)*e.speed*dt*2/g_height;e.y+=std::sin(a)*e.speed*dt*2/g_height;}
-  if(d<e.r+16&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch);e.touchCd=.5f;g_hit_timer=.12f;}
+  if(d<(e.r+16)*2.0f/g_height&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch);e.touchCd=.5f;g_hit_timer=.12f;}
  }
  for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
  for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
@@ -117,7 +117,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=std::clamp((float)x,0.0f,1.0f);g_touch_y=std::clamp((float)y,0.0f,1.0f);g_touch_active=action==0||action==1;}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;update(dt);glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);
- for(auto&e:enemies){const Def&d=defs[e.type];circle((e.x*2/g_width)*g_height,(e.y*2/g_height),e.r,d.cr,d.cg,d.cb);}
+ for(auto&e:enemies){const Def&d=defs[e.type];circle(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
  for(auto&b:bullets)circle(b.x,b.y,b.r,b.enemy?1.0f:.25f,b.enemy?.12f:.92f,b.enemy?.16f:1.0f);
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
