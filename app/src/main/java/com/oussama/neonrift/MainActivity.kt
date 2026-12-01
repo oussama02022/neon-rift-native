@@ -213,8 +213,9 @@ class MainActivity : Activity() {
     }
 
     private fun startGame() {
-        gameView = NativeGameView(this)
-        setContentView(gameView)
+        val view = NativeGameView(this)
+        gameView = view
+        setContentView(view)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
