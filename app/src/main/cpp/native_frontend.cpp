@@ -40,10 +40,10 @@ void init(JNIEnv* e) {
     paintClass = e->FindClass("android/graphics/Paint");
     typefaceClass = e->FindClass("android/graphics/Typeface");
     drawColor = e->GetMethodID(canvasClass,"drawColor","(I)V");
-    drawCircle = e->GetMethodID(canvasClass,"drawCircle","(FFFPaint;)V");
-    drawRoundRect = e->GetMethodID(canvasClass,"drawRoundRect","(FFFFFFPaint;)V");
-    drawText = e->GetMethodID(canvasClass,"drawText","(Ljava/lang/String;FFPaint;)V");
-    drawLine = e->GetMethodID(canvasClass,"drawLine","(FFFFPaint;)V");
+    drawCircle = e->GetMethodID(canvasClass,"drawCircle","(FFFLandroid/graphics/Paint;)V");
+    drawRoundRect = e->GetMethodID(canvasClass,"drawRoundRect","(FFFFFFLandroid/graphics/Paint;)V");
+    drawText = e->GetMethodID(canvasClass,"drawText","(Ljava/lang/String;FFLandroid/graphics/Paint;)V");
+    drawLine = e->GetMethodID(canvasClass,"drawLine","(FFFFLandroid/graphics/Paint;)V");
     paintCtor = e->GetMethodID(paintClass,"<init>","(I)V");
     setColor = e->GetMethodID(paintClass,"setColor","(I)V");
     setStyle = e->GetMethodID(paintClass,"setStyle","(Landroid/graphics/Paint$Style;)V");
