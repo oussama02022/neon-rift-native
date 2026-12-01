@@ -5,6 +5,7 @@
 
 #include <chrono>
 
+#include "game/Fx.h"
 #include "game/Game.h"
 #include "game/Renderer.h"
 
@@ -12,12 +13,14 @@ namespace {
 constexpr const char* TAG = "NeonRiftNative";
 neon::Game g_game;
 neon::Renderer g_renderer;
+neon::Fx g_fx;
 std::chrono::steady_clock::time_point g_last;
 }  // namespace
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*, jobject) {
     if (!g_renderer.init()) __android_log_print(ANDROID_LOG_ERROR, TAG, "renderer init failed");
     g_game.start();
+    g_fx.reset(g_game);
     g_last = std::chrono::steady_clock::now();
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
@@ -36,5 +39,6 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     const float dt = std::chrono::duration<float>(now - g_last).count();
     g_last = now;
     g_game.update(dt);
-    g_renderer.render(g_game);
+    g_fx.update(dt, g_game);
+    g_renderer.render(g_game, g_fx);
 }

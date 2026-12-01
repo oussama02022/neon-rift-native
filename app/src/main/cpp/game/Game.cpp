@@ -11,6 +11,10 @@ bool shieldActive(int companionIndex) { return kCompanions[companionIndex].behav
 
 Game::Game(unsigned seed) : rng_(seed) {}
 
+void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a) {
+    if (events.size() < 512) events.push_back({t, x, y, r, cr, cg, cb, a});
+}
+
 float Game::rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(rng_); }
 
 void Game::resize(int w, int h, float d) {
@@ -88,6 +92,7 @@ void Game::spawnEnemy() {
 void Game::beginWave() {
     spawnLeft = (wave % 10 == 0) ? 0 : std::min(8 + wave * 2, 80);
     spawnTimer_ = .2f;
+    emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = 100;
     if (wave % 10 == 0) {
         const float a = rnd(0, 2 * kPi), rad = std::max(width, height) * 1.1f;
@@ -148,7 +153,7 @@ void Game::updateCompanion(float dt) {
         const Enemy& t = enemies[target];
         const float dx = t.x - cx, dy = t.y - cy, d = std::max(.001f, std::hypot(dx, dy));
         const float v = 780 * 2 / height;
-        bullets.push_back({cx, cy, dx / d * v, dy / d * v, 1.5f, 4, comp.damage, false});
+        bullets.push_back({cx, cy, dx / d * v, dy / d * v, 1.5f, 4, comp.damage, false, KIND_COMPANION});
         if (comp.behavior == 8) {  // tesla: chain to nearby enemies
             for (int j = 0; j < (int)enemies.size(); j++)
                 if (j != target && enemies[j].hp > 0 &&
@@ -186,7 +191,8 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     const float sp = 650 * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
         const float dx = tx - playerX, dy = ty - playerY, d = std::max(.001f, std::hypot(dx, dy));
-        bullets.push_back({playerX + dx / d * .04f, playerY + dy / d * .04f, dx / d * sp, dy / d * sp, 1.2f, 4, 18, false});
+        bullets.push_back({playerX + dx / d * .04f, playerY + dy / d * .04f, dx / d * sp, dy / d * sp, 1.2f, 4, 18, false, KIND_PRIMARY});
+        emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY);
         fireTimer_ = .5f;
     };
     if (best >= 0) fireAt(enemies[best].x, enemies[best].y);
@@ -200,8 +206,9 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         for (int k = 0; k < count; k++) {
             const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * w.spread / (count - 1));
             const float v = w.speed * 2.0f / height;
-            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius, w.damage, false});
+            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius, w.damage, false, KIND_WEAPON + secondaryIndex_});
         }
+        emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
         secondaryTimer_ = w.interval;
         if (secondaryCharges_ <= 0) {
@@ -228,18 +235,19 @@ void Game::updateBoss(float dt) {
         boss.spiral += .23f;
         for (int k = 0; k < n; k++) {
             const float aa = boss.spiral + 2 * kPi * k / n, sp = (220 + boss.phase * 35) * 2.0f / height;
-            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true});
+            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
         }
         const float aim = std::atan2(playerY - boss.y, playerX - boss.x), sp = 330 * 2.0f / height;
         for (int k = 0; k < boss.phase * 2 + 1; k++) {
             const float aa = aim + (k - boss.phase) * .13f;
-            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true});
+            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
         }
     }
     if (d < (boss.r + 16) * 2.0f / height && boss.touchCd <= 0) {
         playerHp = std::max(0.0f, playerHp - 7);
         boss.touchCd = .6f;
         hitTimer = .15f;
+        emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
     }
 }
 
@@ -262,7 +270,7 @@ void Game::updateEnemies(float dt) {
                 e.shot = e.type == SNIPER ? 2.4f : (e.type == ORBITER ? 1.6f : 1.9f);
                 const float sp = e.type == SNIPER ? 520 : (e.type == ORBITER ? 260 : 280);
                 const float v = sp * 2 / height;
-                bullets.push_back({e.x, e.y, std::cos(a) * v, std::sin(a) * v, 3, e.type == SNIPER ? 5.0f : 6.0f, e.bullet, true});
+                bullets.push_back({e.x, e.y, std::cos(a) * v, std::sin(a) * v, 3, e.type == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
             }
         } else {
             e.x += std::cos(a) * e.speed * dt * 2 / height;
@@ -272,6 +280,7 @@ void Game::updateEnemies(float dt) {
             playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
             e.touchCd = .5f;
             hitTimer = .12f;
+            emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
         }
     }
 }
@@ -286,17 +295,20 @@ void Game::updateBullets(float dt) {
                 playerHp = std::max(0.0f, playerHp - b.damage * damageMul);
                 b.life = 0;
                 hitTimer = .12f;
+                emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
             }
         } else {
             for (auto& e : enemies)
                 if (e.hp > 0 && std::hypot(b.x - e.x, b.y - e.y) < (b.r + e.r) * 2 / height) {
                     e.hp -= b.damage;
                     b.life = 0;
+                    emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
                     break;
                 }
             if (b.life > 0 && boss.active && std::hypot(b.x - boss.x, b.y - boss.y) < (b.r + boss.r) * 2 / height) {
                 boss.hp -= b.damage * (secondaryIndex_ == 0 ? 1.0f : .35f);
                 b.life = 0;
+                emit(EvType::BossHit, b.x, b.y, b.r, 1.0f, .3f, .55f);
             }
         }
     }
@@ -306,6 +318,7 @@ void Game::cleanup() {
     std::vector<Enemy> splitChildren;
     for (auto it = enemies.begin(); it != enemies.end();) {
         if (it->hp <= 0) {
+            emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             if (it->type == SPLITTER) {
                 for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
@@ -329,6 +342,7 @@ void Game::cleanup() {
                                  [](const Bullet& b) { return b.life <= 0 || std::abs(b.x) > 2.5f || std::abs(b.y) > 2; }),
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
+        emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
         boss.active = false;
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
     }

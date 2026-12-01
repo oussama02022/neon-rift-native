@@ -6,6 +6,7 @@
 |---|---------|--------|
 | 0 | هيكل Android + شاشة التحميل/اللغة/القائمة (Kotlin) + CI | ✅ منجزة |
 | 1 | **نواة C++ منظمة**: فصل المحاكاة (`game/Game`) عن الرسم (`game/Renderer`) وعن JNI، بيانات في `Data.h`، اختبار headless على الجهاز المضيف | ✅ هذه الدفعة |
+| 1.5 | **طبقة بصرية**: biomes (5 بيئات كل 10 موجات مع انتقال ووميض)، خلفية بـ3 طبقات parallax وجسيمات البيئة ومعالم (كوكب/شمس/قمر/ثقب)، رسم batched مع توهج additive، رصاص لكل سلاح بلون وخط أثر، جسيمات الضرب/القتل/موجات صدمة، اهتزاز الشاشة، وميض الضرر، أثر دخان للصاروخ ولهب | ✅ هذه الدفعة |
 | 2 | تحويل الـ gameplay الأساسي بدقة: `config.js` كاملاً (BASE/UPGRADES/XP/المستويات)، اللاعب، الأعداء كاملين (minelayer/lancer…)، الأوربات والـ XP، شاشة level-up | ⏳ التالية |
 | 3 | الزعماء (18)، المرافقون (12) بمهاراتهم، الأسلحة الثانوية والتطورات، الـ relics، الـ biomes ومؤثرات الرسم | ⬜ |
 | 4 | واجهة native: رسم نصوص (atlas/FreeType) + i18n (12 لغة)، HUD كامل، المتجر، الإعدادات، الحفظ (save/meta) | ⬜ |
@@ -18,5 +19,8 @@
 
 ## اختبار النواة محلياً
 ```
-g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp -o sim_test && ./sim_test
+g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp app/src/main/cpp/game/Fx.cpp -o sim_test && ./sim_test
 ```
+
+## إصلاح مهم في هذه الدفعة
+النموذج الأولي كان يرسم الإحداثي x كأنه NDC مباشرة بينما المحاكاة تستخدم x∈[-aspect,aspect]، فكان الرسم منضغطاً أفقياً (ومؤشر الصحة خارج الشاشة). الرسم الآن يحوّل world→بكسل بشكل موحّد (`Renderer::toPx`).

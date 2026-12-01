@@ -1,24 +1,51 @@
-// OpenGL ES 3 renderer. Reads Game state, never mutates it.
+// OpenGL ES 3 renderer. Reads Game + Fx state, never mutates it.
+// Everything is drawn through one batched quad pipeline (alpha + additive passes).
 #pragma once
 
 #include <GLES3/gl3.h>
 
+#include <vector>
+
+#include "Fx.h"
 #include "Game.h"
 
 namespace neon {
 
+struct Col { float r, g, b, a; };
+
 class Renderer {
 public:
-    bool init();                    // call on the GL thread after context (re)creation
-    void render(const Game& game);  // one frame
+    bool init();                                  // call on the GL thread after context (re)creation
+    void render(const Game& game, const Fx& fx);  // one frame
 
 private:
-    void circle(const Game& g, float x, float y, float radiusPx, float r, float gr, float b);
-    void drawJoystick(const Game& g);
-    void drawHud(const Game& g);
+    // --- batching (all coordinates in screen pixels, origin top-left) ---
+    void setMode(bool additive);
+    void flush();
+    void push(float px, float py, float u, float v, float kind, Col c);
+    void quad(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive);
+    void disc(float cx, float cy, float radius, Col c, bool additive = false) { quad(cx, cy, radius, radius, 0, 0, c, additive); }
+    void glow(float cx, float cy, float radius, Col c) { quad(cx, cy, radius, radius, 0, 1, c, true); }
+    void ringShape(float cx, float cy, float radius, Col c, bool additive = true) { quad(cx, cy, radius, radius, 0, 2, c, additive); }
+    void rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive);
+
+    // --- scene ---
+    void toPx(const Game& g, float wx, float wy, float& px, float& py) const;
+    void drawBackground(const Game& g, const Fx& fx);
+    void drawLandmark(const Game& g, const Fx& fx, int biome, float alpha);
+    void drawWorld(const Game& g, const Fx& fx);
+    void drawBoss(const Game& g, const Fx& fx);
+    void drawBullets(const Game& g, const Fx& fx);
+    void drawParticles(const Game& g, const Fx& fx);
+    void drawOverlays(const Game& g, const Fx& fx);
+    void drawJoystick(const Game& g, const Fx& fx);
+    void drawHud(const Game& g, const Fx& fx);
 
     GLuint program_ = 0, vbo_ = 0;
-    GLint offset_ = -1, scale_ = -1, color_ = -1;
+    GLint offsetU_ = -1;
+    std::vector<float> verts_;
+    bool additive_ = false;
+    int vw_ = 1, vh_ = 1;
 };
 
 }  // namespace neon

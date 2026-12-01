@@ -20,7 +20,7 @@ jobs:
 
       - name: Host simulation test (game core, no GL)
         run: |
-          g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp -o sim_test
+          g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp app/src/main/cpp/game/Fx.cpp -o sim_test
           ./sim_test
 
       - name: Set up JDK 17

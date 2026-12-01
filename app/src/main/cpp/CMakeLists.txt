@@ -4,6 +4,7 @@ project(neonrift LANGUAGES CXX)
 add_library(neonrift SHARED
     native-lib.cpp
     game/Game.cpp
+    game/Fx.cpp
     game/Renderer.cpp)
 target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(neonrift PRIVATE cxx_std_17)

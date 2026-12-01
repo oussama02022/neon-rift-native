@@ -15,9 +15,22 @@ struct Enemy {
     float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
 };
 
+// Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
+enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_WEAPON = 100 /* + weapon index */ };
+
 struct Bullet {
     float x, y, vx, vy, life, r, damage;
     bool enemy;
+    int kind = KIND_PRIMARY;
+};
+
+// Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
+enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart };
+struct Event {
+    EvType type;
+    float x, y, r;     // position and radius (px)
+    float cr, cg, cb;  // colour of the source
+    int a;             // type specific (wave number, bullet kind, ...)
 };
 
 struct Boss {
@@ -40,6 +53,7 @@ public:
     void update(float dt);
 
     JoystickGeometry joystick() const;
+    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
     // --- state (read by the renderer / tests) ---
     int width = 1, height = 1;
@@ -53,6 +67,7 @@ public:
     std::vector<Enemy> enemies;
     std::vector<Bullet> bullets;
     Boss boss;
+    std::vector<Event> events;  // cleared by Fx::update()
 
 private:
     float rnd(float a, float b);
