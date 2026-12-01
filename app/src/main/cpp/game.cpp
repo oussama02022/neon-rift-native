@@ -33,7 +33,7 @@ void spawnEnemy(Game& g){
 }
 void enemyShoot(Game& g,const Enemy& e,float c,float s,float speed,float r){g.bullets.push_back({e.x,e.y,c*speed,s*speed,3,r,e.bullet,true});}
 void updateEnemy(Game& g,Enemy& e,float dt){
- float dx=g.px-e.x,dy=g.py-e.y,d=std::max(.001f,std::hypot(dx,dy)),c=dx/d,s=dy/d,a=std::atan2(dy,dx),sp=e.speed;
+ float dx=g.px-e.x,dy=g.py-e.y,d=std::max(.001f,std::hypot(dx,dy)),c=dx/d,s=dy/d,a=std::atan2(dy,dx),sp=e.speed*(e.frozen>0?.4f:1.f);
  if(e.postTeleport>0){
   e.postTeleport-=dt;if(d<200){e.x-=c*sp*.4f*dt;e.y-=s*sp*.4f*dt;}
   if(e.postTeleport<=0)e.shot=.8f;
@@ -89,6 +89,28 @@ int nearestVisible(const Game& g){
   if(dx*dx+dy*dy<bd){bd=dx*dx+dy*dy;best=i;}}
  return best;
 }
+// Secondary weapon effects: 1 explode, 2 freeze, 3 chain, 4 cluster, 5 homing, 6 bounce, 7 fire trail.
+}
+void applyFx(Bullet&b,int w){
+ switch(w){
+  case 2:b.fx=7;break;                                   // flame leaves fire
+  case 3:b.fx=0;b.pierce=999;break;                      // railgun pierces
+  case 4:b.fx=2;break;                                   // cryo freezes
+  case 5:b.fx=1;b.aoe=90;b.aoeDmg=45;break;              // rocket explodes
+  case 6:b.fx=6;b.pierce=999;b.bounce=8;break;           // disc bounces
+  case 7:b.fx=3;b.bounce=5;break;                        // chain jumps
+  case 8:b.fx=5;b.aoe=50;b.aoeDmg=18;break;              // swarm homes + small blast
+  case 9:b.fx=4;break;                                   // grenade cluster
+  case 10:b.pierce=999;break;                            // sniper pierces
+  case 11:b.fx=1;b.pierce=999;b.aoe=300;b.aoeDmg=150;break; // rift blast
+ }
+}
+namespace {
+void explode(Game&g,float x,float y,float r,float dmg,bool freeze=false){
+ for(auto&e:g.enemies)if(e.hp>0&&std::hypot(e.x-x,e.y-y)<r+e.r){e.hp-=dmg;if(freeze)e.frozen=2;}
+ if(g.boss.active&&std::hypot(g.boss.x-x,g.boss.y-y)<r+g.boss.r)g.boss.hp-=dmg;
+ g.bursts.push_back({x,y,1,.6f,.2f,r*.5f});g.events|=EV_HIT;
+}
 void fire(Game& g){
  const int best=nearestVisible(g);
  if(best<0&&!g.boss.active)return;
@@ -108,7 +130,7 @@ void fire(Game& g){
   const WeaponDef&w=weapons[g.secondary];
   if(dist>w.speed*w.life*.92f)return;
   for(int k=0;k<w.pellets;k++){const float a=aim+(w.pellets==1?0:(k-(w.pellets-1)*.5f)*w.spread/(w.pellets-1));
-   g.bullets.push_back({g.px,g.py,std::cos(a)*w.speed,std::sin(a)*w.speed,w.life,w.radius,w.damage,false});}
+   Bullet nb{g.px,g.py,std::cos(a)*w.speed,std::sin(a)*w.speed,w.life,w.radius,w.damage,false};applyFx(nb,g.secondary);g.bullets.push_back(nb);}
   g.fireCooldown=w.interval;g.events|=EV_SHOOT;
   if(--g.secondaryCharges<=0){g.usingSecondary=false;g.exhausted=true;}
  }
@@ -208,12 +230,29 @@ void update(Game& g,float dt){
  fire(g);
  if(g.boss.active){float dx=g.px-g.boss.x,dy=g.py-g.boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);g.boss.phase=g.boss.hp>g.boss.maxHp*.66f?1:(g.boss.hp>g.boss.maxHp*.33f?2:3);float speed=g.boss.speed*(1+(g.boss.phase-1)*.25f);if(d>280){g.boss.x+=std::cos(a)*speed*dt;g.boss.y+=std::sin(a)*speed*dt;}else if(d<220){g.boss.x-=std::cos(a)*speed*.6f*dt;g.boss.y-=std::sin(a)*speed*.6f*dt;}g.boss.shot-=dt;g.boss.touchCd=std::max(0.0f,g.boss.touchCd-dt);if(g.boss.shot<=0){g.boss.shot=g.boss.phase==3?.8f:(g.boss.phase==2?1.25f:1.8f);int n=g.boss.phase==3?16:(g.boss.phase==2?12:8);g.boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=g.boss.spiral+2*PI*k/n,sp=(220+g.boss.phase*35);g.bullets.push_back({g.boss.x,g.boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g.py-g.boss.y,g.px-g.boss.x),sp=330;for(int k=0;k<g.boss.phase*2+1;k++){float aa=aim+(k-g.boss.phase)*.13f;g.bullets.push_back({g.boss.x,g.boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(g.boss.r+16)&&g.boss.touchCd<=0){damagePlayer(g,7,true);g.boss.touchCd=.6f;}}
  for(auto&e:g.enemies)if(e.hp>0)updateEnemy(g,e,dt);
- for(auto&b:g.bullets){
-  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0)continue;
-  if(b.enemy){if(std::hypot(b.x-g.px,b.y-g.py)<b.r+PLAYER_R){damagePlayer(g,b.damage,false);b.life=0;}continue;}
-  for(auto&e:g.enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<b.r+e.r){e.hp-=b.damage;b.life=0;g.events|=EV_HIT;break;}
-  if(b.life>0&&g.boss.active&&std::hypot(b.x-g.boss.x,b.y-g.boss.y)<b.r+g.boss.r){g.boss.hp-=b.damage;b.life=0;g.events|=EV_HIT;}
+ for(size_t bi=0;bi<g.bullets.size();bi++){
+  Bullet b=g.bullets[bi];
+  if(!b.enemy&&b.fx==5){float bd=1e9f;int bj=-1;for(int j=0;j<(int)g.enemies.size();j++)if(g.enemies[j].hp>0){float d=std::hypot(g.enemies[j].x-b.x,g.enemies[j].y-b.y);if(d<bd){bd=d;bj=j;}}
+   if(bj>=0){float sp=std::hypot(b.vx,b.vy),ta=std::atan2(g.enemies[bj].y-b.y,g.enemies[bj].x-b.x),ca=std::atan2(b.vy,b.vx),da=std::remainder(ta-ca,2*PI),na=ca+std::max(-4.f*dt,std::min(4.f*dt,da));b.vx=std::cos(na)*sp;b.vy=std::sin(na)*sp;}}
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  if(b.life<=0){if(!b.enemy&&b.fx==4)for(int k=0;k<6;k++){float a=k*PI/3;g.bullets.push_back({b.x,b.y,std::cos(a)*260,std::sin(a)*260,.35f,6,28,false});}
+   if(!b.enemy&&b.aoe>0&&b.fx==1)explode(g,b.x,b.y,b.aoe,b.aoeDmg);g.bullets[bi]=b;continue;}
+  if(b.enemy){if(std::hypot(b.x-g.px,b.y-g.py)<b.r+PLAYER_R){damagePlayer(g,b.damage,false);b.life=0;}g.bullets[bi]=b;continue;}
+  if(b.fx==7&&std::fmod(b.life*100,6)<1.5f&&g.fires.size()<120)g.fires.push_back({b.x,b.y,55,1.8f,5});
+  for(int j=0;j<(int)g.enemies.size();j++){Enemy&e=g.enemies[j];if(e.hp<=0||j==b.last||std::hypot(b.x-e.x,b.y-e.y)>=b.r+e.r)continue;
+   e.hp-=b.damage;g.events|=EV_HIT;b.last=j;if(b.fx==2)e.frozen=2;
+   if(b.fx==1&&b.aoe>0)explode(g,b.x,b.y,b.aoe,b.aoeDmg);
+   if(b.fx==4){for(int k=0;k<6;k++){float a=k*PI/3;g.bullets.push_back({b.x,b.y,std::cos(a)*260,std::sin(a)*260,.35f,6,28,false});}b.life=0;break;}
+   if((b.fx==3||b.fx==6)&&b.bounce>0){int nj=-1;float bd=260;for(int m=0;m<(int)g.enemies.size();m++)if(m!=j&&g.enemies[m].hp>0){float d=std::hypot(g.enemies[m].x-e.x,g.enemies[m].y-e.y);if(d<bd){bd=d;nj=m;}}
+    if(nj>=0){float sp=std::max(500.f,std::hypot(b.vx,b.vy)),a=std::atan2(g.enemies[nj].y-e.y,g.enemies[nj].x-e.x);b.vx=std::cos(a)*sp;b.vy=std::sin(a)*sp;b.bounce--;if(b.fx==3)g.bursts.push_back({e.x,e.y,.5f,.8f,1,12});break;}}
+   if(b.pierce>0){b.pierce--;break;}
+   b.life=0;break;}
+  if(b.life>0&&g.boss.active&&std::hypot(b.x-g.boss.x,b.y-g.boss.y)<b.r+g.boss.r&&b.last!=-2){g.boss.hp-=b.damage;g.events|=EV_HIT;if(b.fx==1&&b.aoe>0)explode(g,b.x,b.y,b.aoe,b.aoeDmg);if(b.pierce>0){b.pierce--;b.last=-2;}else b.life=0;}
+  g.bullets[bi]=b;
  }
+ for(auto&e:g.enemies)if(e.frozen>0)e.frozen-=dt;
+ for(auto&f:g.fires){f.life-=dt;for(auto&e:g.enemies)if(e.hp>0&&std::hypot(e.x-f.x,e.y-f.y)<f.r)e.hp-=f.dmg*dt;}
+ g.fires.erase(std::remove_if(g.fires.begin(),g.fires.end(),[](const FirePatch&f){return f.life<=0;}),g.fires.end());
  // Killed enemies drop XP orbs; the magnet pulls them in.
  for(const auto&e:g.enemies)if(e.hp<=0)g.orbs.push_back({e.x+rnd(-20,20),e.y+rnd(-20,20),ENEMY_XP[e.type]});
  if(g.boss.active&&g.boss.hp<=0)for(int i=0;i<15;i++)g.orbs.push_back({g.boss.x+rnd(-20,20),g.boss.y+rnd(-20,20),50});

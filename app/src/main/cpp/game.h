@@ -4,8 +4,9 @@
 // Platform-independent simulation: no JNI or OpenGL here, so it can be tested on a PC.
 namespace nr {
 struct Enemy { int type; float x,y,hp,maxHp,r,speed,touch,bullet,shot,phase,touchCd,
-               healTimer,teleTimer,stateTimer,postTeleport; int state; };
-struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
+               healTimer,teleTimer,stateTimer,postTeleport; int state; float frozen=0; };
+struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; int fx=0,pierce=0,bounce=0; float aoe=0,aoeDmg=0; int last=-1; };
+struct FirePatch { float x,y,r,life,dmg; };
 struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; };
 struct Burst { float x,y,r,g,b,size; };
 struct Orb { float x,y,value; };
@@ -27,11 +28,12 @@ struct Game {
  // While a choice is pending the simulation is paused.
  int pendingLevels=0; bool weaponPick=false; std::vector<int> choices;
  int companion=1; float companionAngle=0,companionTimer=.6f;
- std::vector<Enemy> enemies; std::vector<Bullet> bullets; Boss boss;
+ std::vector<Enemy> enemies; std::vector<Bullet> bullets; std::vector<FirePatch> fires; Boss boss;
 };
 void startRun(Game& g);
 void beginWave(Game& g);
 void spawnAt(Game& g,int type,float x,float y);
+void applyFx(Bullet& b,int w);
 void update(Game& g,float dt);
 void gainXp(Game& g,float v);
 // 0 = nothing to choose, 1 = upgrade, 2 = secondary weapon. Options are in g.choices.

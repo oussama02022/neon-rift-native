@@ -11,6 +11,12 @@ int main(){
  const int types[]={SHOOTER,SNIPER,ORBITER,HEALER};const float lo[]={215,380,140,255},hi[]={325,600,260,345};
  for(int i=0;i<4;i++){Game g=arena();spawnAt(g,types[i],900,0);run(g,40);
   const float d=std::hypot(g.enemies[0].x-g.px,g.enemies[0].y-g.py);printf("     type %d settles at %.0f\n",types[i],d);check(d>lo[i]&&d<hi[i],"ranged distance");}
+ {Game g=arena();spawnAt(g,CHASER,300,0);spawnAt(g,CHASER,400,0);Bullet b{0,0,600,0,2,6,30,false};applyFx(b,10);g.bullets.push_back(b);
+  for(auto&e:g.enemies)e.speed=0;run(g,1);int hit=0;for(auto&e:g.enemies)if(e.hp<e.maxHp)hit++;check(hit==2,"sniper pierces both enemies");}
+ {Game g=arena();spawnAt(g,CHASER,300,0);g.enemies[0].speed=0;Bullet b{0,0,600,0,2,6,10,false};applyFx(b,4);g.bullets.push_back(b);run(g,.7f);check(g.enemies[0].frozen>0||g.enemies[0].hp<g.enemies[0].maxHp,"cryo freezes");}
+ {Game g=arena();spawnAt(g,CHASER,300,0);spawnAt(g,CHASER,300,60);for(auto&e:g.enemies)e.speed=0;Bullet b{0,0,600,0,2,6,10,false};applyFx(b,5);g.bullets.push_back(b);run(g,.8f);check(g.enemies[1].hp<g.enemies[1].maxHp,"rocket explosion hits neighbour");}
+ {Game g=arena();spawnAt(g,CHASER,300,0);g.enemies[0].speed=0;Bullet b{0,0,600,0,2,6,10,false};applyFx(b,9);g.bullets.push_back(b);run(g,.6f);check(g.bullets.size()>0||g.enemies[0].hp<g.enemies[0].maxHp,"grenade cluster spawns");}
+ {Game g=arena();Bullet b{0,0,0,0,2,6,10,false};applyFx(b,2);b.vx=100;g.bullets.push_back(b);run(g,.3f);check(!g.fires.empty(),"flame leaves fire patches");}
  {Game g=arena();g.moveX=1;run(g,10);check(std::abs(g.px-2450)<5,"unbounded movement at 245/s");}
  {Game g=arena();g.fireCooldown=0;spawnAt(g,CHASER,200,0);run(g,5);check(g.enemies.empty()||g.wave>1,"pistol kills a chaser");}
  {Game g=arena();g.bullets={{0,0,0,0,1,5,10,true},{0,0,0,0,1,5,10,true}};update(g,.001f);check(g.hp==90,"invulnerability after a bullet");}

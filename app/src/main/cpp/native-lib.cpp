@@ -142,6 +142,7 @@ void dot(float x,float y,float radiusDp,float r,float gr,float b){
 void render(){
  background();
  for(auto&o:game.orbs){glow(o.x,o.y,28,.61f,.42f,1.0f);dot(o.x,o.y,4,.80f,.70f,1.0f);}
+ for(auto&f:game.fires){const float k=std::min(1.0f,f.life);glow(f.x,f.y,f.r*2*k,1.0f,.45f,.12f);}
  // The original art is r*5 dp wide and faces +x.
  for(auto&e:game.enemies){sprite(e.type,e.x,e.y,e.r*5,std::atan2(game.py-e.y,game.px-e.x));if(e.hp<e.maxHp)healthBar(e.x,e.y-e.r-8,e.r*1.8f,std::max(0.0f,e.hp/e.maxHp));}
  for(auto&b:game.bullets){
