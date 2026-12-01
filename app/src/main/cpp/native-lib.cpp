@@ -11,6 +11,7 @@ namespace {
 constexpr const char* TAG = "NeonRiftNative";
 constexpr float PI = 3.14159265358979323846f;
 int g_width=1,g_height=1,g_wave=1,g_spawn_left=0;
+float g_density=1.0f;
 float g_touch_x=.5f,g_touch_y=.5f,g_player_x=0,g_player_y=0,g_player_hp=100;
 float g_spawn_timer=.2f,g_fire_timer=0,g_hit_timer=0;
 bool g_touch_active=false;
@@ -86,6 +87,20 @@ void circle(float x,float y,float radius,float r,float gr,float b){
  glUniform2f(g_offset,x,y);glUniform2f(g_scale,2*radius/g_width,2*radius/g_height);glUniform4f(g_color,r,gr,b,1);
  glBindBuffer(GL_ARRAY_BUFFER,g_vbo);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,2*sizeof(float),nullptr);glDrawArrays(GL_TRIANGLE_FAN,0,34);glDisableVertexAttribArray(0);
 }
+struct JoystickGeometry { float cx,cy,size,nub,maxTravel; };
+JoystickGeometry joystickGeometry(){
+ const float dpW=(float)g_width/g_density,dpH=(float)g_height/g_density;
+ const bool portrait=dpW<dpH;
+ float size,left,bottom,nub;
+ if(portrait){
+  if(dpW<=520.0f){size=140;left=18;bottom=24;nub=52;}
+  else{size=128;left=24;bottom=30;nub=52;}
+ }else if(dpH<400.0f){size=92;left=12;bottom=12;nub=38;}
+ else if(dpW>=900.0f){size=140;left=30;bottom=30;nub=58;}
+ else{size=110;left=16;bottom=16;nub=46;}
+ size*=g_density;left*=g_density;bottom*=g_density;nub*=g_density;
+ return {left+size*.5f,(float)g_height-bottom-size*.5f,size,nub,(size-nub)*.5f};
+}
 int maxRanged(){if(g_wave<4)return 0;if(g_wave<10)return 1;if(g_wave<22)return 2;if(g_wave<40)return 3;return 3+(g_wave-40)/12;}
 void spawnOne(int type,float angle,float extra=0){
  const Def&d=defs[type];float rad=std::max(g_width,g_height)*.62f+80+extra;
@@ -109,14 +124,10 @@ void update(float dt){
  dt=std::clamp(dt,0.0f,.05f);
  float aspect=(float)g_width/g_height;
  if(g_touch_active){
-  const bool portrait=aspect<1.0f;
-  const float joySize=portrait?140.0f:110.0f;
-  const float joyCx=portrait?88.0f:71.0f;
-  const float joyCy=(float)g_height-(portrait?94.0f:71.0f);
-  const float joyMax=(joySize-(portrait?58.0f:46.0f))*.5f;
-  float dx=(g_touch_x-joyCx)/joyMax;
-  float dy=(joyCy-g_touch_y)/joyMax;
-  float magnitude=std::hypot(dx,dy);
+  const JoystickGeometry joy=joystickGeometry();
+  float dx=(g_touch_x-joy.cx)/joy.maxTravel;
+  float dy=(joy.cy-g_touch_y)/joy.maxTravel;
+  const float magnitude=std::hypot(dx,dy);
   if(magnitude>1.0f){dx/=magnitude;dy/=magnitude;}
   g_player_x+=dx*245.0f*dt*2.0f/g_height;
   g_player_y+=dy*245.0f*dt*2.0f/g_height;
@@ -176,7 +187,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);glClearColor(.012f,.016f,.04f,1);initGL();g_last=std::chrono::steady_clock::now();beginWave();
  __android_log_print(ANDROID_LOG_INFO,TAG,"Native wave and enemy archetype systems ready");
 }
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h){g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);glViewport(0,0,g_width,g_height);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h,jfloat density){g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);g_density=std::max(.5f,(float)density);glViewport(0,0,g_width,g_height);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=std::clamp((float)x,0.0f,(float)g_width);g_touch_y=std::clamp((float)y,0.0f,(float)g_height);g_touch_active=action==0||action==1;}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;update(dt);glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);
@@ -188,20 +199,15 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
  // Default control matches the original game's joystick-static layout.
  {
-  const float aspect=(float)g_width/g_height;
-  const bool portrait=aspect<1.0f;
-  const float joySize=portrait?140.0f:110.0f;
-  const float joyCx=portrait?88.0f:71.0f;
-  const float joyCy=(float)g_height-(portrait?94.0f:71.0f);
-  const float joyMax=(joySize-(portrait?58.0f:46.0f))*.5f;
+  const JoystickGeometry joy=joystickGeometry();
   float ox=0,oy=0;
-  if(g_touch_active){ox=std::clamp(g_touch_x-joyCx,-joyMax,joyMax);oy=std::clamp(g_touch_y-joyCy,-joyMax,joyMax);float m=std::hypot(ox,oy);if(m>joyMax){ox*=joyMax/m;oy*=joyMax/m;}}
-  const float jx=2.0f*joyCx/g_width-1.0f;
-  const float jy=1.0f-2.0f*joyCy/g_height;
-  circle(jx,jy,joySize*.5f,.025f,.105f,.145f);
-  circle(jx,jy,joySize*.5f-4.0f,.012f,.025f,.055f);
-  circle(2.0f*(joyCx+ox)/g_width-1.0f,1.0f-2.0f*(joyCy+oy)/g_height,
-         portrait?29.0f:23.0f,.10f,.48f,.58f);
+  if(g_touch_active){ox=std::clamp(g_touch_x-joy.cx,-joy.maxTravel,joy.maxTravel);oy=std::clamp(g_touch_y-joy.cy,-joy.maxTravel,joy.maxTravel);float m=std::hypot(ox,oy);if(m>joy.maxTravel){ox*=joy.maxTravel/m;oy*=joy.maxTravel/m;}}
+  const float jx=2.0f*joy.cx/g_width-1.0f;
+  const float jy=1.0f-2.0f*joy.cy/g_height;
+  circle(jx,jy,joy.size*.5f,.025f,.105f,.145f);
+  circle(jx,jy,joy.size*.5f-2.0f*g_density,.012f,.025f,.055f);
+  circle(2.0f*(joy.cx+ox)/g_width-1.0f,1.0f-2.0f*(joy.cy+oy)/g_height,
+         joy.nub*.5f,.10f,.48f,.58f);
  }
  // Native HUD: ten health pips, updated directly from player health.
  const float hudY=.91f;
