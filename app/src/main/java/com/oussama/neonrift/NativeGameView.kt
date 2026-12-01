@@ -17,14 +17,36 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         setOnTouchListener(this)
     }
 
+    private data class JoystickGeometry(val centerX: Float, val centerY: Float, val radius: Float)
+
+    private fun joystickGeometry(): JoystickGeometry {
+        val density = resources.displayMetrics.density
+        val widthDp = width / density
+        val heightDp = height / density
+        val portrait = widthDp < heightDp
+        val size: Float
+        val left: Float
+        val bottom: Float
+        when {
+            portrait && widthDp <= 520f -> { size = 140f; left = 18f; bottom = 24f }
+            portrait -> { size = 128f; left = 24f; bottom = 30f }
+            heightDp < 400f -> { size = 92f; left = 12f; bottom = 12f }
+            widthDp >= 900f -> { size = 140f; left = 30f; bottom = 30f }
+            else -> { size = 110f; left = 16f; bottom = 16f }
+        }
+        val px = density
+        return JoystickGeometry(
+            (left + size / 2f) * px,
+            height - (bottom + size / 2f) * px,
+            size * px / 2f
+        )
+    }
+
     private fun isInsideDefaultJoystick(x: Float, y: Float): Boolean {
-        val portrait = width.toFloat() / height.coerceAtLeast(1) < 1f
-        val centerX = if (portrait) 88f else 71f
-        val centerY = height - if (portrait) 94f else 71f
-        val radius = if (portrait) 70f else 55f
-        val dx = x - centerX
-        val dy = y - centerY
-        return dx * dx + dy * dy <= radius * radius
+        val joy = joystickGeometry()
+        val dx = x - joy.centerX
+        val dy = y - joy.centerY
+        return dx * dx + dy * dy <= joy.radius * joy.radius
     }
 
     override fun onTouch(view: View?, event: MotionEvent): Boolean {
@@ -76,7 +98,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
-            nativeResize(width, height)
+            nativeResize(width, height, resources.displayMetrics.density)
         }
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
@@ -85,7 +107,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     private external fun nativeInit()
-    private external fun nativeResize(width: Int, height: Int)
+    private external fun nativeResize(width: Int, height: Int, density: Float)
     private external fun nativeRender()
 
     companion object {
