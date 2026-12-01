@@ -1,0 +1,77 @@
+// Game simulation: no OpenGL, no Android. Compiles and runs on the host (see tests/).
+// World units: x spans [-aspect, aspect], y spans [-1, 1] (y up). Pixel/"dp" constants from
+// the original JS game are converted with `px * 2 / height`.
+#pragma once
+
+#include <random>
+#include <vector>
+
+#include "Data.h"
+
+namespace neon {
+
+struct Enemy {
+    int type;
+    float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
+};
+
+struct Bullet {
+    float x, y, vx, vy, life, r, damage;
+    bool enemy;
+};
+
+struct Boss {
+    bool active = false;
+    float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
+    int phase = 1, id = 0;
+};
+
+struct JoystickGeometry {
+    float cx, cy, size, nub, maxTravel;  // pixels, origin top-left
+};
+
+class Game {
+public:
+    explicit Game(unsigned seed = std::random_device{}());
+
+    void start();                                   // reset run + begin wave 1
+    void resize(int width, int height, float density);
+    void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
+    void update(float dt);
+
+    JoystickGeometry joystick() const;
+
+    // --- state (read by the renderer / tests) ---
+    int width = 1, height = 1;
+    float density = 1.0f;
+    int wave = 1, spawnLeft = 0;
+    float touchX = .5f, touchY = .5f;
+    bool touchActive = false;
+    float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
+    int companionIndex = 1;
+    float companionAngle = 0;
+    std::vector<Enemy> enemies;
+    std::vector<Bullet> bullets;
+    Boss boss;
+
+private:
+    float rnd(float a, float b);
+    int maxRanged() const;
+    void spawnOne(int type, float angle, float extra = 0);
+    void spawnEnemy();
+    void beginWave();
+    void updatePlayer(float dt, float aspect);
+    void updateCompanion(float dt);
+    void updatePlayerWeapons(float dt, float aspect);
+    void updateBoss(float dt);
+    void updateEnemies(float dt);
+    void updateBullets(float dt);
+    void cleanup();
+
+    std::mt19937 rng_;
+    float spawnTimer_ = .2f, fireTimer_ = 0;
+    int secondaryIndex_ = 0, secondaryCharges_ = 8;
+    float secondaryTimer_ = 2.0f, companionTimer_ = .6f;
+};
+
+}  // namespace neon
