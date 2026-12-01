@@ -36,9 +36,9 @@ const char* arena[] = {"ARENA ROGUELITE","ARENA ROGUELITE","ARENA ROGUELITE","ç«
 
 void init(JNIEnv* e) {
     if (ready) return;
-    canvasClass = e->FindClass("android/graphics/Canvas");
-    paintClass = e->FindClass("android/graphics/Paint");
-    typefaceClass = e->FindClass("android/graphics/Typeface");
+    canvasClass = (jclass)e->NewGlobalRef(e->FindClass("android/graphics/Canvas"));
+    paintClass = (jclass)e->NewGlobalRef(e->FindClass("android/graphics/Paint"));
+    typefaceClass = (jclass)e->NewGlobalRef(e->FindClass("android/graphics/Typeface"));
     drawColor = e->GetMethodID(canvasClass,"drawColor","(I)V");
     drawCircle = e->GetMethodID(canvasClass,"drawCircle","(FFFLandroid/graphics/Paint;)V");
     drawRoundRect = e->GetMethodID(canvasClass,"drawRoundRect","(FFFFFFLandroid/graphics/Paint;)V");
@@ -56,11 +56,11 @@ void init(JNIEnv* e) {
     jclass style = e->FindClass("android/graphics/Paint$Style");
     jfieldID stroke = e->GetStaticFieldID(style,"STROKE","Landroid/graphics/Paint$Style;");
     jfieldID fill = e->GetStaticFieldID(style,"FILL","Landroid/graphics/Paint$Style;");
-    strokeStyle = e->GetStaticObjectField(style,stroke);
-    fillStyle = e->GetStaticObjectField(style,fill);
+    strokeStyle = e->NewGlobalRef(e->GetStaticObjectField(style,stroke));
+    fillStyle = e->NewGlobalRef(e->GetStaticObjectField(style,fill));
     jclass align = e->FindClass("android/graphics/Paint$Align");
     jfieldID center = e->GetStaticFieldID(align,"CENTER","Landroid/graphics/Paint$Align;");
-    centerAlign = e->GetStaticObjectField(align,center);
+    centerAlign = e->NewGlobalRef(e->GetStaticObjectField(align,center));
     paint = e->NewGlobalRef(e->NewObject(paintClass,paintCtor,1));
     e->CallVoidMethod(paint,setAntiAlias,JNI_TRUE);
     jobject tf = e->CallStaticObjectMethod(typefaceClass,typefaceCreate,e->NewStringUTF("sans-serif"),1);
