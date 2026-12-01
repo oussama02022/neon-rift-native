@@ -126,9 +126,10 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         } + glowBitmap() + List(20) { i ->
             context.assets.open("sprites/boss_$i.png").use { BitmapFactory.decodeStream(it) }
         }
-        val ids = IntArray(bitmaps.size)
+        val extra = bitmaps + starBitmap() + whiteBitmap()
+        val ids = IntArray(extra.size)
         GLES30.glGenTextures(ids.size, ids, 0)
-        bitmaps.forEachIndexed { i, bitmap ->
+        extra.forEachIndexed { i, bitmap ->
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[i])
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
@@ -139,6 +140,24 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
         return ids
     }
+
+    /** Four-pointed sparkle like the stars in the original backdrop. */
+    private fun starBitmap(): Bitmap {
+        val size = 64
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        val c = size / 2f
+        val path = android.graphics.Path().apply {
+            moveTo(c, 0f); quadTo(c, c, size.toFloat(), c); quadTo(c, c, c, size.toFloat()); quadTo(c, c, 0f, c); quadTo(c, c, c, 0f); close()
+        }
+        canvas.drawPath(path, paint)
+        paint.shader = RadialGradient(c, c, 10f, Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawCircle(c, c, 10f, paint)
+        return bitmap
+    }
+
+    private fun whiteBitmap(): Bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).also { it.eraseColor(Color.WHITE) }
 
     private fun glowBitmap(): Bitmap {
         val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)

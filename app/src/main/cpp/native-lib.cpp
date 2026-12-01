@@ -19,12 +19,12 @@ GLuint g_program=0,g_vbo=0;
 GLint g_offset=-1,g_scale=-1,g_color=-1;
 std::chrono::steady_clock::time_point g_last;
 // Sprites exported from the original game's art: 0..13 enemies (order of nr::Type), 14 player, 15 soft glow.
-constexpr int SPRITES=36,SPRITE_PLAYER=14,SPRITE_GLOW=15,SPRITE_BOSS=16; // 20 bosses
+constexpr int SPRITES=38,SPRITE_PLAYER=14,SPRITE_GLOW=15,SPRITE_BOSS=16,SPRITE_STAR=36,SPRITE_WHITE=37; // 20 bosses
 GLuint g_textures[SPRITES]={},g_spriteProgram=0;
 GLint g_sCenter=-1,g_sSize=-1,g_sRot=-1,g_sScreen=-1,g_sTint=-1;
 float g_playerAngle=-1.5708f;
 const char* spriteVertex=R"(#version 300 es
-layout(location=0) in vec2 p; uniform vec2 center,screen,rot; uniform float size; out vec2 uv;
+layout(location=0) in vec2 p; uniform vec2 center,screen,rot,size; out vec2 uv;
 void main(){
  vec2 q=(p-0.5)*size; vec2 w=center+vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);
  gl_Position=vec4(w.x/screen.x*2.0-1.0,1.0-w.y/screen.y*2.0,0.0,1.0); uv=p;})";
@@ -67,15 +67,49 @@ JoystickGeometry joystickGeometry(){
 }
 // World position (dp) drawn relative to the camera, which is centred on the player.
 // Draws a premultiplied-alpha sprite centred at a world position, rotated to face `angle`.
-void sprite(int id,float x,float y,float sizeDp,float angle,float r=1,float gr=1,float b=1,float a=1){
+// All sprite drawing goes through this: centre and size in screen pixels.
+void spritePx(int id,float cx,float cy,float wPx,float hPx,float angle,float r,float gr,float b,float a){
  if(!g_spriteProgram||!g_textures[id])return;
  glUseProgram(g_spriteProgram);glBindTexture(GL_TEXTURE_2D,g_textures[id]);
- glUniform2f(g_sCenter,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f);
- glUniform2f(g_sScreen,g_width,g_height);glUniform1f(g_sSize,sizeDp*g_density);
+ glUniform2f(g_sCenter,cx,cy);
+ glUniform2f(g_sScreen,g_width,g_height);glUniform2f(g_sSize,wPx,hPx);
  glUniform2f(g_sRot,std::cos(angle),std::sin(angle));glUniform4f(g_sTint,r*a,gr*a,b*a,a);
  glBindBuffer(GL_ARRAY_BUFFER,0);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,quad);
  glDrawArrays(GL_TRIANGLE_STRIP,0,4);glDisableVertexAttribArray(0);
  glUseProgram(g_program);
+}
+void sprite(int id,float x,float y,float sizeDp,float angle,float r=1,float gr=1,float b=1,float a=1){
+ spritePx(id,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f,sizeDp*g_density,sizeDp*g_density,angle,r,gr,b,a);
+}
+// Filled rectangle in world space (dp), centred on (x,y).
+void rect(float x,float y,float wDp,float hDp,float r,float gr,float b,float a=1){
+ spritePx(SPRITE_WHITE,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f,wDp*g_density,hDp*g_density,0,r,gr,b,a);
+}
+float hash01(int x,int y,int n){unsigned h=(unsigned)(x*374761393)+(unsigned)(y*668265263)+(unsigned)(n*2246822519u);h=(h^(h>>13))*1274126177u;h^=h>>16;return (h&0xffff)/65535.0f;}
+// Deep-space backdrop like the original: three parallax star layers, sparkles and soft nebula blobs.
+void background(){
+ struct Layer{float parallax,cell,size,alpha;int stars;bool sparkle;};
+ const Layer layers[]={{.12f,260,520,.045f,1,false},{.25f,150,5,.55f,2,false},{.5f,170,12,.8f,1,true},{.8f,230,16,.9f,1,true}};
+ int li=0;
+ for(const Layer&L:layers){
+  const float camX=game.px*L.parallax,camY=game.py*L.parallax;
+  const int x0=(int)std::floor((camX-game.viewW/2-L.size)/L.cell),x1=(int)std::floor((camX+game.viewW/2+L.size)/L.cell);
+  const int y0=(int)std::floor((camY-game.viewH/2-L.size)/L.cell),y1=(int)std::floor((camY+game.viewH/2+L.size)/L.cell);
+  for(int cx=x0;cx<=x1;cx++)for(int cy=y0;cy<=y1;cy++)for(int s=0;s<L.stars;s++){
+   const int k=li*8+s;
+   if(hash01(cx,cy,k)>(L.sparkle?.55f:1.0f))continue;
+   const float wx=(cx+hash01(cx,cy,k+100))*L.cell-camX,wy=(cy+hash01(cx,cy,k+200))*L.cell-camY;
+   const float px=wx*g_density+g_width*.5f,py=wy*g_density+g_height*.5f,tint=hash01(cx,cy,k+300);
+   const float cr=.55f+.45f*tint,cg=.75f+.25f*tint,cb=1.0f;
+   if(li==0){glBlendFunc(GL_ONE,GL_ONE);spritePx(SPRITE_GLOW,px,py,L.size*g_density,L.size*g_density,0,.10f,.30f+.25f*tint,.55f,L.alpha);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);}
+   else if(L.sparkle)spritePx(SPRITE_STAR,px,py,L.size*g_density,L.size*g_density,0,cr,cg,cb,L.alpha*(.6f+.4f*hash01(cx,cy,k+400)));
+   else spritePx(SPRITE_GLOW,px,py,(2+3*hash01(cx,cy,k+500))*g_density,(2+3*hash01(cx,cy,k+500))*g_density,0,cr,cg,cb,L.alpha*(.4f+.6f*hash01(cx,cy,k+600)));
+  }
+  li++;
+ }
+}
+void healthBar(float x,float y,float wDp,float frac){
+ rect(x,y,wDp+2,4,0,0,0,.55f);rect(x-wDp*(1-frac)/2,y,wDp*frac,2.4f,.0f,.9f,1.0f,1);
 }
 void glow(float x,float y,float sizeDp,float r,float gr,float b){
  glBlendFunc(GL_ONE,GL_ONE);sprite(SPRITE_GLOW,x,y,sizeDp,0,r,gr,b,.8f);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
@@ -84,13 +118,10 @@ void dot(float x,float y,float radiusDp,float r,float gr,float b){
  circle((x-game.px)*2/game.viewW,-(y-game.py)*2/game.viewH,radiusDp*g_density,r,gr,b);
 }
 void render(){
- // Faint grid dots so that movement is visible in the unbounded world.
- constexpr float cell=80;
- for(float x=std::floor((game.px-game.viewW/2)/cell)*cell;x<=game.px+game.viewW/2;x+=cell)
-  for(float y=std::floor((game.py-game.viewH/2)/cell)*cell;y<=game.py+game.viewH/2;y+=cell)dot(x,y,1.5f,.10f,.16f,.26f);
+ background();
  for(auto&o:game.orbs){glow(o.x,o.y,28,.61f,.42f,1.0f);dot(o.x,o.y,4,.80f,.70f,1.0f);}
  // The original art is r*5 dp wide and faces +x.
- for(auto&e:game.enemies)sprite(e.type,e.x,e.y,e.r*5,std::atan2(game.py-e.y,game.px-e.x));
+ for(auto&e:game.enemies){sprite(e.type,e.x,e.y,e.r*5,std::atan2(game.py-e.y,game.px-e.x));if(e.hp<e.maxHp)healthBar(e.x,e.y-e.r-8,e.r*1.8f,std::max(0.0f,e.hp/e.maxHp));}
  for(auto&b:game.bullets){
   const float r=b.enemy?1.0f:.32f,gr=b.enemy?.13f:.97f,bl=b.enemy?.20f:1.0f;
   glow(b.x,b.y,b.r*7,r,gr,bl);dot(b.x,b.y,b.r*.8f,b.enemy?1.0f:.85f,b.enemy?.55f:1.0f,b.enemy?.55f:1.0f);
@@ -112,9 +143,7 @@ void render(){
  screen(joy.cx,joy.cy,joy.size*.5f,.025f,.105f,.145f);
  screen(joy.cx,joy.cy,joy.size*.5f-2*g_density,.012f,.025f,.055f);
  screen(joy.cx+game.moveX*joy.maxTravel,joy.cy+game.moveY*joy.maxTravel,joy.nub*.5f,.10f,.48f,.58f);
- for(int i=0;i<10;i++){const bool f=game.hp>game.maxHp*i/10;screen((24+i*13)*g_density,36*g_density,4.5f*g_density,f?.12f:.16f,f?.95f:.20f,f?.72f:.24f);}
- for(int i=0;i<20;i++){const bool f=game.xp>game.xpNext*i/20;screen((24+i*7)*g_density,52*g_density,3*g_density,f?.61f:.16f,f?.42f:.14f,f?1.0f:.24f);}
- if(boss.active)for(int i=0;i<20;i++){const bool f=boss.hp>boss.maxHp*i/20;screen(g_width*.5f+(i-9.5f)*11*g_density,76*g_density,3.5f*g_density,f?1.0f:.18f,f?.10f:.12f,f?.32f:.18f);}
+ if(boss.active)for(int i=0;i<20;i++){const bool f=boss.hp>boss.maxHp*i/20;screen(g_width*.5f+(i-9.5f)*11*g_density,96*g_density,3.5f*g_density,f?1.0f:.18f,f?.10f:.12f,f?.32f:.18f);}
 }
 void steer(){
  game.moveX=game.moveY=0;
@@ -143,11 +172,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  if(!started){nr::startRun(game);started=true;__android_log_print(ANDROID_LOG_INFO,TAG,"run started");}
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=x;g_touch_y=y;g_touch_active=action==0||action==1;}
-// [pendingKind, option0, option1, option2, weapon (-1 = none), usingSecondary, charges, exhausted, level]
+// [pendingKind, option0..2, weapon (-1 = none), usingSecondary, charges, exhausted, level, hp, maxHp, wave, xp, xpNext, enemiesLeft, waveTotal, bossAlive]
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeState(JNIEnv* env,jobject){
- jint v[9]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level};
+ const int left=game.spawnLeft+(int)game.enemies.size()+(game.boss.active?1:0);
+ jint v[17]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level,
+  (int)std::ceil(game.hp),(int)game.maxHp,game.wave,(int)game.xp,(int)game.xpNext,left,game.waveTotal,game.boss.active?1:0};
  for(size_t i=0;i<game.choices.size()&&i<3;i++)v[1+i]=game.choices[i];
- jintArray out=env->NewIntArray(9);if(out)env->SetIntArrayRegion(out,0,9,v);return out;
+ jintArray out=env->NewIntArray(17);if(out)env->SetIntArrayRegion(out,0,17,v);return out;
 }
 // Returns and clears the event bits; bit 8 is set while a boss is alive.
 extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEvents(JNIEnv*,jobject){

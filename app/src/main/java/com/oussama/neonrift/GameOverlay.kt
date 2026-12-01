@@ -33,6 +33,7 @@ class GameOverlay(
         "Ricochet Disc", "Chain", "Missile Swarm", "Grenade", "Sniper", "Rift Cannon"
     )
     private val pistol = if (arabic) "المسدس" else "Pistol"
+    private val hud = HudView(context, arabic)
     private val switchButton = Button(context)
     private val panel = LinearLayout(context)
     private var shownChoice = ""
@@ -51,6 +52,7 @@ class GameOverlay(
 
     init {
         addView(game)
+        addView(hud, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         button(switchButton).setOnClickListener {
             audio.weaponSwap()
             game.switchWeapon()
@@ -75,6 +77,7 @@ class GameOverlay(
     }
 
     private fun update(s: IntArray) {
+        hud.set(s)
         val kind = s[0]
         val weapon = s[4]
         switchButton.visibility = if (weapon >= 0) View.VISIBLE else View.GONE

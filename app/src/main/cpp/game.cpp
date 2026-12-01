@@ -120,7 +120,7 @@ void spawnAt(Game& g,int type,float x,float y){
  const float speed=std::min(d.speed+std::min(g.wave,40)*d.spW,MAX_ENEMY_SPEED);
  g.enemies.push_back({type,x,y,hp,hp,d.r,speed,d.touch,d.bullet,rnd(.6f,1.6f),rnd(0,2*PI),0,rnd(2,3.5f),rnd(2.5f,5),0,0,0});
 }
-void beginWave(Game& g){if(g.wave%10==0)g.events|=EV_BOSS_SPAWN;g.spawnLeft=(g.wave%10==0)?0:std::min(8+g.wave*2,80);g.spawnTimer=.2f;if(g.wave%5==0)g.hp=g.maxHp;if(g.wave%10==0){float a=rnd(0,2*PI),rad=std::max(g.viewW,g.viewH)*1.1f;float far=rad;g.boss={true,g.px+std::cos(a)*far,g.py+std::sin(a)*far,(600+g.wave*90)*1.25f,(600+g.wave*90)*1.25f,static_cast<float>(52+std::min(20,g.wave/10)),58.0f,1.5f,0,0,1,(g.wave/10-1)%20};}}
+void beginWave(Game& g){if(g.wave%10==0)g.events|=EV_BOSS_SPAWN;g.spawnLeft=(g.wave%10==0)?0:std::min(8+g.wave*2,80);g.spawnTimer=.2f;g.waveTotal=g.wave%10==0?1:g.spawnLeft;if(g.wave%5==0)g.hp=g.maxHp;if(g.wave%10==0){float a=rnd(0,2*PI),rad=std::max(g.viewW,g.viewH)*1.1f;float far=rad;g.boss={true,g.px+std::cos(a)*far,g.py+std::sin(a)*far,(600+g.wave*90)*1.25f,(600+g.wave*90)*1.25f,static_cast<float>(52+std::min(20,g.wave/10)),58.0f,1.5f,0,0,1,(g.wave/10-1)%20};}}
 
 void gainXp(Game& g,float v){
  g.xp+=v;

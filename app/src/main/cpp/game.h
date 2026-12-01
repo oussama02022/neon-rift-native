@@ -16,7 +16,7 @@ struct Game {
  float viewW=360,viewH=800;
  float px=0,py=0,hp=PLAYER_HP,inv=0,hitFlash=0,fireCooldown=0;
  float moveX=0,moveY=0; // joystick, length <= 1, +y is down
- int wave=1,spawnLeft=0; float spawnTimer=.2f;
+ int wave=1,spawnLeft=0,waveTotal=0; float spawnTimer=.2f;
  // Secondary weapon: -1 until the first pick at level 5. Charges refill over time.
  int secondary=-1,secondaryCharges=0; float chargeTimer=0; bool usingSecondary=false,exhausted=false;
  int level=1; float xp=0,xpNext=XP_BASE; std::vector<Orb> orbs;
