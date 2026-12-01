@@ -63,9 +63,13 @@ void init(JNIEnv* e) {
     centerAlign = e->NewGlobalRef(e->GetStaticObjectField(align,center));
     paint = e->NewGlobalRef(e->NewObject(paintClass,paintCtor,1));
     e->CallVoidMethod(paint,setAntiAlias,JNI_TRUE);
-    jobject tf = e->CallStaticObjectMethod(typefaceClass,typefaceCreate,e->NewStringUTF("sans-serif"),1);
+    jstring family = e->NewStringUTF("sans-serif");
+    jobject tf = e->CallStaticObjectMethod(typefaceClass,typefaceCreate,family,1);
     e->CallObjectMethod(paint,setTypeface,tf);
     e->DeleteLocalRef(tf);
+    e->DeleteLocalRef(family);
+    e->DeleteLocalRef(style);
+    e->DeleteLocalRef(align);
     ready = !e->ExceptionCheck();
 }
 void color(JNIEnv* e,int c){e->CallVoidMethod(paint,setColor,c);}
