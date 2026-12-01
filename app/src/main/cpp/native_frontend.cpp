@@ -88,8 +88,9 @@ void line(JNIEnv* e,jobject c,float x1,float y1,float x2,float y2,int col,float 
 }
 void txt(JNIEnv* e,jobject c,const char* s,float x,float y,float size,int col,bool bold=false){
     color(e,col);style(e,fillStyle);e->CallVoidMethod(paint,setTextSize,size);
-    jobject tf=e->CallStaticObjectMethod(typefaceClass,typefaceCreate,e->NewStringUTF(bold?"sans-serif-black":"sans-serif"),bold?1:0);
-    e->CallObjectMethod(paint,setTypeface,tf);e->DeleteLocalRef(tf);
+    jstring family=e->NewStringUTF(bold?"sans-serif-black":"sans-serif");
+    jobject tf=e->CallStaticObjectMethod(typefaceClass,typefaceCreate,family,bold?1:0);
+    e->CallObjectMethod(paint,setTypeface,tf);e->DeleteLocalRef(tf);e->DeleteLocalRef(family);
     e->CallVoidMethod(paint,setTextAlign,centerAlign);
     jstring str=e->NewStringUTF(s);e->CallVoidMethod(c,drawText,str,x,y,paint);e->DeleteLocalRef(str);
 }
