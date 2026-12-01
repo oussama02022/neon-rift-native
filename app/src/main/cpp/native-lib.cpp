@@ -9,130 +9,116 @@
 
 namespace {
 constexpr const char* TAG = "NeonRiftNative";
-constexpr float PI = 3.1415926535f;
-int g_width = 1, g_height = 1;
-float g_touch_x = 0.5f, g_touch_y = 0.5f;
-bool g_touch_active = false;
-GLuint g_program = 0, g_vertex_buffer = 0;
-GLint g_offset_location = -1, g_color_location = -1, g_scale_location = -1;
-std::chrono::steady_clock::time_point g_last_frame;
-float g_player_x = 0.0f, g_player_y = 0.0f;
-float g_player_hp = 100.0f, g_fire_timer = 0.0f, g_spawn_timer = 0.5f, g_hit_timer = 0.0f;
-int g_score = 0;
-struct Enemy { float x,y,hp,r,speed; };
-struct Bullet { float x,y,vx,vy,life; };
-std::vector<Enemy> g_enemies;
-std::vector<Bullet> g_bullets;
+constexpr float PI = 3.14159265358979323846f;
+int g_width=1,g_height=1,g_wave=1,g_spawn_left=0;
+float g_touch_x=.5f,g_touch_y=.5f,g_player_x=0,g_player_y=0,g_player_hp=100;
+float g_spawn_timer=.2f,g_fire_timer=0,g_hit_timer=0;
+bool g_touch_active=false;
+GLuint g_program=0,g_vbo=0;
+GLint g_offset=-1,g_scale=-1,g_color=-1;
+std::chrono::steady_clock::time_point g_last;
 std::mt19937 g_rng{std::random_device{}()};
+struct Enemy { int type; float x,y,hp,r,speed,touch,bullet,shot,phase,touchCd; };
+struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
+std::vector<Enemy> enemies;
+std::vector<Bullet> bullets;
 
-const char* kVertexShader = R"(#version 300 es
-layout(location=0) in vec2 aPosition;
-uniform vec2 uOffset;
-uniform vec2 uScale;
-void main(){ gl_Position=vec4(aPosition*uScale+uOffset,0.0,1.0); })";
-const char* kFragmentShader = R"(#version 300 es
-precision mediump float;
-uniform vec4 uColor;
-out vec4 outColor;
-void main(){ outColor=uColor; })";
-
-GLuint compileShader(GLenum type,const char* src){
-    GLuint sh=glCreateShader(type); glShaderSource(sh,1,&src,nullptr); glCompileShader(sh);
-    GLint ok=0; glGetShaderiv(sh,GL_COMPILE_STATUS,&ok);
-    if(!ok){ char log[1024]={}; glGetShaderInfoLog(sh,1023,nullptr,log); __android_log_print(ANDROID_LOG_ERROR,TAG,"Shader: %s",log); glDeleteShader(sh); return 0; }
-    return sh;
+enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER };
+struct Def { float r,hp,hpW,speed,spW,touch,bullet; int unlock,weight; float cr,cg,cb; bool ranged; };
+const Def defs[]={
+ {13,45,7,78,1.8f,3,0,1,5,.32f,.95f,1.0f,false},
+ {10,28,4,155,2.2f,2,0,2,4,.30f,1.0f,.72f,false},
+ {8,18,3,105,2,2,0,3,3,.32f,.95f,1.0f,false},
+ {15,65,9,62,1,3,8,4,1,.78f,.49f,1.0f,true},
+ {26,200,22,40,.6f,7,0,6,2,1.0f,.62f,.26f,false},
+ {16,55,6,95,1.5f,5,0,8,1,1.0f,.30f,.20f,false},
+ {18,85,9,70,1,3,0,11,2,1.0f,.82f,.40f,false},
+ {15,60,6,72,1.2f,4,0,5,2,1.0f,.48f,.05f,false},
+ {16,50,6,48,.8f,4,15,14,1,1.0f,.30f,.43f,true},
+ {14,60,6,120,1.5f,3,10,18,1,.60f,.42f,1.0f,true}
+};
+const char* vertexSrc=R"(#version 300 es
+layout(location=0) in vec2 p; uniform vec2 o; uniform vec2 s;
+void main(){gl_Position=vec4(p*s+o,0.0,1.0);})";
+const char* fragmentSrc=R"(#version 300 es
+precision mediump float; uniform vec4 c; out vec4 color;
+void main(){color=c;})";
+float rnd(float a,float b){return std::uniform_real_distribution<float>(a,b)(g_rng);}
+GLuint shader(GLenum t,const char*src){GLuint x=glCreateShader(t);glShaderSource(x,1,&src,nullptr);glCompileShader(x);GLint ok=0;glGetShaderiv(x,GL_COMPILE_STATUS,&ok);if(!ok){char l[1024]={};glGetShaderInfoLog(x,1023,nullptr,l);__android_log_print(ANDROID_LOG_ERROR,TAG,"shader %s",l);glDeleteShader(x);return 0;}return x;}
+void initGL(){
+ GLuint vs=shader(GL_VERTEX_SHADER,vertexSrc),fs=shader(GL_FRAGMENT_SHADER,fragmentSrc);if(!vs||!fs)return;
+ g_program=glCreateProgram();glAttachShader(g_program,vs);glAttachShader(g_program,fs);glLinkProgram(g_program);glDeleteShader(vs);glDeleteShader(fs);
+ GLint ok=0;glGetProgramiv(g_program,GL_LINK_STATUS,&ok);if(!ok){g_program=0;return;}
+ std::vector<float> v{0,0};for(int i=0;i<=32;i++){float a=2*PI*i/32;v.push_back(std::cos(a));v.push_back(std::sin(a));}
+ glGenBuffers(1,&g_vbo);glBindBuffer(GL_ARRAY_BUFFER,g_vbo);glBufferData(GL_ARRAY_BUFFER,v.size()*sizeof(float),v.data(),GL_STATIC_DRAW);glBindBuffer(GL_ARRAY_BUFFER,0);
+ g_offset=glGetUniformLocation(g_program,"o");g_scale=glGetUniformLocation(g_program,"s");g_color=glGetUniformLocation(g_program,"c");
 }
-void createRendererResources(){
-    GLuint vs=compileShader(GL_VERTEX_SHADER,kVertexShader), fs=compileShader(GL_FRAGMENT_SHADER,kFragmentShader);
-    if(!vs||!fs){if(vs)glDeleteShader(vs);if(fs)glDeleteShader(fs);return;}
-    g_program=glCreateProgram(); glAttachShader(g_program,vs); glAttachShader(g_program,fs); glLinkProgram(g_program);
-    glDeleteShader(vs); glDeleteShader(fs);
-    GLint ok=0; glGetProgramiv(g_program,GL_LINK_STATUS,&ok);
-    if(!ok){char log[1024]={};glGetProgramInfoLog(g_program,1023,nullptr,log);__android_log_print(ANDROID_LOG_ERROR,TAG,"Link: %s",log);glDeleteProgram(g_program);g_program=0;return;}
-    // Unit circle triangle fan; reused for every entity to avoid per-frame allocations.
-    std::vector<GLfloat> v; v.reserve(66); v.push_back(0);v.push_back(0);
-    for(int i=0;i<=32;i++){float a=2*PI*i/32;v.push_back(std::cos(a));v.push_back(std::sin(a));}
-    glGenBuffers(1,&g_vertex_buffer);glBindBuffer(GL_ARRAY_BUFFER,g_vertex_buffer);
-    glBufferData(GL_ARRAY_BUFFER,v.size()*sizeof(GLfloat),v.data(),GL_STATIC_DRAW);glBindBuffer(GL_ARRAY_BUFFER,0);
-    g_offset_location=glGetUniformLocation(g_program,"uOffset");
-    g_color_location=glGetUniformLocation(g_program,"uColor");
-    g_scale_location=glGetUniformLocation(g_program,"uScale");
+void circle(float x,float y,float radius,float r,float gr,float b){
+ glUniform2f(g_offset,x,y);glUniform2f(g_scale,2*radius/g_width,2*radius/g_height);glUniform4f(g_color,r,gr,b,1);
+ glBindBuffer(GL_ARRAY_BUFFER,g_vbo);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,2*sizeof(float),nullptr);glDrawArrays(GL_TRIANGLE_FAN,0,34);glDisableVertexAttribArray(0);
 }
-void drawCircle(float x,float y,float radiusPx,float r,float g,float b){
-    float sx=2.0f*radiusPx/static_cast<float>(g_width);
-    float sy=2.0f*radiusPx/static_cast<float>(g_height);
-    glUniform2f(g_offset_location,x,y);glUniform2f(g_scale_location,sx,sy);
-    glUniform4f(g_color_location,r,g,b,1.0f);
-    glBindBuffer(GL_ARRAY_BUFFER,g_vertex_buffer);glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,2*sizeof(GLfloat),nullptr);
-    glDrawArrays(GL_TRIANGLE_FAN,0,34);glDisableVertexAttribArray(0);
+int maxRanged(){if(g_wave<4)return 0;if(g_wave<10)return 1;if(g_wave<22)return 2;if(g_wave<40)return 3;return 3+(g_wave-40)/12;}
+void spawnOne(int type,float angle,float extra=0){
+ const Def&d=defs[type];float rad=std::max(g_width,g_height)*.62f+80+extra;
+ float x=g_player_x+std::cos(angle)*rad,y=g_player_y+std::sin(angle)*rad;
+ float hp=(d.hp+g_wave*d.hpW);
+ float speed=std::min(d.speed+std::min(g_wave,40)*d.spW,196.0f);
+ enemies.push_back({type,x,y,hp,d.r,speed,d.touch,d.bullet,rnd(.6f,1.6f),rnd(0,2*PI),0});
 }
-float randRange(float a,float b){return std::uniform_real_distribution<float>(a,b)(g_rng);}
 void spawnEnemy(){
-    float a=randRange(0,2*PI), pad=0.04f;
-    float rx=static_cast<float>(g_width)/static_cast<float>(g_height);
-    float x=std::cos(a)*0.92f, y=std::sin(a)*0.82f;
-    x=std::clamp(x,-rx+pad,rx-pad);
-    g_enemies.push_back({x,y,45.0f,13.0f,78.0f});
+ int rangedCount=0;for(auto&e:enemies)if(defs[e.type].ranged)rangedCount++;
+ int chosen=CHASER;
+ std::vector<int> pool;
+ if(rangedCount<maxRanged()&&rnd(0,1)<.15f){std::vector<int> av;for(int i=0;i<10;i++)if(defs[i].ranged&&defs[i].unlock<=g_wave)av.push_back(i);if(!av.empty())chosen=av[(int)rnd(0,(float)av.size())%av.size()];else chosen=-1;}else chosen=-1;
+ if(chosen<0){for(int i=0;i<10;i++)if(!defs[i].ranged&&defs[i].unlock<=g_wave)for(int n=0;n<defs[i].weight;n++)pool.push_back(i);chosen=pool.empty()?CHASER:pool[(int)rnd(0,(float)pool.size())%pool.size()];}
+ float a=rnd(0,2*PI);
+ if(chosen==SWARM){int n=3+g_wave/10;for(int i=0;i<n&&enemies.size()<80;i++)spawnOne(chosen,a+rnd(-.5f,.5f),rnd(-40,40));}
+ else spawnOne(chosen,a);
 }
-void updateGame(float dt){
-    dt=std::clamp(dt,0.0f,0.05f);
-    if(g_touch_active){
-        float tx=(g_touch_x*2.0f-1.0f)/std::max(0.5f,static_cast<float>(g_width)/g_height);
-        float ty=1.0f-g_touch_y*2.0f;
-        float dx=tx-g_player_x,dy=ty-g_player_y,d=std::sqrt(dx*dx+dy*dy);
-        if(d>0.015f){float step=std::min(d,245.0f*dt*2.0f/static_cast<float>(g_height));g_player_x+=dx/d*step;g_player_y+=dy/d*step;}
-    }
-    float rx=static_cast<float>(g_width)/static_cast<float>(g_height);
-    g_player_x=std::clamp(g_player_x,-rx+0.035f,rx-0.035f);
-    g_player_y=std::clamp(g_player_y,-0.92f,0.92f);
-    g_fire_timer-=dt;g_spawn_timer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
-    if(g_spawn_timer<=0&&g_enemies.size()<40){spawnEnemy();g_spawn_timer=1.3f;}
-    // Pistol auto-aim: source game uses 18 base damage, 650 px/s bullets, 2 shots/sec.
-    if(g_fire_timer<=0&&!g_enemies.empty()){
-        int best=-1;float bd=1e9f;
-        for(int i=0;i<(int)g_enemies.size();++i){float dx=g_enemies[i].x-g_player_x,dy=g_enemies[i].y-g_player_y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}
-        if(best>=0){auto&e=g_enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(0.0001f,std::sqrt(dx*dx+dy*dy));
-            float speed=650.0f*2.0f/static_cast<float>(g_height);
-            g_bullets.push_back({g_player_x+dx/d*0.035f,g_player_y+dy/d*0.035f,dx/d*speed,dy/d*speed,1.2f});g_fire_timer=0.5f;}
-    }
-    for(auto&e:g_enemies){float dx=g_player_x-e.x,dy=g_player_y-e.y,d=std::max(0.0001f,std::sqrt(dx*dx+dy*dy));
-        float speed=e.speed*2.0f/static_cast<float>(g_height);e.x+=dx/d*speed*dt;e.y+=dy/d*speed*dt;
-        if(d<0.035f&&g_hit_timer<=0){g_player_hp=std::max(0.0f,g_player_hp-3.0f);g_hit_timer=0.5f;}}
-    for(auto&b:g_bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
-    for(auto&b:g_bullets){if(b.life<=0)continue;for(auto&e:g_enemies){float dx=b.x-e.x,dy=b.y-e.y;if(dx*dx+dy*dy<0.0018f){e.hp-=18.0f;b.life=0;break;}}}
-    g_enemies.erase(std::remove_if(g_enemies.begin(),g_enemies.end(),[](const Enemy&e){if(e.hp<=0){++g_score;return true;}return false;}),g_enemies.end());
-    g_bullets.erase(std::remove_if(g_bullets.begin(),g_bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.0f||std::abs(b.y)>1.2f;}),g_bullets.end());
-    if(g_player_hp<=0){g_player_hp=100;g_score=0;g_enemies.clear();g_bullets.clear();}
+void beginWave(){g_spawn_left=std::min(8+g_wave*2,80);g_spawn_timer=.2f;if(g_wave%5==0)g_player_hp=100;}
+void update(float dt){
+ dt=std::clamp(dt,0.0f,.05f);
+ float aspect=(float)g_width/g_height;
+ if(g_touch_active){float tx=(g_touch_x*2-1)/std::max(.5f,aspect),ty=1-g_touch_y*2;float dx=tx-g_player_x,dy=ty-g_player_y,d=std::hypot(dx,dy);if(d>.015f){float step=std::min(d,245*dt*2/g_height);g_player_x+=dx/d*step;g_player_y+=dy/d*step;}}
+ g_player_x=std::clamp(g_player_x,-aspect+.04f,aspect-.04f);g_player_y=std::clamp(g_player_y,-.94f,.94f);
+ g_spawn_timer-=dt;if(g_spawn_left>0&&g_spawn_timer<=0&&enemies.size()<80){spawnEnemy();g_spawn_left--;g_spawn_timer=std::max(.1f,.6f-g_wave*.008f);}
+ g_fire_timer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
+ if(g_fire_timer<=0&&!enemies.empty()){
+  int best=-1;float bd=1e9f;for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-g_player_x,dy=enemies[i].y-g_player_y;if(std::abs(dx)>aspect+.2f||std::abs(dy)>1.2f)continue;float d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}
+  if(best>=0){auto&e=enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}
+ }
+ for(auto&e:enemies){
+  float dx=g_player_x-e.x,dy=g_player_y-e.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);
+  e.touchCd=std::max(0.0f,e.touchCd-dt);
+  if(e.type==SHOOTER||e.type==SNIPER||e.type==ORBITER){
+   float desired=e.type==SHOOTER?270:(e.type==SNIPER?490:180);
+   if(d>desired+35){e.x+=std::cos(a)*e.speed*dt;e.y+=std::sin(a)*e.speed*dt;}
+   else if(d<desired-35){e.x-=std::cos(a)*e.speed*dt;e.y-=std::sin(a)*e.speed*dt;}
+   if(e.type==ORBITER){e.x+=std::cos(a+PI/2)*e.speed*.7f*dt;e.y+=std::sin(a+PI/2)*e.speed*.7f*dt;}
+   e.shot-=dt;if(e.shot<=0){e.shot=e.type==SNIPER?2.4f:(e.type==ORBITER?1.6f:1.9f);float sp=e.type==SNIPER?520:(e.type==ORBITER?260:280);float v=sp*2/g_height;bullets.push_back({e.x,e.y,std::cos(a)*v,std::sin(a)*v,3,e.type==SNIPER?5.0f:6.0f,e.bullet,true});}
+  }else{e.x+=std::cos(a)*e.speed*dt*2/g_height;e.y+=std::sin(a)*e.speed*dt*2/g_height;}
+  if(d<e.r+16&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch);e.touchCd=.5f;g_hit_timer=.12f;}
+ }
+ for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
+ for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
+ else for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}}
+ for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-20,20);child.y+=rnd(-20,20);enemies.push_back(child);}}it=enemies.erase(it);}else ++it;}
+ bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.5f||std::abs(b.y)>2;}),bullets.end());
+ if(g_player_hp<=0){g_player_hp=100;g_wave=1;enemies.clear();bullets.clear();beginWave();}
+ if(g_spawn_left<=0&&enemies.empty()){g_wave++;beginWave();}
 }
 }
 
-extern "C" JNIEXPORT void JNICALL
-Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*,jobject){
-    glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);
-    glClearColor(0.012f,0.016f,0.04f,1.0f);createRendererResources();
-    g_last_frame=std::chrono::steady_clock::now();
-    __android_log_print(ANDROID_LOG_INFO,TAG,"Native gameplay prototype initialized");
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*,jobject){
+ glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);glClearColor(.012f,.016f,.04f,1);initGL();g_last=std::chrono::steady_clock::now();beginWave();
+ __android_log_print(ANDROID_LOG_INFO,TAG,"Native wave and enemy archetype systems ready");
 }
-extern "C" JNIEXPORT void JNICALL
-Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h){
-    g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);glViewport(0,0,g_width,g_height);
-}
-extern "C" JNIEXPORT void JNICALL
-Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){
-    g_touch_x=std::clamp((float)x,0.0f,1.0f);g_touch_y=std::clamp((float)y,0.0f,1.0f);
-    g_touch_active=(action==0||action==1);
-}
-extern "C" JNIEXPORT void JNICALL
-Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
-    auto now=std::chrono::steady_clock::now();
-    float dt=std::chrono::duration<float>(now-g_last_frame).count();g_last_frame=now;updateGame(dt);
-    glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vertex_buffer)return;
-    glUseProgram(g_program);
-    // Faint central grid reference and native gameplay actors.
-    for(int i=-4;i<=4;i++){float x=(float)i*0.22f;drawCircle(x,0.0f,1.2f,0.05f,0.12f,0.20f);}
-    for(const auto&e:g_enemies)drawCircle(e.x,e.y,e.r,1.0f,0.20f,0.32f);
-    for(const auto&b:g_bullets)drawCircle(b.x,b.y,4.0f,0.32f,0.95f,1.0f);
-    drawCircle(g_player_x,g_player_y,16.0f,g_hit_timer>0?1.0f:0.08f,g_hit_timer>0?0.25f:0.88f,1.0f);
-    glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h){g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);glViewport(0,0,g_width,g_height);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=std::clamp((float)x,0.0f,1.0f);g_touch_y=std::clamp((float)y,0.0f,1.0f);g_touch_active=action==0||action==1;}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
+ auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;update(dt);glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);
+ for(auto&e:enemies){const Def&d=defs[e.type];circle((e.x*2/g_width)*g_height,(e.y*2/g_height),e.r,d.cr,d.cg,d.cb);}
+ for(auto&b:bullets)circle(b.x,b.y,b.r,b.enemy?1.0f:.25f,b.enemy?.12f:.92f,b.enemy?.16f:1.0f);
+ circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
+ glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }
