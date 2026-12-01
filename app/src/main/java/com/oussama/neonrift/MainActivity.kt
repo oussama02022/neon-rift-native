@@ -2,39 +2,13 @@ package com.oussama.neonrift
 
 import android.app.Activity
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
-import android.widget.TextView
 
 class MainActivity : Activity() {
     private var gameView: NativeGameView? = null
-    private val handler = Handler(Looper.getMainLooper())
+    private var frontendView: NativeFrontendView? = null
     private val prefs by lazy { getSharedPreferences("neon_rift", MODE_PRIVATE) }
-    private var selectedLanguage = "ar"
-    private val cyan = Color.rgb(82, 247, 255)
-    private val purple = Color.rgb(167, 139, 250)
-    private val background = Color.rgb(5, 9, 20)
-
-    private data class Language(val code: String, val name: String, val flag: String)
-    private val languages = listOf(
-        Language("ar", "العربية", "🇩🇿"), Language("en", "English", "🇬🇧"),
-        Language("es", "Español", "🇪🇸"), Language("zh", "中文", "🇨🇳"),
-        Language("ja", "日本語", "🇯🇵"), Language("fr", "Français", "🇫🇷"),
-        Language("pt", "Português", "🇵🇹"), Language("ru", "Русский", "🇷🇺"),
-        Language("de", "Deutsch", "🇩🇪"), Language("id", "Indonesia", "🇮🇩"),
-        Language("hi", "हिन्दी", "🇮🇳"), Language("tr", "Türkçe", "🇹🇷")
-    )
+    private val languageCodes = listOf("ar", "en", "es", "zh", "ja", "fr", "pt", "ru", "de", "id", "hi", "tr")
 
     @Suppress("DEPRECATION")
     private fun applyImmersiveMode() {
@@ -49,160 +23,30 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         applyImmersiveMode()
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        selectedLanguage = prefs.getString("language", "ar") ?: "ar"
-        showLoading()
+        showNativeFrontend()
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun panelBackground(stroke: Int = Color.rgb(35, 55, 78), fill: Int = Color.rgb(10, 18, 36)): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(16).toFloat()
-            setColor(fill)
-            setStroke(dp(1), stroke)
-        }
-
-    private fun text(value: String, size: Float, color: Int, bold: Boolean = false): TextView =
-        TextView(this).apply {
-            text = value
-            textSize = size
-            setTextColor(color)
-            gravity = Gravity.CENTER
-            if (bold) typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
-        }
-
-    private fun baseScreen(): LinearLayout {
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(24), dp(24), dp(24), dp(24))
-            setBackgroundColor(this@MainActivity.background)
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        }
-    }
-
-    private fun addBrand(parent: LinearLayout, small: Boolean = false) {
-        val brand = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        brand.addView(text("◉", if (small) 48f else 64f, cyan, true))
-        val title = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        title.addView(text("NEON", if (small) 30f else 38f, cyan, true))
-        title.addView(text(" RIFT", if (small) 30f else 38f, purple, true))
-        brand.addView(title)
-        brand.addView(text("A R E N A   R O G U E L I T E", 10f, Color.LTGRAY, true))
-        parent.addView(brand)
-    }
-
-    private fun showLoading() {
-        // Native recreation of the original loading composition (index.html + main-ui.css + loading.js).
-        val loading = NativeLoadingView(this)
-        setContentView(loading)
-
-        // This stage completes Android's native screen setup; later asset/system
-        // initialization will report its own real progress through setProgress().
-        handler.postDelayed({
-            loading.setProgress(100)
-            handler.postDelayed({
-                if (prefs.getBoolean("language_chosen", false)) showMainMenu()
-                else showLanguageSelection()
-            }, 550)
-        }, 350)
-    }
-
-    private fun showLanguageSelection() {
-        val screen = baseScreen()
-        addBrand(screen, true)
-        screen.addView(text("SELECT LANGUAGE", 20f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(14) })
-        screen.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 13f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(34)))
-        val scroll = ScrollView(this).apply { isFillViewport = false }
-        val grid = android.widget.GridLayout(this).apply {
-            columnCount = 2
-            useDefaultMargins = false
-        }
-        languages.forEach { lang ->
-            val button = Button(this).apply {
-                text = "${lang.flag}  ${lang.name}"
-                textSize = 14f
-                isAllCaps = false
-                setTextColor(if (selectedLanguage == lang.code) cyan else Color.WHITE)
-                background = panelBackground(if (selectedLanguage == lang.code) cyan else Color.rgb(35, 55, 78))
-                setOnClickListener {
-                    selectedLanguage = lang.code
-                    showLanguageSelection()
-                }
-            }
-            val params = android.widget.GridLayout.LayoutParams().apply {
-                width = 0
-                height = dp(54)
-                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-            grid.addView(button, params)
-        }
-        scroll.addView(grid)
-        screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14); bottomMargin = dp(12) })
-        val confirm = Button(this).apply {
-            text = "متابعة  ✓"
-            textSize = 16f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                prefs.edit().putString("language", selectedLanguage).putBoolean("language_chosen", true).apply()
-                showMainMenu()
+    private fun showNativeFrontend() {
+        val chosen = prefs.getBoolean("language_chosen", false)
+        val code = prefs.getString("language", "ar") ?: "ar"
+        val index = languageCodes.indexOf(code).let { if (it < 0) 0 else it }
+        val view = NativeFrontendView(this, chosen, index) { action, selectedLanguage ->
+            val safeIndex = selectedLanguage.coerceIn(0, languageCodes.lastIndex)
+            prefs.edit().putString("language", languageCodes[safeIndex]).apply()
+            when (action) {
+                1 -> prefs.edit().putBoolean("language_chosen", true).apply()
+                2 -> startGame()
             }
         }
-        screen.addView(confirm, LinearLayout.LayoutParams(-1, dp(54)))
-        setContentView(screen)
-    }
-
-    private fun showMainMenu() {
-        val screen = baseScreen()
-        addBrand(screen)
-        screen.addView(text("WAVE SURVIVAL STARTS HERE", 12f, Color.LTGRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(18) })
-        val stats = TextView(this).apply {
-            text = "✦  NEON RIFT  •  v3.5"
-            textSize = 12f
-            setTextColor(cyan)
-            gravity = Gravity.CENTER
-            background = panelBackground()
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-        }
-        screen.addView(stats, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(24); bottomMargin = dp(18) })
-        val start = Button(this).apply {
-            text = "∞   الوضع اللانهائي"
-            textSize = 18f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(16).toFloat() }
-            setOnClickListener { startGame() }
-        }
-        screen.addView(start, LinearLayout.LayoutParams(-1, dp(60)))
-        val language = Button(this).apply {
-            text = "🌐   اللغة: ${languages.firstOrNull { it.code == selectedLanguage }?.name ?: "العربية"}"
-            textSize = 14f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { showLanguageSelectionFromMenu() }
-        }
-        screen.addView(language, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(12) })
-        screen.addView(text("NATIVE GAME ENGINE", 10f, Color.GRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(26) })
-        setContentView(screen)
-    }
-
-    private fun showLanguageSelectionFromMenu() {
-        showLanguageSelection()
+        frontendView = view
+        gameView = null
+        setContentView(view)
     }
 
     private fun startGame() {
         val view = NativeGameView(this)
         gameView = view
+        frontendView = null
         setContentView(view)
     }
 
@@ -222,11 +66,11 @@ class MainActivity : Activity() {
         applyImmersiveMode()
     }
 
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (gameView != null) {
             gameView?.onPause()
-            gameView = null
-            showMainMenu()
+            showNativeFrontend()
         } else {
             super.onBackPressed()
         }
