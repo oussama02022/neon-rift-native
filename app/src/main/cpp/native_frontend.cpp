@@ -199,7 +199,7 @@ void drawMenu(JNIEnv* e,jobject c,float t){
     txt(e,c,"⚙  "+std::string(settings[language]),left+tw+gap+tw*.5f,tileY+th*.63f,14,CYAN,true);
     float langY=std::min(vh-55.0f,tileY+th+16);
     rect(e,c,left,langY,maxW,36,10,0xFF0A1226,0xFF26374D);
-    txt(e,c,std::string("🌐  ")+langNames[language]+"     •     v3.5",cx,langY+23,11,MUTED);
+    txt(e,c,std::string("LANG  ")+langNames[language]+"     •     v3.5",cx,langY+23,11,MUTED);
 }
 }
 
