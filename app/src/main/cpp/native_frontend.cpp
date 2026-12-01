@@ -171,35 +171,52 @@ void drawLanguage(JNIEnv* e,jobject c,float t){
 void drawMenu(JNIEnv* e,jobject c,float t){
     background(e,c,t);
     float cx=vw*.5f;
-    float s=std::min(1.0f,(vh-24.0f)/760.0f);
+    float scale=std::min(1.0f,(vh-24.0f)/760.0f);
     float y=std::max(66.0f,70.0f+(vh-760.0f)*.06f);
-    logo(e,c,cx,y,86,t);
+    logo(e,c,cx,y,84,t);
     txt(e,c,"NEON",cx-47,y+68,34,CYAN,true);
     txt(e,c,"RIFT",cx+48,y+68,34,PURPLE,true);
     txt(e,c,arena[language],cx,y+91,9,0xFFB8C7D9,true);
+
     float maxW=std::min(vw-30.0f,420.0f),left=(vw-maxW)/2;
-    rect(e,c,left,y+111,maxW,42,11,PANEL,BORDER);
-    txt(e,c,"✦  NEON RIFT",cx,y+138,13,CYAN,true);
-    float by=y+166, bh=52*s, gap=9*s;
+    // Original menu top strip: best-wave stat, information action and shard balance.
+    float topY=y+111;
+    rect(e,c,left,topY,maxW,40,11,PANEL,BORDER);
+    txt(e,c,"★  1",left+43,topY+26,13,GOLD,true);
+    txt(e,c,"ⓘ",cx,topY+26,18,CYAN,true);
+    txt(e,c,"0  ◆",left+maxW-43,topY+26,13,PURPLE,true);
+
+    float bh=49*scale,gap=8*scale,by=topY+49;
     const char* hero[]={endless[language],story[language],daily[language]};
     int colors[]={CYAN,PURPLE,GOLD};
     for(int i=0;i<3;i++){
         float yy=by+i*(bh+gap);
         rect(e,c,left,yy,maxW,bh,14,PANEL,BORDER);
         rect(e,c,left,yy,3,bh,2,colors[i]);
-        txt(e,c,i==0?"∞":(i==1?"▤":"◷"),left+31,yy+bh*.65f,22,colors[i],true);
-        txt(e,c,hero[i],cx+13,yy+bh*.63f,15,WHITE,true);
+        txt(e,c,i==0?"∞":(i==1?"▤":"◷"),left+31,yy+bh*.64f,22,colors[i],true);
+        txt(e,c,hero[i],cx+12,yy+bh*.63f,14,WHITE,true);
         txt(e,c,"›",left+maxW-25,yy+bh*.65f,25,colors[i],true);
     }
-    float tileY=by+3*(bh+gap)+4;
-    float tw=(maxW-gap)/2, th=48*s;
-    rect(e,c,left,tileY,tw,th,12,PANEL,BORDER);
-    txt(e,c,"◇  "+std::string(shop[language]),left+tw*.5f,tileY+th*.63f,14,GOLD,true);
-    rect(e,c,left+tw+gap,tileY,tw,th,12,PANEL,BORDER);
-    txt(e,c,"⚙  "+std::string(settings[language]),left+tw+gap+tw*.5f,tileY+th*.63f,14,CYAN,true);
-    float langY=std::min(vh-55.0f,tileY+th+16);
-    rect(e,c,left,langY,maxW,36,10,0xFF0A1226,0xFF26374D);
-    txt(e,c,std::string("LANG  ")+langNames[language]+"     •     v3.5",cx,langY+23,11,MUTED);
+    float diffY=by+3*(bh+gap)+1;
+    rect(e,c,left+maxW*.25f,diffY,maxW*.5f,30,10,0xFF101A30,0xFF38445D);
+    txt(e,c,"NORMAL  •  DIFFICULTY",cx,diffY+20,10,MUTED,true);
+
+    float tileY=diffY+39,tw=(maxW-9)/2,th=43*scale,tileGap=8*scale;
+    const char* tiles[]={"shop","settings","rewards","achievements"};
+    const char* tileIcons[]={"◇","⚙","✦","★"};
+    const char* tileLabels[]={shop[language],settings[language],"Daily Rewards","Achievements"};
+    int tileColors[]={GOLD,CYAN,PURPLE,GOLD};
+    for(int i=0;i<4;i++){
+        int col=i%2,row=i/2;
+        float x=left+col*(tw+9),yy=tileY+row*(th+tileGap);
+        rect(e,c,x,yy,tw,th,12,PANEL,BORDER);
+        txt(e,c,tileIcons[i],x+22,yy+th*.64f,16,tileColors[i],true);
+        txt(e,c,tileLabels[i],x+tw*.57f,yy+th*.64f,11,WHITE,true);
+    }
+    float exitY=tileY+2*(th+tileGap)+2;
+    rect(e,c,left,exitY,maxW,34,10,0xFF12060A,0xFF4A1E2B);
+    txt(e,c,"↪  EXIT GAME",cx,exitY+22,11,0xFFFF4D6D,true);
+    txt(e,c,"NEON RIFT  •  v3.5",cx,std::min(vh-12.0f,exitY+51),9,0xFF64748B);
 }
 }
 
