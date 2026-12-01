@@ -108,7 +108,19 @@ void beginWave(){g_spawn_left=(g_wave%10==0)?0:std::min(8+g_wave*2,80);g_spawn_t
 void update(float dt){
  dt=std::clamp(dt,0.0f,.05f);
  float aspect=(float)g_width/g_height;
- if(g_touch_active){float tx=(g_touch_x*2-1)/std::max(.5f,aspect),ty=1-g_touch_y*2;float dx=tx-g_player_x,dy=ty-g_player_y,d=std::hypot(dx,dy);if(d>.015f){float step=std::min(d,245*dt*2/g_height);g_player_x+=dx/d*step;g_player_y+=dy/d*step;}}
+ if(g_touch_active){
+  const bool portrait=aspect<1.0f;
+  const float joySize=portrait?140.0f:110.0f;
+  const float joyCx=portrait?88.0f:71.0f;
+  const float joyCy=(float)g_height-(portrait?94.0f:71.0f);
+  const float joyMax=(joySize-(portrait?58.0f:46.0f))*.5f;
+  float dx=(g_touch_x-joyCx)/joyMax;
+  float dy=(joyCy-g_touch_y)/joyMax;
+  float magnitude=std::hypot(dx,dy);
+  if(magnitude>1.0f){dx/=magnitude;dy/=magnitude;}
+  g_player_x+=dx*245.0f*dt*2.0f/g_height;
+  g_player_y+=dy*245.0f*dt*2.0f/g_height;
+}
  g_player_x=std::clamp(g_player_x,-aspect+.04f,aspect-.04f);g_player_y=std::clamp(g_player_y,-.94f,.94f);
  g_spawn_timer-=dt;if(g_spawn_left>0&&g_spawn_timer<=0&&enemies.size()<80){spawnEnemy();g_spawn_left--;g_spawn_timer=std::max(.1f,.6f-g_wave*.008f);}
  g_fire_timer-=dt;g_secondaryTimer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
@@ -165,7 +177,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  __android_log_print(ANDROID_LOG_INFO,TAG,"Native wave and enemy archetype systems ready");
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h){g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);glViewport(0,0,g_width,g_height);}
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=std::clamp((float)x,0.0f,1.0f);g_touch_y=std::clamp((float)y,0.0f,1.0f);g_touch_active=action==0||action==1;}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=std::clamp((float)x,0.0f,(float)g_width);g_touch_y=std::clamp((float)y,0.0f,(float)g_height);g_touch_active=action==0||action==1;}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  auto now=std::chrono::steady_clock::now();float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;update(dt);glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);
  for(auto&e:enemies){const Def&d=defs[e.type];circle(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
@@ -174,6 +186,23 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  const CompanionDef& activeComp=companions[g_companionIndex];float pcx=g_player_x+std::cos(g_companionAngle)*activeComp.orbit*2/g_height,pcy=g_player_y+std::sin(g_companionAngle)*activeComp.orbit*2/g_height;
  circle(pcx,pcy,9,activeComp.cr,activeComp.cg,activeComp.cb);
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
+ // Default control matches the original game's joystick-static layout.
+ {
+  const float aspect=(float)g_width/g_height;
+  const bool portrait=aspect<1.0f;
+  const float joySize=portrait?140.0f:110.0f;
+  const float joyCx=portrait?88.0f:71.0f;
+  const float joyCy=(float)g_height-(portrait?94.0f:71.0f);
+  const float joyMax=(joySize-(portrait?58.0f:46.0f))*.5f;
+  float ox=0,oy=0;
+  if(g_touch_active){ox=std::clamp(g_touch_x-joyCx,-joyMax,joyMax);oy=std::clamp(g_touch_y-joyCy,-joyMax,joyMax);float m=std::hypot(ox,oy);if(m>joyMax){ox*=joyMax/m;oy*=joyMax/m;}}
+  const float jx=2.0f*joyCx/g_width-1.0f;
+  const float jy=1.0f-2.0f*joyCy/g_height;
+  circle(jx,jy,joySize*.5f,.025f,.105f,.145f);
+  circle(jx,jy,joySize*.5f-4.0f,.012f,.025f,.055f);
+  circle(2.0f*(joyCx+ox)/g_width-1.0f,1.0f-2.0f*(joyCy+oy)/g_height,
+         portrait?29.0f:23.0f,.10f,.48f,.58f);
+ }
  // Native HUD: ten health pips, updated directly from player health.
  const float hudY=.91f;
  const float hudStart=-((float)g_width/g_height)+24.0f*2.0f/g_height;
