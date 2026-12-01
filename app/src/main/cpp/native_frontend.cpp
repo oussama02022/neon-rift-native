@@ -24,7 +24,7 @@ bool ready = false;
 
 const char* langCodes[] = {"ar","en","es","zh","ja","fr","pt","ru","de","id","hi","tr"};
 const char* langNames[] = {"العربية","English","Español","中文","日本語","Français","Português","Русский","Deutsch","Indonesia","हिन्दी","Türkçe"};
-const char* langFlags[] = {"🇩🇿","🇬🇧","🇪🇸","🇨🇳","🇯🇵","🇫🇷","🇵🇹","🇷🇺","🇩🇪","🇮🇩","🇮🇳","🇹🇷"};
+const char* langFlags[] = {"DZ","GB","ES","CN","JP","FR","PT","RU","DE","ID","IN","TR"};
 const char* endless[] = {"الوضع اللانهائي","Endless Mode","Modo Infinito","无尽模式","無限モード","Mode Infini","Modo Infinito","Бесконечный режим","Endlosmodus","Mode Tanpa Akhir","अनंत मोड","Sonsuz Mod"};
 const char* story[] = {"طور القصة","Story Mode","Modo Historia","故事模式","ストーリーモード","Mode Histoire","Modo História","Сюжетный режим","Story-Modus","Mode Cerita","कहानी मोड","Hikâye Modu"};
 const char* daily[] = {"التحديات اليومية","Daily Challenges","Desafíos diarios","每日挑战","デイリーチャレンジ","Défis quotidiens","Desafios diários","Ежедневные испытания","Tägliche Herausforderungen","Tantangan Harian","दैनिक चुनौतियाँ","Günlük Görevler"};
