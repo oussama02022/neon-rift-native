@@ -8,6 +8,7 @@ namespace {
 std::mt19937 rng{std::random_device{}()};
 float rnd(float a,float b){return std::uniform_real_distribution<float>(a,b)(rng);}
 void damagePlayer(Game& g,float d,bool touch){
+ if(g.grace>0)return;
  if(!touch&&g.inv>0)return;
  if(companions[g.companion].behavior==4)d*=.45f;
  g.hp=std::max(0.0f,g.hp-d);g.hitFlash=.15f;g.events|=EV_HURT;
@@ -157,6 +158,12 @@ void choose(Game& g,int index){
  if(reached%5==0){g.weaponPick=true;offer(g);return;}
  nextChoice(g);
 }
+bool dash(Game& g){
+ if(g.dead||g.dashCd>0||g.dashT>0)return false;
+ const float m=std::hypot(g.moveX,g.moveY);
+ if(m>.1f){g.dashDx=g.moveX/m;g.dashDy=g.moveY/m;}
+ g.dashT=DASH_TIME;g.dashCd=DASH_COOLDOWN;g.grace=DASH_INVULN;return true;
+}
 void switchWeapon(Game& g){
  if(g.usingSecondary){g.usingSecondary=false;return;}
  if(g.secondary>=0&&g.secondaryCharges>0&&!g.exhausted){g.usingSecondary=true;g.fireCooldown=0;}
@@ -165,9 +172,15 @@ void switchWeapon(Game& g){
 void startRun(Game& g){const float w=g.viewW,h=g.viewH;g=Game{};g.viewW=w;g.viewH=h;beginWave(g);}
 
 void update(Game& g,float dt){
- if(pendingChoice(g))return;
+ if(pendingChoice(g)||g.dead)return;
  dt=std::clamp(dt,0.0f,.05f);
- g.px+=g.moveX*PLAYER_SPEED*g.speedMul*dt;g.py+=g.moveY*PLAYER_SPEED*g.speedMul*dt;
+ g.time+=dt;g.dashCd=std::max(0.0f,g.dashCd-dt);g.grace=std::max(0.0f,g.grace-dt);
+ if(g.dashT>0){
+  const float p=1-g.dashT/DASH_TIME,v=DASH_DIST/DASH_TIME*3*(1-p)*(1-p);
+  g.px+=g.dashDx*v*dt;g.py+=g.dashDy*v*dt;g.dashT=std::max(0.0f,g.dashT-dt);
+ }else{
+  g.px+=g.moveX*PLAYER_SPEED*g.speedMul*dt;g.py+=g.moveY*PLAYER_SPEED*g.speedMul*dt;
+ }
  if(g.secondary>=0){
   const WeaponDef&w=weapons[g.secondary];
   if(g.secondaryCharges<w.charges){
@@ -204,8 +217,8 @@ void update(Game& g,float dt){
  // Killed enemies drop XP orbs; the magnet pulls them in.
  for(const auto&e:g.enemies)if(e.hp<=0)g.orbs.push_back({e.x+rnd(-20,20),e.y+rnd(-20,20),ENEMY_XP[e.type]});
  if(g.boss.active&&g.boss.hp<=0)for(int i=0;i<15;i++)g.orbs.push_back({g.boss.x+rnd(-20,20),g.boss.y+rnd(-20,20),50});
- for(const auto&e:g.enemies)if(e.hp<=0)g.events|=EV_ENEMY_DIE;
- if(g.boss.active&&g.boss.hp<=0)g.events|=EV_BOSS_DIE;
+ for(const auto&e:g.enemies)if(e.hp<=0){g.events|=EV_ENEMY_DIE;g.kills++;}
+ if(g.boss.active&&g.boss.hp<=0){g.events|=EV_BOSS_DIE;g.kills++;}
  float gained=0;const float mag=MAGNET*g.magnetMul;
  for(auto&o:g.orbs){
   const float dx=g.px-o.x,dy=g.py-o.y,d=std::hypot(dx,dy);
@@ -219,7 +232,7 @@ void update(Game& g,float dt){
  for(auto&e:dead)for(int n=0;n<3;n++)spawnAt(g,SWARM,e.x+rnd(-18,18),e.y+rnd(-18,18));
  g.bullets.erase(std::remove_if(g.bullets.begin(),g.bullets.end(),[](const Bullet&b){return b.life<=0;}),g.bullets.end());
  if(g.boss.active&&g.boss.hp<=0){g.boss.active=false;g.bullets.erase(std::remove_if(g.bullets.begin(),g.bullets.end(),[](const Bullet&b){return b.enemy;}),g.bullets.end());}
- if(g.hp<=0){startRun(g);return;}
+ if(g.hp<=0){g.dead=true;g.moveX=g.moveY=0;return;}
  if(g.spawnLeft<=0&&g.enemies.empty()&&!g.boss.active){g.wave++;beginWave(g);}
  if(gained>0)gainXp(g,gained);
 }

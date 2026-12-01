@@ -15,6 +15,7 @@ struct Game {
  // The world is unbounded and the camera follows the player, as in the original.
  float viewW=360,viewH=800;
  float px=0,py=0,hp=PLAYER_HP,inv=0,hitFlash=0,fireCooldown=0;
+ float dashT=0,dashDx=1,dashDy=0,dashCd=0,grace=0,time=0; int kills=0; bool dead=false;
  float moveX=0,moveY=0; // joystick, length <= 1, +y is down
  int wave=1,spawnLeft=0,waveTotal=0; float spawnTimer=.2f;
  // Secondary weapon: -1 until the first pick at level 5. Charges refill over time.
@@ -36,4 +37,5 @@ void gainXp(Game& g,float v);
 int pendingChoice(const Game& g);
 void choose(Game& g,int index);
 void switchWeapon(Game& g);
+bool dash(Game& g);
 }

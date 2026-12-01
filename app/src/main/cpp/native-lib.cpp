@@ -136,7 +136,7 @@ void render(){
   if(d<nearest&&std::abs(dx)<game.viewW/2&&std::abs(dy)<game.viewH/2){nearest=d;g_playerAngle=std::atan2(dy,dx);}}
  if(nearest>=1e12f&&(game.moveX||game.moveY))g_playerAngle=std::atan2(game.moveY,game.moveX);
  const bool hit=game.hitFlash>0;
- sprite(SPRITE_PLAYER,game.px,game.py,128,g_playerAngle,1,hit?.3f:1,hit?.3f:1);
+ sprite(SPRITE_PLAYER,game.px,game.py,128,g_playerAngle,1,hit?.3f:1,hit?.3f:1,game.grace>0?.55f:1.0f);
  // Screen space: joystick and HUD.
  auto screen=[](float x,float y,float radius,float r,float gr,float b){circle(2*x/g_width-1,1-2*y/g_height,radius,r,gr,b);};
  const JoystickGeometry joy=joystickGeometry();
@@ -175,16 +175,19 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 // [pendingKind, option0..2, weapon (-1 = none), usingSecondary, charges, exhausted, level, hp, maxHp, wave, xp, xpNext, enemiesLeft, waveTotal, bossAlive]
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeState(JNIEnv* env,jobject){
  const int left=game.spawnLeft+(int)game.enemies.size()+(game.boss.active?1:0);
- jint v[17]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level,
-  (int)std::ceil(game.hp),(int)game.maxHp,game.wave,(int)game.xp,(int)game.xpNext,left,game.waveTotal,game.boss.active?1:0};
+ jint v[21]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level,
+  (int)std::ceil(game.hp),(int)game.maxHp,game.wave,(int)game.xp,(int)game.xpNext,left,game.waveTotal,game.boss.active?1:0,
+  game.dead,(int)std::ceil(game.dashCd),game.kills,(int)game.time};
  for(size_t i=0;i<game.choices.size()&&i<3;i++)v[1+i]=game.choices[i];
- jintArray out=env->NewIntArray(17);if(out)env->SetIntArrayRegion(out,0,17,v);return out;
+ jintArray out=env->NewIntArray(21);if(out)env->SetIntArrayRegion(out,0,21,v);return out;
 }
 // Returns and clears the event bits; bit 8 is set while a boss is alive.
 extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEvents(JNIEnv*,jobject){
  const jint v=static_cast<jint>(game.events)|(game.boss.active?256:0);game.events=0;return v;
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoose(JNIEnv*,jobject,jint i){nr::choose(game,i);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*,jobject){nr::dash(game);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*,jobject){nr::startRun(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*,jobject){nr::switchWeapon(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  const auto now=std::chrono::steady_clock::now();const float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;

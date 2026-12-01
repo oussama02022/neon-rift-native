@@ -8,6 +8,7 @@ constexpr float PISTOL_DMG = 18, PISTOL_INTERVAL = .5f, PISTOL_RANGE = 600, PIST
 constexpr float PISTOL_LIFE = 1.2f, PISTOL_R = 4, CRIT_CHANCE = .08f, CRIT_MUL = 1.5f;
 constexpr float MAX_ENEMY_SPEED = PLAYER_SPEED * .8f;
 constexpr int MAX_ENEMIES = 80;
+constexpr float DASH_DIST = 210, DASH_TIME = .36f, DASH_COOLDOWN = 10, DASH_INVULN = 2;
 // Enemy "val" (XP per orb), same order as Type.
 constexpr float ENEMY_XP[] = {10,12,5,17,25,18,15,16,22,16,22,18,35,20};
 constexpr float XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300, MAGNET = 90;

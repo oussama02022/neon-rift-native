@@ -15,7 +15,8 @@ class GameOverlay(
     context: Context,
     private val game: NativeGameView,
     private val arabic: Boolean,
-    private val audio: GameAudio
+    private val audio: GameAudio,
+    private val onMenu: () -> Unit
 ) : FrameLayout(context) {
     // Order matches nr::Upgrade and the weapons table in game_data.h.
     private val upgrades = if (arabic) listOf(
@@ -35,6 +36,9 @@ class GameOverlay(
     private val pistol = if (arabic) "المسدس" else "Pistol"
     private val hud = HudView(context, arabic)
     private val switchButton = Button(context)
+    private val dashButton = Button(context)
+    private val overPanel = LinearLayout(context)
+    private var overShown = false
     private val panel = LinearLayout(context)
     private var shownChoice = ""
 
@@ -59,8 +63,30 @@ class GameOverlay(
         }
         switchButton.visibility = View.GONE
         addView(switchButton, LayoutParams(dp(150), dp(64), Gravity.BOTTOM or Gravity.RIGHT).apply {
-            rightMargin = dp(16); bottomMargin = dp(40)
+            rightMargin = dp(16); bottomMargin = dp(150)
         })
+        // Dash button sits where the original has it: a little right of centre, low on the screen.
+        val screenDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
+        button(dashButton).apply {
+            text = "»"
+            textSize = 26f
+            setTextColor(Color.rgb(82, 247, 255))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.argb(150, 8, 28, 40))
+                setStroke(dp(3), Color.rgb(82, 247, 255))
+            }
+            setOnClickListener { audio.weaponSwap(); game.dash() }
+        }
+        addView(dashButton, LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.RIGHT).apply {
+            rightMargin = dp((screenDp * .41f - 28f).toInt().coerceAtLeast(8)); bottomMargin = dp(52)
+        })
+        overPanel.orientation = LinearLayout.VERTICAL
+        overPanel.gravity = Gravity.CENTER
+        overPanel.setPadding(dp(32), dp(32), dp(32), dp(32))
+        overPanel.setBackgroundColor(Color.argb(230, 5, 8, 15))
+        overPanel.isClickable = true
+        overPanel.visibility = View.GONE
         panel.orientation = LinearLayout.VERTICAL
         panel.gravity = Gravity.CENTER
         panel.setPadding(dp(32), dp(32), dp(32), dp(32))
@@ -68,6 +94,7 @@ class GameOverlay(
         panel.isClickable = true
         panel.visibility = View.GONE
         addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(overPanel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         game.onState = { update(it) }
         audio.music("game_a")
         game.onEvents = { bits ->
@@ -76,8 +103,42 @@ class GameOverlay(
         }
     }
 
+    private fun showGameOver(s: IntArray) {
+        overShown = true
+        overPanel.removeAllViews()
+        overPanel.visibility = View.VISIBLE
+        fun label(text: String, size: Float, color: Int) = TextView(context).apply {
+            this.text = text; textSize = size; setTextColor(color); gravity = Gravity.CENTER
+        }
+        overPanel.addView(label(if (arabic) "انهار الصدع" else "RIFT COLLAPSED", 28f, Color.rgb(255, 70, 110)),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(24) })
+        val time = "%d:%02d".format(s[20] / 60, s[20] % 60)
+        val rows = if (arabic) listOf("القتلى" to s[19], "الموجة" to s[11], "المستوى" to s[8]) else listOf("Kills" to s[19], "Wave" to s[11], "Level" to s[8])
+        for ((name, value) in rows) overPanel.addView(label("$name   $value", 20f, Color.WHITE), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        overPanel.addView(label((if (arabic) "الوقت   " else "Time   ") + time, 20f, Color.rgb(255, 205, 90)), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        fun action(text: String, run: () -> Unit) = button(Button(context)).apply {
+            this.text = text; textSize = 18f
+            isEnabled = false
+            postDelayed({ isEnabled = true }, 600)
+            setOnClickListener { audio.click(); run() }
+        }
+        overPanel.addView(action(if (arabic) "حاول مجدداً" else "Try Again") { overPanel.visibility = View.GONE; overShown = false; shownChoice = ""; game.restart() },
+            LinearLayout.LayoutParams(-1, dp(60)).apply { topMargin = dp(28) })
+        overPanel.addView(action(if (arabic) "القائمة" else "Menu") { onMenu() },
+            LinearLayout.LayoutParams(-1, dp(60)).apply { topMargin = dp(12) })
+    }
+
     private fun update(s: IntArray) {
         hud.set(s)
+        if (s.size >= 21) {
+            dashButton.text = if (s[18] > 0) "${s[18]}" else "»"
+            dashButton.alpha = if (s[18] > 0) .55f else 1f
+            if (s[17] == 1 && !overShown) showGameOver(s) else if (s[17] == 0 && overShown) {
+                overShown = false
+                overPanel.visibility = View.GONE
+            }
+            if (s[17] == 1) return
+        }
         val kind = s[0]
         val weapon = s[4]
         switchButton.visibility = if (weapon >= 0) View.VISIBLE else View.GONE
