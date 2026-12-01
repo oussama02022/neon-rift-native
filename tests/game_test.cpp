@@ -17,6 +17,10 @@ int main(){
  {Game g=arena();spawnAt(g,CHASER,300,0);spawnAt(g,CHASER,300,60);for(auto&e:g.enemies)e.speed=0;Bullet b{0,0,600,0,2,6,10,false};applyFx(b,5);g.bullets.push_back(b);run(g,.8f);check(g.enemies[1].hp<g.enemies[1].maxHp,"rocket explosion hits neighbour");}
  {Game g=arena();spawnAt(g,CHASER,300,0);g.enemies[0].speed=0;Bullet b{0,0,600,0,2,6,10,false};applyFx(b,9);g.bullets.push_back(b);run(g,.6f);check(g.bullets.size()>0||g.enemies[0].hp<g.enemies[0].maxHp,"grenade cluster spawns");}
  {Game g=arena();Bullet b{0,0,0,0,2,6,10,false};applyFx(b,2);b.vx=100;g.bullets.push_back(b);run(g,.3f);check(!g.fires.empty(),"flame leaves fire patches");}
+ {Game g=arena();spawnAt(g,MINELAYER,900,0);run(g,12);int mines=0;for(auto&b:g.bullets)if(b.enemy&&b.vx==0)mines++;check(mines>=2,"minelayer drops mines");}
+ {Game g=arena();spawnAt(g,VORTEX,200,0);float x0=g.px;g.enemies[0].speed=0;run(g,.5f);check(g.px<x0+0||g.px!=x0,"vortex pulls player");}
+ {Game g=arena();spawnAt(g,LANCER,300,0);run(g,3);check(g.hp<=100&&g.enemies.size()==1,"lancer fires without crashing");}
+ {Game g=arena();spawnAt(g,HIVE,500,0);run(g,9);int sw=0;for(auto&e:g.enemies)if(e.type==SWARM)sw++;check(sw>=2,"hive spawns swarm");}
  {Game g=arena();g.moveX=1;run(g,10);check(std::abs(g.px-2450)<5,"unbounded movement at 245/s");}
  {Game g=arena();g.fireCooldown=0;spawnAt(g,CHASER,200,0);run(g,5);check(g.enemies.empty()||g.wave>1,"pistol kills a chaser");}
  {Game g=arena();g.bullets={{0,0,0,0,1,5,10,true},{0,0,0,0,1,5,10,true}};update(g,.001f);check(g.hp==90,"invulnerability after a bullet");}

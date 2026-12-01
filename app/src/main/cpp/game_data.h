@@ -10,7 +10,7 @@ constexpr float MAX_ENEMY_SPEED = PLAYER_SPEED * .8f;
 constexpr int MAX_ENEMIES = 80;
 constexpr float DASH_DIST = 210, DASH_TIME = .36f, DASH_COOLDOWN = 10, DASH_INVULN = 2;
 // Enemy "val" (XP per orb), same order as Type.
-constexpr float ENEMY_XP[] = {10,12,5,17,25,18,15,16,22,16,22,18,35,20};
+constexpr float ENEMY_XP[] = {10,12,5,17,25,18,15,16,22,16,22,18,35,20,20,24,24,32};
 constexpr float XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300, MAGNET = 90;
 constexpr int XP_LINEAR_AFTER = 30;
 // Permanent upgrades ported so far, with the original per-level steps and caps.
@@ -18,9 +18,8 @@ enum Upgrade { U_RATE, U_DAMAGE, U_SPEED, U_HP, U_MULTI, U_MAGNET, U_CRIT, U_CRI
 constexpr int UPGRADE_MAX[UPGRADE_COUNT] = {6,9,11,18,3,18,7,10,3};
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER,
-            HEALER, GHOST, ELITE, DASHER, TYPE_COUNT };
+            HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, TYPE_COUNT };
 struct EnemyDef { float r,hp,hpW,speed,spW,touch,bullet; int unlock,weight; float cr,cg,cb; bool ranged; };
-// minelayer, vortex, lancer and hive are not ported yet.
 constexpr EnemyDef ENEMIES[TYPE_COUNT] = {
  {13,45,7,78,1.8f,3,0,1,5,.32f,.97f,1.0f,false},   // chaser
  {10,28,4,155,2.2f,2,0,2,4,.30f,1.0f,.72f,false},  // speeder
@@ -36,6 +35,10 @@ constexpr EnemyDef ENEMIES[TYPE_COUNT] = {
  {14,55,6,65,1,4,0,29,1,1.0f,1.0f,1.0f,false},     // ghost
  {20,150,16,88,1.5f,5,0,36,1,1.0f,0,1.0f,false},   // elite
  {15,70,7,70,1,6,0,44,1,1.0f,.43f,.78f,false},     // dasher
+ {15,60,6,58,.8f,3,18,9,1,1.0f,.70f,0,true},       // minelayer
+ {17,90,10,50,.8f,3,0,13,1,.48f,.36f,1.0f,false},  // vortex
+ {15,70,7,55,.8f,4,14,17,1,1.0f,.18f,.39f,true},   // lancer
+ {24,170,18,36,.5f,5,0,21,1,.24f,1.0f,.64f,false}, // hive
 };
 // Secondary weapon catalog copied from js/core/config.js (12 source definitions).
 struct WeaponDef { const char* id; float interval,damage,speed,life,radius; int pellets,charges; float chargeTime,spread; };

@@ -54,6 +54,10 @@ void updateEnemy(Game& g,Enemy& e,float dt){
   case SNIPER:keep(420,560);side(std::sin(e.phase*2)*sp*.6f);e.phase+=dt;e.shot-=dt;if(e.shot<=0){e.shot=2.4f;enemyShoot(g,e,c,s,520,5);}break;
   case ORBITER:keep(150,210);side(sp*.7f);e.shot-=dt;if(e.shot<=0){e.shot=1.6f;enemyShoot(g,e,c,s,260,5);}break;
   case HEALER:keep(260,340);e.healTimer-=dt;if(e.healTimer<=0){e.healTimer=3;for(auto&o:g.enemies)if(&o!=&e&&o.hp>0&&std::hypot(o.x-e.x,o.y-e.y)<200)o.hp=std::min(o.maxHp,o.hp+25+g.wave*2);}break;
+  case MINELAYER:keep(200,300);side(sp*.5f);e.shot-=dt;if(e.shot<=0){e.shot=3;g.bullets.push_back({e.x,e.y,0,0,8,9,e.bullet,true});}break;
+  case VORTEX:move(c,s,sp);if(d<260){g.px-=c*90*dt;g.py-=s*90*dt;}break;
+  case LANCER:keep(240,360);e.shot-=dt;if(e.shot<=0){e.shot=2.2f;enemyShoot(g,e,c,s,700,4);}break;
+  case HIVE:move(c,s,sp);e.shot-=dt;if(e.shot<=0){e.shot=4;int n=0;for(auto&o:g.enemies)if(o.type==SWARM&&std::hypot(o.x-e.x,o.y-e.y)<300)n++;if(n<8)for(int i=0;i<2;i++)spawnAt(g,SWARM,e.x+rnd(-15,15),e.y+rnd(-15,15));}break;
   case BERSERKER:{const float rage=1+(1-std::max(0.0f,e.hp/e.maxHp))*1.1f;move(c,s,std::min(sp*rage,MAX_ENEMY_SPEED*1.3f));}break;
   case BOMBER:if(d>e.r+PLAYER_R+15)move(c,s,sp);else{damagePlayer(g,25+g.wave*2,false);e.hp=0;}break;
   case GHOST:e.teleTimer-=dt;if(e.teleTimer<=0&&d>160){e.teleTimer=3.5f;const float ta=rnd(0,2*PI),tr=rnd(150,240);e.x=g.px+std::cos(ta)*tr;e.y=g.py+std::sin(ta)*tr;e.postTeleport=2;e.shot=std::max(e.shot,1.5f);}else move(c,s,sp);break;
