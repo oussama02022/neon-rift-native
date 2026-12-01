@@ -172,7 +172,7 @@ void switchWeapon(Game& g){
 void startRun(Game& g){const float w=g.viewW,h=g.viewH;g=Game{};g.viewW=w;g.viewH=h;beginWave(g);}
 
 void update(Game& g,float dt){
- if(pendingChoice(g)||g.dead)return;
+ if(pendingChoice(g)||g.dead||g.paused)return;
  dt=std::clamp(dt,0.0f,.05f);
  g.time+=dt;g.dashCd=std::max(0.0f,g.dashCd-dt);g.grace=std::max(0.0f,g.grace-dt);
  if(g.dashT>0){
@@ -217,8 +217,8 @@ void update(Game& g,float dt){
  // Killed enemies drop XP orbs; the magnet pulls them in.
  for(const auto&e:g.enemies)if(e.hp<=0)g.orbs.push_back({e.x+rnd(-20,20),e.y+rnd(-20,20),ENEMY_XP[e.type]});
  if(g.boss.active&&g.boss.hp<=0)for(int i=0;i<15;i++)g.orbs.push_back({g.boss.x+rnd(-20,20),g.boss.y+rnd(-20,20),50});
- for(const auto&e:g.enemies)if(e.hp<=0){g.events|=EV_ENEMY_DIE;g.kills++;}
- if(g.boss.active&&g.boss.hp<=0){g.events|=EV_BOSS_DIE;g.kills++;}
+ for(const auto&e:g.enemies)if(e.hp<=0){g.events|=EV_ENEMY_DIE;g.kills++;const EnemyDef&d=ENEMIES[e.type];g.bursts.push_back({e.x,e.y,d.cr,d.cg,d.cb,e.r});}
+ if(g.boss.active&&g.boss.hp<=0){g.events|=EV_BOSS_DIE;g.kills++;for(int i=0;i<6;i++)g.bursts.push_back({g.boss.x+rnd(-30,30),g.boss.y+rnd(-30,30),1,.5f,.2f,40});}
  float gained=0;const float mag=MAGNET*g.magnetMul;
  for(auto&o:g.orbs){
   const float dx=g.px-o.x,dy=g.py-o.y,d=std::hypot(dx,dy);

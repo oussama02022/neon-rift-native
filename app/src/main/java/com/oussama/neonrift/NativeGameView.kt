@@ -26,12 +26,14 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun choose(index: Int) = queueEvent { nativeChoose(index) }
     fun switchWeapon() = queueEvent { nativeSwitchWeapon() }
     fun dash() = queueEvent { nativeDash() }
+    fun pause(on: Boolean) = queueEvent { nativePause(if (on) 1 else 0) }
     fun restart() = queueEvent { nativeRestart() }
 
     private external fun nativeState(): IntArray
     private external fun nativeChoose(index: Int)
     private external fun nativeSwitchWeapon()
     private external fun nativeDash()
+    private external fun nativePause(on: Int)
     private external fun nativeRestart()
 
     private val gameRenderer = GameRenderer()

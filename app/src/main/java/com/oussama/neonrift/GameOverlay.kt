@@ -37,6 +37,8 @@ class GameOverlay(
     private val hud = HudView(context, arabic)
     private val switchButton = Button(context)
     private val dashButton = Button(context)
+    private val pauseButton = Button(context)
+    private val pausePanel = LinearLayout(context)
     private val overPanel = LinearLayout(context)
     private var overShown = false
     private val panel = LinearLayout(context)
@@ -81,6 +83,19 @@ class GameOverlay(
         addView(dashButton, LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.RIGHT).apply {
             rightMargin = dp((screenDp * .41f - 28f).toInt().coerceAtLeast(8)); bottomMargin = dp(52)
         })
+        button(pauseButton).apply {
+            text = "II"
+            setTextColor(Color.rgb(82, 247, 255))
+            setPadding(0, 0, 0, 0)
+            setOnClickListener { audio.click(); setPaused(true) }
+        }
+        addView(pauseButton, LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.LEFT).apply { leftMargin = dp(6); topMargin = dp(36) })
+        pausePanel.orientation = LinearLayout.VERTICAL
+        pausePanel.gravity = Gravity.CENTER
+        pausePanel.setPadding(dp(32), dp(32), dp(32), dp(32))
+        pausePanel.setBackgroundColor(Color.argb(225, 5, 8, 15))
+        pausePanel.isClickable = true
+        pausePanel.visibility = View.GONE
         overPanel.orientation = LinearLayout.VERTICAL
         overPanel.gravity = Gravity.CENTER
         overPanel.setPadding(dp(32), dp(32), dp(32), dp(32))
@@ -95,12 +110,35 @@ class GameOverlay(
         panel.visibility = View.GONE
         addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(overPanel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(pausePanel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         game.onState = { update(it) }
         audio.music("game_a")
         game.onEvents = { bits ->
             audio.events(bits)
             audio.music(if (bits and 256 != 0) "boss_a" else "game_a")
         }
+    }
+
+    private fun setPaused(on: Boolean) {
+        game.pause(on)
+        pausePanel.removeAllViews()
+        pausePanel.visibility = if (on) View.VISIBLE else View.GONE
+        if (!on) return
+        val title = TextView(context).apply {
+            text = if (arabic) "متوقف مؤقتاً" else "PAUSED"
+            textSize = 28f; setTextColor(Color.rgb(82, 247, 255)); gravity = Gravity.CENTER
+        }
+        pausePanel.addView(title, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(28) })
+        val resume = button(Button(context)).apply {
+            text = if (arabic) "متابعة" else "Resume"; textSize = 18f
+            setOnClickListener { audio.click(); setPaused(false) }
+        }
+        val menu = button(Button(context)).apply {
+            text = if (arabic) "القائمة" else "Menu"; textSize = 18f
+            setOnClickListener { audio.click(); onMenu() }
+        }
+        pausePanel.addView(resume, LinearLayout.LayoutParams(-1, dp(60)))
+        pausePanel.addView(menu, LinearLayout.LayoutParams(-1, dp(60)).apply { topMargin = dp(12) })
     }
 
     private fun showGameOver(s: IntArray) {

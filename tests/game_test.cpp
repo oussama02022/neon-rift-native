@@ -32,6 +32,8 @@ int main(){
   for(int i=0;i<37;i++)update(g,.01f);check(g.dashT==0&&std::abs(g.px-210)<14,"dash travels 210");check(g.grace>1.5f,"invulnerable after dash");
   g.hp=100;update(g,.01f);check(g.hp==100,"no damage while invulnerable");}
  {Game g=arena();g.hp=0;update(g,.01f);check(g.dead,"death stops the run");const float x=g.px;g.moveX=1;update(g,.05f);check(g.px==x,"dead player frozen");startRun(g);check(!g.dead&&g.kills==0,"restart");}
+ {Game g=arena();g.paused=true;g.moveX=1;update(g,.05f);check(g.px==0&&g.time==0,"pause freezes the simulation");}
+ {Game g=arena();g.fireCooldown=0;spawnAt(g,CHASER,60,0);g.enemies[0].hp=0;update(g,.01f);check(g.bursts.size()==1,"death emits a burst");}
  // Soak: an immortal player who chases the first enemy (or boss) must keep progressing through waves and bosses.
  {Game g;startRun(g);int top=1;bool boss=false;
   for(int i=0;i<60*60*40&&g.wave<21;i++){g.hp=100;g.moveX=g.moveY=0;

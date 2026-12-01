@@ -3,6 +3,7 @@
 #include <android/log.h>
 #include <algorithm>
 #include <chrono>
+#include <random>
 #include <cmath>
 #include <vector>
 #include "game.h"
@@ -108,6 +109,27 @@ void background(){
   li++;
  }
 }
+struct Particle{float x,y,vx,vy,life,maxLife,size,r,g,b;};
+std::vector<Particle> particles;
+std::mt19937 particleRng{12345};
+float prand(float a,float b){return std::uniform_real_distribution<float>(a,b)(particleRng);}
+void updateParticles(float dt){
+ for(const auto&b:game.bursts){
+  const int n=b.size>30?14:9;
+  for(int i=0;i<n&&particles.size()<400;i++){
+   const float a=prand(0,2*PI),sp=prand(40,170)*(b.size>30?1.6f:1.0f),life=prand(.3f,.7f);
+   particles.push_back({b.x,b.y,std::cos(a)*sp,std::sin(a)*sp,life,life,b.size*prand(.35f,.6f),b.r,b.g,b.b});
+  }
+ }
+ game.bursts.clear();
+ for(auto&p:particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-2.2f*dt;p.vy*=1-2.2f*dt;p.life-=dt;}
+ particles.erase(std::remove_if(particles.begin(),particles.end(),[](const Particle&p){return p.life<=0;}),particles.end());
+}
+void drawParticles(){
+ glBlendFunc(GL_ONE,GL_ONE);
+ for(const auto&p:particles){const float t=p.life/p.maxLife;sprite(SPRITE_GLOW,p.x,p.y,p.size*(.5f+t),0,p.r,p.g,p.b,t);}
+ glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+}
 void healthBar(float x,float y,float wDp,float frac){
  rect(x,y,wDp+2,4,0,0,0,.55f);rect(x-wDp*(1-frac)/2,y,wDp*frac,2.4f,.0f,.9f,1.0f,1);
 }
@@ -126,6 +148,7 @@ void render(){
   const float r=b.enemy?1.0f:.32f,gr=b.enemy?.13f:.97f,bl=b.enemy?.20f:1.0f;
   glow(b.x,b.y,b.r*7,r,gr,bl);dot(b.x,b.y,b.r*.8f,b.enemy?1.0f:.85f,b.enemy?.55f:1.0f,b.enemy?.55f:1.0f);
  }
+ drawParticles();
  const auto&boss=game.boss;
  if(boss.active){glow(boss.x,boss.y,boss.r*4,.45f,.10f,.25f);sprite(SPRITE_BOSS+boss.id,boss.x,boss.y,boss.r*3.4f,0);}
  const auto&comp=nr::companions[game.companion];
@@ -175,11 +198,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 // [pendingKind, option0..2, weapon (-1 = none), usingSecondary, charges, exhausted, level, hp, maxHp, wave, xp, xpNext, enemiesLeft, waveTotal, bossAlive]
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeState(JNIEnv* env,jobject){
  const int left=game.spawnLeft+(int)game.enemies.size()+(game.boss.active?1:0);
- jint v[21]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level,
+ jint v[22]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level,
   (int)std::ceil(game.hp),(int)game.maxHp,game.wave,(int)game.xp,(int)game.xpNext,left,game.waveTotal,game.boss.active?1:0,
-  game.dead,(int)std::ceil(game.dashCd),game.kills,(int)game.time};
+  game.dead,(int)std::ceil(game.dashCd),game.kills,(int)game.time,game.paused};
  for(size_t i=0;i<game.choices.size()&&i<3;i++)v[1+i]=game.choices[i];
- jintArray out=env->NewIntArray(21);if(out)env->SetIntArrayRegion(out,0,21,v);return out;
+ jintArray out=env->NewIntArray(22);if(out)env->SetIntArrayRegion(out,0,22,v);return out;
 }
 // Returns and clears the event bits; bit 8 is set while a boss is alive.
 extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEvents(JNIEnv*,jobject){
@@ -187,11 +210,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoose(JNIEnv*,jobject,jint i){nr::choose(game,i);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*,jobject){nr::dash(game);}
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*,jobject){nr::startRun(game);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*,jobject){nr::startRun(game);particles.clear();}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativePause(JNIEnv*,jobject,jint on){game.paused=on!=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*,jobject){nr::switchWeapon(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  const auto now=std::chrono::steady_clock::now();const float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;
- steer();if(started)nr::update(game,dt);
+ steer();if(started){nr::update(game,dt);updateParticles(game.paused?0.0f:std::min(dt,.05f));}
  glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);render();
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }
