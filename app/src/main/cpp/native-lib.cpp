@@ -102,7 +102,7 @@ void update(float dt){
  for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
  for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
  else for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}}
- for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-20,20);child.y+=rnd(-20,20);enemies.push_back(child);}}it=enemies.erase(it);}else ++it;}
+ std::vector<Enemy> splitChildren;for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()+splitChildren.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-40,40)*2.0f/g_height;child.y+=rnd(-40,40)*2.0f/g_height;child.touchCd=0;splitChildren.push_back(child);}}it=enemies.erase(it);}else ++it;}enemies.insert(enemies.end(),splitChildren.begin(),splitChildren.end());
  bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.5f||std::abs(b.y)>2;}),bullets.end());
  if(g_player_hp<=0){g_player_hp=100;g_wave=1;enemies.clear();bullets.clear();beginWave();}
  if(g_spawn_left<=0&&enemies.empty()){g_wave++;beginWave();}
