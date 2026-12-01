@@ -65,6 +65,21 @@ void updateEnemy(Game& g,Enemy& e,float dt){
   default:move(c,s,sp);
  }
 }
+// Draw up to three distinct entries from a pool.
+std::vector<int> draw3(std::vector<int> pool){
+ std::shuffle(pool.begin(),pool.end(),rng);if(pool.size()>3)pool.resize(3);return pool;
+}
+void offer(Game& g){
+ std::vector<int> pool;
+ if(g.weaponPick){for(int i=0;i<12;i++)if(i!=g.secondary)pool.push_back(i);}
+ else for(int i=0;i<UPGRADE_COUNT;i++)if(g.upgradeLevel[i]<UPGRADE_MAX[i])pool.push_back(i);
+ g.choices=draw3(pool);
+}
+// Opens the next level-up if one is waiting and has something to offer.
+void nextChoice(Game& g){
+ g.choices.clear();
+ while(g.pendingLevels>0){offer(g);if(!g.choices.empty())return;g.pendingLevels--;}
+}
 // Nearest living enemy that is on screen, or -1.
 int nearestVisible(const Game& g){
  int best=-1;float bd=1e12f;
@@ -78,18 +93,23 @@ void fire(Game& g){
  if(best<0&&!g.boss.active)return;
  const float tx=best>=0?g.enemies[best].x:g.boss.x,ty=best>=0?g.enemies[best].y:g.boss.y;
  const float aim=std::atan2(ty-g.py,tx-g.px);
- if(g.fireCooldown<=0&&std::hypot(tx-g.px,ty-g.py)<=PISTOL_RANGE){
-  const bool crit=rnd(0,1)<CRIT_CHANCE;const float c=std::cos(aim),s=std::sin(aim);
-  g.bullets.push_back({g.px+c*18,g.py+s*18,c*PISTOL_SPEED,s*PISTOL_SPEED,PISTOL_LIFE,crit?6:PISTOL_R,PISTOL_DMG*(crit?CRIT_MUL:1),false});
-  g.fireCooldown=PISTOL_INTERVAL;
- }
- // Secondary weapons still auto-cycle; manual select/charge from the original is not ported yet.
- const WeaponDef&w=weapons[g.secondary];
- if(g.secondaryTimer<=0&&std::hypot(tx-g.px,ty-g.py)<=w.speed*w.life*.92f){
+ if(g.fireCooldown>0)return;
+ const float dist=std::hypot(tx-g.px,ty-g.py);
+ if(!g.usingSecondary){
+  if(dist>PISTOL_RANGE)return;
+  const int count=1+g.multi;
+  for(int i=0;i<count;i++){
+   const float a=aim+(i-(count-1)/2.0f)*.12f,c=std::cos(a),s=std::sin(a);const bool crit=rnd(0,1)<g.crit;
+   g.bullets.push_back({g.px+c*18,g.py+s*18,c*PISTOL_SPEED,s*PISTOL_SPEED,PISTOL_LIFE,(crit?6:PISTOL_R)*g.bulletSize,PISTOL_DMG*g.damageMul*(crit?g.critDmg:1),false});
+  }
+  g.fireCooldown=std::max(.2f,PISTOL_INTERVAL/g.rateMul);
+ }else{
+  const WeaponDef&w=weapons[g.secondary];
+  if(dist>w.speed*w.life*.92f)return;
   for(int k=0;k<w.pellets;k++){const float a=aim+(w.pellets==1?0:(k-(w.pellets-1)*.5f)*w.spread/(w.pellets-1));
    g.bullets.push_back({g.px,g.py,std::cos(a)*w.speed,std::sin(a)*w.speed,w.life,w.radius,w.damage,false});}
-  g.secondaryTimer=w.interval;
-  if(--g.secondaryCharges<=0){g.secondary=(g.secondary+1)%12;g.secondaryCharges=weapons[g.secondary].charges;g.secondaryTimer=weapons[g.secondary].chargeTime;}
+  g.fireCooldown=w.interval;
+  if(--g.secondaryCharges<=0){g.usingSecondary=false;g.exhausted=true;}
  }
 }
 }
@@ -100,15 +120,64 @@ void spawnAt(Game& g,int type,float x,float y){
  const float speed=std::min(d.speed+std::min(g.wave,40)*d.spW,MAX_ENEMY_SPEED);
  g.enemies.push_back({type,x,y,hp,hp,d.r,speed,d.touch,d.bullet,rnd(.6f,1.6f),rnd(0,2*PI),0,rnd(2,3.5f),rnd(2.5f,5),0,0,0});
 }
-void beginWave(Game& g){g.spawnLeft=(g.wave%10==0)?0:std::min(8+g.wave*2,80);g.spawnTimer=.2f;if(g.wave%5==0)g.hp=PLAYER_HP;if(g.wave%10==0){float a=rnd(0,2*PI),rad=std::max(g.viewW,g.viewH)*1.1f;float far=rad;g.boss={true,g.px+std::cos(a)*far,g.py+std::sin(a)*far,(600+g.wave*90)*1.25f,(600+g.wave*90)*1.25f,static_cast<float>(52+std::min(20,g.wave/10)),58.0f,1.5f,0,0,1,(g.wave/10-1)%18};}}
+void beginWave(Game& g){g.spawnLeft=(g.wave%10==0)?0:std::min(8+g.wave*2,80);g.spawnTimer=.2f;if(g.wave%5==0)g.hp=g.maxHp;if(g.wave%10==0){float a=rnd(0,2*PI),rad=std::max(g.viewW,g.viewH)*1.1f;float far=rad;g.boss={true,g.px+std::cos(a)*far,g.py+std::sin(a)*far,(600+g.wave*90)*1.25f,(600+g.wave*90)*1.25f,static_cast<float>(52+std::min(20,g.wave/10)),58.0f,1.5f,0,0,1,(g.wave/10-1)%18};}}
+
+void gainXp(Game& g,float v){
+ g.xp+=v;
+ while(g.xp>=g.xpNext){
+  g.xp-=g.xpNext;
+  g.xpNext=g.level<XP_LINEAR_AFTER?std::floor(g.xpNext*XP_MULT):g.xpNext+XP_LINEAR_STEP;
+  g.level++;g.pendingLevels++;
+ }
+ if(g.choices.empty()&&!g.weaponPick)nextChoice(g);
+}
+int pendingChoice(const Game& g){return g.choices.empty()?0:(g.weaponPick?2:1);}
+void choose(Game& g,int index){
+ if(index<0||index>=(int)g.choices.size())return;
+ const int c=g.choices[index];
+ if(g.weaponPick){
+  g.secondary=c;g.secondaryCharges=weapons[c].charges;g.chargeTimer=0;g.exhausted=false;g.usingSecondary=false;
+  g.weaponPick=false;nextChoice(g);return;
+ }
+ g.upgradeLevel[c]++;
+ switch(c){
+  case U_RATE:g.rateMul+=.25f;break;
+  case U_DAMAGE:g.damageMul=std::min(3.8f,g.damageMul+.2f);break;
+  case U_SPEED:g.speedMul=std::min(2.5f,g.speedMul+.1f);break;
+  case U_HP:g.maxHp=std::min(500.0f,g.maxHp+15);g.hp=std::min(g.maxHp,g.hp+15);break;
+  case U_MULTI:g.multi=std::min(3,g.multi+1);break;
+  case U_MAGNET:g.magnetMul=std::min(12.0f,g.magnetMul+.5f);break;
+  case U_CRIT:g.crit=std::min(.75f,g.crit+.065f);break;
+  case U_CRITDMG:g.critDmg=std::min(4.5f,g.critDmg+.2f);break;
+  case U_GIANT:g.bulletSize*=1.35f;g.damageMul=std::min(3.8f,g.damageMul+.05f);break;
+ }
+ g.pendingLevels--;
+ // Every fifth level also offers a secondary weapon.
+ const int reached=g.level-g.pendingLevels;
+ if(reached%5==0){g.weaponPick=true;offer(g);return;}
+ nextChoice(g);
+}
+void switchWeapon(Game& g){
+ if(g.usingSecondary){g.usingSecondary=false;return;}
+ if(g.secondary>=0&&g.secondaryCharges>0&&!g.exhausted){g.usingSecondary=true;g.fireCooldown=0;}
+}
 
 void startRun(Game& g){const float w=g.viewW,h=g.viewH;g=Game{};g.viewW=w;g.viewH=h;beginWave(g);}
 
 void update(Game& g,float dt){
+ if(pendingChoice(g))return;
  dt=std::clamp(dt,0.0f,.05f);
- g.px+=g.moveX*PLAYER_SPEED*dt;g.py+=g.moveY*PLAYER_SPEED*dt;
+ g.px+=g.moveX*PLAYER_SPEED*g.speedMul*dt;g.py+=g.moveY*PLAYER_SPEED*g.speedMul*dt;
+ if(g.secondary>=0){
+  const WeaponDef&w=weapons[g.secondary];
+  if(g.secondaryCharges<w.charges){
+   g.chargeTimer+=dt;
+   while(g.chargeTimer>=w.chargeTime&&g.secondaryCharges<w.charges){g.chargeTimer-=w.chargeTime;g.secondaryCharges++;}
+  }
+  if(g.secondaryCharges>=w.charges){g.chargeTimer=0;g.exhausted=false;}
+ }
  g.inv=std::max(0.0f,g.inv-dt);g.hitFlash=std::max(0.0f,g.hitFlash-dt);
- g.fireCooldown=std::max(0.0f,g.fireCooldown-dt);g.secondaryTimer-=dt;
+ g.fireCooldown=std::max(0.0f,g.fireCooldown-dt);
  g.spawnTimer-=dt;
  if(g.spawnLeft>0&&g.spawnTimer<=0&&(int)g.enemies.size()<MAX_ENEMIES){spawnEnemy(g);g.spawnLeft--;g.spawnTimer=std::max(.1f,.6f-g.wave*.008f);}
  // Companion prototype based on the original twelve-companion catalog.
@@ -120,7 +189,7 @@ void update(Game& g,float dt){
   int target=-1;float td=1e9f;
   for(int i=0;i<(int)g.enemies.size();i++){float dx=g.enemies[i].x-cx,dy=g.enemies[i].y-cy,d=dx*dx+dy*dy;if(g.enemies[i].hp>0&&d<td&&d<std::pow(comp.range,2)){td=d;target=i;}}
   if(target>=0&&comp.damage>0){float dx=g.enemies[target].x-cx,dy=g.enemies[target].y-cy,d=std::max(.001f,std::hypot(dx,dy));float v=780;g.bullets.push_back({cx,cy,dx/d*v,dy/d*v,1.5f,4,comp.damage,false});if(comp.behavior==8){for(int j=0;j<(int)g.enemies.size();j++)if(j!=target&&g.enemies[j].hp>0&&std::hypot(g.enemies[j].x-g.enemies[target].x,g.enemies[j].y-g.enemies[target].y)<180)g.enemies[j].hp-=comp.damage*.65f;}if(comp.behavior==9){for(auto&e:g.enemies)if(e.hp>0&&std::hypot(e.x-g.enemies[target].x,e.y-g.enemies[target].y)<115)e.hp-=comp.damage*.8f;}g.companionTimer=comp.interval;}
-  else if(comp.behavior==3&&g.hp<100){g.hp=std::min(100.0f,g.hp+4);g.companionTimer=comp.interval;}
+  else if(comp.behavior==3&&g.hp<g.maxHp){g.hp=std::min(g.maxHp,g.hp+4);g.companionTimer=comp.interval;}
  }
 
  fire(g);
@@ -130,8 +199,18 @@ void update(Game& g,float dt){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0)continue;
   if(b.enemy){if(std::hypot(b.x-g.px,b.y-g.py)<b.r+PLAYER_R){damagePlayer(g,b.damage,false);b.life=0;}continue;}
   for(auto&e:g.enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<b.r+e.r){e.hp-=b.damage;b.life=0;break;}
-  if(b.life>0&&g.boss.active&&std::hypot(b.x-g.boss.x,b.y-g.boss.y)<b.r+g.boss.r){g.boss.hp-=b.damage*(g.secondary==0?1.0f:.35f);b.life=0;}
+  if(b.life>0&&g.boss.active&&std::hypot(b.x-g.boss.x,b.y-g.boss.y)<b.r+g.boss.r){g.boss.hp-=b.damage;b.life=0;}
  }
+ // Killed enemies drop XP orbs; the magnet pulls them in.
+ for(const auto&e:g.enemies)if(e.hp<=0)g.orbs.push_back({e.x+rnd(-20,20),e.y+rnd(-20,20),ENEMY_XP[e.type]});
+ if(g.boss.active&&g.boss.hp<=0)for(int i=0;i<15;i++)g.orbs.push_back({g.boss.x+rnd(-20,20),g.boss.y+rnd(-20,20),50});
+ float gained=0;const float mag=MAGNET*g.magnetMul;
+ for(auto&o:g.orbs){
+  const float dx=g.px-o.x,dy=g.py-o.y,d=std::hypot(dx,dy);
+  if(d<PLAYER_R+9){gained+=o.value;o.value=0;continue;}
+  if(d<mag){const float step=(180+(mag-d)*2)*dt/d;o.x+=dx*step;o.y+=dy*step;}
+ }
+ g.orbs.erase(std::remove_if(g.orbs.begin(),g.orbs.end(),[](const Orb&o){return o.value<=0;}),g.orbs.end());
  std::vector<Enemy> dead;
  for(auto&e:g.enemies)if(e.hp<=0&&e.type==SPLITTER)dead.push_back(e);
  g.enemies.erase(std::remove_if(g.enemies.begin(),g.enemies.end(),[](const Enemy&e){return e.hp<=0;}),g.enemies.end());
@@ -140,5 +219,6 @@ void update(Game& g,float dt){
  if(g.boss.active&&g.boss.hp<=0){g.boss.active=false;g.bullets.erase(std::remove_if(g.bullets.begin(),g.bullets.end(),[](const Bullet&b){return b.enemy;}),g.bullets.end());}
  if(g.hp<=0){startRun(g);return;}
  if(g.spawnLeft<=0&&g.enemies.empty()&&!g.boss.active){g.wave++;beginWave(g);}
+ if(gained>0)gainXp(g,gained);
 }
 }

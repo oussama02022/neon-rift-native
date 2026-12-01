@@ -60,6 +60,7 @@ void render(){
  constexpr float cell=80;
  for(float x=std::floor((game.px-game.viewW/2)/cell)*cell;x<=game.px+game.viewW/2;x+=cell)
   for(float y=std::floor((game.py-game.viewH/2)/cell)*cell;y<=game.py+game.viewH/2;y+=cell)dot(x,y,1.5f,.10f,.16f,.26f);
+ for(auto&o:game.orbs)dot(o.x,o.y,5,.61f,.42f,1.0f);
  for(auto&e:game.enemies){const auto&d=nr::ENEMIES[e.type];dot(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
  for(auto&b:game.bullets)dot(b.x,b.y,b.r,b.enemy?1.0f:.32f,b.enemy?.13f:.97f,b.enemy?.20f:1.0f);
  const auto&boss=game.boss;
@@ -74,8 +75,9 @@ void render(){
  screen(joy.cx,joy.cy,joy.size*.5f,.025f,.105f,.145f);
  screen(joy.cx,joy.cy,joy.size*.5f-2*g_density,.012f,.025f,.055f);
  screen(joy.cx+game.moveX*joy.maxTravel,joy.cy+game.moveY*joy.maxTravel,joy.nub*.5f,.10f,.48f,.58f);
- for(int i=0;i<10;i++){const bool f=game.hp>i*10;screen((24+i*13)*g_density,36*g_density,4.5f*g_density,f?.12f:.16f,f?.95f:.20f,f?.72f:.24f);}
- if(boss.active)for(int i=0;i<20;i++){const bool f=boss.hp>boss.maxHp*i/20;screen(g_width*.5f+(i-9.5f)*11*g_density,60*g_density,3.5f*g_density,f?1.0f:.18f,f?.10f:.12f,f?.32f:.18f);}
+ for(int i=0;i<10;i++){const bool f=game.hp>game.maxHp*i/10;screen((24+i*13)*g_density,36*g_density,4.5f*g_density,f?.12f:.16f,f?.95f:.20f,f?.72f:.24f);}
+ for(int i=0;i<20;i++){const bool f=game.xp>game.xpNext*i/20;screen((24+i*7)*g_density,52*g_density,3*g_density,f?.61f:.16f,f?.42f:.14f,f?1.0f:.24f);}
+ if(boss.active)for(int i=0;i<20;i++){const bool f=boss.hp>boss.maxHp*i/20;screen(g_width*.5f+(i-9.5f)*11*g_density,76*g_density,3.5f*g_density,f?1.0f:.18f,f?.10f:.12f,f?.32f:.18f);}
 }
 void steer(){
  game.moveX=game.moveY=0;
@@ -97,6 +99,14 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  if(!started){nr::startRun(game);started=true;__android_log_print(ANDROID_LOG_INFO,TAG,"run started");}
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*,jobject,jfloat x,jfloat y,jint action){g_touch_x=x;g_touch_y=y;g_touch_active=action==0||action==1;}
+// [pendingKind, option0, option1, option2, weapon (-1 = none), usingSecondary, charges, exhausted, level]
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeState(JNIEnv* env,jobject){
+ jint v[9]={nr::pendingChoice(game),-1,-1,-1,game.secondary,game.usingSecondary,game.secondaryCharges,game.exhausted,game.level};
+ for(size_t i=0;i<game.choices.size()&&i<3;i++)v[1+i]=game.choices[i];
+ jintArray out=env->NewIntArray(9);if(out)env->SetIntArrayRegion(out,0,9,v);return out;
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoose(JNIEnv*,jobject,jint i){nr::choose(game,i);}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*,jobject){nr::switchWeapon(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  const auto now=std::chrono::steady_clock::now();const float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;
  steer();if(started)nr::update(game,dt);

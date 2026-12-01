@@ -7,13 +7,20 @@ struct Enemy { int type; float x,y,hp,maxHp,r,speed,touch,bullet,shot,phase,touc
                healTimer,teleTimer,stateTimer,postTeleport; int state; };
 struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
 struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; };
+struct Orb { float x,y,value; };
 struct Game {
  // The world is unbounded and the camera follows the player, as in the original.
  float viewW=360,viewH=800;
  float px=0,py=0,hp=PLAYER_HP,inv=0,hitFlash=0,fireCooldown=0;
  float moveX=0,moveY=0; // joystick, length <= 1, +y is down
  int wave=1,spawnLeft=0; float spawnTimer=.2f;
- int secondary=0,secondaryCharges=8; float secondaryTimer=2;
+ // Secondary weapon: -1 until the first pick at level 5. Charges refill over time.
+ int secondary=-1,secondaryCharges=0; float chargeTimer=0; bool usingSecondary=false,exhausted=false;
+ int level=1; float xp=0,xpNext=XP_BASE; std::vector<Orb> orbs;
+ float maxHp=PLAYER_HP,damageMul=1,speedMul=1,rateMul=1,magnetMul=1,crit=CRIT_CHANCE,critDmg=CRIT_MUL,bulletSize=1;
+ int multi=0; int upgradeLevel[UPGRADE_COUNT]={};
+ // While a choice is pending the simulation is paused.
+ int pendingLevels=0; bool weaponPick=false; std::vector<int> choices;
  int companion=1; float companionAngle=0,companionTimer=.6f;
  std::vector<Enemy> enemies; std::vector<Bullet> bullets; Boss boss;
 };
@@ -21,4 +28,9 @@ void startRun(Game& g);
 void beginWave(Game& g);
 void spawnAt(Game& g,int type,float x,float y);
 void update(Game& g,float dt);
+void gainXp(Game& g,float v);
+// 0 = nothing to choose, 1 = upgrade, 2 = secondary weapon. Options are in g.choices.
+int pendingChoice(const Game& g);
+void choose(Game& g,int index);
+void switchWeapon(Game& g);
 }

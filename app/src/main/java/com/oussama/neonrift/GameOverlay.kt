@@ -1,0 +1,102 @@
+package com.oussama.neonrift
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/** Native Android controls above the game: weapon switch and level-up choices (Arabic or English). */
+class GameOverlay(context: Context, private val game: NativeGameView, private val arabic: Boolean) : FrameLayout(context) {
+    // Order matches nr::Upgrade and the weapons table in game_data.h.
+    private val upgrades = if (arabic) listOf(
+        "سرعة الإطلاق", "الضرر +20%", "سرعة الحركة +10%", "أقصى صحة +15", "مقذوف إضافي",
+        "مدى الالتقاط +50%", "فرصة الضربة الحرجة", "ضرر الضربة الحرجة", "رصاص أكبر"
+    ) else listOf(
+        "Fire rate", "Damage +20%", "Move speed +10%", "Max HP +15", "Extra projectile",
+        "Pickup range +50%", "Crit chance", "Crit damage", "Heavy rounds"
+    )
+    private val weapons = if (arabic) listOf(
+        "الشوزن", "الرشاش", "اللهب", "الريلغن", "التجميد", "الصاروخ",
+        "القرص الارتدادي", "الصاعقة المتسلسلة", "سرب الصواريخ", "القنبلة العنقودية", "القناص", "مدفع الصدع"
+    ) else listOf(
+        "Shotgun", "SMG", "Flamethrower", "Railgun", "Cryo Blaster", "Rocket",
+        "Ricochet Disc", "Chain", "Missile Swarm", "Grenade", "Sniper", "Rift Cannon"
+    )
+    private val pistol = if (arabic) "المسدس" else "Pistol"
+    private val switchButton = Button(context)
+    private val panel = LinearLayout(context)
+    private var shownChoice = ""
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun box() = GradientDrawable().apply {
+        cornerRadius = dp(14).toFloat()
+        setColor(Color.rgb(10, 18, 38))
+        setStroke(dp(1), Color.rgb(82, 247, 255))
+    }
+    private fun button(button: Button) = button.apply {
+        isAllCaps = false
+        setTextColor(Color.WHITE)
+        background = box()
+    }
+
+    init {
+        addView(game)
+        button(switchButton).setOnClickListener { game.switchWeapon() }
+        switchButton.visibility = View.GONE
+        addView(switchButton, LayoutParams(dp(150), dp(64), Gravity.BOTTOM or Gravity.RIGHT).apply {
+            rightMargin = dp(16); bottomMargin = dp(40)
+        })
+        panel.orientation = LinearLayout.VERTICAL
+        panel.gravity = Gravity.CENTER
+        panel.setPadding(dp(32), dp(32), dp(32), dp(32))
+        panel.setBackgroundColor(Color.argb(215, 5, 8, 15))
+        panel.isClickable = true
+        panel.visibility = View.GONE
+        addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        game.onState = { update(it) }
+    }
+
+    private fun update(s: IntArray) {
+        val kind = s[0]
+        val weapon = s[4]
+        switchButton.visibility = if (weapon >= 0) View.VISIBLE else View.GONE
+        if (weapon >= 0) {
+            val name = if (s[5] == 1) weapons[weapon] else pistol
+            switchButton.text = "$name\n${weapons[weapon]}: ${s[6]}" + if (s[7] == 1) " ⏳" else ""
+        }
+        val key = if (kind == 0) "" else "$kind:${s[1]},${s[2]},${s[3]}:${s[8]}"
+        if (key == shownChoice) return
+        shownChoice = key
+        panel.removeAllViews()
+        panel.visibility = if (kind == 0) View.GONE else View.VISIBLE
+        if (kind == 0) return
+        val title = TextView(context).apply {
+            text = if (kind == 2) { if (arabic) "اختر سلاحاً ثانوياً" else "Choose a secondary weapon" }
+                   else { if (arabic) "ارتفع المستوى! اختر ترقية" else "Level up! Choose an upgrade" }
+            textSize = 20f
+            setTextColor(Color.rgb(82, 247, 255))
+            gravity = Gravity.CENTER
+        }
+        panel.addView(title, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(20) })
+        for (i in 0 until 3) {
+            val id = s[1 + i]
+            if (id < 0) continue
+            val choice = button(Button(context))
+            choice.text = if (kind == 2) weapons[id] else upgrades[id]
+            choice.textSize = 17f
+            // A short delay stops a finger already on the screen from picking by accident.
+            choice.isEnabled = false
+            choice.postDelayed({ choice.isEnabled = true }, 400)
+            choice.setOnClickListener {
+                panel.visibility = View.GONE
+                game.choose(i)
+            }
+            panel.addView(choice, LinearLayout.LayoutParams(-1, dp(68)).apply { topMargin = dp(10) })
+        }
+    }
+}

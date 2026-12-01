@@ -48,7 +48,8 @@ class MainActivity : Activity() {
         val view = NativeGameView(this)
         gameView = view
         frontendView = null
-        setContentView(view)
+        val arabic = (prefs.getString("language", "ar") ?: "ar") == "ar"
+        setContentView(GameOverlay(this, view, arabic))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -8,6 +8,13 @@ constexpr float PISTOL_DMG = 18, PISTOL_INTERVAL = .5f, PISTOL_RANGE = 600, PIST
 constexpr float PISTOL_LIFE = 1.2f, PISTOL_R = 4, CRIT_CHANCE = .08f, CRIT_MUL = 1.5f;
 constexpr float MAX_ENEMY_SPEED = PLAYER_SPEED * .8f;
 constexpr int MAX_ENEMIES = 80;
+// Enemy "val" (XP per orb), same order as Type.
+constexpr float ENEMY_XP[] = {10,12,5,17,25,18,15,16,22,16,22,18,35,20};
+constexpr float XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300, MAGNET = 90;
+constexpr int XP_LINEAR_AFTER = 30;
+// Permanent upgrades ported so far, with the original per-level steps and caps.
+enum Upgrade { U_RATE, U_DAMAGE, U_SPEED, U_HP, U_MULTI, U_MAGNET, U_CRIT, U_CRITDMG, U_GIANT, UPGRADE_COUNT };
+constexpr int UPGRADE_MAX[UPGRADE_COUNT] = {6,9,11,18,3,18,7,10,3};
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER,
             HEALER, GHOST, ELITE, DASHER, TYPE_COUNT };

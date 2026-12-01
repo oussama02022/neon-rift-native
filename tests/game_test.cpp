@@ -5,7 +5,7 @@
 using namespace nr;
 int fails=0;
 void check(bool ok,const char* what){printf("%s %s\n",ok?"OK  ":"FAIL",what);fails+=!ok;}
-Game arena(){Game g;g.spawnLeft=1;g.spawnTimer=1e9f;g.secondaryTimer=1e9f;g.companionTimer=1e9f;g.fireCooldown=1e9f;return g;}
+Game arena(){Game g;g.spawnLeft=1;g.spawnTimer=1e9f;g.companionTimer=1e9f;g.fireCooldown=1e9f;return g;}
 void run(Game& g,float sec){for(int i=0;i<sec*60;i++){g.hp=100;update(g,1.0f/60);}}
 int main(){
  const int types[]={SHOOTER,SNIPER,ORBITER,HEALER};const float lo[]={215,380,140,255},hi[]={325,600,260,345};
@@ -15,11 +15,23 @@ int main(){
  {Game g=arena();g.fireCooldown=0;spawnAt(g,CHASER,200,0);run(g,5);check(g.enemies.empty()||g.wave>1,"pistol kills a chaser");}
  {Game g=arena();g.bullets={{0,0,0,0,1,5,10,true},{0,0,0,0,1,5,10,true}};update(g,.001f);check(g.hp==90,"invulnerability after a bullet");}
  {Game g=arena();spawnAt(g,SPLITTER,500,0);g.enemies[0].hp=0;update(g,.001f);check(g.enemies.size()==3,"splitter makes 3");}
+ {Game g=arena();gainXp(g,79);check(g.level==1&&!pendingChoice(g),"below threshold");gainXp(g,1);
+  check(g.level==2&&g.xpNext==90&&pendingChoice(g)==1&&g.choices.size()==3,"level 2 offers 3 upgrades");
+  const float x=g.px;g.moveX=1;update(g,.05f);check(g.px==x,"paused while choosing");
+  choose(g,0);check(!pendingChoice(g),"choice resumes");}
+ {Game g=arena();gainXp(g,2000);bool weapon=false;
+  while(pendingChoice(g)){weapon|=pendingChoice(g)==2;choose(g,0);}
+  check(g.level>=10&&weapon&&g.secondary>=0&&g.pendingLevels==0,"multi level-up includes weapon picks");}
+ {Game g=arena();g.secondary=0;g.secondaryCharges=1;switchWeapon(g);g.fireCooldown=0;spawnAt(g,TANK,100,0);update(g,.001f);
+  check(!g.usingSecondary&&g.exhausted,"empty weapon falls back to pistol");switchWeapon(g);check(!g.usingSecondary,"locked until full");
+  g.enemies.clear();g.bullets.clear();run(g,20);switchWeapon(g);check(g.secondaryCharges==8&&g.usingSecondary,"recharged over time");}
+ {Game g=arena();spawnAt(g,CHASER,60,0);g.enemies[0].hp=0;run(g,3);check(g.xp==10&&g.orbs.empty(),"orb collected by magnet");}
  // Soak: an immortal player who chases the first enemy (or boss) must keep progressing through waves and bosses.
  {Game g;startRun(g);int top=1;bool boss=false;
   for(int i=0;i<60*60*40&&g.wave<21;i++){g.hp=100;g.moveX=g.moveY=0;
     if(g.boss.active||!g.enemies.empty()){const float dx=(g.boss.active?g.boss.x:g.enemies[0].x)-g.px,dy=(g.boss.active?g.boss.y:g.enemies[0].y)-g.py,d=std::hypot(dx,dy);
      if(d>150){g.moveX=dx/d;g.moveY=dy/d;}}
+    while(pendingChoice(g))choose(g,0);
     update(g,1.0f/60);boss|=g.boss.active;if(g.wave>top)top=g.wave;}
   printf("     reached wave %d\n",top);check(top>=11&&boss,"waves advance past first boss");}
  return fails;

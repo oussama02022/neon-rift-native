@@ -6,6 +6,17 @@ import android.view.MotionEvent
 import android.view.View
 
 class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchListener {
+    /** Called on the UI thread whenever the choice or weapon state changes. */
+    var onState: ((IntArray) -> Unit)? = null
+    private var lastState = IntArray(0)
+
+    fun choose(index: Int) = queueEvent { nativeChoose(index) }
+    fun switchWeapon() = queueEvent { nativeSwitchWeapon() }
+
+    private external fun nativeState(): IntArray
+    private external fun nativeChoose(index: Int)
+    private external fun nativeSwitchWeapon()
+
     private val gameRenderer = GameRenderer()
     private var joystickPointerId = MotionEvent.INVALID_POINTER_ID
 
@@ -103,6 +114,11 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
             nativeRender()
+            val state = nativeState()
+            if (!state.contentEquals(lastState)) {
+                lastState = state
+                post { onState?.invoke(state) }
+            }
         }
     }
 
