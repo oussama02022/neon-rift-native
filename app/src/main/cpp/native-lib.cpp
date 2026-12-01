@@ -113,7 +113,7 @@ void update(float dt){
  g_spawn_timer-=dt;if(g_spawn_left>0&&g_spawn_timer<=0&&enemies.size()<80){spawnEnemy();g_spawn_left--;g_spawn_timer=std::max(.1f,.6f-g_wave*.008f);}
  g_fire_timer-=dt;g_secondaryTimer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
  // Companion prototype based on the original twelve-companion catalog.
- const CompanionDef& comp=companions[g_companionIndex];g_companionAngle+=dt*comp.orbitSpeed;
+ const CompanionDef& comp=companions[g_companionIndex];g_companionAngle+=dt*1.2f;
  float cx=g_player_x+std::cos(g_companionAngle)*comp.orbit*2/g_height;
  float cy=g_player_y+std::sin(g_companionAngle)*comp.orbit*2/g_height;
  g_companionTimer-=dt;
