@@ -18,6 +18,20 @@ bool g_touch_active=false;
 GLuint g_program=0,g_vbo=0;
 GLint g_offset=-1,g_scale=-1,g_color=-1;
 std::chrono::steady_clock::time_point g_last;
+// Sprites exported from the original game's art: 0..13 enemies (order of nr::Type), 14 player, 15 soft glow.
+constexpr int SPRITES=16,SPRITE_PLAYER=14,SPRITE_GLOW=15;
+GLuint g_textures[SPRITES]={},g_spriteProgram=0;
+GLint g_sCenter=-1,g_sSize=-1,g_sRot=-1,g_sScreen=-1,g_sTint=-1;
+float g_playerAngle=-1.5708f;
+const char* spriteVertex=R"(#version 300 es
+layout(location=0) in vec2 p; uniform vec2 center,screen,rot; uniform float size; out vec2 uv;
+void main(){
+ vec2 q=(p-0.5)*size; vec2 w=center+vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);
+ gl_Position=vec4(w.x/screen.x*2.0-1.0,1.0-w.y/screen.y*2.0,0.0,1.0); uv=p;})";
+const char* spriteFragment=R"(#version 300 es
+precision mediump float; uniform sampler2D t; uniform vec4 tint; in vec2 uv; out vec4 color;
+void main(){color=texture(t,uv)*tint;})";
+const float quad[8]={0,0,1,0,0,1,1,1};
 const char* vertexSrc=R"(#version 300 es
 layout(location=0) in vec2 p; uniform vec2 o; uniform vec2 s;
 void main(){gl_Position=vec4(p*s+o,0.0,1.0);})";
@@ -52,6 +66,20 @@ JoystickGeometry joystickGeometry(){
  return {left+size*.5f,(float)g_height-bottom-size*.5f,size,nub,(size-nub)*.5f};
 }
 // World position (dp) drawn relative to the camera, which is centred on the player.
+// Draws a premultiplied-alpha sprite centred at a world position, rotated to face `angle`.
+void sprite(int id,float x,float y,float sizeDp,float angle,float r=1,float gr=1,float b=1,float a=1){
+ if(!g_spriteProgram||!g_textures[id])return;
+ glUseProgram(g_spriteProgram);glBindTexture(GL_TEXTURE_2D,g_textures[id]);
+ glUniform2f(g_sCenter,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f);
+ glUniform2f(g_sScreen,g_width,g_height);glUniform1f(g_sSize,sizeDp*g_density);
+ glUniform2f(g_sRot,std::cos(angle),std::sin(angle));glUniform4f(g_sTint,r*a,gr*a,b*a,a);
+ glBindBuffer(GL_ARRAY_BUFFER,0);glEnableVertexAttribArray(0);glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,quad);
+ glDrawArrays(GL_TRIANGLE_STRIP,0,4);glDisableVertexAttribArray(0);
+ glUseProgram(g_program);
+}
+void glow(float x,float y,float sizeDp,float r,float gr,float b){
+ glBlendFunc(GL_ONE,GL_ONE);sprite(SPRITE_GLOW,x,y,sizeDp,0,r,gr,b,.8f);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+}
 void dot(float x,float y,float radiusDp,float r,float gr,float b){
  circle((x-game.px)*2/game.viewW,-(y-game.py)*2/game.viewH,radiusDp*g_density,r,gr,b);
 }
@@ -60,15 +88,24 @@ void render(){
  constexpr float cell=80;
  for(float x=std::floor((game.px-game.viewW/2)/cell)*cell;x<=game.px+game.viewW/2;x+=cell)
   for(float y=std::floor((game.py-game.viewH/2)/cell)*cell;y<=game.py+game.viewH/2;y+=cell)dot(x,y,1.5f,.10f,.16f,.26f);
- for(auto&o:game.orbs)dot(o.x,o.y,5,.61f,.42f,1.0f);
- for(auto&e:game.enemies){const auto&d=nr::ENEMIES[e.type];dot(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
- for(auto&b:game.bullets)dot(b.x,b.y,b.r,b.enemy?1.0f:.32f,b.enemy?.13f:.97f,b.enemy?.20f:1.0f);
+ for(auto&o:game.orbs){glow(o.x,o.y,28,.61f,.42f,1.0f);dot(o.x,o.y,4,.80f,.70f,1.0f);}
+ // The original art is r*5 dp wide and faces +x.
+ for(auto&e:game.enemies)sprite(e.type,e.x,e.y,e.r*5,std::atan2(game.py-e.y,game.px-e.x));
+ for(auto&b:game.bullets){
+  const float r=b.enemy?1.0f:.32f,gr=b.enemy?.13f:.97f,bl=b.enemy?.20f:1.0f;
+  glow(b.x,b.y,b.r*7,r,gr,bl);dot(b.x,b.y,b.r*.8f,b.enemy?1.0f:.85f,b.enemy?.55f:1.0f,b.enemy?.55f:1.0f);
+ }
  const auto&boss=game.boss;
  if(boss.active){dot(boss.x,boss.y,boss.r,1,.12f,.42f);dot(boss.x,boss.y,boss.r*.72f,.22f,.04f,.24f);dot(boss.x,boss.y,boss.r*.22f,1,.55f,.18f);}
  const auto&comp=nr::companions[game.companion];
  dot(game.px+std::cos(game.companionAngle)*comp.orbit,game.py+std::sin(game.companionAngle)*comp.orbit,9,comp.cr,comp.cg,comp.cb);
+ // Face the nearest enemy on screen, otherwise the direction of movement.
+ float nearest=1e12f;
+ for(auto&e:game.enemies){const float dx=e.x-game.px,dy=e.y-game.py,d=dx*dx+dy*dy;
+  if(d<nearest&&std::abs(dx)<game.viewW/2&&std::abs(dy)<game.viewH/2){nearest=d;g_playerAngle=std::atan2(dy,dx);}}
+ if(nearest>=1e12f&&(game.moveX||game.moveY))g_playerAngle=std::atan2(game.moveY,game.moveX);
  const bool hit=game.hitFlash>0;
- dot(game.px,game.py,nr::PLAYER_R,hit?1.0f:.08f,hit?.22f:.88f,1);
+ sprite(SPRITE_PLAYER,game.px,game.py,128,g_playerAngle,1,hit?.3f:1,hit?.3f:1);
  // Screen space: joystick and HUD.
  auto screen=[](float x,float y,float radius,float r,float gr,float b){circle(2*x/g_width-1,1-2*y/g_height,radius,r,gr,b);};
  const JoystickGeometry joy=joystickGeometry();
@@ -90,8 +127,15 @@ void steer(){
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*,jobject){
- glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);glClearColor(.012f,.016f,.04f,1);initGL();
+ glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glEnable(GL_BLEND);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);glClearColor(.012f,.016f,.04f,1);initGL();
+ const GLuint vs=shader(GL_VERTEX_SHADER,spriteVertex),fs=shader(GL_FRAGMENT_SHADER,spriteFragment);
+ g_spriteProgram=glCreateProgram();glAttachShader(g_spriteProgram,vs);glAttachShader(g_spriteProgram,fs);glLinkProgram(g_spriteProgram);glDeleteShader(vs);glDeleteShader(fs);
+ g_sCenter=glGetUniformLocation(g_spriteProgram,"center");g_sScreen=glGetUniformLocation(g_spriteProgram,"screen");
+ g_sRot=glGetUniformLocation(g_spriteProgram,"rot");g_sSize=glGetUniformLocation(g_spriteProgram,"size");g_sTint=glGetUniformLocation(g_spriteProgram,"tint");
  g_last=std::chrono::steady_clock::now();started=false;g_touch_active=false;
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetSprites(JNIEnv* env,jobject,jintArray ids){
+ jint v[SPRITES]={};env->GetIntArrayRegion(ids,0,SPRITES,v);for(int i=0;i<SPRITES;i++)g_textures[i]=v[i];
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*,jobject,jint w,jint h,jfloat density){
  g_width=std::max(1,(int)w);g_height=std::max(1,(int)h);g_density=std::max(.5f,(float)density);glViewport(0,0,g_width,g_height);

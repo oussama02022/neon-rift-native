@@ -18,7 +18,12 @@ class NativeFrontendView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        nativeDraw(canvas, width, height, resources.displayMetrics.density)
+        // The C++ layout is authored in dp, so scale the pixel canvas by the screen density.
+        val density = resources.displayMetrics.density
+        canvas.save()
+        canvas.scale(density, density)
+        nativeDraw(canvas, width, height, density)
+        canvas.restore()
         postInvalidateOnAnimation()
     }
 

@@ -1,6 +1,15 @@
 package com.oussama.neonrift
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import android.opengl.GLES30
+import android.opengl.GLUtils
 import android.opengl.GLSurfaceView
 import android.view.MotionEvent
 import android.view.View
@@ -103,9 +112,43 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
     private external fun nativeTouch(x: Float, y: Float, action: Int)
 
+    private external fun nativeSetSprites(ids: IntArray)
+
+    /** Uploads the sprites to OpenGL: 14 enemies, the player, then a generated soft glow. */
+    private fun loadSprites(): IntArray {
+        val names = List(14) { "enemy_$it" } + "player"
+        val bitmaps = names.map { name ->
+            context.assets.open("sprites/$name.png").use { BitmapFactory.decodeStream(it) }
+        } + glowBitmap()
+        val ids = IntArray(bitmaps.size)
+        GLES30.glGenTextures(ids.size, ids, 0)
+        bitmaps.forEachIndexed { i, bitmap ->
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[i])
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0)
+            bitmap.recycle()
+        }
+        return ids
+    }
+
+    private fun glowBitmap(): Bitmap {
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        val paint = Paint().apply {
+            shader = RadialGradient(32f, 32f, 32f,
+                intArrayOf(Color.WHITE, Color.argb(90, 255, 255, 255), Color.TRANSPARENT),
+                floatArrayOf(0f, .35f, 1f), Shader.TileMode.CLAMP)
+        }
+        Canvas(bitmap).drawCircle(32f, 32f, 32f, paint)
+        return bitmap
+    }
+
     private inner class GameRenderer : Renderer {
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeInit()
+            nativeSetSprites(loadSprites())
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {

@@ -134,8 +134,8 @@ void drawLoading(JNIEnv* e,jobject c,float t){
     background(e,c,t);
     float cx=vw*.5f,cy=vh*.39f+std::sin(t*1.5f)*4;
     logo(e,c,cx,cy,108,t);
-    txt(e,c,"NEON",cx-53,cy+87,43,CYAN,true);
-    txt(e,c,"RIFT",cx+53,cy+87,43,PURPLE,true);
+    txt(e,c,"NEON",cx-61,cy+87,43,CYAN,true);
+    txt(e,c,"RIFT",cx+57,cy+87,43,PURPLE,true);
     line(e,c,cx-75,cy+110,cx-28,cy+110,0x7752F7FF,1);
     txt(e,c,arena[language],cx,cy+114,9,0xFFB8C7D9,true);
     line(e,c,cx+28,cy+110,cx+75,cy+110,0x7752F7FF,1);
