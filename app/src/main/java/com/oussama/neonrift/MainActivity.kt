@@ -99,31 +99,19 @@ class MainActivity : Activity() {
     }
 
     private fun showLoading() {
-        val screen = baseScreen()
-        addBrand(screen)
-        val status = text("INITIALIZING SYSTEM", 12f, Color.LTGRAY, true)
-        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
-            progressTintList = android.content.res.ColorStateList.valueOf(cyan)
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.DKGRAY)
-        }
-        screen.addView(status, LinearLayout.LayoutParams(dp(240), dp(34)).apply { topMargin = dp(42) })
-        screen.addView(bar, LinearLayout.LayoutParams(dp(230), dp(5)).apply { topMargin = dp(8) })
-        screen.addView(text("v3.5  •  NATIVE EDITION", 10f, Color.GRAY), LinearLayout.LayoutParams(-2, dp(36)).apply { topMargin = dp(16) })
-        setContentView(screen)
-        var progress = 0
-        val tick = object : Runnable {
-            override fun run() {
-                progress = (progress + 13).coerceAtMost(100)
-                bar.progress = progress
-                if (progress < 100) handler.postDelayed(this, 65)
-                else handler.postDelayed({
-                    if (prefs.getBoolean("language_chosen", false)) showMainMenu() else showLanguageSelection()
-                }, 250)
-            }
-        }
-        handler.postDelayed(tick, 80)
+        // Native recreation of the original loading composition (index.html + main-ui.css + loading.js).
+        val loading = NativeLoadingView(this)
+        setContentView(loading)
+
+        // This stage completes Android's native screen setup; later asset/system
+        // initialization will report its own real progress through setProgress().
+        handler.postDelayed({
+            loading.setProgress(100)
+            handler.postDelayed({
+                if (prefs.getBoolean("language_chosen", false)) showMainMenu()
+                else showLanguageSelection()
+            }, 550)
+        }, 350)
     }
 
     private fun showLanguageSelection() {
