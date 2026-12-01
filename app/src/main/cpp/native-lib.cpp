@@ -22,6 +22,23 @@ struct Enemy { int type; float x,y,hp,r,speed,touch,bullet,shot,phase,touchCd; }
 struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
 std::vector<Enemy> enemies;
 std::vector<Bullet> bullets;
+// Secondary weapon catalog copied from js/core/config.js (12 source definitions).
+struct WeaponDef { const char* id; float interval,damage,speed,life,radius; int pellets,charges; float chargeTime,spread; };
+const WeaponDef weapons[12]={
+ {"shotgun",.70f,22,550,.55f,6,5,8,1.8f,.45f},
+ {"smg",.10f,7,900,.60f,3,1,30,.4f,.12f},
+ {"flame",.12f,5,400,.80f,8,1,20,.8f,.18f},
+ {"railgun",1.5f,150,2500,.80f,4,1,6,2.8f,0},
+ {"cryo",.70f,22,500,1.2f,6,1,10,1.6f,.10f},
+ {"rocket",1.2f,70,420,3.0f,9,1,6,3.2f,0},
+ {"disc",.9f,38,600,2.5f,6,1,6,3.0f,0},
+ {"chain",.6f,50,700,.4f,5,1,5,3.5f,0},
+ {"swarm",1.4f,26,500,2.5f,5,5,5,4.0f,.30f},
+ {"grenade",2.0f,40,350,2.0f,8,1,5,3.8f,0},
+ {"sniper",1.0f,150,1800,1.5f,4,1,4,4.5f,0},
+ {"rift",2.5f,220,2000,2.0f,12,1,3,7.0f,0}
+};
+int g_secondaryIndex=0; float g_secondaryTimer=2.0f; int g_secondaryCharges=8;
 struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; } boss;
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER };
@@ -83,10 +100,18 @@ void update(float dt){
  if(g_touch_active){float tx=(g_touch_x*2-1)/std::max(.5f,aspect),ty=1-g_touch_y*2;float dx=tx-g_player_x,dy=ty-g_player_y,d=std::hypot(dx,dy);if(d>.015f){float step=std::min(d,245*dt*2/g_height);g_player_x+=dx/d*step;g_player_y+=dy/d*step;}}
  g_player_x=std::clamp(g_player_x,-aspect+.04f,aspect-.04f);g_player_y=std::clamp(g_player_y,-.94f,.94f);
  g_spawn_timer-=dt;if(g_spawn_left>0&&g_spawn_timer<=0&&enemies.size()<80){spawnEnemy();g_spawn_left--;g_spawn_timer=std::max(.1f,.6f-g_wave*.008f);}
- g_fire_timer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
+ g_fire_timer-=dt;g_secondaryTimer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
  if(g_fire_timer<=0&&!enemies.empty()){
   int best=-1;float bd=1e9f;for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-g_player_x,dy=enemies[i].y-g_player_y;if(std::abs(dx)>aspect+.2f||std::abs(dy)>1.2f)continue;float d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}
   if(best>=0){auto&e=enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}else if(boss.active){float dx=boss.x-g_player_x,dy=boss.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}
+ if(g_secondaryTimer<=0&&g_secondaryCharges>0&&(best>=0||boss.active)){
+  const WeaponDef&w=weapons[g_secondaryIndex];float tx=best>=0?enemies[best].x:boss.x,ty=best>=0?enemies[best].y:boss.y;
+  float aim=std::atan2(ty-g_player_y,tx-g_player_x);int count=w.pellets;
+  for(int k=0;k<count;k++){float a=aim+(count==1?0:((float)k-(count-1)*.5f)*w.spread/(count-1));float v=w.speed*2.0f/g_height;
+   bullets.push_back({g_player_x,g_player_y,std::cos(a)*v,std::sin(a)*v,w.life,w.radius,w.damage,false});}
+  g_secondaryCharges--;g_secondaryTimer=w.interval;
+  if(g_secondaryCharges<=0){g_secondaryIndex=(g_secondaryIndex+1)%12;g_secondaryCharges=weapons[g_secondaryIndex].charges;g_secondaryTimer=weapons[g_secondaryIndex].chargeTime;}
+ }
  }
  if(boss.active){float dx=g_player_x-boss.x,dy=g_player_y-boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);boss.phase=boss.hp>boss.maxHp*.66f?1:(boss.hp>boss.maxHp*.33f?2:3);float speed=boss.speed*(1+(boss.phase-1)*.25f);if(d>280){boss.x+=std::cos(a)*speed*dt;boss.y+=std::sin(a)*speed*dt;}else if(d<220){boss.x-=std::cos(a)*speed*.6f*dt;boss.y-=std::sin(a)*speed*.6f*dt;}boss.shot-=dt;boss.touchCd=std::max(0.0f,boss.touchCd-dt);if(boss.shot<=0){boss.shot=boss.phase==3?.8f:(boss.phase==2?1.25f:1.8f);int n=boss.phase==3?16:(boss.phase==2?12:8);boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=boss.spiral+2*PI*k/n,sp=(220+boss.phase*35)*2.0f/g_height;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g_player_y-boss.y,g_player_x-boss.x),sp=330*2.0f/g_height;for(int k=0;k<boss.phase*2+1;k++){float aa=aim+(k-boss.phase)*.13f;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(boss.r+16)*2.0f/g_height&&boss.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-7);boss.touchCd=.6f;g_hit_timer=.15f;}}
  for(auto&e:enemies){
@@ -103,7 +128,7 @@ void update(float dt){
  }
  for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
  for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
- else {for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}if(b.life>0&&boss.active&&std::hypot(b.x-boss.x,b.y-boss.y)<(b.r+boss.r)*2/g_height){boss.hp-=b.damage;b.life=0;}}}
+ else {for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}if(b.life>0&&boss.active&&std::hypot(b.x-boss.x,b.y-boss.y)<(b.r+boss.r)*2/g_height){boss.hp-=b.damage*(g_secondaryIndex==0?1.0f:.35f);b.life=0;}}}
  std::vector<Enemy> splitChildren;for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()+splitChildren.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-40,40)*2.0f/g_height;child.y+=rnd(-40,40)*2.0f/g_height;child.touchCd=0;splitChildren.push_back(child);}}it=enemies.erase(it);}else ++it;}enemies.insert(enemies.end(),splitChildren.begin(),splitChildren.end());
  bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.5f||std::abs(b.y)>2;}),bullets.end());
  if(boss.active&&boss.hp<=0){boss.active=false;bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.enemy;}),bullets.end());}
