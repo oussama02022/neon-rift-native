@@ -18,6 +18,10 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** Called on the UI thread whenever the choice or weapon state changes. */
     var onState: ((IntArray) -> Unit)? = null
     private var lastState = IntArray(0)
+    /** Called on the UI thread with sound event bits (bit 8 = boss alive). */
+    var onEvents: ((Int) -> Unit)? = null
+    private var bossAlive = false
+    private external fun nativeEvents(): Int
 
     fun choose(index: Int) = queueEvent { nativeChoose(index) }
     fun switchWeapon() = queueEvent { nativeSwitchWeapon() }
@@ -159,6 +163,12 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
             nativeRender()
+            val events = nativeEvents()
+            val boss = events and 256 != 0
+            if (events and 255 != 0 || boss != bossAlive) {
+                bossAlive = boss
+                post { onEvents?.invoke(events) }
+            }
             val state = nativeState()
             if (!state.contentEquals(lastState)) {
                 lastState = state

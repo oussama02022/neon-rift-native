@@ -8,7 +8,10 @@ struct Enemy { int type; float x,y,hp,maxHp,r,speed,touch,bullet,shot,phase,touc
 struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; };
 struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; };
 struct Orb { float x,y,value; };
+// Things that happened since the platform layer last cleared Game::events (used for sound).
+enum Event { EV_SHOOT=1, EV_HIT=2, EV_ENEMY_DIE=4, EV_XP=8, EV_LEVEL=16, EV_HURT=32, EV_BOSS_SPAWN=64, EV_BOSS_DIE=128 };
 struct Game {
+ unsigned events=0;
  // The world is unbounded and the camera follows the player, as in the original.
  float viewW=360,viewH=800;
  float px=0,py=0,hp=PLAYER_HP,inv=0,hitFlash=0,fireCooldown=0;

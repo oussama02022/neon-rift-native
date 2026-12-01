@@ -11,7 +11,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** Native Android controls above the game: weapon switch and level-up choices (Arabic or English). */
-class GameOverlay(context: Context, private val game: NativeGameView, private val arabic: Boolean) : FrameLayout(context) {
+class GameOverlay(
+    context: Context,
+    private val game: NativeGameView,
+    private val arabic: Boolean,
+    private val audio: GameAudio
+) : FrameLayout(context) {
     // Order matches nr::Upgrade and the weapons table in game_data.h.
     private val upgrades = if (arabic) listOf(
         "سرعة الإطلاق", "الضرر +20%", "سرعة الحركة +10%", "أقصى صحة +15", "مقذوف إضافي",
@@ -46,7 +51,10 @@ class GameOverlay(context: Context, private val game: NativeGameView, private va
 
     init {
         addView(game)
-        button(switchButton).setOnClickListener { game.switchWeapon() }
+        button(switchButton).setOnClickListener {
+            audio.weaponSwap()
+            game.switchWeapon()
+        }
         switchButton.visibility = View.GONE
         addView(switchButton, LayoutParams(dp(150), dp(64), Gravity.BOTTOM or Gravity.RIGHT).apply {
             rightMargin = dp(16); bottomMargin = dp(40)
@@ -59,6 +67,11 @@ class GameOverlay(context: Context, private val game: NativeGameView, private va
         panel.visibility = View.GONE
         addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         game.onState = { update(it) }
+        audio.music("game_a")
+        game.onEvents = { bits ->
+            audio.events(bits)
+            audio.music(if (bits and 256 != 0) "boss_a" else "game_a")
+        }
     }
 
     private fun update(s: IntArray) {
@@ -94,6 +107,7 @@ class GameOverlay(context: Context, private val game: NativeGameView, private va
             choice.postDelayed({ choice.isEnabled = true }, 400)
             choice.setOnClickListener {
                 panel.visibility = View.GONE
+                audio.click()
                 game.choose(i)
             }
             panel.addView(choice, LinearLayout.LayoutParams(-1, dp(68)).apply { topMargin = dp(10) })

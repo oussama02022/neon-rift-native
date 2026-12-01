@@ -7,6 +7,7 @@ import android.view.View
 class MainActivity : Activity() {
     private var gameView: NativeGameView? = null
     private var frontendView: NativeFrontendView? = null
+    private val audio by lazy { GameAudio(this) }
     private val prefs by lazy { getSharedPreferences("neon_rift", MODE_PRIVATE) }
     private val languageCodes = listOf("ar", "en", "es", "zh", "ja", "fr", "pt", "ru", "de", "id", "hi", "tr")
 
@@ -22,6 +23,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyImmersiveMode()
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         showNativeFrontend()
     }
@@ -33,6 +35,7 @@ class MainActivity : Activity() {
         val view = NativeFrontendView(this, chosen, index) { action, selectedLanguage ->
             val safeIndex = selectedLanguage.coerceIn(0, languageCodes.lastIndex)
             prefs.edit().putString("language", languageCodes[safeIndex]).apply()
+            if (action != 0) audio.click()
             when (action) {
                 1 -> prefs.edit().putBoolean("language_chosen", true).apply()
                 2 -> startGame()
@@ -42,6 +45,7 @@ class MainActivity : Activity() {
         frontendView = view
         gameView = null
         setContentView(view)
+        audio.music("menu_a")
     }
 
     private fun startGame() {
@@ -49,7 +53,7 @@ class MainActivity : Activity() {
         gameView = view
         frontendView = null
         val arabic = (prefs.getString("language", "ar") ?: "ar") == "ar"
-        setContentView(GameOverlay(this, view, arabic))
+        setContentView(GameOverlay(this, view, arabic, audio))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -59,19 +63,27 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         gameView?.onPause()
+        audio.pause()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
         gameView?.onResume()
+        audio.resume()
         applyImmersiveMode()
+    }
+
+    override fun onDestroy() {
+        audio.release()
+        super.onDestroy()
     }
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         if (gameView != null) {
             gameView?.onPause()
+            gameView?.onEvents = null
             showNativeFrontend()
         } else {
             super.onBackPressed()

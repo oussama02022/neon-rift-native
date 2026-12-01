@@ -149,6 +149,10 @@ extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_
  for(size_t i=0;i<game.choices.size()&&i<3;i++)v[1+i]=game.choices[i];
  jintArray out=env->NewIntArray(9);if(out)env->SetIntArrayRegion(out,0,9,v);return out;
 }
+// Returns and clears the event bits; bit 8 is set while a boss is alive.
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEvents(JNIEnv*,jobject){
+ const jint v=static_cast<jint>(game.events)|(game.boss.active?256:0);game.events=0;return v;
+}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoose(JNIEnv*,jobject,jint i){nr::choose(game,i);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*,jobject){nr::switchWeapon(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){

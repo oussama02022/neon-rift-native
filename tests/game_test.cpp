@@ -26,6 +26,8 @@ int main(){
   check(!g.usingSecondary&&g.exhausted,"empty weapon falls back to pistol");switchWeapon(g);check(!g.usingSecondary,"locked until full");
   g.enemies.clear();g.bullets.clear();run(g,20);switchWeapon(g);check(g.secondaryCharges==8&&g.usingSecondary,"recharged over time");}
  {Game g=arena();spawnAt(g,CHASER,60,0);g.enemies[0].hp=0;run(g,3);check(g.xp==10&&g.orbs.empty(),"orb collected by magnet");}
+ {Game g=arena();gainXp(g,80);check(g.events&EV_LEVEL,"level event");}
+ {Game g=arena();g.fireCooldown=0;spawnAt(g,TANK,100,0);update(g,.001f);check(g.events&EV_SHOOT,"shoot event");}
  // Soak: an immortal player who chases the first enemy (or boss) must keep progressing through waves and bosses.
  {Game g;startRun(g);int top=1;bool boss=false;
   for(int i=0;i<60*60*40&&g.wave<21;i++){g.hp=100;g.moveX=g.moveY=0;
