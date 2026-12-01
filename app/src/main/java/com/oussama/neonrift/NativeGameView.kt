@@ -114,12 +114,14 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
     private external fun nativeSetSprites(ids: IntArray)
 
-    /** Uploads the sprites to OpenGL: 14 enemies, the player, then a generated soft glow. */
+    /** Uploads the sprites to OpenGL: 14 enemies, the player, a generated soft glow, then 20 bosses. */
     private fun loadSprites(): IntArray {
         val names = List(14) { "enemy_$it" } + "player"
         val bitmaps = names.map { name ->
             context.assets.open("sprites/$name.png").use { BitmapFactory.decodeStream(it) }
-        } + glowBitmap()
+        } + glowBitmap() + List(20) { i ->
+            context.assets.open("sprites/boss_$i.png").use { BitmapFactory.decodeStream(it) }
+        }
         val ids = IntArray(bitmaps.size)
         GLES30.glGenTextures(ids.size, ids, 0)
         bitmaps.forEachIndexed { i, bitmap ->

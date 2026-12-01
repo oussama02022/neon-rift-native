@@ -19,7 +19,7 @@ GLuint g_program=0,g_vbo=0;
 GLint g_offset=-1,g_scale=-1,g_color=-1;
 std::chrono::steady_clock::time_point g_last;
 // Sprites exported from the original game's art: 0..13 enemies (order of nr::Type), 14 player, 15 soft glow.
-constexpr int SPRITES=16,SPRITE_PLAYER=14,SPRITE_GLOW=15;
+constexpr int SPRITES=36,SPRITE_PLAYER=14,SPRITE_GLOW=15,SPRITE_BOSS=16; // 20 bosses
 GLuint g_textures[SPRITES]={},g_spriteProgram=0;
 GLint g_sCenter=-1,g_sSize=-1,g_sRot=-1,g_sScreen=-1,g_sTint=-1;
 float g_playerAngle=-1.5708f;
@@ -96,7 +96,7 @@ void render(){
   glow(b.x,b.y,b.r*7,r,gr,bl);dot(b.x,b.y,b.r*.8f,b.enemy?1.0f:.85f,b.enemy?.55f:1.0f,b.enemy?.55f:1.0f);
  }
  const auto&boss=game.boss;
- if(boss.active){dot(boss.x,boss.y,boss.r,1,.12f,.42f);dot(boss.x,boss.y,boss.r*.72f,.22f,.04f,.24f);dot(boss.x,boss.y,boss.r*.22f,1,.55f,.18f);}
+ if(boss.active){glow(boss.x,boss.y,boss.r*4,.45f,.10f,.25f);sprite(SPRITE_BOSS+boss.id,boss.x,boss.y,boss.r*3.4f,0);}
  const auto&comp=nr::companions[game.companion];
  dot(game.px+std::cos(game.companionAngle)*comp.orbit,game.py+std::sin(game.companionAngle)*comp.orbit,9,comp.cr,comp.cg,comp.cb);
  // Face the nearest enemy on screen, otherwise the direction of movement.
