@@ -36,6 +36,7 @@ class MainActivity : Activity() {
             when (action) {
                 1 -> prefs.edit().putBoolean("language_chosen", true).apply()
                 2 -> startGame()
+                3 -> finish()
             }
         }
         frontendView = view
