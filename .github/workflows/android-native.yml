@@ -2,7 +2,7 @@ name: Android Native Build
 
 on:
   push:
-    branches: [ main, native-portrait-ui ]
+    branches: [ main, native-portrait-ui, "claude/**" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:

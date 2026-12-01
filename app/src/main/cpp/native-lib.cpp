@@ -159,15 +159,16 @@ void update(float dt){
   if(g_secondaryCharges<=0){g_secondaryIndex=(g_secondaryIndex+1)%12;g_secondaryCharges=weapons[g_secondaryIndex].charges;g_secondaryTimer=weapons[g_secondaryIndex].chargeTime;}
  }
  }
- if(boss.active){float dx=g_player_x-boss.x,dy=g_player_y-boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);boss.phase=boss.hp>boss.maxHp*.66f?1:(boss.hp>boss.maxHp*.33f?2:3);float speed=boss.speed*(1+(boss.phase-1)*.25f);if(d>280){boss.x+=std::cos(a)*speed*dt;boss.y+=std::sin(a)*speed*dt;}else if(d<220){boss.x-=std::cos(a)*speed*.6f*dt;boss.y-=std::sin(a)*speed*.6f*dt;}boss.shot-=dt;boss.touchCd=std::max(0.0f,boss.touchCd-dt);if(boss.shot<=0){boss.shot=boss.phase==3?.8f:(boss.phase==2?1.25f:1.8f);int n=boss.phase==3?16:(boss.phase==2?12:8);boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=boss.spiral+2*PI*k/n,sp=(220+boss.phase*35)*2.0f/g_height;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g_player_y-boss.y,g_player_x-boss.x),sp=330*2.0f/g_height;for(int k=0;k<boss.phase*2+1;k++){float aa=aim+(k-boss.phase)*.13f;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(boss.r+16)*2.0f/g_height&&boss.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-7);boss.touchCd=.6f;g_hit_timer=.15f;}}
+ if(boss.active){float dx=g_player_x-boss.x,dy=g_player_y-boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);boss.phase=boss.hp>boss.maxHp*.66f?1:(boss.hp>boss.maxHp*.33f?2:3);const float unit=2.0f/g_height;float speed=boss.speed*(1+(boss.phase-1)*.25f)*unit;if(d>280*unit){boss.x+=std::cos(a)*speed*dt;boss.y+=std::sin(a)*speed*dt;}else if(d<220*unit){boss.x-=std::cos(a)*speed*.6f*dt;boss.y-=std::sin(a)*speed*.6f*dt;}boss.shot-=dt;boss.touchCd=std::max(0.0f,boss.touchCd-dt);if(boss.shot<=0){boss.shot=boss.phase==3?.8f:(boss.phase==2?1.25f:1.8f);int n=boss.phase==3?16:(boss.phase==2?12:8);boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=boss.spiral+2*PI*k/n,sp=(220+boss.phase*35)*2.0f/g_height;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g_player_y-boss.y,g_player_x-boss.x),sp=330*2.0f/g_height;for(int k=0;k<boss.phase*2+1;k++){float aa=aim+(k-boss.phase)*.13f;bullets.push_back({boss.x,boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(boss.r+16)*2.0f/g_height&&boss.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-7);boss.touchCd=.6f;g_hit_timer=.15f;}}
  for(auto&e:enemies){
   float dx=g_player_x-e.x,dy=g_player_y-e.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);
   e.touchCd=std::max(0.0f,e.touchCd-dt);
   if(e.type==SHOOTER||e.type==SNIPER||e.type==ORBITER){
-   float desired=e.type==SHOOTER?270:(e.type==SNIPER?490:180);
-   if(d>desired+35){e.x+=std::cos(a)*e.speed*dt;e.y+=std::sin(a)*e.speed*dt;}
-   else if(d<desired-35){e.x-=std::cos(a)*e.speed*dt;e.y-=std::sin(a)*e.speed*dt;}
-   if(e.type==ORBITER){e.x+=std::cos(a+PI/2)*e.speed*.7f*dt;e.y+=std::sin(a+PI/2)*e.speed*.7f*dt;}
+   const float unit=2.0f/g_height,step=e.speed*dt*unit;
+   const float desired=(e.type==SHOOTER?270:(e.type==SNIPER?490:180))*unit;
+   if(d>desired+35*unit){e.x+=std::cos(a)*step;e.y+=std::sin(a)*step;}
+   else if(d<desired-35*unit){e.x-=std::cos(a)*step;e.y-=std::sin(a)*step;}
+   if(e.type==ORBITER){e.x+=std::cos(a+PI/2)*step*.7f;e.y+=std::sin(a+PI/2)*step*.7f;}
    e.shot-=dt;if(e.shot<=0){e.shot=e.type==SNIPER?2.4f:(e.type==ORBITER?1.6f:1.9f);float sp=e.type==SNIPER?520:(e.type==ORBITER?260:280);float v=sp*2/g_height;bullets.push_back({e.x,e.y,std::cos(a)*v,std::sin(a)*v,3,e.type==SNIPER?5.0f:6.0f,e.bullet,true});}
   }else{e.x+=std::cos(a)*e.speed*dt*2/g_height;e.y+=std::sin(a)*e.speed*dt*2/g_height;}
   if(d<(e.r+16)*2.0f/g_height&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch*(companions[g_companionIndex].behavior==4?.45f:1.0f));e.touchCd=.5f;g_hit_timer=.12f;}
