@@ -202,7 +202,6 @@ void drawMenu(JNIEnv* e,jobject c,float t){
     txt(e,c,"NORMAL  •  DIFFICULTY",cx,diffY+20,10,MUTED,true);
 
     float tileY=diffY+39,tw=(maxW-9)/2,th=43*scale,tileGap=8*scale;
-    const char* tiles[]={"shop","settings","rewards","achievements"};
     const char* tileIcons[]={"◇","⚙","✦","★"};
     const char* tileLabels[]={shop[language],settings[language],"Daily Rewards","Achievements"};
     int tileColors[]={GOLD,CYAN,PURPLE,GOLD};
@@ -250,13 +249,20 @@ Java_com_oussama_neonrift_NativeFrontendView_nativeTouch(JNIEnv*,jobject,jfloat 
         if(y>=vh-80){languageChosen=true;screen=2;return 1;}
     } else if(screen==2){
         float yy=std::max(66.0f,70.0f+(vh-760.0f)*.06f);
-        float by=yy+166,bh=52*std::min(1.0f,(vh-24.0f)/760.0f),gap=9*std::min(1.0f,(vh-24.0f)/760.0f);
-        if(y>=by&&y<=by+bh){return 2;}
-        if(y>=by+bh+gap&&y<=by+2*bh+gap){return 2;}
-        if(y>=by+2*(bh+gap)&&y<=by+3*bh+2*gap){return 2;}
-        float tileY=by+3*(bh+gap)+4;
-        if(y>=tileY+48&&y<=tileY+48+55){screen=1;return 0;}
-        if(y>=vh-55&&y<=vh){screen=1;return 0;}
+        float scale=std::min(1.0f,(vh-24.0f)/760.0f);
+        float maxW=std::min(vw-30.0f,420.0f),left=(vw-maxW)/2;
+        float topY=yy+111.0f;
+        float bh=49.0f*scale,gap=8.0f*scale,by=topY+49.0f;
+        if(y>=by&&y<=by+bh&&x>=left&&x<=left+maxW)return 2; // Endless
+        float diffY=by+3*(bh+gap)+1;
+        float tileY=diffY+39.0f,tw=(maxW-9.0f)/2.0f,th=43.0f*scale,tileGap=8.0f*scale;
+        float tileRow2=tileY+th+tileGap;
+        if(y>=tileY&&y<=tileRow2+th&&x>=left+tw+9.0f&&x<=left+maxW){
+            // Settings tile opens the native language picker until the full settings panel is ported.
+            screen=1;return 0;
+        }
+        float exitY=tileY+2*(th+tileGap)+2;
+        if(y>=exitY&&y<=exitY+34.0f)return 3;
     }
     return 0;
 }
