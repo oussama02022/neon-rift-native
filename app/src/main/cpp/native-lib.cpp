@@ -104,7 +104,7 @@ void spawnEnemy(){
  if(chosen==SWARM){int n=3+g_wave/10;for(int i=0;i<n&&enemies.size()<80;i++)spawnOne(chosen,a+rnd(-.5f,.5f),rnd(-40,40));}
  else spawnOne(chosen,a);
 }
-void beginWave(){g_spawn_left=(g_wave%10==0)?0:std::min(8+g_wave*2,80);g_spawn_timer=.2f;if(g_wave%5==0)g_player_hp=100;if(g_wave%10==0){float a=rnd(0,2*PI),rad=std::max(g_width,g_height)*1.1f;float reach=rad*2.0f/g_height;boss={true,g_player_x+std::cos(a)*reach,g_player_y+std::sin(a)*reach,(600+g_wave*90)*1.25f,(600+g_wave*90)*1.25f,52+std::min(20,g_wave/10),58,1.5f,0,0,1,(g_wave/10-1)%18};}}
+void beginWave(){g_spawn_left=(g_wave%10==0)?0:std::min(8+g_wave*2,80);g_spawn_timer=.2f;if(g_wave%5==0)g_player_hp=100;if(g_wave%10==0){float a=rnd(0,2*PI),rad=std::max(g_width,g_height)*1.1f;float reach=rad*2.0f/g_height;boss={true,g_player_x+std::cos(a)*reach,g_player_y+std::sin(a)*reach,(600+g_wave*90)*1.25f,(600+g_wave*90)*1.25f,static_cast<float>(52+std::min(20,g_wave/10)),58.0f,1.5f,0,0,1,(g_wave/10-1)%18};}}
 void update(float dt){
  dt=std::clamp(dt,0.0f,.05f);
  float aspect=(float)g_width/g_height;
