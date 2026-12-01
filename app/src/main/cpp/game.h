@@ -7,7 +7,7 @@ struct Enemy { int type; float x,y,hp,maxHp,r,speed,touch,bullet,shot,phase,touc
                healTimer,teleTimer,stateTimer,postTeleport; int state; float frozen=0; };
 struct Bullet { float x,y,vx,vy,life,r,damage; bool enemy; int fx=0,pierce=0,bounce=0; float aoe=0,aoeDmg=0; int last=-1; };
 struct FirePatch { float x,y,r,life,dmg; };
-struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; };
+struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; float burstT=0; int burstLeft=0; };
 struct Burst { float x,y,r,g,b,size; };
 struct Orb { float x,y,value; };
 // Things that happened since the platform layer last cleared Game::events (used for sound).

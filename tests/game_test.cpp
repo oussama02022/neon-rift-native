@@ -21,6 +21,8 @@ int main(){
  {Game g=arena();spawnAt(g,VORTEX,200,0);float x0=g.px;g.enemies[0].speed=0;run(g,.5f);check(g.px<x0+0||g.px!=x0,"vortex pulls player");}
  {Game g=arena();spawnAt(g,LANCER,300,0);run(g,3);check(g.hp<=100&&g.enemies.size()==1,"lancer fires without crashing");}
  {Game g=arena();spawnAt(g,HIVE,500,0);run(g,9);int sw=0;for(auto&e:g.enemies)if(e.type==SWARM)sw++;check(sw>=2,"hive spawns swarm");}
+ {int ok=0;for(int id=0;id<20;id++){Game g=arena();g.boss.active=true;g.boss.x=300;g.boss.y=0;g.boss.hp=g.boss.maxHp=1e9f;g.boss.id=id;g.boss.shot=0;g.boss.speed=0;
+   size_t mx=0;for(int i=0;i<300;i++){g.hp=100;update(g,1.0f/60);mx=std::max(mx,g.bullets.size());}ok+=mx>0;}check(ok==20,"all 20 boss patterns fire bullets");}
  {Game g=arena();g.moveX=1;run(g,10);check(std::abs(g.px-2450)<5,"unbounded movement at 245/s");}
  {Game g=arena();g.fireCooldown=0;spawnAt(g,CHASER,200,0);run(g,5);check(g.enemies.empty()||g.wave>1,"pistol kills a chaser");}
  {Game g=arena();g.bullets={{0,0,0,0,1,5,10,true},{0,0,0,0,1,5,10,true}};update(g,.001f);check(g.hp==90,"invulnerability after a bullet");}

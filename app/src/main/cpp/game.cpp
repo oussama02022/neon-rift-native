@@ -115,6 +115,32 @@ void explode(Game&g,float x,float y,float r,float dmg,bool freeze=false){
  if(g.boss.active&&std::hypot(g.boss.x-x,g.boss.y-y)<r+g.boss.r)g.boss.hp-=dmg;
  g.bursts.push_back({x,y,1,.6f,.2f,r*.5f});g.events|=EV_HIT;
 }
+// Boss attack patterns, one per boss (ported from js/entities/boss.js).
+constexpr int BOSS_PAT[20]={0,1,2,3,4,5,6,7,8,9,2,3,12,5,1,15,12,8,15,19};
+constexpr float BOSS_DMG[20]={12,12,13,11,13,12,14,14,14,13,13,13,14,13,15,15,14,15,15,15};
+void bossShot(Game&g,float a,float sp,float r=6){g.bullets.push_back({g.boss.x,g.boss.y,std::cos(a)*sp,std::sin(a)*sp,3.2f,r,BOSS_DMG[g.boss.id%20],true});}
+void bossRadial(Game&g,int n,float sp=230,float off=0){for(int k=0;k<n;k++)bossShot(g,off+2*PI*k/n,sp);}
+void bossAimed(Game&g,int n,float spread,float sp=330){const float aim=std::atan2(g.py-g.boss.y,g.px-g.boss.x);for(int k=0;k<n;k++)bossShot(g,aim+(k-(n-1)/2.0f)*spread,sp);}
+void bossVolley(Game&g){const int p=g.boss.phase;bossAimed(g,p==3?9:7,.11f);bossRadial(g,p==3?24:16);}
+void bossAttack(Game&g){
+ Boss&b=g.boss;const int p=b.phase;int pat=BOSS_PAT[b.id%20];const float aggr=1+(p-1)*.15f;
+ if(pat==19){static const int f[4]={0,15,4,6};pat=f[(int)rnd(0,3.99f)];}
+ switch(pat){
+  case 0:bossRadial(g,p==3?16:(p==2?12:8));b.shot=1.9f/aggr;break;
+  case 1:bossAimed(g,p==3?8:(p==2?6:4),.12f);b.burstLeft=2;b.burstT=.15f;b.shot=2.6f/aggr;break;
+  case 2:{b.spiral+=.7f;const int arms=p==3?5:4;for(int k=0;k<arms;k++)bossShot(g,b.spiral+2*PI*k/arms,330);b.shot=.4f/aggr;break;}
+  case 3:{const int n=p==3?20:(p==2?16:12),gap=2+(int)rnd(0,n-4-.01f);const float aim=std::atan2(g.py-b.y,g.px-b.x);for(int k=0;k<n;k++){if(k>=gap&&k<gap+4)continue;bossShot(g,aim+(k-(n-1)/2.0f)*.15f,260);}b.shot=2.0f/aggr;break;}
+  case 4:{for(int k=0;k<4;k++)bossShot(g,k*PI/2+b.spiral,300);bossRadial(g,(p==3?12:(p==2?8:4))+4);bossAimed(g,p==3?7:(p==2?5:3),.14f);b.shot=1.5f/aggr;break;}
+  case 5:{const int n=p==3?24:(p==2?20:16);bossRadial(g,n,p==3?280:(p==2?260:240));b.shot=3.2f/aggr;break;}
+  case 6:{b.spiral+=.35f;for(int k=0;k<2;k++){bossShot(g,b.spiral+k*PI,260);bossShot(g,b.spiral+k*PI+.5f,260);}b.shot=.15f/aggr;break;}
+  case 7:{b.spiral-=.5f;const int arms=p==3?4:3;for(int k=0;k<arms;k++)bossShot(g,b.spiral+2*PI*k/arms+PI,280);b.shot=.15f/aggr;break;}
+  case 8:{const float base=std::atan2(g.py-b.y,g.px-b.x);for(int k=0;k<4;k++)for(int j=0;j<6;j++){const float a=base+k*PI/2+.12f;g.bullets.push_back({b.x-std::cos(a)*16*j,b.y-std::sin(a)*16*j,std::cos(a)*400,std::sin(a)*400,3.2f,6,BOSS_DMG[b.id%20],true});}b.shot=2.8f/aggr;break;}
+  case 9:bossRadial(g,p==3?20:(p==2?16:12));bossAimed(g,p==3?7:5,.12f);b.shot=2.4f/aggr;break;
+  case 12:{const float a=rnd(0,2*PI),r=rnd(200,280);b.x=g.px+std::cos(a)*r;b.y=g.py+std::sin(a)*r;g.bursts.push_back({b.x,b.y,1,1,1,40});bossVolley(g);b.burstLeft=p==3?2:1;b.burstT=.5f;b.shot=2.5f/aggr;break;}
+  case 15:{const int n=p==3?12:(p==2?9:6);bossAimed(g,n,.2f,260);bossRadial(g,p==3?16:10);b.shot=1.5f/aggr;break;}
+  default:bossRadial(g,8);b.shot=2;
+ }
+}
 void fire(Game& g){
  const int best=nearestVisible(g);
  if(best<0&&!g.boss.active)return;
@@ -232,7 +258,7 @@ void update(Game& g,float dt){
  }
 
  fire(g);
- if(g.boss.active){float dx=g.px-g.boss.x,dy=g.py-g.boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);g.boss.phase=g.boss.hp>g.boss.maxHp*.66f?1:(g.boss.hp>g.boss.maxHp*.33f?2:3);float speed=g.boss.speed*(1+(g.boss.phase-1)*.25f);if(d>280){g.boss.x+=std::cos(a)*speed*dt;g.boss.y+=std::sin(a)*speed*dt;}else if(d<220){g.boss.x-=std::cos(a)*speed*.6f*dt;g.boss.y-=std::sin(a)*speed*.6f*dt;}g.boss.shot-=dt;g.boss.touchCd=std::max(0.0f,g.boss.touchCd-dt);if(g.boss.shot<=0){g.boss.shot=g.boss.phase==3?.8f:(g.boss.phase==2?1.25f:1.8f);int n=g.boss.phase==3?16:(g.boss.phase==2?12:8);g.boss.spiral+=.23f;for(int k=0;k<n;k++){float aa=g.boss.spiral+2*PI*k/n,sp=(220+g.boss.phase*35);g.bullets.push_back({g.boss.x,g.boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}float aim=std::atan2(g.py-g.boss.y,g.px-g.boss.x),sp=330;for(int k=0;k<g.boss.phase*2+1;k++){float aa=aim+(k-g.boss.phase)*.13f;g.bullets.push_back({g.boss.x,g.boss.y,std::cos(aa)*sp,std::sin(aa)*sp,3,6,12,true});}}if(d<(g.boss.r+16)&&g.boss.touchCd<=0){damagePlayer(g,7,true);g.boss.touchCd=.6f;}}
+ if(g.boss.active){float dx=g.px-g.boss.x,dy=g.py-g.boss.y,d=std::max(.001f,std::hypot(dx,dy)),a=std::atan2(dy,dx);g.boss.phase=g.boss.hp>g.boss.maxHp*.66f?1:(g.boss.hp>g.boss.maxHp*.33f?2:3);float speed=g.boss.speed*(1+(g.boss.phase-1)*.25f);if(d>280){g.boss.x+=std::cos(a)*speed*dt;g.boss.y+=std::sin(a)*speed*dt;}else if(d<220){g.boss.x-=std::cos(a)*speed*.6f*dt;g.boss.y-=std::sin(a)*speed*.6f*dt;}g.boss.shot-=dt;g.boss.touchCd=std::max(0.0f,g.boss.touchCd-dt);if(g.boss.shot<=0)bossAttack(g);if(g.boss.burstLeft>0){g.boss.burstT-=dt;if(g.boss.burstT<=0){g.boss.burstT=.3f;g.boss.burstLeft--;bossVolley(g);}}if(d<(g.boss.r+16)&&g.boss.touchCd<=0){damagePlayer(g,7,true);g.boss.touchCd=.6f;}}
  for(auto&e:g.enemies)if(e.hp>0)updateEnemy(g,e,dt);
  for(size_t bi=0;bi<g.bullets.size();bi++){
   Bullet b=g.bullets[bi];
