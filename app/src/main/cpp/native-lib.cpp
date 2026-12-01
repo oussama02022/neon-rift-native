@@ -174,5 +174,23 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  const CompanionDef& activeComp=companions[g_companionIndex];float pcx=g_player_x+std::cos(g_companionAngle)*activeComp.orbit*2/g_height,pcy=g_player_y+std::sin(g_companionAngle)*activeComp.orbit*2/g_height;
  circle(pcx,pcy,9,activeComp.cr,activeComp.cg,activeComp.cb);
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
+ // Native HUD: ten health pips, updated directly from player health.
+ const float hudY=.91f;
+ const float hudStart=-((float)g_width/g_height)+24.0f*2.0f/g_height;
+ for(int i=0;i<10;i++){
+  const bool filled=g_player_hp>(float)i*10.0f;
+  circle(hudStart+(float)i*13.0f*2.0f/g_height,hudY,4.5f,
+         filled?.12f:.16f,filled?.95f:.20f,filled?.72f:.24f);
+ }
+ // Boss health is shown as twenty segments while the encounter is active.
+ if(boss.active){
+  const float totalWidth=220.0f*2.0f/g_height;
+  const float left=-totalWidth*.5f;
+  for(int i=0;i<20;i++){
+   const bool filled=boss.hp>boss.maxHp*(float)i/20.0f;
+   circle(left+(float)i*(totalWidth/20.0f)+totalWidth/40.0f,.91f,3.5f,
+          filled?1.0f:.18f,filled?.10f:.12f,filled?.32f:.18f);
+  }
+ }
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }
