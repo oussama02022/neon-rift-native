@@ -120,8 +120,8 @@ void update(float dt){
  if(g_companionTimer<=0){
   int target=-1;float td=1e9f;
   for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-cx,dy=enemies[i].y-cy,d=dx*dx+dy*dy;if(enemies[i].hp>0&&d<td&&d<std::pow(comp.range*2/g_height,2)){td=d;target=i;}}
-  if(target>=0&&comp.damage>0){float dx=enemies[target].x-cx,dy=enemies[target].y-cy,d=std::max(.001f,std::hypot(dx,dy));float v=780*2/g_height;bullets.push_back({cx,cy,dx/d*v,dy/d*v,1.5f,4,comp.damage,false});g_companionTimer=comp.interval;}
-  else if(comp.behavior==3&&g_player_hp<100){g_player_hp=std::min(100.0f,g_player_hp+2);g_companionTimer=comp.interval;}
+  if(target>=0&&comp.damage>0){float dx=enemies[target].x-cx,dy=enemies[target].y-cy,d=std::max(.001f,std::hypot(dx,dy));float v=780*2/g_height;bullets.push_back({cx,cy,dx/d*v,dy/d*v,1.5f,4,comp.damage,false});if(comp.behavior==8){for(int j=0;j<(int)enemies.size();j++)if(j!=target&&enemies[j].hp>0&&std::hypot(enemies[j].x-enemies[target].x,enemies[j].y-enemies[target].y)<180*2/g_height)enemies[j].hp-=comp.damage*.65f;}if(comp.behavior==9){for(auto&e:enemies)if(e.hp>0&&std::hypot(e.x-enemies[target].x,e.y-enemies[target].y)<115*2/g_height)e.hp-=comp.damage*.8f;}g_companionTimer=comp.interval;}
+  else if(comp.behavior==3&&g_player_hp<100){g_player_hp=std::min(100.0f,g_player_hp+4);g_companionTimer=comp.interval;}
  }
 
  if(g_fire_timer<=0&&!enemies.empty()){
@@ -147,10 +147,10 @@ void update(float dt){
    if(e.type==ORBITER){e.x+=std::cos(a+PI/2)*e.speed*.7f*dt;e.y+=std::sin(a+PI/2)*e.speed*.7f*dt;}
    e.shot-=dt;if(e.shot<=0){e.shot=e.type==SNIPER?2.4f:(e.type==ORBITER?1.6f:1.9f);float sp=e.type==SNIPER?520:(e.type==ORBITER?260:280);float v=sp*2/g_height;bullets.push_back({e.x,e.y,std::cos(a)*v,std::sin(a)*v,3,e.type==SNIPER?5.0f:6.0f,e.bullet,true});}
   }else{e.x+=std::cos(a)*e.speed*dt*2/g_height;e.y+=std::sin(a)*e.speed*dt*2/g_height;}
-  if(d<(e.r+16)*2.0f/g_height&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch);e.touchCd=.5f;g_hit_timer=.12f;}
+  if(d<(e.r+16)*2.0f/g_height&&e.touchCd<=0){g_player_hp=std::max(0.0f,g_player_hp-e.touch*(companions[g_companionIndex].behavior==4?.45f:1.0f));e.touchCd=.5f;g_hit_timer=.12f;}
  }
  for(auto&b:bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;}
- for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage);b.life=0;g_hit_timer=.12f;}}
+ for(auto&b:bullets)if(b.life>0){if(b.enemy){if(std::hypot(b.x-g_player_x,b.y-g_player_y)<(b.r+16)*2/g_height){g_player_hp=std::max(0.0f,g_player_hp-b.damage*(companions[g_companionIndex].behavior==4?.45f:1.0f));b.life=0;g_hit_timer=.12f;}}
  else {for(auto&e:enemies)if(e.hp>0&&std::hypot(b.x-e.x,b.y-e.y)<(b.r+e.r)*2/g_height){e.hp-=b.damage;b.life=0;break;}if(b.life>0&&boss.active&&std::hypot(b.x-boss.x,b.y-boss.y)<(b.r+boss.r)*2/g_height){boss.hp-=b.damage*(g_secondaryIndex==0?1.0f:.35f);b.life=0;}}}
  std::vector<Enemy> splitChildren;for(auto it=enemies.begin();it!=enemies.end();){if(it->hp<=0){if(it->type==SPLITTER){for(int n=0;n<3&&enemies.size()+splitChildren.size()<80;n++){Enemy child=*it;child.type=SWARM;child.r=7;child.hp=18+g_wave*3;child.speed=105+std::min(g_wave,40)*2;child.x+=rnd(-40,40)*2.0f/g_height;child.y+=rnd(-40,40)*2.0f/g_height;child.touchCd=0;splitChildren.push_back(child);}}it=enemies.erase(it);}else ++it;}enemies.insert(enemies.end(),splitChildren.begin(),splitChildren.end());
  bullets.erase(std::remove_if(bullets.begin(),bullets.end(),[](const Bullet&b){return b.life<=0||std::abs(b.x)>2.5f||std::abs(b.y)>2;}),bullets.end());
