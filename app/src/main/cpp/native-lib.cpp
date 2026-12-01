@@ -39,6 +39,17 @@ const WeaponDef weapons[12]={
  {"rift",2.5f,220,2000,2.0f,12,1,3,7.0f,0}
 };
 int g_secondaryIndex=0; float g_secondaryTimer=2.0f; int g_secondaryCharges=8;
+struct CompanionDef { const char* id; float damage,interval,range,orbit,hp; int behavior; float cr,cg,cb; };
+const CompanionDef companions[12]={
+ {"pixie",0,1.0f,0,55,35,0,.49f,1,.69f},{"drone",8,.8f,300,70,50,1,.32f,.95f,1},
+ {"firefly",5,.4f,250,60,40,2,1,.82f,.40f},{"medic",0,3.5f,0,50,40,3,1,.36f,.60f},
+ {"aegis",0,.4f,0,65,70,4,.30f,.62f,1},{"bat",12,.6f,130,85,45,5,1,.30f,.43f},
+ {"wolf",25,1.2f,90,100,100,5,.63f,.85f,1},{"frost",18,3.8f,215,75,70,6,.60f,.90f,1},
+ {"mortar",42,2.2f,400,80,70,7,1,.62f,.26f},{"owl",12,.6f,450,90,60,1,.78f,.49f,1},
+ {"tesla",16,1.6f,280,70,55,8,1,.90f,.43f},{"phoenix",70,5,460,95,90,9,1,.42f,.17f}
+};
+int g_companionIndex=1; float g_companionAngle=0,g_companionTimer=.6f;
+
 struct Boss { bool active=false; float x=0,y=0,hp=0,maxHp=0,r=52,speed=58,shot=1.5f,spiral=0,touchCd=0; int phase=1,id=0; } boss;
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER };
@@ -101,6 +112,18 @@ void update(float dt){
  g_player_x=std::clamp(g_player_x,-aspect+.04f,aspect-.04f);g_player_y=std::clamp(g_player_y,-.94f,.94f);
  g_spawn_timer-=dt;if(g_spawn_left>0&&g_spawn_timer<=0&&enemies.size()<80){spawnEnemy();g_spawn_left--;g_spawn_timer=std::max(.1f,.6f-g_wave*.008f);}
  g_fire_timer-=dt;g_secondaryTimer-=dt;g_hit_timer=std::max(0.0f,g_hit_timer-dt);
+ // Companion prototype based on the original twelve-companion catalog.
+ const CompanionDef& comp=companions[g_companionIndex];g_companionAngle+=dt*comp.orbitSpeed;
+ float cx=g_player_x+std::cos(g_companionAngle)*comp.orbit*2/g_height;
+ float cy=g_player_y+std::sin(g_companionAngle)*comp.orbit*2/g_height;
+ g_companionTimer-=dt;
+ if(g_companionTimer<=0){
+  int target=-1;float td=1e9f;
+  for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-cx,dy=enemies[i].y-cy,d=dx*dx+dy*dy;if(enemies[i].hp>0&&d<td&&d<std::pow(comp.range*2/g_height,2)){td=d;target=i;}}
+  if(target>=0&&comp.damage>0){float dx=enemies[target].x-cx,dy=enemies[target].y-cy,d=std::max(.001f,std::hypot(dx,dy));float v=780*2/g_height;bullets.push_back({cx,cy,dx/d*v,dy/d*v,1.5f,4,comp.damage,false});g_companionTimer=comp.interval;}
+  else if(comp.behavior==3&&g_player_hp<100){g_player_hp=std::min(100.0f,g_player_hp+2);g_companionTimer=comp.interval;}
+ }
+
  if(g_fire_timer<=0&&!enemies.empty()){
   int best=-1;float bd=1e9f;for(int i=0;i<(int)enemies.size();i++){float dx=enemies[i].x-g_player_x,dy=enemies[i].y-g_player_y;if(std::abs(dx)>aspect+.2f||std::abs(dy)>1.2f)continue;float d=dx*dx+dy*dy;if(d<bd){bd=d;best=i;}}
   if(best>=0){auto&e=enemies[best];float dx=e.x-g_player_x,dy=e.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}else if(boss.active){float dx=boss.x-g_player_x,dy=boss.y-g_player_y,d=std::max(.001f,std::hypot(dx,dy));float sp=650*2.0f/g_height;bullets.push_back({g_player_x+dx/d*.04f,g_player_y+dy/d*.04f,dx/d*sp,dy/d*sp,1.2f,4,18,false});g_fire_timer=.5f;}
@@ -148,6 +171,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
  for(auto&e:enemies){const Def&d=defs[e.type];circle(e.x,e.y,e.r,d.cr,d.cg,d.cb);}
  for(auto&b:bullets)circle(b.x,b.y,b.r,b.enemy?1.0f:.25f,b.enemy?.12f:.92f,b.enemy?.16f:1.0f);
  if(boss.active){circle(boss.x,boss.y,boss.r,1.0f,.12f,.42f);circle(boss.x,boss.y,boss.r*.72f,.22f,.04f,.24f);circle(boss.x,boss.y,boss.r*.22f,1.0f,.55f,.18f);}
+ const CompanionDef& activeComp=companions[g_companionIndex];float pcx=g_player_x+std::cos(g_companionAngle)*activeComp.orbit*2/g_height,pcy=g_player_y+std::sin(g_companionAngle)*activeComp.orbit*2/g_height;
+ circle(pcx,pcy,9,activeComp.cr,activeComp.cg,activeComp.cb);
  circle(g_player_x,g_player_y,16,g_hit_timer>0?1.0f:.08f,g_hit_timer>0?.22f:.88f,1.0f);
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }
