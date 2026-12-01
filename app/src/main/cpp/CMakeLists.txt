@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22.1)
 project(neonrift LANGUAGES CXX)
 
 add_library(neonrift SHARED
-    native-lib.cpp
+    native-lib.cpp game.cpp
     native_frontend.cpp
 )
 target_compile_features(neonrift PRIVATE cxx_std_17)

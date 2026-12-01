@@ -18,6 +18,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Run game logic tests
+        run: g++ -std=c++17 -O2 -Iapp/src/main/cpp tests/game_test.cpp app/src/main/cpp/game.cpp -o game_test && ./game_test
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
