@@ -23,3 +23,14 @@ Source of truth: the supplied `neon-rift.zip` (original web game). Target: this 
 - Android manifest currently declares `android:screenOrientation="portrait"`.
 - The current `native-lib.cpp` is a gameplay prototype with primitive GL rendering. It does not yet implement the original loading screen, language selector or main menu.
 - This inventory is a migration checklist, not a claim that the conversion is complete. Each screen/system must be implemented and tested before it can be marked complete.
+
+
+## Current implementation checkpoint (2026-12-01)
+
+- Added `native_frontend.cpp`: C++ owns the loading, language-selection and main-menu screen state, layout, animation timing, hit testing, and drawing commands.
+- Added `NativeFrontendView.kt`: a thin Android view bridge that forwards the Android Canvas to C++ and returns native touch actions. It contains no HTML, CSS or JavaScript.
+- `MainActivity.kt` now starts through the native frontend and persists the selected language.
+- CMake compiles the frontend source into the existing native library.
+- Added/updated the Android GitHub Actions workflow to build the `native-portrait-ui` branch.
+- The screen artwork is an initial native reconstruction based on the supplied HTML/CSS, not yet a pixel-identical port. The current C++ frontend uses Android Canvas drawing commands through JNI; the gameplay prototype continues to use OpenGL ES. Converting the frontend drawing backend to OpenGL ES, matching all CSS details and animations, porting every menu action/panel, and comparing device screenshots remain outstanding.
+- The language picker includes the 12 language codes/names from the original i18n source. Native translations and text layout still need full verification for all 12 languages, especially RTL and font shaping.
