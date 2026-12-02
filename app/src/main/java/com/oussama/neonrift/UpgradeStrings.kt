@@ -20,6 +20,14 @@ object UpgradeStrings {
         Info("explosive", "🔴", "PLASMA BURST", "مؤقت — انفجار عند الإصابة", "Temp — explode on hit", 5),
         Info("homing", "🎯", "SEEKER AI", "مؤقت — الرصاص يتبع الأعداء", "Temp — homing bullets", 5),
         Info("regen", "💚", "NANO REGEN", "مؤقت — استعادة HP تلقائيًا", "Temp — auto regen", 5),
-        Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5)
+        Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5),
+        Info("streak", "🔥", "KILL STREAK", "ضرر يتراكم مع القتل المتتالي (حتى 10 طبقات)", "Damage stacks with chained kills (up to 10)", 5),
+        Info("brainchip", "🧠", "BRAIN CHIP", "الخبرة المكتسبة +8%", "XP gain +8%", 5),
+        Info("plating", "🛡️", "PLATING", "تقليل الضرر المستلم 4% (حد 28%)", "Damage taken -4% (cap 28%)", 5),
+        Info("adrenaline", "💉", "ADRENALINE", "إطلاق أسرع عند HP أقل من 40%", "Faster fire below 40% HP", 5),
+        Info("surge", "✨", "LEVEL SURGE", "شفاء 10% من الصحة عند كل مستوى", "Heal 10% max HP on level-up", 5),
+        Info("orbmagnet", "🌠", "ORB MAGNET", "مدى جذب الأوربات +25%", "Orb pickup range +25%", 5),
+        Info("luck", "🍀", "LUCK", "فرصة أعلى لبطاقات نادرة", "Better chance of rare cards", 4),
+        Info("blades", "⚔️", "ORBIT BLADES", "شفرات تدور حولك 40 ثانية (حتى 3)", "Spinning blades for 40s (up to 3)", 3)
     )
 }

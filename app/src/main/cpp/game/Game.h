@@ -18,6 +18,7 @@ struct Enemy {
     int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
     int burst = 0;               // lancer shots left in the burst
     int owner = 0;               // uid of the hive that spawned this drone
+    float bladeT = 0;            // blade hit cooldown
     float slow = 0;              // seconds of frost slow left
 };
 
@@ -66,6 +67,10 @@ public:
     void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
     void update(float dt);
     bool dash();  // short invulnerable burst along the move direction (original: 10 s cooldown)
+    // perks (ported from the original perks.js)
+    int streakN = 0; float streakT = 0, bladeAngle = 0;
+    int bladeCount() const { return upLevel[UP_BLADES] > 0 ? std::min(3, upLevel[UP_BLADES]) : 0; }
+    void bladePos(int i, float& x, float& y) const;
     float dashCd = 0, dashT = 0, invuln = 0;
     float dashDx = 0, dashDy = 1, moveDx = 0, moveDy = 1;
 
@@ -81,6 +86,7 @@ public:
     int multiShot() const { return upLevel[UP_MULTISHOT]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
+    void updateBlades(float dt);
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);

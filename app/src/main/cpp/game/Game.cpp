@@ -115,6 +115,7 @@ void Game::start() {
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP;
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
+    streakN = 0; streakT = 0; bladeAngle = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
     for (float& t : tempTimer) t = 0;
@@ -281,6 +282,30 @@ void Game::updateBoss(float dt) {
         boss.touchCd = .6f;
         hitTimer = .15f;
         emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+    }
+}
+
+void Game::bladePos(int i, float& x, float& y) const {
+    const int n = std::max(1, bladeCount());
+    const float a = bladeAngle + kPi * 2 * i / n, R = 84 * 2.0f / height;
+    x = playerX + std::cos(a) * R; y = playerY + std::sin(a) * R;
+}
+
+void Game::updateBlades(float dt) {
+    const int n = bladeCount();
+    if (n == 0) return;
+    bladeAngle += dt * 2.6f;
+    const float dmg = 10 + wave * 1.2f, k = 2.0f / height;
+    for (int i = 0; i < n; i++) {
+        float bx, by; bladePos(i, bx, by);
+        for (auto& e : enemies) {
+            e.bladeT = std::max(0.0f, e.bladeT - dt);
+            if (e.hp <= 0 || e.bladeT > 0) continue;
+            const float rr = (e.r + 10) * k;
+            if ((e.x - bx) * (e.x - bx) + (e.y - by) * (e.y - by) > rr * rr) continue;
+            e.bladeT = .45f; e.hp -= dmg;
+            emit(EvType::EnemyHit, e.x, e.y, e.r, .5f, .95f, 1.0f);
+        }
     }
 }
 
@@ -570,6 +595,7 @@ void Game::cleanup() {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
             kills++;
+            if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
             if (it->type == SPLITTER) {
                 for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
@@ -642,11 +668,16 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
-    if (invuln > 0 && playerHp < hpBefore) playerHp = hpBefore;  // dash i-frames
+    if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
+        const float red = invuln > 0 ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING));
+        playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
+    }
+    streakT -= dt; if (streakT <= 0) streakN = 0;
+    updateBlades(dt);
     cleanup();
     updateOrbs(dt);
     for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire
-        if (kUpgrades[i].temp && upLevel[i] > 0) {
+        if ((kUpgrades[i].temp || i == UP_BLADES) && upLevel[i] > 0) {
             tempTimer[i] -= dt;
             if (tempTimer[i] <= 0) upLevel[i] = 0;
         }
@@ -655,13 +686,21 @@ void Game::update(float dt) {
 
 
 // ------------------------------------------------------------------ progression
-float Game::damageMul() const { return std::min(base::DMG_MUL_CAP, 1.0f + base::DMG_STEP * eff(UP_CALIBER)); }
+float Game::damageMul() const {
+    const float streak = streakN > 0 ? 1.0f + streakN * .012f * eff(UP_STREAK) : 1.0f;
+    return std::min(base::DMG_MUL_CAP, 1.0f + base::DMG_STEP * eff(UP_CALIBER)) * streak;
+}
 float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR)); }
 float Game::fireInterval() const {
     const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * eff(UP_OVERCLOCK));
-    return std::max(base::RATE_MIN, 1.0f / sps);
+    float iv = 1.0f / sps;
+    if (upLevel[UP_ADRENALINE] > 0 && playerHp / playerMaxHp < .4f) iv *= 1.0f - .08f * eff(UP_ADRENALINE);  // adrenaline
+    return std::max(base::RATE_MIN, iv);
 }
-float Game::magnetRadius() const { return base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET)); }
+float Game::magnetRadius() const {
+    const float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET));
+    return std::min(base::MAGNET * base::MAGNET_MUL_CAP, r * (1.0f + .25f * eff(UP_ORBMAGNET)));
+}
 float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * eff(UP_CRIT)); }
 float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * eff(UP_CRITDMG)); }
 
@@ -712,12 +751,13 @@ void Game::updateOrbs(float dt) {
 }
 
 void Game::gainXp(float v) {
-    xp += v * (1.0f + .3f * eff(UP_XPBOOST));
+    xp += v * (1.0f + .3f * eff(UP_XPBOOST)) * (1.0f + .08f * eff(UP_BRAINCHIP));
     while (xp >= xpNext) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
         level++;
         pendingLevels_++;
+        if (upLevel[UP_SURGE] > 0) playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .10f * eff(UP_SURGE));
     }
     if (pendingLevels_ > 0 && !levelUpPending) openLevelUp();
 }
@@ -734,7 +774,8 @@ void Game::openLevelUp() {
         choices[k] = pool[k];
     }
     for (int k = 0; k < choiceCount; k++) {  // rarity roll: common 55 / rare 28 / epic 13 / legendary 4
-        const float r = rnd(0, 100);
+        const float luck = std::min(35.0f, 6.0f * eff(UP_LUCK));  // luck moves weight from common to higher rarities
+        const float r = rnd(0, 100) + luck * .8f;
         choiceRarity[k] = kUpgrades[choices[k]].temp ? 0 : (r < 55 ? 0 : r < 83 ? 1 : r < 96 ? 2 : 3);
     }
     levelUpPending = true;
@@ -746,7 +787,8 @@ void Game::pickUpgrade(int slot) {
     const int id = choices[slot];
     upLevel[id]++;
     upBonus[id] += kRarityMult[choiceRarity[slot]] - 1.0f;
-    if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
+    if (id == UP_BLADES) tempTimer[id] = kBladeSeconds;
+    else if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
     if (id == UP_ARMOR) {
         playerMaxHp = std::min(base::HP_CAP, base::HP + base::HP_STEP * eff(UP_ARMOR));
         playerHp = std::min(playerMaxHp, playerHp + base::HP_STEP);

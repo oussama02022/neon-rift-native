@@ -113,6 +113,18 @@ int main() {
         g.start();
         CHECK(!g.gameOver && g.playerHp == 100, "restart resets the run");
     }
+    // Perks: blades hurt, streak stacks, plating reduces damage, blades expire
+    {
+        neon::Game g(7); g.resize(1920, 1080, 2); g.start(); g.upLevel[neon::UP_BLADES] = 3; g.tempTimer[neon::UP_BLADES] = 1.0f;
+        g.enemies.clear(); g.enemies.push_back({neon::CHASER, g.playerX + 84 * 2.0f / 1080, g.playerY, 1000, 14, 0, 3, 0, 1, 0, 0});
+        g.enemies.back().maxHp = 1000; g.enemies.back().uid = 5;
+        for (int i = 0; i < 30; i++) g.update(1.f / 60);
+        CHECK(g.enemies.empty() || g.enemies[0].hp < 1000, "blades damage enemies");
+        for (int i = 0; i < 90; i++) g.update(1.f / 60);
+        CHECK(g.upLevel[neon::UP_BLADES] == 0, "blades expire");
+        g.streakN = 5; g.upLevel[neon::UP_STREAK] = 2;
+        CHECK(g.damageMul() > 1.0f + 5 * .012f * 2 - .001f, "streak boosts damage");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

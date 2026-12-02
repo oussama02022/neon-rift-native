@@ -330,6 +330,14 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     if (comp.behavior == 4)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
 
+    for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
+        float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);
+        glow(bx, by, 26, C({.49f, .98f, 1}, .35f));
+        disc(bx, by, 11, C({.9f, 1, 1}, .9f));
+        for (int k = 0; k < 6; k++) { const float a = t * 7 + k * kPi / 3; disc(bx + std::cos(a) * 12, by + std::sin(a) * 12, 2.6f, C({1, 1, 1}, .95f), true); }
+        ringShape(bx, by, 13, C({.49f, .98f, 1}, .8f));
+    }
+
     // player
     const bool hit = g.hitTimer > 0;
     const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{.08f, .88f, 1.0f};

@@ -89,13 +89,17 @@ inline constexpr int XP_LINEAR_AFTER = 30;
 inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
 }  // namespace base
 
-enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST, kUpgradeCount };
+enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST,
+               UP_STREAK, UP_BRAINCHIP, UP_PLATING, UP_ADRENALINE, UP_SURGE, UP_ORBMAGNET, UP_LUCK, UP_BLADES, kUpgradeCount };
 struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
 inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
     {"magnet", 18, false},   {"crit", 7, false},    {"critdmg", 10, false}, {"giant", 3, false}, {"duration", 6, false},
     {"pierce", 5, true},     {"lifesteal", 3, true}, {"explosive", 5, true}, {"homing", 5, true},
-    {"regen", 5, true},      {"xpboost", 5, true}};
+    {"regen", 5, true},      {"xpboost", 5, true},
+    {"streak", 5, false},    {"brainchip", 5, false}, {"plating", 5, false}, {"adrenaline", 5, false},
+    {"surge", 5, false},     {"orbmagnet", 5, false}, {"luck", 4, false},    {"blades", 3, false}};
+inline constexpr float kBladeSeconds = 40.0f;
 inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
 }  // namespace neon
