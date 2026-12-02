@@ -19,6 +19,8 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
     private var gameView: NativeGameView? = null
+    private var settingsView: NativeGameView? = null
+    private var settingsOpen = false
     private var metaScreenOpen = false
     private var lastSeenKills = 0
     private val handler = Handler(Looper.getMainLooper())
@@ -135,10 +137,11 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.DIFFICULTY -> {}
                 NativeMenuView.Action.SETTINGS -> {
-                    setContentView(NativeSettingsView(this, selectedLanguage) {
-                        selectedLanguage = prefs.getString("language", "ar") ?: "ar"
-                        showMainMenu()
-                    })
+                    settingsOpen = true
+                    settingsView = NativeGameView(this).also { view ->
+                        setContentView(view)
+                        view.openSettings()
+                    }
                 }
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
@@ -298,7 +301,13 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
-        if (gameView != null) {
+        if (settingsOpen) {
+            settingsOpen = false
+            settingsView?.onPause()
+            settingsView = null
+            selectedLanguage = prefs.getString("language", selectedLanguage) ?: selectedLanguage
+            showMainMenu()
+        } else if (gameView != null) {
             stopGame()
             showMainMenu()
         } else if (metaScreenOpen) {
