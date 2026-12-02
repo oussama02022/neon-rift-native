@@ -18,7 +18,7 @@ private object MetaUi {
 }
 
 class NativeSettingsView(context: Context, private val language: String, private val prefs: SharedPreferences,
-    private val onBack: () -> Unit, private val onLanguage: () -> Unit) : View(context) {
+    private val onBack: () -> Unit, private val onLanguage: () -> Unit,\n    private val onSettingChanged: (String, Boolean) -> Unit = { _, _ -> }) : View(context) {
     private val p=Paint(Paint.ANTI_ALIAS_FLAG); private val d=resources.displayMetrics.density
     private val rows=ArrayList<Pair<String,RectF>>(); private var back=RectF(); private var pressed:String?=null
     private fun dp(v:Float)=v*d
@@ -66,7 +66,7 @@ class NativeSettingsView(context: Context, private val language: String, private
             MotionEvent.ACTION_MOVE -> if(pressed!=hit) { pressed=null; invalidate() }
             MotionEvent.ACTION_UP -> { val a=pressed; pressed=null; invalidate(); if(a!=null&&a==hit) when(a) {
                 "back" -> onBack(); "language" -> onLanguage()
-                else -> { prefs.edit().putBoolean(a,!prefs.getBoolean(a,true)).apply(); invalidate() }
+                else -> { val enabled = !prefs.getBoolean(a,true); prefs.edit().putBoolean(a,enabled).apply(); onSettingChanged(a,enabled); invalidate() }
             } }
             MotionEvent.ACTION_CANCEL -> { pressed=null; invalidate() }
         }
