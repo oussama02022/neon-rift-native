@@ -134,6 +134,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
+                NativeMenuView.Action.STORY -> showStory()
                 NativeMenuView.Action.DIFFICULTY -> {
                     val order = listOf("normal", "hard", "nightmare")
                     val cur = SettingsStore.str(this, "difficulty")
@@ -144,6 +145,11 @@ class MainActivity : Activity() {
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
+    }
+
+    private fun showStory() {
+        screen = "story"
+        setContentView(NativeStoryView(this, selectedLanguage, { lvl -> startGame(lvl) }, { showMainMenu() }))
     }
 
     private fun showShop() {
@@ -185,6 +191,7 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s)
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
@@ -196,11 +203,16 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startGame() {
+    private var storyLevel = 0
+    private var storyRecorded = false
+
+    private fun startGame(story: Int = 0) {
+        storyLevel = story; storyRecorded = false
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
+        if (story > 0) view.startStory(story) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
