@@ -521,7 +521,7 @@ void Renderer::drawSettings(Settings& s) {
         idx++;
     };
     for(const auto& d:settings_ui::kControls){
-        if(d.tab!=s.tab) continue;
+        if((int)d.tab!=(int)s.tab) continue;
         int v=d.defaultValue;
         switch(d.group){
             case settings_ui::Group::SoundMain: v=d.id==std::string("soundToggle")?s.audioOn:s.musicOn; break;
