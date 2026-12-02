@@ -134,6 +134,12 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
+                NativeMenuView.Action.DIFFICULTY -> {
+                    val order = listOf("normal", "hard", "nightmare")
+                    val cur = SettingsStore.str(this, "difficulty")
+                    SettingsStore.setStr(this, "difficulty", order[(order.indexOf(cur) + 1) % order.size])
+                    showMainMenu()
+                }
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
