@@ -121,7 +121,8 @@ public:
 
     // --- state (read by the renderer / tests) ---
     int width = 1, height = 1;
-    float density = 1.0f;
+    float density = 1.0f;   // always 1: sizes are already in dp
+    float pxPerDp = 1.0f;   // real pixels per dp (set by resize)
     int wave = 1, spawnLeft = 0;
     float touchX = .5f, touchY = .5f;
     bool touchActive = false;

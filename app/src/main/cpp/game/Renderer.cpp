@@ -246,7 +246,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const Rgb col{1.0f, .12f, .42f};
     glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
     if (atlas_) {
-        sprite(15 + g.boss.id % 20, bx, by, r * 1.9f, C({1, 1, 1}, 1), t * .0f);
+        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), t * .0f);
     } else {
     disc(bx, by, r, C(col, 1));
     disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
@@ -282,7 +282,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4};
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
-            sprite(kSp[e.type], px, py, e.r * 2.5f, C(e.owner > 0 ? c : tint, alpha), face);
+            sprite(kSp[e.type], px, py, e.r * 1.75f, C(e.owner > 0 ? c : tint, alpha), face);
         } else {
         disc(px, py, e.r, C(scale(c, .5f), alpha));
         disc(px, py, e.r * .74f, C(c, alpha));
@@ -349,7 +349,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
             if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
         }
-        sprite(14, ppx, ppy, 34, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+        sprite(14, ppx, ppy, 25, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
     disc(ppx, ppy, 12, C(pc, 1));

@@ -18,14 +18,17 @@ void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float c
 float Game::rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(rng_); }
 
 void Game::resize(int w, int h, float d) {
-    width = std::max(1, w);
-    height = std::max(1, h);
-    density = std::max(.5f, d);
+    // The whole simulation and renderer work in dp (the original game's CSS px), so sprites and distances match the original
+    // on every screen: real pixels are converted once here (and in touch()).
+    pxPerDp = std::max(.5f, d);
+    width = std::max(1, (int)std::lround(w / pxPerDp));
+    height = std::max(1, (int)std::lround(h / pxPerDp));
+    density = 1.0f;
 }
 
 void Game::touch(float x, float y, int action) {
-    touchX = std::clamp(x, 0.0f, (float)width);
-    touchY = std::clamp(y, 0.0f, (float)height);
+    touchX = std::clamp(x / pxPerDp, 0.0f, (float)width);
+    touchY = std::clamp(y / pxPerDp, 0.0f, (float)height);
     touchActive = action == 0 || action == 1;
 }
 
