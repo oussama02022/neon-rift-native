@@ -14,7 +14,7 @@
 1. `git fetch origin` ثم `git merge origin/native-core` في فرعك (`dev/core` أو `dev/ui`) — لجلب عمل المسار الآخر. حلّ أي تعارض بحفظ الطرفين (تعارض الملفات المشتركة مثل `MainActivity.kt` و`ROADMAP.md` يُحلّ بإبقاء الكتلتين).
 2. شغّل الاختبار/البناء محلياً، وسجّل خطوتك في «سجل العمل».
 3. ادفع فرعك، ثم ادفع نفس الالتزام إلى `native-core`: `git push origin HEAD:native-core` (إن رُفض الدفع فاعمل الخطوة 1 مجدداً).
-4. انتظر نجاح CI على `native-core`، ثم أبلغ صاحب المشروع برابط التشغيل (Actions → آخر تشغيل على `native-core` → الملف `neon-rift-native-debug`).
+4. انتظر نجاح CI على `native-core`، ثم أبلغ صاحب المشروع. يُنشر الـ APK تلقائياً في صفحة **Releases → latest** (ملف `neon-rift-native-debug.apk`)، وأيضاً كملف artifact في Actions.
 لا تعِد كتابة التاريخ المنشور (لا force-push/rebase)، ولا تضف أي إشارة إلى أدوات الذكاء الاصطناعي في الملفات أو الرسائل.
 
 ## ملكية الملفات

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -51,3 +51,13 @@ jobs:
           name: neon-rift-native-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish APK as the "latest" release (easy download)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/native-core'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk neon-rift-native-debug.apk
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest neon-rift-native-debug.apk --prerelease --title "Latest build" \
+            --notes "Auto-built from native-core @ ${GITHUB_SHA::7}. Install the APK on an Android phone." --target "$GITHUB_SHA"
