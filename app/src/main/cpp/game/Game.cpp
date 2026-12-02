@@ -52,18 +52,21 @@ int Game::maxRanged() const {
     return 3 + (wave - 40) / 12;
 }
 
-void Game::spawnOne(int type, float angle, float extra) {
+Enemy Game::makeEnemy(int type, float x, float y) {
     const EnemyDef& d = kEnemyDefs[type];
-    const float rad = std::max(width, height) * .62f + 80 + extra;
-    const float reach = rad * 2.0f / height;
-    const float x = playerX + std::cos(angle) * reach, y = playerY + std::sin(angle) * reach;
     const float hp = d.hp + wave * d.hpW;
     const float speed = std::min(d.speed + std::min(wave, 40) * d.spW, 196.0f);
-    enemies.push_back({type, x, y, hp, d.r, speed, d.touch, d.bullet, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0});
-    Enemy& ne = enemies.back();
-    ne.uid = nextUid_++;
-    ne.maxHp = hp;
-    ne.timer = type == HEALER ? 3.0f : (type == GHOST ? 3.5f : 0.0f);
+    Enemy e{type, x, y, hp, d.r, speed, d.touch, d.bullet, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
+    e.uid = nextUid_++;
+    e.maxHp = hp;
+    e.timer = type == HEALER ? 3.0f : (type == GHOST ? 3.5f : 0.0f);
+    return e;
+}
+
+void Game::spawnOne(int type, float angle, float extra) {
+    const float rad = std::max(width, height) * .62f + 80 + extra;
+    const float reach = rad * 2.0f / height;
+    enemies.push_back(makeEnemy(type, playerX + std::cos(angle) * reach, playerY + std::sin(angle) * reach));
 }
 
 void Game::spawnEnemy() {
@@ -275,6 +278,7 @@ void Game::updateBoss(float dt) {
 void Game::updateEnemies(float dt) {
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
     const float k = 2.0f / height;  // px -> world
+    std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
@@ -335,6 +339,77 @@ void Game::updateEnemies(float dt) {
                 e.y += std::sin(e.phase) * sp * 3 * dt;
                 if (e.timer <= 0) { e.state = 0; e.timer = 1.2f; }
             }
+        } else if (e.type == BERSERKER) {  // faster and angrier as its health drops
+            const float rage = 1.0f + (1.0f - std::max(0.0f, e.hp / e.maxHp)) * 1.1f;
+            const float s2 = std::min(sp * rage, 196.0f * 1.3f * k);
+            e.x += c * s2 * dt;
+            e.y += s * s2 * dt;
+        } else if (e.type == BOMBER) {
+            if (dpx > e.r + 16 + 15) { e.x += c * sp * dt; e.y += s * sp * dt; }
+        } else if (e.type == MINELAYER) {
+            if (dpx > 390) { e.x += c * sp * dt; e.y += s * sp * dt; }
+            else if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
+            const float w = std::sin(e.phase) * sp * .5f * dt;
+            e.x += std::cos(a + kPi / 2) * w;
+            e.y += std::sin(a + kPi / 2) * w;
+            e.phase += dt;
+            e.shot -= dt;
+            if (e.shot <= 0) {
+                e.shot = 3.4f;
+                int mines = 0;
+                for (const Bullet& bl : bullets) if (bl.mine) mines++;
+                if (mines < 14) {
+                    Bullet m{e.x, e.y, 0, 0, 9.0f, 12, e.bullet, true, KIND_MINE};
+                    m.mine = true;
+                    m.arm = .9f;
+                    bullets.push_back(m);
+                }
+            }
+        } else if (e.type == VORTEX) {
+            e.timer += dt * 2.6f;  // spin angle (visual)
+            if (dpx > 250) { e.x += c * sp * dt; e.y += s * sp * dt; }
+            else if (dpx < 175) { e.x -= c * sp * .7f * dt; e.y -= s * sp * .7f * dt; }
+            const float R = 330;
+            if (dpx < R) {  // gravity field drags the player in
+                const float pull = (26.0f + 80.0f * (1.0f - dpx / R)) * k;
+                playerX -= c * pull * dt;
+                playerY -= s * pull * dt;
+            }
+        } else if (e.type == LANCER) {
+            if (e.state == 0) {
+                if (dpx > 520) { e.x += c * sp * dt; e.y += s * sp * dt; }
+                else if (dpx < 380) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
+                e.shot -= dt;
+                if (e.shot <= 0 && dpx < 660) { e.state = 1; e.timer = 1.0f; e.phase = a; }
+            } else if (e.state == 1) {  // aim: follows you, then locks the direction
+                e.timer -= dt;
+                if (e.timer > .35f) e.phase = a;
+                if (e.timer <= 0) { e.state = 2; e.burst = 3; e.timer = 0; }
+            } else {
+                e.timer -= dt;
+                if (e.timer <= 0) {
+                    e.timer = .09f;
+                    const float ca = std::cos(e.phase), sa = std::sin(e.phase), v = 760 * k;
+                    bullets.push_back({e.x + ca * e.r * k, e.y + sa * e.r * k, ca * v, sa * v, 1.4f, 5, e.bullet, true, KIND_LANCER});
+                    if (--e.burst <= 0) { e.state = 0; e.shot = 2.4f; }
+                }
+            }
+        } else if (e.type == HIVE) {
+            if (dpx > 340) { e.x += c * sp * dt; e.y += s * sp * dt; }
+            else if (dpx < 240) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
+            e.shot -= dt;
+            if (e.shot <= 0) {
+                e.shot = 3.4f;
+                int mine = 0;
+                for (const Enemy& o : enemies) if (o.owner == e.uid && o.hp > 0) mine++;
+                if (mine < 6 && (int)(enemies.size() + spawned.size()) < kMaxEnemies - 2)
+                    for (int i = 0; i < 2; i++) {
+                        Enemy drone = makeEnemy(SWARM, e.x + rnd(-18, 18) * k, e.y + rnd(-18, 18) * k);
+                        drone.owner = e.uid;
+                        spawned.push_back(drone);
+                    }
+                emit(EvType::Heal, e.x, e.y, 60, .24f, 1.0f, .64f);
+            }
         } else {
             e.x += c * sp * dt;
             e.y += s * sp * dt;
@@ -344,8 +419,13 @@ void Game::updateEnemies(float dt) {
             e.touchCd = .5f;
             hitTimer = .12f;
             emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+            if (e.type == BOMBER) {  // detonates on contact
+                explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
+                e.hp = 0;
+            }
         }
     }
+    enemies.insert(enemies.end(), spawned.begin(), spawned.end());
 }
 
 void Game::explode(float x, float y, float radiusPx, float damage) {
@@ -380,8 +460,10 @@ void Game::updateBullets(float dt) {
     for (auto& b : bullets) {
         if (b.life <= 0) continue;
         if (b.enemy) {
+            if (b.mine && b.arm > 0) { b.arm -= dt; continue; }  // still arming
             if (std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {
                 playerHp = std::max(0.0f, playerHp - b.damage * damageMul);
+                if (b.mine) emit(EvType::Explosion, b.x, b.y, 40, 1.0f, .7f, 0);
                 b.life = 0;
                 hitTimer = .12f;
                 emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);

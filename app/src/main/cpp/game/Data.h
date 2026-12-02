@@ -20,7 +20,7 @@ struct CompanionDef {
     float cr, cg, cb;
 };
 
-enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, kEnemyTypeCount };
+enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, kEnemyTypeCount };
 
 struct EnemyDef {
     float r, hp, hpW, speed, spW, touch, bullet;
@@ -71,7 +71,11 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {14, 75, 8, 55, .8f, 2, 0, 23, 1, .49f, 1.0f, .69f, false, 22},   // healer
     {14, 55, 6, 65, 1, 4, 0, 29, 1, 1.0f, 1.0f, 1.0f, false, 18},     // ghost
     {20, 150, 16, 88, 1.5f, 5, 0, 36, 1, 1.0f, 0, 1.0f, false, 35},   // elite
-    {15, 70, 7, 70, 1, 6, 0, 44, 1, 1.0f, .43f, .78f, false, 20}};    // dasher
+    {15, 70, 7, 70, 1, 6, 0, 44, 1, 1.0f, .43f, .78f, false, 20},     // dasher
+    {15, 60, 6, 58, .8f, 3, 18, 9, 1, 1.0f, .70f, 0, true, 20},       // minelayer
+    {17, 90, 10, 50, .8f, 3, 0, 13, 1, .48f, .36f, 1.0f, false, 24},  // vortex
+    {15, 70, 7, 55, .8f, 4, 14, 17, 1, 1.0f, .18f, .39f, true, 24},   // lancer
+    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32}};// hive
 
 
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----

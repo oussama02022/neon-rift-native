@@ -95,7 +95,7 @@ int main() {
     {
         neon::Game g(5); g.resize(1920, 1080, 2); g.start();
         g.wave = 50;
-        for (int t : {neon::HEALER, neon::GHOST, neon::ELITE, neon::DASHER}) {
+        for (int t : {neon::HEALER, neon::GHOST, neon::ELITE, neon::DASHER, neon::MINELAYER, neon::VORTEX, neon::LANCER, neon::HIVE, neon::BOMBER, neon::BERSERKER}) {
             g.enemies.clear();
             g.enemies.push_back({t, 1.0f, 0.0f, 100, 14, 70, 3, 0, 1, 0, 0});
             g.enemies.back().maxHp = 100; g.enemies.back().uid = 900 + t;
@@ -112,6 +112,29 @@ int main() {
         CHECK(g.gameOver, "dying ends the run");
         g.start();
         CHECK(!g.gameOver && g.playerHp == 100, "restart resets the run");
+    }
+    // Special behaviours: mines, hive drones, bomber blast, vortex pull, lancer burst
+    {
+        neon::Game g(9); g.resize(1920, 1080, 2); g.start(); g.wave = 30; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
+        auto put = [&](int t, float x, float y) { g.enemies.clear(); g.bullets.clear(); g.orbs.clear();
+            g.enemies.push_back(g.enemies.empty() ? neon::Enemy{t, x, y, 1e6f, 14, 60, 3, 18, 0.01f, 0, 0} : neon::Enemy{t, x, y, 1e6f, 14, 60, 3, 18, 0.01f, 0, 0});
+            g.enemies.back().maxHp = 1e6f; g.enemies.back().uid = 77; g.enemies.back().shot = .01f; };
+        put(neon::MINELAYER, 1.0f, 0);
+        bool sawMine = false; for (int i = 0; i < 400; i++) { g.update(1.f / 60); for (auto& b : g.bullets) if (b.mine) sawMine = true; }
+        CHECK(sawMine, "minelayer plants mines");
+        put(neon::HIVE, 1.0f, 0);
+        size_t maxDrones = 0; for (int i = 0; i < 900; i++) { g.update(1.f / 60); maxDrones = std::max(maxDrones, g.enemies.size()); }
+        CHECK(maxDrones >= 3 && maxDrones <= 8, "hive spawns a limited number of drones");
+        put(neon::BOMBER, 0.05f, 0);
+        for (int i = 0; i < 5; i++) g.update(1.f / 60);
+        bool bomberGone = true; for (auto& e : g.enemies) if (e.type == neon::BOMBER) bomberGone = false;
+        CHECK(bomberGone, "bomber explodes on contact");
+        put(neon::VORTEX, 0.5f, 0); g.playerX = 0;
+        for (int i = 0; i < 120; i++) g.update(1.f / 60);
+        CHECK(g.playerX > 0.01f, "vortex pulls the player");
+        put(neon::LANCER, 1.0f, 0);
+        bool sawLance = false; for (int i = 0; i < 400; i++) { g.update(1.f / 60); for (auto& b : g.bullets) if (b.kind == neon::KIND_LANCER) sawLance = true; }
+        CHECK(sawLance, "lancer fires a burst");
     }
     // Determinism: same seed + same inputs => same result.
     neon::Game a(7), b(7);

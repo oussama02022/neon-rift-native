@@ -253,7 +253,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const EnemyDef& d = kEnemyDefs[e.type];
         float px, py;
         toPx(g, e.x, e.y, px, py);
-        const Rgb c{d.cr, d.cg, d.cb};
+        Rgb c{d.cr, d.cg, d.cb};
+        if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
         float gl = 2.4f;
         if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
@@ -271,6 +272,20 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (e.type == DASHER && e.state == 1)  // wind-up warning
             ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
         if (e.type == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
+        if (e.type == VORTEX) {  // spinning arcs + faint field radius
+            ringShape(px, py, 330.0f, C(c, .07f));
+            for (int i = 0; i < 3; i++) {
+                const float a = e.timer + i * 2.094f;
+                glow(px + std::cos(a) * (e.r + 12), py + std::sin(a) * (e.r + 12), e.r * .55f, C({.6f, .5f, 1}, .8f));
+            }
+        }
+        if (e.type == LANCER && e.state == 1) {  // red aiming line
+            const float k = 1.0f - std::max(0.0f, e.timer);
+            const float ang = std::atan2(-std::sin(e.phase), std::cos(e.phase));
+            quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
+        }
+        if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
+        if (e.type == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
         // "eye" looks at the player
         const float a = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
@@ -301,15 +316,27 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 }
 
 void Renderer::drawBullets(const Game& g, const Fx& fx) {
-    (void)fx;
     const float halfH = vh_ * .5f;
     for (const Bullet& b : g.bullets) {
         if (b.life <= 0) continue;
         float px, py;
         toPx(g, b.x, b.y, px, py);
+        if (b.mine) {  // stationary mine: spiked, blinking faster once armed
+            const float blink = .5f + .5f * std::sin(fx.time * (b.arm > 0 ? 14.0f : 6.0f));
+            glow(px, py, b.r * 2.8f, C({1, .7f, 0}, .25f + .2f * blink));
+            for (int i = 0; i < 8; i++) {
+                const float a = i * kPi / 4 + fx.time * .4f;
+                quad(px + std::cos(a) * b.r * .95f, py + std::sin(a) * b.r * .95f, b.r * .35f, b.r * .12f, a, 4, C({1, .7f, 0}, .9f), false);
+            }
+            disc(px, py, b.r * .75f, C({.16f, .09f, .0f}, 1));
+            ringShape(px, py, b.r * .8f, C({1, .7f, 0}, .9f));
+            disc(px, py, b.r * .3f, C({1, .23f, .12f}, .4f + .6f * blink), true);
+            continue;
+        }
         if (b.enemy) {  // hostile: hot red core with halo
-            glow(px, py, b.r * 3.4f, C({1, .12f, .2f}, .5f));
-            disc(px, py, b.r * 1.05f, C({1, .15f, .22f}, 1));
+            const bool lance = b.kind == KIND_LANCER;
+            glow(px, py, b.r * (lance ? 4.2f : 3.4f), C(lance ? Rgb{1, .18f, .39f} : Rgb{1, .12f, .2f}, .5f));
+            disc(px, py, b.r * 1.05f, C(lance ? Rgb{1, .3f, .5f} : Rgb{1, .15f, .22f}, 1));
             disc(px, py, b.r * .5f, C({1, .85f, .85f}, .95f), true);
             continue;
         }

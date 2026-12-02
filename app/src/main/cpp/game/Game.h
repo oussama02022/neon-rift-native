@@ -15,11 +15,13 @@ struct Enemy {
     float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
     int uid = 0;
     float maxHp = 0, timer = 0;  // timer: heal / teleport / dash state timer
-    int state = 0;               // dasher: 0 chase, 1 wind-up, 2 dash
+    int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
+    int burst = 0;               // lancer shots left in the burst
+    int owner = 0;               // uid of the hive that spawned this drone
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
-enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_WEAPON = 100 /* + weapon index */ };
+enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_WEAPON = 100 /* + weapon index */ };
 
 struct Bullet {
     float x, y, vx, vy, life, r, damage;
@@ -27,6 +29,8 @@ struct Bullet {
     int kind = KIND_PRIMARY;
     bool crit = false;
     int pierce = 0, lastUid = -1;
+    bool mine = false;           // stationary enemy mine
+    float arm = 0;               // seconds before a mine becomes dangerous
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -101,6 +105,7 @@ public:
 private:
     float rnd(float a, float b);
     int maxRanged() const;
+    Enemy makeEnemy(int type, float x, float y);
     void spawnOne(int type, float angle, float extra = 0);
     void spawnEnemy();
     void beginWave();
