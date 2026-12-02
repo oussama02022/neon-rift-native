@@ -18,7 +18,8 @@ private object MetaUi {
 }
 
 class NativeSettingsView(context: Context, private val language: String, private val prefs: SharedPreferences,
-    private val onBack: () -> Unit, private val onLanguage: () -> Unit,\n    private val onSettingChanged: (String, Boolean) -> Unit = { _, _ -> }) : View(context) {
+    private val onBack: () -> Unit, private val onLanguage: () -> Unit,
+    private val onSettingChanged: (String, Boolean) -> Unit = { _, _ -> }) : View(context) {
     private val p=Paint(Paint.ANTI_ALIAS_FLAG); private val d=resources.displayMetrics.density
     private val rows=ArrayList<Pair<String,RectF>>(); private var back=RectF(); private var pressed:String?=null
     private fun dp(v:Float)=v*d
