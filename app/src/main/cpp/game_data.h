@@ -14,8 +14,12 @@ constexpr float ENEMY_XP[] = {10,12,5,17,25,18,15,16,22,16,22,18,35,20,20,24,24,
 constexpr float XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300, MAGNET = 90;
 constexpr int XP_LINEAR_AFTER = 30;
 // Permanent upgrades ported so far, with the original per-level steps and caps.
-enum Upgrade { U_RATE, U_DAMAGE, U_SPEED, U_HP, U_MULTI, U_MAGNET, U_CRIT, U_CRITDMG, U_GIANT, UPGRADE_COUNT };
-constexpr int UPGRADE_MAX[UPGRADE_COUNT] = {6,9,11,18,3,18,7,10,3};
+enum Upgrade { U_RATE, U_DAMAGE, U_SPEED, U_HP, U_MULTI, U_MAGNET, U_CRIT, U_CRITDMG, U_GIANT,
+               U_DURATION, U_PIERCE, U_LIFESTEAL, U_EXPLOSIVE, U_HOMING, U_REGEN, U_XPBOOST, UPGRADE_COUNT };
+constexpr int UPGRADE_MAX[UPGRADE_COUNT] = {6,9,11,18,3,18,7,10,3, 6,5,3,5,5,5,5};
+// Temporary powers (original POWER_* upgrades): their level resets when the timer runs out.
+constexpr bool UPGRADE_TEMP[UPGRADE_COUNT] = {0,0,0,0,0,0,0,0,0, 0,1,1,1,1,1,1};
+constexpr float TEMP_BASE_DURATION = 30, TEMP_DURATION_STEP = 10;
 
 enum Type { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER,
             HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, TYPE_COUNT };

@@ -34,3 +34,16 @@ Source of truth: the supplied `neon-rift.zip` (original web game). Target: this 
 - Added/updated the Android GitHub Actions workflow to build the `native-portrait-ui` branch.
 - The screen artwork is an initial native reconstruction based on the supplied HTML/CSS, not yet a pixel-identical port. The current C++ frontend uses Android Canvas drawing commands through JNI; the gameplay prototype continues to use OpenGL ES. Converting the frontend drawing backend to OpenGL ES, matching all CSS details and animations, porting every menu action/panel, and comparing device screenshots remain outstanding.
 - The language picker includes the 12 language codes/names from the original i18n source. Native translations and text layout still need full verification for all 12 languages, especially RTL and font shaping.
+
+## Checkpoint: merged line (claude/merged-native-lines)
+
+Built on top of `claude/boss-patterns` (nothing removed). Added from the parallel `phase-1-engine-core` work:
+
+- `biome.h`: the 5 original biomes (rift, volcanic, frozen, toxic, void), switching every 10 waves with a 1.2 s colour transition and flash. The renderer tints the backdrop gradient, nebula and stars, and draws a per-biome landmark (planet/sun/moon/black hole) and drifting/rising/falling/pulsing/orbiting motes.
+- Screen effects: shake on damage/kills/boss death, red damage and low-HP vignette, level-up ring, boss-death flash.
+- Temporary powers from the original: pierce, lifesteal, explosive, homing, regen, xpboost (30 s, +10 s per `duration` upgrade; level resets when the timer ends), with Arabic/English card texts.
+- Tests for biome selection and each temporary power.
+
+Still to port: perks, nuke, upgrade rarities, remaining i18n languages for upgrade cards, on-screen timers for temporary powers.
+
+The older `phase-1-engine-core` branch (PR #1) is kept as a reference implementation; it uses a different (arena-based) core and was not merged textually.

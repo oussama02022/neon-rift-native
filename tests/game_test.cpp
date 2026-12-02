@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdio>
 #include "game.h"
+#include "biome.h"
 using namespace nr;
 int fails=0;
 void check(bool ok,const char* what){printf("%s %s\n",ok?"OK  ":"FAIL",what);fails+=!ok;}
@@ -54,5 +55,13 @@ int main(){
     while(pendingChoice(g))choose(g,0);
     update(g,1.0f/60);boss|=g.boss.active;if(g.wave>top)top=g.wave;}
   printf("     reached wave %d\n",top);check(top>=11&&boss,"waves advance past first boss");}
+ {check(nr::biomeIndexForWave(1)==0&&nr::biomeIndexForWave(10)==0&&nr::biomeIndexForWave(11)==1&&nr::biomeIndexForWave(51)==0,"biome changes every 10 waves and cycles");}
+ {Game g=arena();g.upgradeLevel[U_REGEN]=2;g.tempT[U_REGEN]=.5f;g.hp=50;for(int i=0;i<20;i++)update(g,1.0f/60);const float h=g.hp;check(h>50&&g.upgradeLevel[U_REGEN]==2,"regen heals while active");
+  for(int i=0;i<60;i++){g.hp=std::min(g.hp,50.0f);update(g,1.0f/60);}check(g.upgradeLevel[U_REGEN]==0,"temporary power expires");}
+ {Game g=arena();g.upgradeLevel[U_DURATION]=2;g.choices={U_PIERCE};g.pendingLevels=1;g.level=2;choose(g,0);check(g.upgradeLevel[U_PIERCE]==1&&g.tempT[U_PIERCE]>=49.9f,"duration upgrade lengthens temporary powers");}
+ {Game g=arena();g.upgradeLevel[U_PIERCE]=1;g.tempT[U_PIERCE]=30;g.fireCooldown=0;spawnAt(g,CHASER,120,0);spawnAt(g,CHASER,150,0);for(auto&e:g.enemies)e.speed=0;update(g,.001f);bool p=false;for(auto&b:g.bullets)if(!b.enemy&&b.pierce==1)p=true;check(p,"pierce power marks primary bullets");}
+ {Game g=arena();g.upgradeLevel[U_LIFESTEAL]=3;g.tempT[U_LIFESTEAL]=30;g.hp=50;spawnAt(g,CHASER,60,0);g.enemies[0].hp=0;update(g,.01f);check(g.hp>=52.9f,"lifesteal heals on kill");}
+ {Game g=arena();g.upgradeLevel[U_XPBOOST]=5;g.tempT[U_XPBOOST]=30;gainXp(g,10);check(g.xp==25,"xp boost multiplies gains");}
+ {Game g=arena();g.upgradeLevel[U_EXPLOSIVE]=2;g.tempT[U_EXPLOSIVE]=30;g.fireCooldown=0;spawnAt(g,CHASER,120,0);update(g,.001f);bool e=false;for(auto&b:g.bullets)if(!b.enemy&&b.fx==1&&b.aoe>0)e=true;check(e,"explosive power adds blast radius");}
  return fails;
 }

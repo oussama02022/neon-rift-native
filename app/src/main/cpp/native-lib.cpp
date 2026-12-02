@@ -7,6 +7,7 @@
 #include <cmath>
 #include <vector>
 #include "game.h"
+#include "biome.h"
 
 namespace {
 using nr::PI;
@@ -24,6 +25,7 @@ constexpr int SPRITES=38,SPRITE_PLAYER=14,SPRITE_GLOW=15,SPRITE_BOSS=16,SPRITE_S
 GLuint g_textures[SPRITES]={},g_spriteProgram=0;
 GLint g_sCenter=-1,g_sSize=-1,g_sRot=-1,g_sScreen=-1,g_sTint=-1;
 float g_playerAngle=-1.5708f;
+float g_sx=0,g_sy=0; // screen-shake offset in pixels, applied to world drawing
 const char* spriteVertex=R"(#version 300 es
 layout(location=0) in vec2 p; uniform vec2 center,screen,rot,size; out vec2 uv;
 void main(){
@@ -80,15 +82,110 @@ void spritePx(int id,float cx,float cy,float wPx,float hPx,float angle,float r,f
  glUseProgram(g_program);
 }
 void sprite(int id,float x,float y,float sizeDp,float angle,float r=1,float gr=1,float b=1,float a=1){
- spritePx(id,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f,sizeDp*g_density,sizeDp*g_density,angle,r,gr,b,a);
+ spritePx(id,(x-game.px)*g_density+g_width*.5f+g_sx,(y-game.py)*g_density+g_height*.5f+g_sy,sizeDp*g_density,sizeDp*g_density,angle,r,gr,b,a);
 }
 // Filled rectangle in world space (dp), centred on (x,y).
 void rect(float x,float y,float wDp,float hDp,float r,float gr,float b,float a=1){
- spritePx(SPRITE_WHITE,(x-game.px)*g_density+g_width*.5f,(y-game.py)*g_density+g_height*.5f,wDp*g_density,hDp*g_density,0,r,gr,b,a);
+ spritePx(SPRITE_WHITE,(x-game.px)*g_density+g_width*.5f+g_sx,(y-game.py)*g_density+g_height*.5f+g_sy,wDp*g_density,hDp*g_density,0,r,gr,b,a);
 }
+std::mt19937 particleRng{12345};
+float prand(float a,float b){return std::uniform_real_distribution<float>(a,b)(particleRng);}
 float hash01(int x,int y,int n){unsigned h=(unsigned)(x*374761393)+(unsigned)(y*668265263)+(unsigned)(n*2246822519u);h=(h^(h>>13))*1274126177u;h^=h>>16;return (h&0xffff)/65535.0f;}
 // Deep-space backdrop like the original: three parallax star layers, sparkles and soft nebula blobs.
+// ---- Biome + screen effects (renderer-side only; the simulation never reads these) ----
+struct FxState{
+ bool init=false;int idx=0,prev=0;float blend=1,flash=0,shake=0,sx=0,sy=0,damage=0,lowHp=0,levelRing=0,bossBoom=0,time=0;
+ nr::Rgb inner{},outer{},star{},accent{},from[4]{};
+ int lastKills=0,lastLevel=1;float lastHit=0;bool lastBoss=false;
+}fx;
+void resetFx(){fx=FxState{};}
+void updateFx(float dt){
+ const int want=nr::biomeIndexForWave(game.wave);
+ const nr::BiomeDef&b=nr::BIOMES[want];
+ if(!fx.init){fx.init=true;fx.idx=fx.prev=want;fx.blend=1;fx.inner=b.inner;fx.outer=b.outer;fx.star=b.star;fx.accent=b.accent;
+  fx.lastKills=game.kills;fx.lastLevel=game.level;fx.lastBoss=game.boss.active;fx.lastHit=game.hitFlash;}
+ if(want!=fx.idx){fx.from[0]=fx.inner;fx.from[1]=fx.outer;fx.from[2]=fx.star;fx.from[3]=fx.accent;fx.prev=fx.idx;fx.idx=want;fx.blend=0;fx.flash=1;}
+ if(fx.blend<1){fx.blend=std::min(1.0f,fx.blend+dt/nr::BIOME_TRANSITION);
+  fx.inner=nr::mixRgb(fx.from[0],b.inner,fx.blend);fx.outer=nr::mixRgb(fx.from[1],b.outer,fx.blend);
+  fx.star=nr::mixRgb(fx.from[2],b.star,fx.blend);fx.accent=nr::mixRgb(fx.from[3],b.accent,fx.blend);}
+ fx.time=game.time;
+ // Shake and flashes are triggered by comparing game state between frames.
+ if(game.hitFlash>fx.lastHit+.01f){fx.shake=std::max(fx.shake,5.0f);fx.damage=1;}
+ if(game.kills>fx.lastKills)fx.shake=std::max(fx.shake,std::min(3.0f,.6f*(game.kills-fx.lastKills)+1));
+ if(game.level>fx.lastLevel)fx.levelRing=1;
+ if(fx.lastBoss&&!game.boss.active){fx.shake=14;fx.bossBoom=1;}
+ fx.lastKills=game.kills;fx.lastLevel=game.level;fx.lastBoss=game.boss.active;fx.lastHit=game.hitFlash;
+ fx.flash=std::max(0.0f,fx.flash-dt*.8f);fx.damage=std::max(0.0f,fx.damage-dt*3.0f);
+ fx.levelRing=std::max(0.0f,fx.levelRing-dt*1.4f);fx.bossBoom=std::max(0.0f,fx.bossBoom-dt*1.2f);
+ fx.shake*=std::exp(-dt*9.0f);
+ g_sx=fx.shake>.05f?prand(-1,1)*fx.shake*g_density*.5f:0;g_sy=fx.shake>.05f?prand(-1,1)*fx.shake*g_density*.5f:0;
+ fx.lowHp=game.hp<35?(1-game.hp/35.0f)*(.55f+.45f*std::sin(fx.time*6.0f)):0;
+}
+float frac1(float v){return v-std::floor(v);}
+void tintBand(float y0,float y1,nr::Rgb c){ // full-width horizontal band, opaque
+ spritePx(SPRITE_WHITE,g_width*.5f,(y0+y1)*.5f,(float)g_width+2,(y1-y0)+1,0,c.r,c.g,c.b,1);
+}
+void drawLandmark(const nr::BiomeDef&b,float a){
+ if(a<=.02f)return;
+ const float H=(float)g_height,r=b.lmR*H*.5f,x=b.lmX*g_width-game.px*.01f*g_density,y=b.lmY*H-game.py*.01f*g_density+r*.35f;
+ const nr::Rgb c=b.lmCol;
+ glBlendFunc(GL_ONE,GL_ONE);
+ spritePx(SPRITE_GLOW,x,y,r*(b.lm==nr::Landmark::Sun?5.2f:3.6f),r*(b.lm==nr::Landmark::Sun?5.2f:3.6f),0,c.r,c.g,c.b,a*.35f);
+ glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+ const auto toNdc=[&](float px,float py,float rad,float cr,float cg,float cb){circle(2*px/g_width-1,1-2*py/g_height,rad,cr*a,cg*a,cb*a);};
+ switch(b.lm){
+  case nr::Landmark::Sun:toNdc(x,y,r,c.r,c.g*.9f,c.b*.7f);break;
+  case nr::Landmark::Moon:toNdc(x,y,r,c.r*.8f,c.g*.8f,c.b*.8f);toNdc(x+r*.3f,y-r*.2f,r*.18f,c.r*.5f,c.g*.5f,c.b*.5f);break;
+  case nr::Landmark::Planet:toNdc(x,y,r,fx.inner.r*.65f+c.r*.35f,fx.inner.g*.65f+c.g*.35f,fx.inner.b*.65f+c.b*.35f);toNdc(x+r*.25f,y+r*.2f,r*.75f,.02f,.02f,.04f);
+   glBlendFunc(GL_ONE,GL_ONE);spritePx(SPRITE_GLOW,x,y,r*3.4f,r,-.35f,c.r,c.g,c.b,a*.45f);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);break;
+  case nr::Landmark::Hole:
+   glBlendFunc(GL_ONE,GL_ONE);spritePx(SPRITE_GLOW,x,y,r*3.2f,r*1.1f,-.25f,c.r,c.g,c.b,a*.6f);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+   toNdc(x,y,r*.62f,.01f,0,.02f);break;
+ }
+}
+void biomeBackdrop(){
+ // vertical gradient inner (top) -> outer (bottom)
+ const int bands=16;
+ for(int i=0;i<bands;i++){const float t=(i+.5f)/bands;tintBand(g_height*i/bands,g_height*(i+1)/bands,nr::mixRgb(fx.inner,fx.outer,t));}
+ glBlendFunc(GL_ONE,GL_ONE);
+ spritePx(SPRITE_GLOW,g_width*.5f,g_height*.45f,g_width*1.6f,g_height*1.2f,0,fx.accent.r,fx.accent.g,fx.accent.b,.10f);
+ glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+ if(fx.blend<1)drawLandmark(nr::BIOMES[fx.prev],1-fx.blend);
+ drawLandmark(nr::BIOMES[fx.idx],fx.blend);
+}
+void biomeMotes(){
+ const nr::BiomeDef&b=nr::BIOMES[fx.idx];const float t=fx.time,W=(float)g_width,H=(float)g_height,d=g_density;
+ glBlendFunc(GL_ONE,GL_ONE);
+ for(int i=0;i<b.moteCount;i++){
+  const float u0=hash01(i,3,1),v0=hash01(i,3,2),an=hash01(i,3,3)*2*PI,sz=(1.2f+2.0f*hash01(i,3,4))*d,ph=hash01(i,3,5)*6.28f+t*1.6f;
+  float u=u0,v=v0,a=.3f*(.65f+.35f*std::sin(ph)),m=1;
+  switch(b.mote){
+   case nr::Mote::Drift:u=frac1(u0+std::cos(an)*b.moteSpeed*.05f*t);v=frac1(v0+std::sin(an)*b.moteSpeed*.05f*t);break;
+   case nr::Mote::Rise:v=frac1(v0-b.moteSpeed*.09f*t);u=frac1(u0+std::sin(ph)*.02f);break;
+   case nr::Mote::Fall:v=frac1(v0+b.moteSpeed*.08f*t);u=frac1(u0+std::sin(ph*.7f)*.03f);break;
+   case nr::Mote::Pulse:u=frac1(u0+std::cos(an)*b.moteSpeed*.02f*t);v=frac1(v0+std::sin(an)*b.moteSpeed*.02f*t);m=1+.6f*std::sin(ph);a=.12f+.22f*(.5f+.5f*std::sin(ph));break;
+   case nr::Mote::Orbit:{const float ang=an+t*b.moteSpeed*.5f,rad=.08f+.34f*hash01(i,3,6);u=.5f+std::cos(ang)*rad*1.2f;v=.5f+std::sin(ang)*rad*.9f;}break;
+  }
+  const float size=sz*4*m;
+  spritePx(SPRITE_GLOW,u*W,v*H,size,size,0,fx.accent.r,fx.accent.g,fx.accent.b,a*1.2f);
+ }
+ glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+}
+void screenFx(){ // flashes drawn over the world, under the HUD
+ glBlendFunc(GL_ONE,GL_ONE);
+ const float W=(float)g_width,H=(float)g_height;
+ if(fx.flash>.01f)spritePx(SPRITE_WHITE,W*.5f,H*.5f,W,H,0,fx.accent.r,fx.accent.g,fx.accent.b,fx.flash*.4f);
+ const float dmg=std::min(.7f,fx.damage*.45f+fx.lowHp*.35f);
+ if(dmg>.01f){ // red vignette from four edge glows
+  spritePx(SPRITE_GLOW,W*.5f,-H*.05f,W*1.5f,H*.45f,0,1,.05f,.08f,dmg);spritePx(SPRITE_GLOW,W*.5f,H*1.05f,W*1.5f,H*.45f,0,1,.05f,.08f,dmg);
+  spritePx(SPRITE_GLOW,-W*.05f,H*.5f,W*.45f,H*1.5f,0,1,.05f,.08f,dmg);spritePx(SPRITE_GLOW,W*1.05f,H*.5f,W*.45f,H*1.5f,0,1,.05f,.08f,dmg);}
+ if(fx.levelRing>.01f){const float k=1-fx.levelRing,sz=(60+420*k)*g_density;
+  spritePx(SPRITE_GLOW,W*.5f+g_sx,H*.5f+g_sy,sz,sz,0,1,.82f,.4f,fx.levelRing*.6f);}
+ if(fx.bossBoom>.01f)spritePx(SPRITE_WHITE,W*.5f,H*.5f,W,H,0,1,.55f,.25f,fx.bossBoom*.35f);
+ glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
+}
 void background(){
+ biomeBackdrop();
  struct Layer{float parallax,cell,size,alpha;int stars;bool sparkle;};
  const Layer layers[]={{.12f,260,520,.045f,1,false},{.25f,150,5,.55f,2,false},{.5f,170,12,.8f,1,true},{.8f,230,16,.9f,1,true}};
  int li=0;
@@ -101,8 +198,8 @@ void background(){
    if(hash01(cx,cy,k)>(L.sparkle?.55f:1.0f))continue;
    const float wx=(cx+hash01(cx,cy,k+100))*L.cell-camX,wy=(cy+hash01(cx,cy,k+200))*L.cell-camY;
    const float px=wx*g_density+g_width*.5f,py=wy*g_density+g_height*.5f,tint=hash01(cx,cy,k+300);
-   const float cr=.55f+.45f*tint,cg=.75f+.25f*tint,cb=1.0f;
-   if(li==0){glBlendFunc(GL_ONE,GL_ONE);spritePx(SPRITE_GLOW,px,py,L.size*g_density,L.size*g_density,0,.10f,.30f+.25f*tint,.55f,L.alpha);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);}
+   const float cr=fx.star.r*(.7f+.3f*tint),cg=fx.star.g*(.7f+.3f*tint),cb=fx.star.b*(.7f+.3f*tint);
+   if(li==0){glBlendFunc(GL_ONE,GL_ONE);spritePx(SPRITE_GLOW,px,py,L.size*g_density,L.size*g_density,0,fx.accent.r*.35f,fx.accent.g*.35f+.1f*tint,fx.accent.b*.35f+.1f*tint,L.alpha);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);}
    else if(L.sparkle)spritePx(SPRITE_STAR,px,py,L.size*g_density,L.size*g_density,0,cr,cg,cb,L.alpha*(.6f+.4f*hash01(cx,cy,k+400)));
    else spritePx(SPRITE_GLOW,px,py,(2+3*hash01(cx,cy,k+500))*g_density,(2+3*hash01(cx,cy,k+500))*g_density,0,cr,cg,cb,L.alpha*(.4f+.6f*hash01(cx,cy,k+600)));
   }
@@ -111,8 +208,6 @@ void background(){
 }
 struct Particle{float x,y,vx,vy,life,maxLife,size,r,g,b;};
 std::vector<Particle> particles;
-std::mt19937 particleRng{12345};
-float prand(float a,float b){return std::uniform_real_distribution<float>(a,b)(particleRng);}
 void updateParticles(float dt){
  for(const auto&b:game.bursts){
   const int n=b.size>30?14:9;
@@ -137,10 +232,10 @@ void glow(float x,float y,float sizeDp,float r,float gr,float b){
  glBlendFunc(GL_ONE,GL_ONE);sprite(SPRITE_GLOW,x,y,sizeDp,0,r,gr,b,.8f);glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA);
 }
 void dot(float x,float y,float radiusDp,float r,float gr,float b){
- circle((x-game.px)*2/game.viewW,-(y-game.py)*2/game.viewH,radiusDp*g_density,r,gr,b);
+ circle((x-game.px)*2/game.viewW+2*g_sx/g_width,-(y-game.py)*2/game.viewH-2*g_sy/g_height,radiusDp*g_density,r,gr,b);
 }
 void render(){
- background();
+ background();biomeMotes();
  for(auto&o:game.orbs){glow(o.x,o.y,28,.61f,.42f,1.0f);dot(o.x,o.y,4,.80f,.70f,1.0f);}
  for(auto&f:game.fires){const float k=std::min(1.0f,f.life);glow(f.x,f.y,f.r*2*k,1.0f,.45f,.12f);}
  // The original art is r*5 dp wide and faces +x.
@@ -161,6 +256,7 @@ void render(){
  if(nearest>=1e12f&&(game.moveX||game.moveY))g_playerAngle=std::atan2(game.moveY,game.moveX);
  const bool hit=game.hitFlash>0;
  sprite(SPRITE_PLAYER,game.px,game.py,128,g_playerAngle,1,hit?.3f:1,hit?.3f:1,game.grace>0?.55f:1.0f);
+ screenFx();
  // Screen space: joystick and HUD.
  auto screen=[](float x,float y,float radius,float r,float gr,float b){circle(2*x/g_width-1,1-2*y/g_height,radius,r,gr,b);};
  const JoystickGeometry joy=joystickGeometry();
@@ -211,12 +307,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoose(JNIEnv*,jobject,jint i){nr::choose(game,i);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*,jobject){nr::dash(game);}
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*,jobject){nr::startRun(game);particles.clear();}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*,jobject){nr::startRun(game);particles.clear();resetFx();}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativePause(JNIEnv*,jobject,jint on){game.paused=on!=0;}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*,jobject){nr::switchWeapon(game);}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*,jobject){
  const auto now=std::chrono::steady_clock::now();const float dt=std::chrono::duration<float>(now-g_last).count();g_last=now;
- steer();if(started){nr::update(game,dt);updateParticles(game.paused?0.0f:std::min(dt,.05f));}
+ steer();if(started){nr::update(game,dt);updateParticles(game.paused?0.0f:std::min(dt,.05f));updateFx(game.paused?0.0f:std::min(dt,.05f));}
  glClear(GL_COLOR_BUFFER_BIT);if(!g_program||!g_vbo)return;glUseProgram(g_program);render();
  glBindBuffer(GL_ARRAY_BUFFER,0);glUseProgram(0);
 }

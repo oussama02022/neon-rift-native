@@ -153,14 +153,17 @@ void fire(Game& g){
   const int count=1+g.multi;
   for(int i=0;i<count;i++){
    const float a=aim+(i-(count-1)/2.0f)*.12f,c=std::cos(a),s=std::sin(a);const bool crit=rnd(0,1)<g.crit;
-   g.bullets.push_back({g.px+c*18,g.py+s*18,c*PISTOL_SPEED,s*PISTOL_SPEED,PISTOL_LIFE,(crit?6:PISTOL_R)*g.bulletSize,PISTOL_DMG*g.damageMul*(crit?g.critDmg:1),false});
+   Bullet nb{g.px+c*18,g.py+s*18,c*PISTOL_SPEED,s*PISTOL_SPEED,PISTOL_LIFE,(crit?6:PISTOL_R)*g.bulletSize,PISTOL_DMG*g.damageMul*(crit?g.critDmg:1),false};
+   nb.pierce=g.upgradeLevel[U_PIERCE];nb.hom=g.upgradeLevel[U_HOMING];
+   if(const int ex=g.upgradeLevel[U_EXPLOSIVE]){nb.fx=1;nb.aoe=55+8.0f*ex;nb.aoeDmg=nb.damage*(.3f+.1f*ex);}
+   g.bullets.push_back(nb);
   }
   g.fireCooldown=std::max(.2f,PISTOL_INTERVAL/g.rateMul);g.events|=EV_SHOOT;
  }else{
   const WeaponDef&w=weapons[g.secondary];
   if(dist>w.speed*w.life*.92f)return;
   for(int k=0;k<w.pellets;k++){const float a=aim+(w.pellets==1?0:(k-(w.pellets-1)*.5f)*w.spread/(w.pellets-1));
-   Bullet nb{g.px,g.py,std::cos(a)*w.speed,std::sin(a)*w.speed,w.life,w.radius,w.damage,false};applyFx(nb,g.secondary);g.bullets.push_back(nb);}
+   Bullet nb{g.px,g.py,std::cos(a)*w.speed,std::sin(a)*w.speed,w.life,w.radius,w.damage,false};applyFx(nb,g.secondary);nb.pierce+=g.upgradeLevel[U_PIERCE];nb.hom=g.upgradeLevel[U_HOMING];g.bullets.push_back(nb);}
   g.fireCooldown=w.interval;g.events|=EV_SHOOT;
   if(--g.secondaryCharges<=0){g.usingSecondary=false;g.exhausted=true;}
  }
@@ -176,7 +179,7 @@ void spawnAt(Game& g,int type,float x,float y){
 void beginWave(Game& g){if(g.wave%10==0)g.events|=EV_BOSS_SPAWN;g.spawnLeft=(g.wave%10==0)?0:std::min(8+g.wave*2,80);g.spawnTimer=.2f;g.waveTotal=g.wave%10==0?1:g.spawnLeft;if(g.wave%5==0)g.hp=g.maxHp;if(g.wave%10==0){float a=rnd(0,2*PI),rad=std::max(g.viewW,g.viewH)*1.1f;float far=rad;g.boss={true,g.px+std::cos(a)*far,g.py+std::sin(a)*far,(600+g.wave*90)*1.25f,(600+g.wave*90)*1.25f,static_cast<float>(52+std::min(20,g.wave/10)),58.0f,1.5f,0,0,1,(g.wave/10-1)%20};}}
 
 void gainXp(Game& g,float v){
- g.xp+=v;
+ g.xp+=v*(1+.3f*g.upgradeLevel[U_XPBOOST]);
  while(g.xp>=g.xpNext){
   g.xp-=g.xpNext;
   g.xpNext=g.level<XP_LINEAR_AFTER?std::floor(g.xpNext*XP_MULT):g.xpNext+XP_LINEAR_STEP;
@@ -193,6 +196,7 @@ void choose(Game& g,int index){
   g.weaponPick=false;nextChoice(g);return;
  }
  g.upgradeLevel[c]++;
+ if(UPGRADE_TEMP[c])g.tempT[c]=TEMP_BASE_DURATION+TEMP_DURATION_STEP*g.upgradeLevel[U_DURATION];
  switch(c){
   case U_RATE:g.rateMul+=.25f;break;
   case U_DAMAGE:g.damageMul=std::min(3.8f,g.damageMul+.2f);break;
@@ -241,6 +245,8 @@ void update(Game& g,float dt){
   }
   if(g.secondaryCharges>=w.charges){g.chargeTimer=0;g.exhausted=false;}
  }
+ for(int i=0;i<UPGRADE_COUNT;i++)if(UPGRADE_TEMP[i]&&g.upgradeLevel[i]>0){g.tempT[i]-=dt;if(g.tempT[i]<=0)g.upgradeLevel[i]=0;}
+ if(g.upgradeLevel[U_REGEN]>0)g.hp=std::min(g.maxHp,g.hp+.8f*g.upgradeLevel[U_REGEN]*dt);
  g.inv=std::max(0.0f,g.inv-dt);g.hitFlash=std::max(0.0f,g.hitFlash-dt);
  g.fireCooldown=std::max(0.0f,g.fireCooldown-dt);
  g.spawnTimer-=dt;
@@ -262,8 +268,8 @@ void update(Game& g,float dt){
  for(auto&e:g.enemies)if(e.hp>0)updateEnemy(g,e,dt);
  for(size_t bi=0;bi<g.bullets.size();bi++){
   Bullet b=g.bullets[bi];
-  if(!b.enemy&&b.fx==5){float bd=1e9f;int bj=-1;for(int j=0;j<(int)g.enemies.size();j++)if(g.enemies[j].hp>0){float d=std::hypot(g.enemies[j].x-b.x,g.enemies[j].y-b.y);if(d<bd){bd=d;bj=j;}}
-   if(bj>=0){float sp=std::hypot(b.vx,b.vy),ta=std::atan2(g.enemies[bj].y-b.y,g.enemies[bj].x-b.x),ca=std::atan2(b.vy,b.vx),da=std::remainder(ta-ca,2*PI),na=ca+std::max(-4.f*dt,std::min(4.f*dt,da));b.vx=std::cos(na)*sp;b.vy=std::sin(na)*sp;}}
+  if(!b.enemy&&(b.fx==5||b.hom>0)){float bd=1e9f;int bj=-1;for(int j=0;j<(int)g.enemies.size();j++)if(g.enemies[j].hp>0){float d=std::hypot(g.enemies[j].x-b.x,g.enemies[j].y-b.y);if(d<bd){bd=d;bj=j;}}
+   if(bj>=0){const float turn=b.fx==5?4.f:2.f+b.hom;float sp=std::hypot(b.vx,b.vy),ta=std::atan2(g.enemies[bj].y-b.y,g.enemies[bj].x-b.x),ca=std::atan2(b.vy,b.vx),da=std::remainder(ta-ca,2*PI),na=ca+std::max(-turn*dt,std::min(turn*dt,da));b.vx=std::cos(na)*sp;b.vy=std::sin(na)*sp;}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(b.life<=0){if(!b.enemy&&b.fx==4)for(int k=0;k<6;k++){float a=k*PI/3;g.bullets.push_back({b.x,b.y,std::cos(a)*260,std::sin(a)*260,.35f,6,28,false});}
    if(!b.enemy&&b.aoe>0&&b.fx==1)explode(g,b.x,b.y,b.aoe,b.aoeDmg);g.bullets[bi]=b;continue;}
@@ -286,7 +292,7 @@ void update(Game& g,float dt){
  // Killed enemies drop XP orbs; the magnet pulls them in.
  for(const auto&e:g.enemies)if(e.hp<=0)g.orbs.push_back({e.x+rnd(-20,20),e.y+rnd(-20,20),ENEMY_XP[e.type]});
  if(g.boss.active&&g.boss.hp<=0)for(int i=0;i<15;i++)g.orbs.push_back({g.boss.x+rnd(-20,20),g.boss.y+rnd(-20,20),50});
- for(const auto&e:g.enemies)if(e.hp<=0){g.events|=EV_ENEMY_DIE;g.kills++;const EnemyDef&d=ENEMIES[e.type];g.bursts.push_back({e.x,e.y,d.cr,d.cg,d.cb,e.r});}
+ for(const auto&e:g.enemies)if(e.hp<=0){g.events|=EV_ENEMY_DIE;g.kills++;if(g.upgradeLevel[U_LIFESTEAL]>0)g.hp=std::min(g.maxHp,g.hp+g.upgradeLevel[U_LIFESTEAL]);const EnemyDef&d=ENEMIES[e.type];g.bursts.push_back({e.x,e.y,d.cr,d.cg,d.cb,e.r});}
  if(g.boss.active&&g.boss.hp<=0){g.events|=EV_BOSS_DIE;g.kills++;for(int i=0;i<6;i++)g.bursts.push_back({g.boss.x+rnd(-30,30),g.boss.y+rnd(-30,30),1,.5f,.2f,40});}
  float gained=0;const float mag=MAGNET*g.magnetMul;
  for(auto&o:g.orbs){

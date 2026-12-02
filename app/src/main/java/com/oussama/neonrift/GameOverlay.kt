@@ -21,10 +21,14 @@ class GameOverlay(
     // Order matches nr::Upgrade and the weapons table in game_data.h.
     private val upgrades = if (arabic) listOf(
         "سرعة الإطلاق", "الضرر +20%", "سرعة الحركة +10%", "أقصى صحة +15", "مقذوف إضافي",
-        "مدى الالتقاط +50%", "فرصة الضربة الحرجة", "ضرر الضربة الحرجة", "رصاص أكبر"
+        "مدى الالتقاط +50%", "فرصة الضربة الحرجة", "ضرر الضربة الحرجة", "رصاص أكبر",
+        "مدة القدرات المؤقتة +10ث", "مؤقت: اختراق الرصاص", "مؤقت: امتصاص الحياة", "مؤقت: رصاص متفجر",
+        "مؤقت: رصاص موجّه", "مؤقت: تجديد الصحة", "مؤقت: خبرة إضافية"
     ) else listOf(
         "Fire rate", "Damage +20%", "Move speed +10%", "Max HP +15", "Extra projectile",
-        "Pickup range +50%", "Crit chance", "Crit damage", "Heavy rounds"
+        "Pickup range +50%", "Crit chance", "Crit damage", "Heavy rounds",
+        "Temp powers +10s", "Temp: pierce", "Temp: lifesteal", "Temp: explosive rounds",
+        "Temp: homing rounds", "Temp: regeneration", "Temp: bonus XP"
     )
     private val weapons = if (arabic) listOf(
         "الشوزن", "الرشاش", "اللهب", "الريلغن", "التجميد", "الصاروخ",
