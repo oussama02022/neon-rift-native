@@ -1,5 +1,5 @@
-// Settings model ported from the original js/ui/settings.js and index.html #settings.
-// Keep this model source-faithful: UI rendering and Android platform effects are adapters.
+// Source-faithful settings state extracted from the original Neon Rift DOM and JS.
+// UI layout and platform side effects are implemented by the native settings view/Android bridge.
 #pragma once
 
 #include <algorithm>
@@ -23,28 +23,31 @@ struct AutoPauseSettings {
 
 struct Settings {
     SettingsTab tab = SettingsTab::Sound;
+    bool openedFromHud = false; // controls whether the original "back to menu" action is visible
 
-    // Original JS defaults: audioOn/musicOn default true; musicVolume .35; sfxVolume .9.
+    // #sound pane — original defaults and HTML range attributes.
     bool audioOn = true;
     bool musicOn = true;
     MusicStyle musicStyle = MusicStyle::Classic;
-    int musicVolume = 35; // HTML range 0..100 step 5
-    int sfxVolume = 90;   // HTML range 0..100 step 5
+    int musicVolume = 35; // 0..100, step 5
+    int sfxVolume = 90;   // 0..100, step 5
+    bool vibration = true;
 
-    // gfxResolution HTML slider 0..100 step 5, maps piecewise to 0.5x..2.0x.
-    int gfxResolutionSlider = 50;
-    bool fpsCap30 = false;
+    // #gfx pane.
+    int gfxResolutionSlider = 50; // 0..100, step 5; piecewise 0.5x..2.0x, 50 => 1.0x
+    bool fpsCap30 = false;        // toggle switches render cap between 60 and 30
     bool autoQuality = true;
 
+    // #controls pane.
     ControlMode controlMode = ControlMode::JoystickStatic;
     JoystickPosition joystickPosition = JoystickPosition::Left;
-    int directSensitivity = 100; // HTML range 50..500 step 10
-    int buttonsOpacity = 100;    // HTML range 20..100 step 5
-    int buttonsSize = 100;       // HTML range 60..150 step 5
+    int directSensitivity = 100; // 50..500, step 10
+    int buttonsOpacity = 100;    // 20..100, step 5
+    int buttonsSize = 100;       // 60..150, step 5
 
+    // #general pane. Difficulty and auto-dash are owned by their original systems.
     std::string language = "ar";
     Difficulty difficulty = Difficulty::Normal;
-    bool vibration = true;
     bool autoDash = false;
     AutoPauseSettings autoPause;
 
