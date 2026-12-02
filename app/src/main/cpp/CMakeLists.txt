@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(neonrift LANGUAGES CXX)
+
+add_library(neonrift SHARED
+    native-lib.cpp
+    game/Game.cpp
+    game/Fx.cpp
+    game/Renderer.cpp)
+target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(neonrift PRIVATE cxx_std_17)
+
+find_library(android-lib android)
+find_library(log-lib log)
+find_library(gles-lib GLESv3)
+find_library(egl-lib EGL)
+
+target_link_libraries(neonrift
+    ${android-lib}
+    ${log-lib}
+    ${gles-lib}
+    ${egl-lib}
+)

@@ -1,0 +1,488 @@
+#include "Renderer.h"
+
+#include <android/log.h>
+
+#include <algorithm>
+#include <cmath>
+
+namespace neon {
+
+namespace {
+constexpr const char* TAG = "NeonRiftNative";
+constexpr int kStride = 9;  // x y | u v kind | r g b a
+
+const char* kVertexSrc = R"(#version 300 es
+layout(location=0) in vec2 a_pos;
+layout(location=1) in vec3 a_uvk;
+layout(location=2) in vec4 a_col;
+uniform vec2 u_off;
+out vec3 v_uvk; out vec4 v_col;
+void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })";
+
+// kind: 0 disc, 1 soft glow, 2 ring, 3 streak (head at u=+1), 4 flat/vertex colour
+const char* kFragmentSrc = R"(#version 300 es
+precision mediump float;
+in vec3 v_uvk; in vec4 v_col; out vec4 o;
+void main(){
+  float k=v_uvk.z; vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
+  if(k<0.5){ a=1.0-smoothstep(0.84,1.0,d); }
+  else if(k<1.5){ float t=clamp(1.0-d,0.0,1.0); a=t*t*t*(t*(t*6.0-15.0)+10.0); a=pow(t,2.0)*0.9+a*0.1; }
+  else if(k<2.5){ a=smoothstep(0.66,0.84,d)*(1.0-smoothstep(0.92,1.0,d)); }
+  else if(k<3.5){ a=smoothstep(-1.0,0.55,uv.x)*(1.0-smoothstep(0.88,1.0,uv.x))*(1.0-smoothstep(0.15,1.0,abs(uv.y))); }
+  o=vec4(v_col.rgb, v_col.a*a);
+})";
+
+GLuint compile(GLenum type, const char* src) {
+    GLuint s = glCreateShader(type);
+    glShaderSource(s, 1, &src, nullptr);
+    glCompileShader(s);
+    GLint ok = 0;
+    glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[1024] = {};
+        glGetShaderInfoLog(s, 1023, nullptr, log);
+        __android_log_print(ANDROID_LOG_ERROR, TAG, "shader %s", log);
+        glDeleteShader(s);
+        return 0;
+    }
+    return s;
+}
+
+inline float frac(float v) { return v - std::floor(v); }
+inline Col C(Rgb c, float a) { return {c.r, c.g, c.b, a}; }
+inline Rgb scale(Rgb c, float k) { return {c.r * k, c.g * k, c.b * k}; }
+inline Rgb lighten(Rgb c, float k) { return mix(c, Rgb{1, 1, 1}, k); }
+
+// Big faint background bodies per biome (CFG landmarks from js/systems/biomebg.js).
+enum class Lm { Planet, Sun, Moon, Hole };
+struct Landmark { Lm type; float x, y, r; Rgb col; };
+const Landmark kLandmarks[kBiomeCount] = {
+    {Lm::Planet, .88f, .02f, .34f, hexRgb(0x8a7dff)}, {Lm::Sun, .12f, .10f, .24f, hexRgb(0xff5a2a)},
+    {Lm::Moon, .10f, .08f, .30f, hexRgb(0xdff2ff)},   {Lm::Planet, .86f, .08f, .30f, hexRgb(0xd6ff7a)},
+    {Lm::Hole, .86f, .10f, .34f, hexRgb(0xff6ad8)}};
+}  // namespace
+
+bool Renderer::init() {
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glClearColor(.012f, .016f, .04f, 1);
+
+    GLuint vs = compile(GL_VERTEX_SHADER, kVertexSrc), fs = compile(GL_FRAGMENT_SHADER, kFragmentSrc);
+    if (!vs || !fs) return false;
+    program_ = glCreateProgram();
+    glAttachShader(program_, vs);
+    glAttachShader(program_, fs);
+    glLinkProgram(program_);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    GLint ok = 0;
+    glGetProgramiv(program_, GL_LINK_STATUS, &ok);
+    if (!ok) { program_ = 0; __android_log_print(ANDROID_LOG_ERROR, TAG, "program link failed"); return false; }
+    offsetU_ = glGetUniformLocation(program_, "u_off");
+    glGenBuffers(1, &vbo_);
+    verts_.reserve(kStride * 6 * 4096);
+    return true;
+}
+
+// ------------------------------------------------------------------ batching
+void Renderer::flush() {
+    if (verts_.empty() || !program_) { verts_.clear(); return; }
+    if (additive_) glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(verts_.size() * sizeof(float)), verts_.data(), GL_DYNAMIC_DRAW);
+    const GLsizei stride = kStride * sizeof(float);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, stride, (const void*)0);
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (const void*)(2 * sizeof(float)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, stride, (const void*)(5 * sizeof(float)));
+    glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(verts_.size() / kStride));
+    glDisableVertexAttribArray(0);
+    glDisableVertexAttribArray(1);
+    glDisableVertexAttribArray(2);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    verts_.clear();
+}
+
+void Renderer::setMode(bool additive) {
+    if (additive != additive_) { flush(); additive_ = additive; }
+}
+
+void Renderer::push(float px, float py, float u, float v, float kind, Col c) {
+    const float data[kStride] = {px / vw_ * 2.0f - 1.0f, 1.0f - py / vh_ * 2.0f, u, v, kind, c.r, c.g, c.b, c.a};
+    verts_.insert(verts_.end(), data, data + kStride);
+}
+
+void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive) {
+    if (c.a <= 0.003f) return;
+    setMode(additive);
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    static const float lx[4] = {-1, 1, 1, -1}, ly[4] = {-1, -1, 1, 1};
+    static const int idx[6] = {0, 1, 2, 0, 2, 3};
+    for (int i : idx) {
+        const float px = cx + lx[i] * hx * ca - ly[i] * hy * sa;
+        const float py = cy + lx[i] * hx * sa + ly[i] * hy * ca;
+        push(px, py, lx[i], ly[i], kind, c);
+    }
+}
+
+void Renderer::rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive) {
+    setMode(additive);
+    push(x0, y0, 0, 0, 4, c00); push(x1, y0, 0, 0, 4, c10); push(x1, y1, 0, 0, 4, c11);
+    push(x0, y0, 0, 0, 4, c00); push(x1, y1, 0, 0, 4, c11); push(x0, y1, 0, 0, 4, c01);
+}
+
+void Renderer::toPx(const Game& /*g*/, float wx, float wy, float& px, float& py) const {
+    px = vw_ * .5f + wx * vh_ * .5f;
+    py = vh_ * .5f - wy * vh_ * .5f;
+}
+
+// ------------------------------------------------------------------ background / biome
+void Renderer::drawLandmark(const Game& g, const Fx& fx, int biome, float alpha) {
+    if (alpha <= .01f) return;
+    const Landmark& L = kLandmarks[biome];
+    const float W = (float)vw_, H = (float)vh_;
+    const float r = L.r * H * .5f;
+    const float x = L.x * W - g.playerX * H * .5f * .01f, y = L.y * H + g.playerY * H * .5f * .01f + r * .35f;
+    const Rgb body = mix(fx.inner, L.col, .35f);
+    switch (L.type) {
+        case Lm::Sun:
+            glow(x, y, r * 2.6f, C(L.col, alpha * .22f));
+            disc(x, y, r, C(lighten(L.col, .25f), alpha * .85f));
+            glow(x, y, r * 1.3f, C(lighten(L.col, .5f), alpha * .35f));
+            break;
+        case Lm::Moon:
+            glow(x, y, r * 2.0f, C(L.col, alpha * .12f));
+            disc(x, y, r, C(scale(L.col, .8f), alpha * .75f));
+            disc(x + r * .3f, y - r * .2f, r * .18f, C(scale(L.col, .5f), alpha * .5f));
+            disc(x - r * .35f, y + r * .25f, r * .12f, C(scale(L.col, .5f), alpha * .5f));
+            break;
+        case Lm::Planet:
+            glow(x, y, r * 1.9f, C(L.col, alpha * .12f));
+            disc(x, y, r, C(body, alpha * .8f));
+            disc(x + r * .25f, y + r * .2f, r * .75f, C(scale(body, .45f), alpha * .45f));  // night side
+            quad(x, y, r * 1.75f, r * .5f, -.35f, 2, C(L.col, alpha * .45f), true);
+            break;
+        case Lm::Hole:
+            glow(x, y, r * 2.7f, C(L.col, alpha * .18f));
+            quad(x, y, r * 1.6f, r * .55f, -.25f, 2, C(L.col, alpha * .55f), true);
+            disc(x, y, r * .62f, C({.01f, 0, .02f}, alpha * .96f));
+            ringShape(x, y, r * .7f, C(lighten(L.col, .35f), alpha * .8f));
+            break;
+    }
+}
+
+void Renderer::drawBackground(const Game& g, const Fx& fx) {
+    const float W = (float)vw_, H = (float)vh_, dens = H / 720.0f;
+    rect(0, 0, W, H, C(fx.inner, 1), C(fx.inner, 1), C(fx.outer, 1), C(fx.outer, 1), false);
+    glow(W * .5f, H * .45f, std::max(W, H) * .75f, C(fx.accent, .06f));
+
+    // faint scrolling grid (GRID_SIZE = 70 px in the original)
+    const float sp = 70.0f * std::max(1.0f, dens * .8f);
+    const float gx = std::fmod(-g.playerX * H * .5f, sp), gy = std::fmod(g.playerY * H * .5f, sp);
+    for (float x = gx - sp; x < W + sp; x += sp)
+        rect(x - .5f, 0, x + .5f, H, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
+    for (float y = gy - sp; y < H + sp; y += sp)
+        rect(0, y - .5f, W, y + .5f, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
+
+    // landmark of the previous biome fades out while the new one fades in
+    if (fx.biomeBlend < 1) drawLandmark(g, fx, fx.prevBiomeIndex, 1 - fx.biomeBlend);
+    drawLandmark(g, fx, fx.biomeIndex, fx.biomeBlend);
+
+    // three parallax star layers
+    static const float par[3] = {.04f, .12f, .3f}, drift[3] = {3, 7, 13}, base[3] = {.45f, .7f, 1.0f};
+    for (const BgStar& s : fx.stars) {
+        const float u = frac(s.u - g.playerX * H * .5f * par[s.layer] / W);
+        const float v = frac(s.v + g.playerY * H * .5f * par[s.layer] / H + fx.time * drift[s.layer] * dens / H);
+        const float tw = .55f + .45f * std::sin(fx.time * s.speed + s.phase);
+        const float a = base[s.layer] * tw;
+        const Rgb c = s.layer == 2 ? fx.accent : (s.layer == 1 ? mix(fx.star, Rgb{1, 1, 1}, .4f) : fx.star);
+        const float px = u * W, py = v * H, r = s.size * dens;
+        glow(px, py, r * 3.0f, C(c, a * .35f));
+        disc(px, py, std::max(.8f, r), C(lighten(c, .4f), a), true);
+        if (s.layer == 2) {  // cross flare
+            const float len = (3 + r * 5 * tw) * dens;
+            quad(px, py, len * 2, .8f, 0, 1, C(c, a * .6f), true);
+            quad(px, py, .8f, len * 2, 0, 1, C(c, a * .6f), true);
+        }
+    }
+
+    // biome motes (drift / rise / fall / pulse / orbit)
+    for (const BgMote& m : fx.motes) {
+        const float px = m.u * W, py = m.v * H;
+        const float sz = m.size * dens * (fx.moteKind == MoteKind::Pulse ? 1.0f + .6f * std::sin(m.phase) : 1.0f);
+        const float a = fx.moteKind == MoteKind::Pulse ? .12f + .22f * (.5f + .5f * std::sin(m.phase))
+                                                      : .30f * (.65f + .35f * std::sin(m.phase));
+        glow(px, py, sz * 4.0f, C(fx.moteColor, a));
+        disc(px, py, sz * .7f, C(lighten(fx.moteColor, .5f), a * 1.5f), true);
+    }
+    flush();
+}
+
+// ------------------------------------------------------------------ world
+void Renderer::drawBoss(const Game& g, const Fx& fx) {
+    if (!g.boss.active) return;
+    const float t = fx.time;
+    float bx, by;
+    toPx(g, g.boss.x, g.boss.y, bx, by);
+    const float r = g.boss.r, p = (float)g.boss.phase;
+    const float pulse = 1.0f + .06f * std::sin(t * (3.0f + p * 2.0f));
+    const Rgb col{1.0f, .12f, .42f};
+    glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
+    disc(bx, by, r, C(col, 1));
+    disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
+    disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
+    ringShape(bx, by, r * 1.18f, C(lighten(col, .3f), .5f));
+    const int n = 3 + g.boss.phase;
+    for (int k = 0; k < n; k++) {  // orbiting satellites speed up with each phase
+        const float a = t * (.8f + .4f * p) + k * 2 * kPi / n;
+        const float sx = bx + std::cos(a) * r * 1.38f, sy = by + std::sin(a) * r * 1.38f;
+        glow(sx, sy, r * .35f, C(col, .6f));
+        disc(sx, sy, r * .1f, C({1, .8f, .9f}, 1), true);
+    }
+}
+
+void Renderer::drawWorld(const Game& g, const Fx& fx) {
+    const float t = fx.time;
+    drawBoss(g, fx);
+
+    for (const Enemy& e : g.enemies) {
+        const EnemyDef& d = kEnemyDefs[e.type];
+        float px, py;
+        toPx(g, e.x, e.y, px, py);
+        Rgb c{d.cr, d.cg, d.cb};
+        if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
+        float gl = 2.4f;
+        if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
+        const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
+        glow(px, py, e.r * gl, C(c, .28f * alpha));
+        disc(px, py, e.r, C(scale(c, .5f), alpha));
+        disc(px, py, e.r * .74f, C(c, alpha));
+        disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
+        if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
+        if (e.type == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
+        if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
+        if (e.type == HEALER) {  // green cross
+            rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
+            rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
+        }
+        if (e.type == DASHER && e.state == 1)  // wind-up warning
+            ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
+        if (e.type == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
+        if (e.type == VORTEX) {  // spinning arcs + faint field radius
+            ringShape(px, py, 330.0f, C(c, .07f));
+            for (int i = 0; i < 3; i++) {
+                const float a = e.timer + i * 2.094f;
+                glow(px + std::cos(a) * (e.r + 12), py + std::sin(a) * (e.r + 12), e.r * .55f, C({.6f, .5f, 1}, .8f));
+            }
+        }
+        if (e.type == LANCER && e.state == 1) {  // red aiming line
+            const float k = 1.0f - std::max(0.0f, e.timer);
+            const float ang = std::atan2(-std::sin(e.phase), std::cos(e.phase));
+            quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
+        }
+        if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
+        if (e.type == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
+        // "eye" looks at the player
+        const float a = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
+    }
+
+    // companion + orbit guide
+    const CompanionDef& comp = kCompanions[g.companionIndex];
+    const Rgb cc = kCompanionColors[g.companionIndex];
+    float ppx, ppy;
+    toPx(g, g.playerX, g.playerY, ppx, ppy);
+    ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
+    const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
+    const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
+    glow(cx, cy, 24, C(cc, .5f));
+    disc(cx, cy, 9, C(cc, 1));
+    disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
+    if (comp.behavior == 4)  // aegis shield bubble
+        ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
+
+    // player
+    const bool hit = g.hitTimer > 0;
+    const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{.08f, .88f, 1.0f};
+    glow(ppx, ppy, 46, C(pc, hit ? .55f : .35f));
+    disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
+    disc(ppx, ppy, 12, C(pc, 1));
+    disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
+    ringShape(ppx, ppy, 22, C(pc, .35f + .15f * std::sin(t * 4)));
+}
+
+void Renderer::drawBullets(const Game& g, const Fx& fx) {
+    const float halfH = vh_ * .5f;
+    for (const Bullet& b : g.bullets) {
+        if (b.life <= 0) continue;
+        float px, py;
+        toPx(g, b.x, b.y, px, py);
+        if (b.mine) {  // stationary mine: spiked, blinking faster once armed
+            const float blink = .5f + .5f * std::sin(fx.time * (b.arm > 0 ? 14.0f : 6.0f));
+            glow(px, py, b.r * 2.8f, C({1, .7f, 0}, .25f + .2f * blink));
+            for (int i = 0; i < 8; i++) {
+                const float a = i * kPi / 4 + fx.time * .4f;
+                quad(px + std::cos(a) * b.r * .95f, py + std::sin(a) * b.r * .95f, b.r * .35f, b.r * .12f, a, 4, C({1, .7f, 0}, .9f), false);
+            }
+            disc(px, py, b.r * .75f, C({.16f, .09f, .0f}, 1));
+            ringShape(px, py, b.r * .8f, C({1, .7f, 0}, .9f));
+            disc(px, py, b.r * .3f, C({1, .23f, .12f}, .4f + .6f * blink), true);
+            continue;
+        }
+        if (b.enemy) {  // hostile: hot red core with halo
+            const bool lance = b.kind == KIND_LANCER;
+            glow(px, py, b.r * (lance ? 4.2f : 3.4f), C(lance ? Rgb{1, .18f, .39f} : Rgb{1, .12f, .2f}, .5f));
+            disc(px, py, b.r * 1.05f, C(lance ? Rgb{1, .3f, .5f} : Rgb{1, .15f, .22f}, 1));
+            disc(px, py, b.r * .5f, C({1, .85f, .85f}, .95f), true);
+            continue;
+        }
+        Rgb c{.32f, .95f, 1.0f};
+        float streak = .02f, glowK = 2.6f, widthK = 1.0f;
+        if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount) {
+            const WeaponFx& w = kWeaponFx[b.kind - KIND_WEAPON];
+            c = w.color; streak = w.streak; glowK = w.glow; widthK = w.width;
+        } else if (b.kind == KIND_COMPANION) {
+            c = kCompanionColors[g.companionIndex]; widthK = .9f;
+        }
+        const float speed = std::hypot(b.vx, b.vy) * halfH;
+        if (b.crit) { c = {1.0f, .82f, .3f}; glowK *= 1.4f; }
+        const float len = std::max(b.r * 2.2f, speed * streak);
+        const float ang = std::atan2(-b.vy, b.vx);
+        quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
+        glow(px, py, b.r * glowK, C(c, .4f));
+        disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+    }
+}
+
+void Renderer::drawOrbs(const Game& g, const Fx& fx) {
+    for (const Orb& o : g.orbs) {
+        float px, py;
+        toPx(g, o.x, o.y, px, py);
+        const float pulse = 1.0f + .18f * std::sin(fx.time * 5.0f + o.x * 9.0f);
+        const float r = 4.5f + std::min(4.0f, o.v * .06f);  // bigger when merged
+        glow(px, py, r * 3.2f * pulse, C({.32f, .95f, 1.0f}, .45f));
+        disc(px, py, r, C({.55f, 1.0f, 1.0f}, 1), true);
+        disc(px, py, r * .45f, C({1, 1, 1}, 1), true);
+    }
+}
+
+void Renderer::drawParticles(const Game& g, const Fx& fx) {
+    for (const Particle& p : fx.particles) {
+        float px, py;
+        toPx(g, p.x, p.y, px, py);
+        const float a = std::clamp(p.life / p.maxLife, 0.0f, 1.0f);
+        const Col c{p.r, p.g, p.b, 0};
+        if (p.ring) {
+            ringShape(px, py, std::max(1.0f, p.size), {c.r, c.g, c.b, a * .8f});
+        } else {
+            glow(px, py, p.size * 2.4f, {c.r, c.g, c.b, a * .6f});
+            disc(px, py, p.size * .55f, {std::min(1.0f, c.r + .4f), std::min(1.0f, c.g + .4f), std::min(1.0f, c.b + .4f), a}, true);
+        }
+    }
+}
+
+// ------------------------------------------------------------------ screen overlays / HUD
+void Renderer::drawOverlays(const Game& g, const Fx& fx) {
+    (void)g;
+    const float W = (float)vw_, H = (float)vh_;
+    const float s = std::clamp(fx.damageFlash * .55f + fx.lowHp * .4f, 0.0f, .8f);
+    if (s > .01f) {
+        const Col e{1, .05f, .08f, s}, z{1, .05f, .08f, 0};
+        const float w = std::min(W, H) * .28f;
+        rect(0, 0, w, H, e, z, z, e, false);            // left
+        rect(W - w, 0, W, H, z, e, e, z, false);        // right
+        rect(0, 0, W, w, e, e, z, z, false);            // top
+        rect(0, H - w, W, H, z, z, e, e, false);        // bottom
+    }
+    if (fx.biomeFlash > .01f) {
+        const Col f = C(fx.accent, fx.biomeFlash * .4f);  // BIOME_CONFIG.flashAlpha
+        rect(0, 0, W, H, f, f, f, f, true);
+    }
+    if (fx.waveBanner > 0) {  // expanding accent line announcing the new wave
+        const float k = 1.0f - fx.waveBanner / 2.0f, a = std::min(1.0f, fx.waveBanner) * .7f;
+        const float half = W * (.08f + .32f * k), y = H * .14f;
+        rect(W * .5f - half, y - 1.5f, W * .5f + half, y + 1.5f, C(fx.accent, 0), C(fx.accent, a), C(fx.accent, a), C(fx.accent, 0), true);
+        glow(W * .5f, y, half * .6f, C(fx.accent, a * .15f));
+    }
+}
+
+void Renderer::drawJoystick(const Game& g, const Fx& fx) {
+    const JoystickGeometry joy = g.joystick();
+    float ox = 0, oy = 0;
+    if (g.touchActive) {
+        ox = std::clamp(g.touchX - joy.cx, -joy.maxTravel, joy.maxTravel);
+        oy = std::clamp(g.touchY - joy.cy, -joy.maxTravel, joy.maxTravel);
+        const float m = std::hypot(ox, oy);
+        if (m > joy.maxTravel) { ox *= joy.maxTravel / m; oy *= joy.maxTravel / m; }
+    }
+    disc(joy.cx, joy.cy, joy.size * .5f, C({.025f, .105f, .145f}, .85f));
+    disc(joy.cx, joy.cy, joy.size * .5f - 2.0f * g.density, C({.012f, .025f, .055f}, .9f));
+    ringShape(joy.cx, joy.cy, joy.size * .5f, C(fx.accent, .35f));
+    glow(joy.cx + ox, joy.cy + oy, joy.nub * .9f, C(fx.accent, g.touchActive ? .45f : .2f));
+    disc(joy.cx + ox, joy.cy + oy, joy.nub * .5f, C({.10f, .48f, .58f}, 1));
+}
+
+void Renderer::drawHud(const Game& g, const Fx& fx) {
+    const float W = (float)vw_, H = (float)vh_;
+    const float s = std::max(1.0f, g.density * .75f);
+    const float y = H * .5f * (1.0f - .91f) * 1.0f + 6 * s;
+    for (int i = 0; i < 10; i++) {
+        const bool filled = g.playerHp / g.playerMaxHp * 100.0f > (float)i * 10.0f;
+        const float x = 24.0f * s + i * 13.0f * s;
+        if (filled) glow(x, y, 9 * s, C({.12f, .95f, .72f}, .35f));
+        disc(x, y, 4.5f * s, filled ? Col{.12f, .95f, .72f, 1} : Col{.16f, .20f, .24f, 1});
+    }
+    {  // XP bar along the top edge
+        const float frac = std::clamp(g.xp / g.xpNext, 0.0f, 1.0f), h = 3.0f * s;
+        rect(0, 0, W, h, C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), false);
+        rect(0, 0, W * frac, h, C(fx.accent, .95f), C(lighten(fx.accent, .5f), 1), C(lighten(fx.accent, .5f), 1), C(fx.accent, .95f), false);
+        glow(W * frac, h * .5f, 10 * s, C(fx.accent, .5f));
+    }
+    if (g.boss.active) {
+        const float total = 220.0f * s, left = W * .5f - total * .5f;
+        for (int i = 0; i < 20; i++) {
+            const bool filled = g.boss.hp > g.boss.maxHp * (float)i / 20.0f;
+            const float x = left + i * (total / 20.0f) + total / 40.0f;
+            if (filled) glow(x, y, 7 * s, C({1, .1f, .32f}, .3f));
+            disc(x, y, 3.5f * s, filled ? Col{1, .10f, .32f, 1} : Col{.18f, .12f, .18f, 1});
+        }
+    }
+    (void)fx;
+}
+
+// ------------------------------------------------------------------ frame
+void Renderer::render(const Game& g, const Fx& fx) {
+    vw_ = std::max(1, g.width);
+    vh_ = std::max(1, g.height);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if (!program_ || !vbo_) return;
+    glEnable(GL_BLEND);
+    glUseProgram(program_);
+    verts_.clear();
+    additive_ = false;
+
+    glUniform2f(offsetU_, 0, 0);
+    drawBackground(g, fx);
+    flush();
+
+    glUniform2f(offsetU_, fx.shakeX, fx.shakeY);  // screen shake affects the world layer only
+    drawOrbs(g, fx);
+    drawWorld(g, fx);
+    drawBullets(g, fx);
+    drawParticles(g, fx);
+    flush();
+
+    glUniform2f(offsetU_, 0, 0);
+    drawOverlays(g, fx);
+    drawHud(g, fx);
+    drawJoystick(g, fx);
+    flush();
+
+    glUseProgram(0);
+}
+
+}  // namespace neon

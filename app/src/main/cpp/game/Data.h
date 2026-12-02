@@ -1,0 +1,101 @@
+// Static game data tables ported from js/core/config.js.
+// Pure data: no GL, no Android. Safe to compile on the host for tests.
+#pragma once
+
+namespace neon {
+
+constexpr float kPi = 3.14159265358979323846f;
+
+struct WeaponDef {
+    const char* id;
+    float interval, damage, speed, life, radius;
+    int pellets, charges;
+    float chargeTime, spread;
+};
+
+struct CompanionDef {
+    const char* id;
+    float damage, interval, range, orbit, hp;
+    int behavior;
+    float cr, cg, cb;
+};
+
+enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, kEnemyTypeCount };
+
+struct EnemyDef {
+    float r, hp, hpW, speed, spW, touch, bullet;
+    int unlock, weight;
+    float cr, cg, cb;
+    bool ranged;
+    float val;  // XP value of the orb(s) dropped on death (ENEMY_TYPES[].val)
+};
+
+inline constexpr int kWeaponCount = 12;
+inline constexpr int kCompanionCount = 12;
+inline constexpr int kMaxEnemies = 80;
+
+// Secondary weapon catalog (12 definitions from js/core/config.js).
+inline constexpr WeaponDef kWeapons[kWeaponCount] = {
+    {"shotgun", .70f, 22, 550, .55f, 6, 5, 8, 1.8f, .45f},
+    {"smg", .10f, 7, 900, .60f, 3, 1, 30, .4f, .12f},
+    {"flame", .12f, 5, 400, .80f, 8, 1, 20, .8f, .18f},
+    {"railgun", 1.5f, 150, 2500, .80f, 4, 1, 6, 2.8f, 0},
+    {"cryo", .70f, 22, 500, 1.2f, 6, 1, 10, 1.6f, .10f},
+    {"rocket", 1.2f, 70, 420, 3.0f, 9, 1, 6, 3.2f, 0},
+    {"disc", .9f, 38, 600, 2.5f, 6, 1, 6, 3.0f, 0},
+    {"chain", .6f, 50, 700, .4f, 5, 1, 5, 3.5f, 0},
+    {"swarm", 1.4f, 26, 500, 2.5f, 5, 5, 5, 4.0f, .30f},
+    {"grenade", 2.0f, 40, 350, 2.0f, 8, 1, 5, 3.8f, 0},
+    {"sniper", 1.0f, 150, 1800, 1.5f, 4, 1, 4, 4.5f, 0},
+    {"rift", 2.5f, 220, 2000, 2.0f, 12, 1, 3, 7.0f, 0}};
+
+inline constexpr CompanionDef kCompanions[kCompanionCount] = {
+    {"pixie", 0, 1.0f, 0, 55, 35, 0, .49f, 1, .69f},   {"drone", 8, .8f, 300, 70, 50, 1, .32f, .95f, 1},
+    {"firefly", 5, .4f, 250, 60, 40, 2, 1, .82f, .40f}, {"medic", 0, 3.5f, 0, 50, 40, 3, 1, .36f, .60f},
+    {"aegis", 0, .4f, 0, 65, 70, 4, .30f, .62f, 1},     {"bat", 12, .6f, 130, 85, 45, 5, 1, .30f, .43f},
+    {"wolf", 25, 1.2f, 90, 100, 100, 5, .63f, .85f, 1}, {"frost", 18, 3.8f, 215, 75, 70, 6, .60f, .90f, 1},
+    {"mortar", 42, 2.2f, 400, 80, 70, 7, 1, .62f, .26f}, {"owl", 12, .6f, 450, 90, 60, 1, .78f, .49f, 1},
+    {"tesla", 16, 1.6f, 280, 70, 55, 8, 1, .90f, .43f}, {"phoenix", 70, 5, 460, 95, 90, 9, 1, .42f, .17f}};
+
+inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
+    {13, 45, 7, 78, 1.8f, 3, 0, 1, 5, .32f, .95f, 1.0f, false, 10},
+    {10, 28, 4, 155, 2.2f, 2, 0, 2, 4, .30f, 1.0f, .72f, false, 12},
+    {8, 18, 3, 105, 2, 2, 0, 3, 3, .32f, .95f, 1.0f, false, 5},
+    {15, 65, 9, 62, 1, 3, 8, 4, 1, .78f, .49f, 1.0f, true, 17},
+    {26, 200, 22, 40, .6f, 7, 0, 6, 2, 1.0f, .62f, .26f, false, 25},
+    {16, 55, 6, 95, 1.5f, 5, 0, 8, 1, 1.0f, .30f, .20f, false, 18},
+    {18, 85, 9, 70, 1, 3, 0, 11, 2, 1.0f, .82f, .40f, false, 15},
+    {15, 60, 6, 72, 1.2f, 4, 0, 5, 2, 1.0f, .48f, .05f, false, 16},
+    {16, 50, 6, 48, .8f, 4, 15, 14, 1, 1.0f, .30f, .43f, true, 22},
+    {14, 60, 6, 120, 1.5f, 3, 10, 18, 1, .60f, .42f, 1.0f, true, 16},
+    {14, 75, 8, 55, .8f, 2, 0, 23, 1, .49f, 1.0f, .69f, false, 22},   // healer
+    {14, 55, 6, 65, 1, 4, 0, 29, 1, 1.0f, 1.0f, 1.0f, false, 18},     // ghost
+    {20, 150, 16, 88, 1.5f, 5, 0, 36, 1, 1.0f, 0, 1.0f, false, 35},   // elite
+    {15, 70, 7, 70, 1, 6, 0, 44, 1, 1.0f, .43f, .78f, false, 20},     // dasher
+    {15, 60, 6, 58, .8f, 3, 18, 9, 1, 1.0f, .70f, 0, true, 20},       // minelayer
+    {17, 90, 10, 50, .8f, 3, 0, 13, 1, .48f, .36f, 1.0f, false, 24},  // vortex
+    {15, 70, 7, 55, .8f, 4, 14, 17, 1, 1.0f, .18f, .39f, true, 24},   // lancer
+    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32}};// hive
+
+
+// ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
+namespace base {
+inline constexpr float HP = 100, HP_STEP = 15, SPEED = 245, DMG = 18, RATE_BASE_SPS = 2.0f, RATE_SPS_STEP = .5f,
+                       RATE_MIN = .2f, MAGNET = 90, MAGNET_STEP = .5f, DMG_STEP = .2f, SPEED_STEP = .1f,
+                       CRIT = .08f, CRIT_STEP = .065f, CRITDMG = 1.5f, CRITDMG_STEP = .2f,
+                       BULLET_SIZE_STEP = .35f, BULLET_SIZE_DMG_BONUS = .05f,
+                       XP_BASE = 80, XP_MULT = 1.13f, XP_LINEAR_STEP = 300;
+inline constexpr int XP_LINEAR_AFTER = 30;
+inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
+}  // namespace base
+
+enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST, kUpgradeCount };
+struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
+inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
+    {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
+    {"magnet", 18, false},   {"crit", 7, false},    {"critdmg", 10, false}, {"giant", 3, false}, {"duration", 6, false},
+    {"pierce", 5, true},     {"lifesteal", 3, true}, {"explosive", 5, true}, {"homing", 5, true},
+    {"regen", 5, true},      {"xpboost", 5, true}};
+inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
+
+}  // namespace neon

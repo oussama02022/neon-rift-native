@@ -1,0 +1,132 @@
+package com.oussama.neonrift
+
+import android.content.Context
+import android.opengl.GLSurfaceView
+import android.view.MotionEvent
+import android.view.View
+
+class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchListener {
+    private val gameRenderer = GameRenderer()
+    private var joystickPointerId = MotionEvent.INVALID_POINTER_ID
+
+    init {
+        setEGLContextClientVersion(3)
+        preserveEGLContextOnPause = true
+        setRenderer(gameRenderer)
+        renderMode = RENDERMODE_CONTINUOUSLY
+        setOnTouchListener(this)
+    }
+
+    private data class JoystickGeometry(val centerX: Float, val centerY: Float, val radius: Float)
+
+    private fun joystickGeometry(): JoystickGeometry {
+        val density = resources.displayMetrics.density
+        val widthDp = width / density
+        val heightDp = height / density
+        val portrait = widthDp < heightDp
+        val size: Float
+        val left: Float
+        val bottom: Float
+        when {
+            portrait && widthDp <= 520f -> { size = 140f; left = 18f; bottom = 24f }
+            portrait -> { size = 128f; left = 24f; bottom = 30f }
+            heightDp < 400f -> { size = 92f; left = 12f; bottom = 12f }
+            widthDp >= 900f -> { size = 140f; left = 30f; bottom = 30f }
+            else -> { size = 110f; left = 16f; bottom = 16f }
+        }
+        val px = density
+        return JoystickGeometry(
+            (left + size / 2f) * px,
+            height - (bottom + size / 2f) * px,
+            size * px / 2f
+        )
+    }
+
+    private fun isInsideDefaultJoystick(x: Float, y: Float): Boolean {
+        val joy = joystickGeometry()
+        val dx = x - joy.centerX
+        val dy = y - joy.centerY
+        return dx * dx + dy * dy <= joy.radius * joy.radius
+    }
+
+    override fun onTouch(view: View?, event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (joystickPointerId == MotionEvent.INVALID_POINTER_ID) {
+                    val index = event.actionIndex
+                    val x = event.getX(index)
+                    val y = event.getY(index)
+                    if (isInsideDefaultJoystick(x, y)) {
+                        joystickPointerId = event.getPointerId(index)
+                        queueEvent { nativeTouch(x, y, 0) }
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (joystickPointerId != MotionEvent.INVALID_POINTER_ID) {
+                    val index = event.findPointerIndex(joystickPointerId)
+                    if (index >= 0) {
+                        val x = event.getX(index)
+                        val y = event.getY(index)
+                        queueEvent { nativeTouch(x, y, 1) }
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val index = event.actionIndex
+                if (event.getPointerId(index) == joystickPointerId) {
+                    joystickPointerId = MotionEvent.INVALID_POINTER_ID
+                    queueEvent { nativeTouch(event.getX(index), event.getY(index), 2) }
+                }
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                joystickPointerId = MotionEvent.INVALID_POINTER_ID
+                queueEvent { nativeTouch(0f, 0f, 2) }
+            }
+        }
+        return true
+    }
+
+    fun restart() = nativeRestart()
+    /** Sound bits since last call; bit 8 set while a boss is alive. */
+    fun sfx(): Int = nativeSfx()
+    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
+    fun stats(): FloatArray = nativeStats()
+    /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
+    fun choices(): IntArray = nativeChoices()
+    fun pick(slot: Int) = nativePick(slot)
+
+    private external fun nativeSfx(): Int
+    private external fun nativeRestart()
+    private external fun nativeStats(): FloatArray
+    private external fun nativeChoices(): IntArray
+    private external fun nativePick(slot: Int)
+    private external fun nativeTouch(x: Float, y: Float, action: Int)
+
+    private inner class GameRenderer : Renderer {
+        override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
+            nativeInit()
+        }
+
+        override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
+            nativeResize(width, height, resources.displayMetrics.density)
+        }
+
+        override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
+            nativeRender()
+        }
+    }
+
+    private external fun nativeInit()
+    private external fun nativeResize(width: Int, height: Int, density: Float)
+    private external fun nativeRender()
+
+    companion object {
+        init {
+            System.loadLibrary("neonrift")
+        }
+    }
+}
