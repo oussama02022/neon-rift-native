@@ -475,7 +475,85 @@ void Renderer::drawHud(const Game& g, const Fx& fx) {
 }
 
 // ------------------------------------------------------------------ frame
-void Renderer::render(const Game& g, const Fx& fx) {
+
+void Renderer::drawSettings(Settings& s) {
+    const float W=(float)vw_, H=(float)vh_, unit=std::min(W/360.0f,H/640.0f);
+    const float panelW=std::min(W-24.0f*unit,520.0f*unit), left=(W-panelW)*.5f;
+    const float top=18.0f*unit, tabY=top+48.0f*unit, tabH=42.0f*unit;
+    const Col bg{.025f,.045f,.085f,.98f}, edge{.16f,.27f,.38f,1}, cyan{.32f,.94f,1,1}, muted{.12f,.19f,.29f,1};
+    rect(0,0,W,H,{.005f,.009f,.025f,.92f},{.005f,.009f,.025f,.92f},{.005f,.009f,.025f,.92f},{.005f,.009f,.025f,.92f},false);
+    rect(left,top,left+panelW,H-12*unit,bg,bg,bg,bg,false);
+    // Heading underline and four native tab hit targets.
+    rect(left+12*unit,top+36*unit,left+panelW-12*unit,top+38*unit,cyan,cyan,cyan,cyan,false);
+    const float gap=5*unit, tw=(panelW-24*unit-gap*3)/4;
+    for(int i=0;i<4;i++){
+        const float x=left+12*unit+i*(tw+gap);
+        const Col fill=i==(int)s.tab?Col{.025f,.29f,.36f,1}:muted;
+        rect(x,tabY,x+tw,tabY+tabH,fill,fill,fill,fill,false);
+        rect(x,tabY+tabH-2*unit,x+tw,tabY+tabH,i==(int)s.tab?cyan:edge,i==(int)s.tab?cyan:edge,i==(int)s.tab?cyan:edge,i==(int)s.tab?cyan:edge,false);
+    }
+    const float rowTop=tabY+tabH+12*unit, rowH=58*unit, rowGap=8*unit;
+    int count=0;
+    for(const auto& d:settings_ui::kControls) if((int)d.tab==(int)s.tab) count++;
+    if(s.tab==SettingsTab::General) count+=3;
+    const float available=H-rowTop-12*unit;
+    const float rh=std::min(rowH,(available-rowGap*std::max(0,count-1))/std::max(1,count));
+    int idx=0;
+    auto card=[&](int kind,int value,int lo,int hi){
+        const float y=rowTop+idx*(rh+rowGap), x=left+12*unit, right=left+panelW-12*unit;
+        rect(x,y,right,y+rh,{.045f,.075f,.13f,1},{.045f,.075f,.13f,1},{.035f,.06f,.11f,1},{.035f,.06f,.11f,1},false);
+        rect(x,y,x+2*unit,y+rh,cyan,cyan,cyan,cyan,false);
+        if(kind==1){
+            const float v=std::clamp((float)(value-lo)/std::max(1,hi-lo),0.0f,1.0f);
+            const float sy=y+rh*.72f;
+            rect(x+14*unit,sy,right-14*unit,sy+5*unit,muted,muted,muted,muted,false);
+            rect(x+14*unit,sy,x+14*unit+(right-x-28*unit)*v,sy+5*unit,cyan,cyan,cyan,cyan,false);
+            disc(x+14*unit+(right-x-28*unit)*v,sy+2.5f*unit,7*unit,cyan,false);
+        } else if(kind==0){
+            const float bx=right-48*unit, by=y+rh*.5f;
+            rect(bx,by-11*unit,bx+36*unit,by+11*unit,value?cyan:muted,value?cyan:muted,value?cyan:muted,value?cyan:muted,false);
+            disc(value?bx+26*unit:bx+10*unit,by,8*unit,{1,1,1,1},false);
+        } else if(kind==2){
+            const int n=(s.tab==SettingsTab::Sound?3:(s.tab==SettingsTab::Controls?3:3));
+            const float sw=(right-x-24*unit)/n;
+            for(int k=0;k<n;k++){const float sx=x+12*unit+k*sw;const Col cc=k==value?cyan:muted;rect(sx,y+rh*.58f,sx+sw-3*unit,y+rh*.58f+15*unit,cc,cc,cc,cc,false);}
+        }
+        idx++;
+    };
+    for(const auto& d:settings_ui::kControls){
+        if(d.tab!=s.tab) continue;
+        int v=d.defaultValue;
+        switch(d.group){
+            case settings_ui::Group::SoundMain: v=d.id==std::string("soundToggle")?s.audioOn:s.musicOn; break;
+            case settings_ui::Group::MusicStyle: v=(int)s.musicStyle; break;
+            case settings_ui::Group::MusicVolume: v=s.musicVolume; break;
+            case settings_ui::Group::EffectsVolume: v=s.sfxVolume; break;
+            case settings_ui::Group::GraphicsResolution: v=s.gfxResolutionSlider; break;
+            case settings_ui::Group::FrameRate: v=s.fpsCap30; break;
+            case settings_ui::Group::AutoQuality: v=s.autoQuality; break;
+            case settings_ui::Group::ControlMode: v=(int)s.controlMode; break;
+            case settings_ui::Group::JoystickPosition: v=(int)s.joystickPosition; break;
+            case settings_ui::Group::DirectSensitivity: v=s.directSensitivity; break;
+            case settings_ui::Group::ButtonOpacity: v=s.buttonsOpacity; break;
+            case settings_ui::Group::ButtonSize: v=s.buttonsSize; break;
+            case settings_ui::Group::Language: v=0; break;
+            case settings_ui::Group::Difficulty: v=(int)s.difficulty; break;
+            case settings_ui::Group::Vibration: v=s.vibration; break;
+            case settings_ui::Group::AutoDash: v=s.autoDash; break;
+            case settings_ui::Group::AutoPause: v=s.autoPause.enabled; break;
+            default: break;
+        }
+        card(d.widget==settings_ui::Widget::Slider?1:(d.widget==settings_ui::Widget::Toggle?0:(d.widget==settings_ui::Widget::Action?3:2)),v,d.minimum,d.maximum);
+    }
+    if(s.tab==SettingsTab::General){
+        card(0,s.autoPause.onBlur,0,1); card(0,s.autoPause.onVisibilityChange,0,1); card(0,s.autoPause.onAudioInterruption,0,1);
+    }
+    // Back affordance.
+    rect(left+12*unit,top,left+68*unit,top+30*unit,{.12f,.08f,.2f,1},{.12f,.08f,.2f,1},{.12f,.08f,.2f,1},{.12f,.08f,.2f,1},false);
+    flush();
+}
+
+void Renderer::render(const Game& g, const Fx& fx, Settings& settings, bool settingsOpen) {
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -498,9 +576,12 @@ void Renderer::render(const Game& g, const Fx& fx) {
     flush();
 
     glUniform2f(offsetU_, 0, 0);
-    drawOverlays(g, fx);
-    drawHud(g, fx);
-    drawJoystick(g, fx);
+    if(settingsOpen) drawSettings(settings);
+    else {
+        drawOverlays(g, fx);
+        drawHud(g, fx);
+        drawJoystick(g, fx);
+    }
     flush();
 
     glUseProgram(0);
