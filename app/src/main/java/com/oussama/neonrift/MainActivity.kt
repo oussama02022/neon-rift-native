@@ -135,7 +135,6 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.ACHIEVEMENTS -> showAchievements()
-                NativeMenuView.Action.REWARDS -> showDailyRewards()
                 NativeMenuView.Action.DIFFICULTY -> {}
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
@@ -152,13 +151,6 @@ class MainActivity : Activity() {
                 if (key == "audio_on") audio?.setEffectsEnabled(enabled)
                 if (key == "music_on") audio?.setMusicEnabled(enabled)
             }
-        ))
-    }
-
-    private fun showDailyRewards() {
-        metaScreenOpen = true
-        setContentView(NativeDailyRewardsView(this, selectedLanguage, prefs,
-            onBack = { metaScreenOpen = false; showMainMenu() }
         ))
     }
 
