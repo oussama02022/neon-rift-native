@@ -8,6 +8,7 @@ import android.view.View
 class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchListener {
     private val gameRenderer = GameRenderer()
     private var joystickPointerId = MotionEvent.INVALID_POINTER_ID
+    private var settingsMode = false
 
     init {
         setEGLContextClientVersion(3)
@@ -90,7 +91,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         return true
     }
 
-    fun restart() = nativeRestart()
+    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }\n    fun restart() = nativeRestart()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
@@ -99,7 +100,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
-    private external fun nativeSfx(): Int
+    private external fun nativeOpenSettings()\n    private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
     private external fun nativeChoices(): IntArray
