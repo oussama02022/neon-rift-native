@@ -98,6 +98,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
+    fun dash(): Boolean = nativeDash()
+    fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
@@ -106,6 +108,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
+    private external fun nativeDash(): Boolean
+    private external fun nativeDashCooldown(): Float
     private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray

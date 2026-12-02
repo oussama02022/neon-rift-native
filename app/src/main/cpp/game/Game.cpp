@@ -106,7 +106,7 @@ void Game::beginWave() {
         const float reach = rad * 2.0f / height;
         const float hp = (600 + wave * 90) * 1.25f;
         boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
-                static_cast<float>(52 + std::min(20, wave / 10)), 58.0f, 1.5f, 0, 0, 1, (wave / 10 - 1) % 18};
+                static_cast<float>(52 + std::min(20, wave / 10)), 58.0f, 1.5f, 0, 0, 1, (wave / 10 - 1) % 20};
     }
 }
 
@@ -122,6 +122,7 @@ void Game::start() {
     playerX = playerY = 0;
     playerHp = 100;
     hitTimer = 0;
+    dashCd = dashT = invuln = 0;
     enemies.clear();
     bullets.clear();
     boss = Boss{};
@@ -141,9 +142,16 @@ void Game::updatePlayer(float dt, float aspect) {
         float dy = (joy.cy - touchY) / joy.maxTravel;
         const float magnitude = std::hypot(dx, dy);
         if (magnitude > 1.0f) { dx /= magnitude; dy /= magnitude; }
+        if (magnitude > .15f) { moveDx = dx / std::max(magnitude, 1.0f); moveDy = dy / std::max(magnitude, 1.0f); }
         const float spd = base::SPEED * speedMul();
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
+    }
+    if (dashT > 0) {  // dash: 210 px over .36 s
+        const float step = std::min(dt, dashT);
+        playerX += dashDx * (210.0f / .36f) * step * 2.0f / height;
+        playerY += dashDy * (210.0f / .36f) * step * 2.0f / height;
+        dashT -= step;
     }
     playerX = std::clamp(playerX, -aspect + .04f, aspect - .04f);
     playerY = std::clamp(playerY, -.94f, .94f);
@@ -254,25 +262,81 @@ void Game::updateBoss(float dt) {
     else if (dpx < 220) { boss.x -= std::cos(a) * speed * .6f * dt; boss.y -= std::sin(a) * speed * .6f * dt; }
     boss.shot -= dt;
     boss.touchCd = std::max(0.0f, boss.touchCd - dt);
-    if (boss.shot <= 0) {
-        boss.shot = boss.phase == 3 ? .8f : (boss.phase == 2 ? 1.25f : 1.8f);
-        const int n = boss.phase == 3 ? 16 : (boss.phase == 2 ? 12 : 8);
-        boss.spiral += .23f;
-        for (int i = 0; i < n; i++) {
-            const float aa = boss.spiral + 2 * kPi * i / n, sp = (220 + boss.phase * 35) * k;
-            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
-        }
-        const float aim = std::atan2(playerY - boss.y, playerX - boss.x), sp = 330 * k;
-        for (int i = 0; i < boss.phase * 2 + 1; i++) {
-            const float aa = aim + (i - boss.phase) * .13f;
-            bullets.push_back({boss.x, boss.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, 12, true, KIND_BOSS});
-        }
+    if (boss.shot <= 0) bossAttack();
+    if (boss.burstLeft > 0) {
+        boss.burstT -= dt;
+        if (boss.burstT <= 0) { boss.burstT = .3f; boss.burstLeft--; bossAimedVolley(); }
     }
     if (d < (boss.r + 16) * k && boss.touchCd <= 0) {
         playerHp = std::max(0.0f, playerHp - 7);
         boss.touchCd = .6f;
         hitTimer = .15f;
         emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+    }
+}
+
+namespace {
+constexpr int kBossPat[20] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 12, 5, 1, 15, 12, 8, 15, 19};
+constexpr float kBossDmg[20] = {12, 12, 13, 11, 13, 12, 14, 14, 14, 13, 13, 13, 14, 13, 15, 15, 14, 15, 15, 15};
+}  // namespace
+
+// One boss attack: 20 bosses share 11 patterns (ported from the original boss tables). Speeds are px/s.
+void Game::bossAimedVolley() {
+    Boss& b = boss;
+    const float k = 2.0f / height, aim = std::atan2(playerY - b.y, playerX - b.x), sp = 330 * k;
+    const int n = b.phase == 3 ? 9 : 7;
+    for (int i = 0; i < n; i++) {
+        const float aa = aim + (i - (n - 1) / 2.0f) * .11f;
+        bullets.push_back({b.x, b.y, std::cos(aa) * sp, std::sin(aa) * sp, 3, 6, kBossDmg[b.id % 20], true, KIND_BOSS});
+    }
+}
+
+void Game::bossAttack() {
+    Boss& b = boss;
+    const float k = 2.0f / height, p = (float)b.phase, kPi2 = 2 * kPi;
+    const float dmg = kBossDmg[b.id % 20], aggr = 1 + (p - 1) * .15f;
+    int pat = kBossPat[b.id % 20];
+    if (pat == 19) { static const int f[4] = {0, 15, 4, 6}; pat = f[(int)rnd(0, 3.99f)]; }
+    auto shot = [&](float ang, float spd, float ox = 0, float oy = 0) {
+        bullets.push_back({b.x + ox, b.y + oy, std::cos(ang) * spd * k, std::sin(ang) * spd * k, 3, 6, dmg, true, KIND_BOSS});
+    };
+    auto radial = [&](int n, float spd = 240) { for (int i = 0; i < n; i++) shot(b.spiral + kPi2 * i / n, spd); };
+    auto aimed = [&](int n, float spread, float spd = 330) {
+        const float aim = std::atan2(playerY - b.y, playerX - b.x);
+        for (int i = 0; i < n; i++) shot(aim + (i - (n - 1) / 2.0f) * spread, spd);
+    };
+    const int ph = b.phase;
+    switch (pat) {
+        case 0: radial(ph == 3 ? 16 : ph == 2 ? 12 : 8); b.spiral += .23f; b.shot = 1.9f / aggr; break;
+        case 1: aimed(ph == 3 ? 8 : ph == 2 ? 6 : 4, .12f); b.burstLeft = 2; b.burstT = .15f; b.shot = 2.6f / aggr; break;
+        case 2: { b.spiral += .7f; const int arms = ph == 3 ? 5 : 4; for (int i = 0; i < arms; i++) shot(b.spiral + kPi2 * i / arms, 330); b.shot = .4f / aggr; break; }
+        case 3: {  // wall with a gap to slip through
+            const int n = ph == 3 ? 20 : ph == 2 ? 16 : 12, gap = 2 + (int)rnd(0, n - 4 - .01f);
+            const float aim = std::atan2(playerY - b.y, playerX - b.x);
+            for (int i = 0; i < n; i++) { if (i >= gap && i < gap + 4) continue; shot(aim + (i - (n - 1) / 2.0f) * .15f, 260); }
+            b.shot = 2.0f / aggr; break;
+        }
+        case 4: { for (int i = 0; i < 4; i++) shot(i * kPi / 2 + b.spiral, 300); radial((ph == 3 ? 12 : ph == 2 ? 8 : 4) + 4); aimed(ph == 3 ? 7 : ph == 2 ? 5 : 3, .14f); b.shot = 1.5f / aggr; break; }
+        case 5: radial(ph == 3 ? 24 : ph == 2 ? 20 : 16, ph == 3 ? 280 : ph == 2 ? 260 : 240); b.shot = 3.2f / aggr; break;
+        case 6: { b.spiral += .35f; for (int i = 0; i < 2; i++) { shot(b.spiral + i * kPi, 260); shot(b.spiral + i * kPi + .5f, 260); } b.shot = .15f / aggr; break; }
+        case 7: { b.spiral -= .5f; const int arms = ph == 3 ? 4 : 3; for (int i = 0; i < arms; i++) shot(b.spiral + kPi2 * i / arms + kPi, 280); b.shot = .15f / aggr; break; }
+        case 8: {  // four fast lances with a trail
+            const float base = std::atan2(playerY - b.y, playerX - b.x);
+            for (int i = 0; i < 4; i++) for (int j = 0; j < 6; j++) {
+                const float a = base + i * kPi / 2 + .12f;
+                shot(a, 400, -std::cos(a) * 16 * j * k, -std::sin(a) * 16 * j * k);
+            }
+            b.shot = 2.8f / aggr; break;
+        }
+        case 9: radial(ph == 3 ? 20 : ph == 2 ? 16 : 12); aimed(ph == 3 ? 7 : 5, .12f); b.shot = 2.4f / aggr; break;
+        case 12: {  // blink near the player, then fire a volley
+            const float a = rnd(0, kPi2), r = rnd(200, 280) * k;
+            b.x = playerX + std::cos(a) * r; b.y = playerY + std::sin(a) * r;
+            emit(EvType::Teleport, b.x, b.y, b.r * k, 1, .4f, .9f);
+            bossAimedVolley(); b.burstLeft = ph == 3 ? 2 : 1; b.burstT = .5f; b.shot = 2.5f / aggr; break;
+        }
+        case 15: aimed(ph == 3 ? 12 : ph == 2 ? 9 : 6, .2f, 260); radial(ph == 3 ? 16 : 10); b.shot = 1.5f / aggr; break;
+        default: radial(8); b.shot = 2; break;
     }
 }
 
@@ -539,9 +603,21 @@ void Game::cleanup() {
     }
 }
 
+bool Game::dash() {
+    if (dashCd > 0 || dashT > 0 || levelUpPending || gameOver) return false;
+    const float m = std::max(.001f, std::hypot(moveDx, moveDy));
+    dashDx = moveDx / m; dashDy = moveDy / m;
+    dashT = .36f; dashCd = 10.0f; invuln = 2.0f;
+    emit(EvType::Teleport, playerX, playerY, 16, .3f, .9f, 1.0f);
+    return true;
+}
+
 void Game::update(float dt) {
     if (levelUpPending || gameOver) return;  // paused: picking an upgrade / run finished
     dt = std::clamp(dt, 0.0f, .05f);
+    const float hpBefore = playerHp;
+    dashCd = std::max(0.0f, dashCd - dt);
+    invuln = std::max(0.0f, invuln - dt);
     const float aspect = (float)width / height;
     updatePlayer(dt, aspect);
 
@@ -556,6 +632,7 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    if (invuln > 0 && playerHp < hpBefore) playerHp = hpBefore;  // dash i-frames
     cleanup();
     updateOrbs(dt);
     for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire

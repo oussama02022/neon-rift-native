@@ -113,6 +113,21 @@ int main() {
         g.start();
         CHECK(!g.gameOver && g.playerHp == 100, "restart resets the run");
     }
+    // Every boss pattern fires without producing NaNs; dash grants invulnerability and cools down
+    {
+        for (int id = 0; id < 20; id++) {
+            neon::Game g(100 + id); g.resize(1920, 1080, 2); g.start(); g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
+            g.boss = neon::Boss{}; g.boss.active = true; g.boss.id = id; g.boss.hp = g.boss.maxHp = 1e7f; g.boss.x = .5f; g.boss.y = .3f; g.boss.shot = .01f;
+            size_t most = 0;
+            for (int i = 0; i < 600; i++) { g.update(1.f / 60); most = std::max(most, g.bullets.size()); }
+            CHECK(most > 0 && finite(g), "boss pattern fires and stays finite");
+        }
+        neon::Game g(5); g.resize(1920, 1080, 2); g.start();
+        CHECK(g.dash() && !g.dash(), "dash triggers once then cools down");
+        g.playerHp = 50; g.bullets.push_back({g.playerX, g.playerY, 0, 0, 5, 6, 30, true, neon::KIND_BOSS});
+        g.update(1.f / 60);
+        CHECK(g.playerHp >= 50, "dash is invulnerable");
+    }
     // Special behaviours: mines, hive drones, bomber blast, vortex pull, lancer burst
     {
         neon::Game g(9); g.resize(1920, 1080, 2); g.start(); g.wave = 30; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

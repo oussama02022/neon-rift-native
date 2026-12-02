@@ -203,6 +203,7 @@ class MainActivity : Activity() {
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var audio: GameAudio? = null
+    private var dashButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
@@ -211,6 +212,8 @@ class MainActivity : Activity() {
             val bits = view.sfx()
             audio?.events(bits and 0xFF)
             audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
+            val cd = view.dashCooldown()
+            dashButton?.apply { alpha = if (cd > 0) .45f else 1f; text = if (cd > 0) cd.toInt().plus(1).toString() else if (selectedLanguage == "ar") "اندفاع" else "DASH" }
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
@@ -234,6 +237,13 @@ class MainActivity : Activity() {
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
+        val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
+            setOnClickListener { if (view.dash()) audio?.click() }
+        }
+        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
+        dashButton = dashBtn
         root = frame
         setContentView(frame)
         handler.post(hudTick)
@@ -244,6 +254,7 @@ class MainActivity : Activity() {
         levelUpOverlay = null
         gameOverOverlay = null
         hudText = null
+        dashButton = null
         root = null
         gameView?.onPause()
         gameView = null

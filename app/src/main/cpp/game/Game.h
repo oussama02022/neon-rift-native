@@ -48,6 +48,8 @@ struct Boss {
     bool active = false;
     float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
     int phase = 1, id = 0;
+    int burstLeft = 0;
+    float burstT = 0;
 };
 
 struct JoystickGeometry {
@@ -62,6 +64,9 @@ public:
     void resize(int width, int height, float density);
     void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
     void update(float dt);
+    bool dash();  // short invulnerable burst along the move direction (original: 10 s cooldown)
+    float dashCd = 0, dashT = 0, invuln = 0;
+    float dashDx = 0, dashDy = 1, moveDx = 0, moveDy = 1;
 
     JoystickGeometry joystick() const;
 
@@ -74,6 +79,8 @@ public:
     float critMul() const;
     int multiShot() const { return upLevel[UP_MULTISHOT]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
+    void bossAttack();
+    void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
