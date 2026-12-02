@@ -8,6 +8,7 @@
 
 #include "Fx.h"
 #include "Game.h"
+#include "Settings.h"
 
 namespace neon {
 
@@ -17,7 +18,7 @@ class Renderer {
 public:
     void setAtlas(GLuint tex) { atlas_ = tex; }   // 7x7 sprite atlas built by Kotlin (cells: 0-17 enemies, 18 player, 19-38 bosses)
     bool init();                                  // call on the GL thread after context (re)creation
-    void render(const Game& game, const Fx& fx);  // one frame
+    void render(const Game& game, const Fx& fx, Settings& settings, bool settingsOpen);  // one frame
 
 private:
     // --- batching (all coordinates in screen pixels, origin top-left) ---
@@ -43,6 +44,7 @@ private:
     void drawOverlays(const Game& g, const Fx& fx);
     void drawJoystick(const Game& g, const Fx& fx);
     void drawHud(const Game& g, const Fx& fx);
+    void drawSettings(Settings& settings);
 
     GLuint program_ = 0, vbo_ = 0;
     GLint offsetU_ = -1, texU_ = -1;
