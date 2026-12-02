@@ -101,6 +101,7 @@ class MainActivity : Activity() {
     private fun showLoading() {
         // Native recreation of the original loading composition (index.html + main-ui.css + loading.js).
         val loading = NativeLoadingView(this)
+        loading.language = selectedLanguage
         setContentView(loading)
 
         // This stage completes Android's native screen setup; later asset/system
