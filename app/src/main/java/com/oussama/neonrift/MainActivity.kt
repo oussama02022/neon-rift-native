@@ -133,33 +133,11 @@ class MainActivity : Activity() {
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
-                NativeMenuView.Action.SETTINGS -> showSettings()
-                NativeMenuView.Action.ACHIEVEMENTS -> showAchievements()
                 NativeMenuView.Action.DIFFICULTY -> {}
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
-    }
-
-    private fun showSettings() {
-        metaScreenOpen = true
-        setContentView(NativeSettingsView(this, selectedLanguage, prefs,
-            onBack = { metaScreenOpen = false; showMainMenu() },
-            onLanguage = { showLanguageSelection() },
-            onSettingChanged = { key, enabled ->
-                if (key == "audio_on") audio?.setEffectsEnabled(enabled)
-                if (key == "music_on") audio?.setMusicEnabled(enabled)
-            }
-        ))
-    }
-
-    private fun showAchievements() {
-        metaScreenOpen = true
-        setContentView(NativeAchievementsView(this, selectedLanguage,
-            prefs.getInt("best_wave", 1), prefs.getInt("total_kills", 0),
-            onBack = { metaScreenOpen = false; showMainMenu() }
-        ))
     }
 
     private var root: FrameLayout? = null
