@@ -23,11 +23,11 @@ std::chrono::steady_clock::time_point g_last;
 }  // namespace
 
 
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeSettingsGLView_nativeOpenSettings(JNIEnv*, jobject) {
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeOpenSettings(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_settingsOpen = true;
 }
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeSettingsGLView_nativeCloseSettings(JNIEnv*, jobject) {
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeCloseSettings(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_settingsOpen = false;
 }
