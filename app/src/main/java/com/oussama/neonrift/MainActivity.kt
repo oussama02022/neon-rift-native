@@ -135,6 +135,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.DIFFICULTY -> {
