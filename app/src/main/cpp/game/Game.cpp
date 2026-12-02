@@ -187,6 +187,15 @@ void Game::updateCompanion(float dt) {
             for (auto& e : enemies)
                 if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 115 * 2 / height) e.hp -= comp.damage * .8f;
         }
+        switch (comp.behavior) {
+            case 2: bullets.back().pierce = 1; break;                                   // firefly: piercing bolt
+            case 5: playerHp = std::min(playerMaxHp, playerHp + (comp.hp >= 100 ? 1.5f : .8f)); break;  // bat/wolf: bite heals
+            case 6: for (auto& e : enemies)                                              // frost: chill nearby enemies
+                        if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 130 * 2 / height) e.slow = 2.5f;
+                    emit(EvType::Explosion, t.x, t.y, 30, .6f, .9f, 1.0f); break;
+            case 7: explode(t.x, t.y, 100, comp.damage * .7f); break;                    // mortar: shell blast
+            default: break;
+        }
         companionTimer_ = comp.interval;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
         playerHp = std::min(playerMaxHp, playerHp + 4);
@@ -347,7 +356,8 @@ void Game::updateEnemies(float dt) {
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
-        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k;
+        e.slow = std::max(0.0f, e.slow - dt);
+        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.type == SHOOTER || e.type == SNIPER || e.type == ORBITER) {
             const float desired = e.type == SHOOTER ? 270 : (e.type == SNIPER ? 490 : 180);

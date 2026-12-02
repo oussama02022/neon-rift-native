@@ -18,6 +18,7 @@ struct Enemy {
     int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
     int burst = 0;               // lancer shots left in the burst
     int owner = 0;               // uid of the hive that spawned this drone
+    float slow = 0;              // seconds of frost slow left
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).

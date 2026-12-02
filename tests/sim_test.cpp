@@ -113,6 +113,12 @@ int main() {
         g.start();
         CHECK(!g.gameOver && g.playerHp == 100, "restart resets the run");
     }
+    // Every companion fights for 20 s without breaking the sim
+    for (int c = 0; c < neon::kCompanionCount; c++) {
+        neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
+        for (int i = 0; i < 1200; i++) g.update(1.f / 60);
+        CHECK(finite(g), "companion run stays finite");
+    }
     // Every boss pattern fires without producing NaNs; dash grants invulnerability and cools down
     {
         for (int id = 0; id < 20; id++) {
