@@ -248,7 +248,8 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit, upLevel[UP_PIERCE]});
+                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit,
+                               upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? 99 : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? 3 : 0)});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -382,6 +383,7 @@ void Game::updateEnemies(float dt) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
         e.slow = std::max(0.0f, e.slow - dt);
+        if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.type == SHOOTER || e.type == SNIPER || e.type == ORBITER) {
@@ -535,10 +537,59 @@ void Game::explode(float x, float y, float radiusPx, float damage) {
     emit(EvType::Explosion, x, y, radiusPx, 1.0f, .55f, .2f);
 }
 
+void Game::weaponHit(Bullet& b, float x, float y, int uid) {
+    if (b.kind < KIND_WEAPON) return;
+    const int w = b.kind - KIND_WEAPON;
+    const float k = 2.0f / height;
+    auto nearest = [&](float fx, float fy, int skipUid, float maxPx) {
+        int best = -1; float bd = maxPx * k * maxPx * k;
+        for (int i = 0; i < (int)enemies.size(); i++) {
+            if (enemies[i].hp <= 0 || enemies[i].uid == skipUid) continue;
+            const float dx = enemies[i].x - fx, dy = enemies[i].y - fy, dd = dx * dx + dy * dy;
+            if (dd < bd) { bd = dd; best = i; }
+        }
+        return best;
+    };
+    switch (w) {
+        case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = 2.0f; break;                 // flame: ignite
+        case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = 2.5f; break;                 // cryo: freeze-slow
+        case 5: explode(x, y, 70, b.damage * .8f); break;                                       // rocket
+        case 6: {                                                                               // disc: bounce to the next enemy
+            const int n = nearest(x, y, uid, 300);
+            if (n >= 0) {
+                const float sp = std::hypot(b.vx, b.vy), a = std::atan2(enemies[n].y - y, enemies[n].x - x);
+                b.vx = std::cos(a) * sp; b.vy = std::sin(a) * sp; b.life = std::max(b.life, .8f);
+            }
+            break;
+        }
+        case 7: {                                                                               // chain lightning to 2 more targets
+            int from = uid, cx = 0; float fx = x, fy = y;
+            for (int hop = 0; hop < 2; hop++) {
+                const int n = nearest(fx, fy, from, 150);
+                if (n < 0) break;
+                enemies[n].hp -= b.damage * .6f; from = enemies[n].uid; fx = enemies[n].x; fy = enemies[n].y; cx++;
+                emit(EvType::EnemyHit, fx, fy, 8, .5f, .8f, 1.0f);
+            }
+            (void)cx;
+            break;
+        }
+        case 9:                                                                                 // grenade: blast + cluster bomblets
+            explode(x, y, 90, b.damage);
+            for (int i = 0; i < 3; i++) {
+                const float a = rnd(0, 2 * kPi), r = rnd(30, 70) * k;
+                explode(x + std::cos(a) * r, y + std::sin(a) * r, 55, b.damage * .4f);
+            }
+            break;
+        case 11: explode(x, y, 130, b.damage * .6f); break;                                     // rift blast
+        default: break;
+    }
+}
+
 void Game::updateBullets(float dt) {
     const int homing = upLevel[UP_HOMING];
     for (auto& b : bullets) {
-        if (homing > 0 && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
+        const bool swarm = b.kind == KIND_WEAPON + 8;
+        if ((homing > 0 || swarm) && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
             int best = -1;
             float bd = 1e9f;
             for (int i = 0; i < (int)enemies.size(); i++) {
@@ -548,7 +599,7 @@ void Game::updateBullets(float dt) {
             if (best >= 0) {
                 const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
                 const float want = std::atan2(enemies[best].y - b.y, enemies[best].x - b.x);
-                const float maxTurn = (2.0f + homing) * dt;
+                const float maxTurn = (2.0f + (swarm ? 4 : homing)) * dt;
                 const float diff = std::clamp(std::remainder(want - cur, 2 * kPi), -maxTurn, maxTurn);
                 b.vx = std::cos(cur + diff) * speed;
                 b.vy = std::sin(cur + diff) * speed;
@@ -575,12 +626,14 @@ void Game::updateBullets(float dt) {
                     emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
                     const int ex = upLevel[UP_EXPLOSIVE];
                     if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
+                    weaponHit(b, e.x, e.y, e.uid);
                     if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
                     else b.life = 0;
                     break;
                 }
             if (b.life > 0 && boss.active && std::hypot(b.x - boss.x, b.y - boss.y) < (b.r + boss.r) * 2 / height) {
-                boss.hp -= b.damage * (secondaryIndex_ == 0 ? 1.0f : .35f);
+                boss.hp -= b.damage * (b.kind >= KIND_WEAPON ? .35f : 1.0f);
+                weaponHit(b, boss.x, boss.y, -2);
                 b.life = 0;
                 emit(EvType::BossHit, b.x, b.y, b.r, 1.0f, .3f, .55f);
             }

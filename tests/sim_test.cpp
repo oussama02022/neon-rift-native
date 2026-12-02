@@ -125,6 +125,13 @@ int main() {
         g.streakN = 5; g.upLevel[neon::UP_STREAK] = 2;
         CHECK(g.damageMul() > 1.0f + 5 * .012f * 2 - .001f, "streak boosts damage");
     }
+    // Each secondary weapon (with its on-hit effect) runs for 20 s against a crowd
+    for (int w = 0; w < neon::kWeaponCount; w++) {
+        neon::Game g(500 + w); g.resize(1920, 1080, 2); g.start(); g.wave = 12; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
+        g.setSecondary(w);
+        for (int i = 0; i < 1200; i++) g.update(1.f / 60);
+        CHECK(finite(g), "weapon effect run stays finite");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

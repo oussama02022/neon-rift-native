@@ -19,6 +19,7 @@ struct Enemy {
     int burst = 0;               // lancer shots left in the burst
     int owner = 0;               // uid of the hive that spawned this drone
     float bladeT = 0;            // blade hit cooldown
+    float burn = 0;              // seconds of burning left (flame weapon)
     float slow = 0;              // seconds of frost slow left
 };
 
@@ -87,6 +88,8 @@ public:
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
     void updateBlades(float dt);
+    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = kWeapons[secondaryIndex_].charges; secondaryTimer_ = 0; }
+    void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);

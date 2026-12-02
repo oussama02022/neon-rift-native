@@ -276,6 +276,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
         glow(px, py, e.r * gl, C(c, .28f * alpha));
+        if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
