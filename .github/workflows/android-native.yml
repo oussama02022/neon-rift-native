@@ -2,9 +2,9 @@ name: Android Native Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, "claude/**" ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, "claude/**" ]
   workflow_dispatch:
 
 permissions:
