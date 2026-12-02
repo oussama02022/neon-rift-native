@@ -98,6 +98,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
+    /** Indices into the native relic table (kRelics in Data.h). */
+    fun setRelics(ids: IntArray) = nativeSetRelics(ids)
     fun dash(): Boolean = nativeDash()
     fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
@@ -110,6 +112,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
     private external fun nativeDash(): Boolean
     private external fun nativeDashCooldown(): Float
+    private external fun nativeSetRelics(ids: IntArray)
     private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray

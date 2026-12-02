@@ -84,10 +84,20 @@ public:
     float magnetRadius() const;  // px
     float critChance() const;
     float critMul() const;
-    int multiShot() const { return upLevel[UP_MULTISHOT]; }
+    int multiShot() const { return upLevel[UP_MULTISHOT] + (int)rb[RB_MULTI]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
     void updateBlades(float dt);
+    // Relics: indices into kRelics. Bonuses persist across restarts until changed.
+    float rb[kRelicStatCount] = {};
+    void equipRelics(const int* idx, int n) {
+        for (float& v : rb) v = 0;
+        for (int i = 0; i < n; i++) if (idx[i] >= 0 && idx[i] < kRelicCount) {
+            const RelicDef& r = kRelics[idx[i]];
+            if (r.k1 >= 0) rb[r.k1] += r.v1;
+            if (r.k2 >= 0) rb[r.k2] += r.v2;
+        }
+    }
     void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = kWeapons[secondaryIndex_].charges; secondaryTimer_ = 0; }
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();

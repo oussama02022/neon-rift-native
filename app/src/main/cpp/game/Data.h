@@ -105,3 +105,28 @@ inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  //
 }  // namespace neon
 
 namespace neon { inline constexpr float kRarityMult[4] = {1.0f, 1.45f, 2.0f, 2.8f}; }
+
+// ---- Relics (js/core/config.js RELICS): permanent bonuses the player equips from the meta shop ----
+namespace neon {
+enum RelicStat { RB_MAXHP, RB_DAMAGE, RB_SPEED, RB_RATE, RB_MAGNET, RB_CRIT, RB_CRITDMG, RB_DR, RB_REGEN, RB_XP, RB_MULTI, RB_PIERCE,
+                 RB_EXPLOSIVE, RB_FREEZE, RB_LIFESTEAL, RB_HOMING, RB_BSPEED, RB_BERSERK, RB_REFLECT, RB_CHAIN, RB_SHARD,
+                 RB_CHARGE, RB_MAXCHARGE, RB_NUKEDMG, RB_NUKERATE, kRelicStatCount };
+struct RelicDef { const char* id; int rarity; int k1; float v1; int k2; float v2; };  // rarity 0 common..3 legendary
+inline constexpr int kRelicCount = 30;
+inline constexpr RelicDef kRelics[kRelicCount] = {
+    {"r_shard_finder", 0, RB_SHARD, .15f, -1, 0},   {"r_vitality", 0, RB_MAXHP, 20, -1, 0},
+    {"r_charge_cell", 0, RB_CHARGE, .10f, -1, 0},   {"r_scope", 0, RB_CRIT, .05f, -1, 0},
+    {"r_thrusters", 0, RB_SPEED, .08f, -1, 0},      {"r_nano_shield", 0, RB_DR, 1, -1, 0},
+    {"r_battery", 0, RB_MAXCHARGE, 1, -1, 0},       {"r_magnet", 0, RB_MAGNET, .25f, -1, 0},
+    {"r_data_chip", 0, RB_XP, .10f, -1, 0},         {"r_lucky_coin", 0, RB_CRITDMG, .15f, -1, 0},
+    {"r_regen_module", 1, RB_REGEN, .3f, -1, 0},   {"r_quick_hands", 1, RB_RATE, .08f, -1, 0},
+    {"r_damage_amp", 1, RB_DAMAGE, .15f, -1, 0},    {"r_explosive_rounds", 1, RB_EXPLOSIVE, .25f, -1, 0},
+    {"r_freeze_shot", 1, RB_FREEZE, .08f, -1, 0},   {"r_vampiric", 1, RB_LIFESTEAL, .05f, -1, 0},
+    {"r_homing", 1, RB_HOMING, .25f, -1, 0},        {"r_overcharge", 1, RB_RATE, .20f, -1, 0},
+    {"r_lucky_charm", 1, RB_SHARD, .20f, RB_XP, .15f}, {"r_fusion_core", 1, RB_MULTI, 1, -1, 0},
+    {"r_piercing", 2, RB_PIERCE, 1, -1, 0},         {"r_killer_instinct", 2, RB_CRITDMG, .30f, -1, 0},
+    {"r_aegis", 2, RB_DR, 3, -1, 0},                {"r_speed_loader", 2, RB_RATE, .25f, -1, 0},
+    {"r_nuke_core", 2, RB_NUKEDMG, .40f, RB_NUKERATE, .30f}, {"r_sniper_eye", 3, RB_CRITDMG, .50f, -1, 0},
+    {"r_eagle_eye", 3, RB_BSPEED, .20f, RB_CRIT, .05f}, {"r_mirror_shield", 3, RB_REFLECT, .08f, -1, 0},
+    {"r_chain_master", 3, RB_CHAIN, .10f, -1, 0},   {"r_berserker", 3, RB_BERSERK, .5f, -1, 0}};
+}  // namespace neon

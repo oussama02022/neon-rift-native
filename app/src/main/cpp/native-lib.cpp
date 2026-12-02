@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <mutex>
+#include <vector>
 
 #include "game/Fx.h"
 #include "game/Game.h"
@@ -104,4 +105,13 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 extern "C" JNIEXPORT jfloat JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDashCooldown(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.dashCd;
+}
+
+// Equip relics by index into kRelics (see Data.h). Call before or during a run; bonuses persist across restarts.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetRelics(JNIEnv* env, jobject, jintArray ids) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jsize n = env->GetArrayLength(ids);
+    std::vector<jint> v(n > 0 ? n : 1);
+    if (n > 0) env->GetIntArrayRegion(ids, 0, n, v.data());
+    g_game.equipRelics(v.data(), (int)n);
 }

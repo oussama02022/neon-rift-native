@@ -132,6 +132,32 @@ int main() {
         for (int i = 0; i < 1200; i++) g.update(1.f / 60);
         CHECK(finite(g), "weapon effect run stays finite");
     }
+    // Relics apply their stats and survive a restart
+    {
+        neon::Game g(11); g.resize(1920, 1080, 2);
+        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        g.equipRelics(ids, 4); g.start();
+        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        g.start();
+        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        for (int i = 0; i < 600; i++) g.update(1.f / 60);
+        CHECK(finite(g), "relic run stays finite");
+    }
+    // Relics apply their stats and survive a restart
+    {
+        neon::Game g(11); g.resize(1920, 1080, 2);
+        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        g.equipRelics(ids, 4); g.start();
+        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        g.start();
+        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        for (int i = 0; i < 600; i++) g.update(1.f / 60);
+        CHECK(finite(g), "relic run stays finite");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
