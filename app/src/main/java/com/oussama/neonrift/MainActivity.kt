@@ -161,6 +161,7 @@ class MainActivity : Activity() {
     private var screen = "loading"
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
+    private var hudView: InGameHudView? = null
     private var audio: GameAudio? = null
     private var dashButton: TextView? = null
     private var nukeButton: TextView? = null
@@ -183,7 +184,7 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
+                hudView?.update(s)
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
@@ -205,6 +206,8 @@ class MainActivity : Activity() {
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
+        hud.visibility = View.GONE
+        hudView = InGameHudView(this, selectedLanguage).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
@@ -265,7 +268,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null
+        hudText = null; hudView = null
         dashButton = null
         nukeButton = null
         root = null
