@@ -65,7 +65,12 @@ class NativeSettingsView(
     private fun title(key:String):String = (if(language=="ar") names else namesEn)[key] ?: key
     private fun default(key:String)=when(key){"soundToggle","musicToggle","autoQualityToggle","vibToggle","autoPauseToggle","autoPauseBlur","autoPauseVis","autoPauseAudio"->1;"musicVolume"->35;"sfxVolume"->90;"gfxResolution"->50;"directSensitivity"->100;"buttonsOpacity","buttonsSize"->100;else->0}
     private fun value(key:String)=prefs.getInt(key,default(key))
-    private fun save(key:String,v:Int){prefs.edit().putInt(key,v).apply()}
+    private fun save(key:String,v:Int){
+        val edit=prefs.edit().putInt(key,v)
+        if(key=="soundToggle") edit.putBoolean("audio_on",v!=0)
+        if(key=="musicToggle") edit.putBoolean("music_on",v!=0)
+        edit.apply()
+    }
     private fun round(c:Canvas,r:RectF,rad:Float,fill:Int,stroke:Int=Color.TRANSPARENT){
         p.style=Paint.Style.FILL;p.color=fill;c.drawRoundRect(r,rad,rad,p)
         if(stroke!=Color.TRANSPARENT){p.style=Paint.Style.STROKE;p.strokeWidth=1f;p.color=stroke;c.drawRoundRect(r,rad,rad,p)}
@@ -119,7 +124,7 @@ class NativeSettingsView(
                             0->save(key,if(value(key)==0)1 else 0)
                             1->{val ratio=((x-left-13)/(cw-26)).coerceIn(0f,1f);val raw=item.min+(ratio*(item.max-item.min));save(key,(item.min+((raw-item.min)/item.step).toInt()*item.step).coerceIn(item.min,item.max))}
                             2->save(key,(((x-left-13)/((cw-26)/item.choices.size)).toInt()).coerceIn(0,item.choices.size-1))
-                            3->{if(key=="languageBtn"){val cur=prefs.getString("language","ar")?:"ar";val next=languages[(languages.indexOf(cur)+1).mod(languages.size)];prefs.edit().putString("language",next).apply()}else onBack()}
+                            3->{if(key=="languageBtn"){val cur=prefs.getString("language","ar")?:"ar";val next=languages[(languages.indexOf(cur)+1).mod(languages.size)];prefs.edit().putString("language",next).apply()}}
                         }
                         invalidate();return true
                     }
