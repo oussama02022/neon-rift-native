@@ -1,0 +1,134 @@
+// Game simulation: no OpenGL, no Android. Compiles and runs on the host (see tests/).
+// World units: x spans [-aspect, aspect], y spans [-1, 1] (y up). Pixel/"dp" constants from
+// the original JS game are converted with `px * 2 / height`.
+#pragma once
+
+#include <random>
+#include <vector>
+
+#include "Data.h"
+
+namespace neon {
+
+struct Enemy {
+    int type;
+    float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
+    int uid = 0;
+    float maxHp = 0, timer = 0;  // timer: heal / teleport / dash state timer
+    int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
+    int burst = 0;               // lancer shots left in the burst
+    int owner = 0;               // uid of the hive that spawned this drone
+};
+
+// Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
+enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_WEAPON = 100 /* + weapon index */ };
+
+struct Bullet {
+    float x, y, vx, vy, life, r, damage;
+    bool enemy;
+    int kind = KIND_PRIMARY;
+    bool crit = false;
+    int pierce = 0, lastUid = -1;
+    bool mine = false;           // stationary enemy mine
+    float arm = 0;               // seconds before a mine becomes dangerous
+};
+
+struct Orb { float x, y, v; int kind; };  // kind 0 = XP
+
+// Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
+enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath };
+struct Event {
+    EvType type;
+    float x, y, r;     // position and radius (px)
+    float cr, cg, cb;  // colour of the source
+    int a;             // type specific (wave number, bullet kind, ...)
+};
+
+struct Boss {
+    bool active = false;
+    float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
+    int phase = 1, id = 0;
+};
+
+struct JoystickGeometry {
+    float cx, cy, size, nub, maxTravel;  // pixels, origin top-left
+};
+
+class Game {
+public:
+    explicit Game(unsigned seed = std::random_device{}());
+
+    void start();                                   // reset run + begin wave 1
+    void resize(int width, int height, float density);
+    void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
+    void update(float dt);
+
+    JoystickGeometry joystick() const;
+
+    // --- progression ---
+    float damageMul() const;
+    float speedMul() const;
+    float fireInterval() const;
+    float magnetRadius() const;  // px
+    float critChance() const;
+    float critMul() const;
+    int multiShot() const { return upLevel[UP_MULTISHOT]; }
+    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * upLevel[UP_GIANT]; }
+    void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
+    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
+
+    // --- state (read by the renderer / tests) ---
+    int width = 1, height = 1;
+    float density = 1.0f;
+    int wave = 1, spawnLeft = 0;
+    float touchX = .5f, touchY = .5f;
+    bool touchActive = false;
+    float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
+    int companionIndex = 1;
+    float companionAngle = 0;
+    std::vector<Enemy> enemies;
+    std::vector<Bullet> bullets;
+    Boss boss;
+    std::vector<Event> events;  // cleared by Fx::update()
+    std::vector<Orb> orbs;
+    int kills = 0;
+    bool gameOver = false;
+    float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
+    float playerMaxHp = base::HP;
+    int level = 1;
+    float xp = 0, xpNext = base::XP_BASE;
+    int upLevel[kUpgradeCount] = {};
+    bool levelUpPending = false;
+    int choices[3] = {0, 0, 0};
+    int choiceCount = 0;
+
+private:
+    float rnd(float a, float b);
+    int maxRanged() const;
+    Enemy makeEnemy(int type, float x, float y);
+    void spawnOne(int type, float angle, float extra = 0);
+    void spawnEnemy();
+    void beginWave();
+    void updatePlayer(float dt, float aspect);
+    void updateCompanion(float dt);
+    void updatePlayerWeapons(float dt, float aspect);
+    void updateBoss(float dt);
+    void updateEnemies(float dt);
+    void updateBullets(float dt);
+    void cleanup();
+    void updateOrbs(float dt);
+    void dropOrbs(const Enemy& e);
+    void gainXp(float v);
+    void openLevelUp();
+    float orbMergeTimer_ = .5f;
+    int pendingLevels_ = 0;
+    int nextUid_ = 1;
+    void explode(float x, float y, float radiusPx, float damage);
+
+    std::mt19937 rng_;
+    float spawnTimer_ = .2f, fireTimer_ = 0;
+    int secondaryIndex_ = 0, secondaryCharges_ = 8;
+    float secondaryTimer_ = 2.0f, companionTimer_ = .6f;
+};
+
+}  // namespace neon
