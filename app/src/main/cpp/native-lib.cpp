@@ -32,7 +32,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*, jobject, jint w, jint h, jfloat density) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.resize(w, h, density);
-    glViewport(0, 0, g_game.width, g_game.height);
+    glViewport(0, 0, w, h);  // real pixels (the game itself works in dp)
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*, jobject, jfloat x, jfloat y, jint action) {
