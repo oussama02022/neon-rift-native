@@ -106,9 +106,39 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativePick(slot: Int)
     private external fun nativeTouch(x: Float, y: Float, action: Int)
 
+    /** Packs the original sprites into one 6x6 atlas (192px cells): 0-13 enemies, 14 player, 15-34 bosses. */
+    private fun buildAtlas(): Int {
+        val cell = 192
+        val atlas = android.graphics.Bitmap.createBitmap(cell * 6, cell * 6, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(atlas)
+        val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+        names.forEachIndexed { i, name ->
+            try {
+                context.assets.open("sprites/$name.png").use { s ->
+                    val bmp = android.graphics.BitmapFactory.decodeStream(s)
+                    val dst = android.graphics.Rect((i % 6) * cell, (i / 6) * cell, (i % 6 + 1) * cell, (i / 6 + 1) * cell)
+                    canvas.drawBitmap(bmp, null, dst, paint)
+                    bmp.recycle()
+                }
+            } catch (_: Exception) { }
+        }
+        val ids = IntArray(1)
+        android.opengl.GLES30.glGenTextures(1, ids, 0)
+        android.opengl.GLES30.glBindTexture(android.opengl.GLES30.GL_TEXTURE_2D, ids[0])
+        android.opengl.GLES30.glTexParameteri(android.opengl.GLES30.GL_TEXTURE_2D, android.opengl.GLES30.GL_TEXTURE_MIN_FILTER, android.opengl.GLES30.GL_LINEAR)
+        android.opengl.GLES30.glTexParameteri(android.opengl.GLES30.GL_TEXTURE_2D, android.opengl.GLES30.GL_TEXTURE_MAG_FILTER, android.opengl.GLES30.GL_LINEAR)
+        android.opengl.GLES30.glTexParameteri(android.opengl.GLES30.GL_TEXTURE_2D, android.opengl.GLES30.GL_TEXTURE_WRAP_S, android.opengl.GLES30.GL_CLAMP_TO_EDGE)
+        android.opengl.GLES30.glTexParameteri(android.opengl.GLES30.GL_TEXTURE_2D, android.opengl.GLES30.GL_TEXTURE_WRAP_T, android.opengl.GLES30.GL_CLAMP_TO_EDGE)
+        android.opengl.GLUtils.texImage2D(android.opengl.GLES30.GL_TEXTURE_2D, 0, atlas, 0)
+        atlas.recycle()
+        return ids[0]
+    }
+
     private inner class GameRenderer : Renderer {
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeInit()
+            nativeSetAtlas(buildAtlas())
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
@@ -121,6 +151,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     private external fun nativeInit()
+    private external fun nativeSetAtlas(tex: Int)
     private external fun nativeResize(width: Int, height: Int, density: Float)
     private external fun nativeRender()
 

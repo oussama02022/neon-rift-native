@@ -15,6 +15,7 @@ struct Col { float r, g, b, a; };
 
 class Renderer {
 public:
+    void setAtlas(GLuint tex) { atlas_ = tex; }   // 6x6 sprite atlas built by Kotlin (cells: 0-13 enemies, 14 player, 15-34 bosses)
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
 
@@ -27,6 +28,7 @@ private:
     void disc(float cx, float cy, float radius, Col c, bool additive = false) { quad(cx, cy, radius, radius, 0, 0, c, additive); }
     void glow(float cx, float cy, float radius, Col c) { quad(cx, cy, radius, radius, 0, 1, c, true); }
     void ringShape(float cx, float cy, float radius, Col c, bool additive = true) { quad(cx, cy, radius, radius, 0, 2, c, additive); }
+    void sprite(int cell, float cx, float cy, float half, float ang, Col c, bool additive = false) { quad(cx, cy, half, half, ang, 5.0f + (float)cell, c, additive); }
     void rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive);
 
     // --- scene ---
@@ -43,7 +45,8 @@ private:
     void drawHud(const Game& g, const Fx& fx);
 
     GLuint program_ = 0, vbo_ = 0;
-    GLint offsetU_ = -1;
+    GLint offsetU_ = -1, texU_ = -1;
+    GLuint atlas_ = 0;
     std::vector<float> verts_;
     bool additive_ = false;
     int vw_ = 1, vh_ = 1;

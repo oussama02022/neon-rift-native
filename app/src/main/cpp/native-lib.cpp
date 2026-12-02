@@ -28,6 +28,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAtlas(JNIEnv*, jobject, jint tex) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.setAtlas((GLuint)tex);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*, jobject, jint w, jint h, jfloat density) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.resize(w, h, density);
