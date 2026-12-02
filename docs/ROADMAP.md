@@ -28,7 +28,7 @@
 
 ## مسار B — الواجهة والنشر (يعمل عليه المطوّر الثاني)
 1. 🟨 نظام نصوص ولغات (✅ `MenuStrings.kt` للقائمة/اللغة بالـ12 لغة، ✅ أيقونات SVG الأصلية `NeonIcons`؛ ⬜ بقية النصوص، RTL، خط): 12 لغة (ar/en/fr/es/…) من `js/i18n` في الأصل، RTL، خط مناسب.
-2. 🟨 القائمة الرئيسية (✅ مطابقة للأصل: `NativeMenuView`) + اختيار اللغة (✅ `NativeLanguageView`) + التحميل (✅). ⬜ الإعدادات (صوت، لغة، جودة)، ⬜ شاشة إيقاف مؤقت (pause) تستدعي `NativeGameView.pause()`.
+2. 🟨 القائمة الرئيسية (✅ مطابقة للأصل: `NativeMenuView`) + اختيار اللغة (✅ `NativeLanguageView`) + التحميل (✅). ✅ الإعدادات (`NativeSettingsView`: 4 تبويبات كالأصل، تُحفظ في `SettingsStore`، الصوت/الموسيقى/المستويات تُطبَّق فوراً عبر `GameAudio.applySettings`)، ⬜ شاشة إيقاف مؤقت (pause) تستدعي `NativeGameView.pause()`.
 3. ⬜ ترجمة شاشتي الترقية و game over (`UpgradeStrings.kt` → كل اللغات) + HUD (مؤقتات القوى المؤقتة، شريط XP، شريط الزعيم).
 4. ⬜ الحفظ والـ meta (عملة، ترقيات دائمة، إنجازات) بـ DataStore/SharedPreferences.
 5. ⬜ المتجر واختيار السلاح/المرافق/الشخصية، شاشة اختيار المستوى.
@@ -36,10 +36,12 @@
 7. ⬜ الإصدار: أيقونة، splash، توقيع، AAB، سياسة الخصوصية، workflow للـ release.
 
 ## طلبات بين المسارين
+- (B → A) إعدادات تحتاج دعماً من النواة لاحقاً: `fpsCap` (30/60)، `gfxResolution` (دقة الرسم)، `difficulty` (مضاعفات صحة/سرعة/ضرر الأعداء 1/1.35/1.8)، `dashAuto`، `controlType/joyPos/directSensitivity/buttonsSize/opacity` (ستنتقل عبر `NativeGameView` عند توفر JNI).
 - (B → A) واجهة JNI مطلوبة: `nativePause(Boolean)`، `nativeSetWeapon(id)`، `nativeSetCompanion(id)`، `nativeStartLevel(n)`. A يضيفها ويسجّلها هنا.
 - (A → B) نصوص الترقيات الجديدة تُضاف إلى `UpgradeStrings.kt` عند ظهور ترقية جديدة في `Data.h`.
 
 ## سجل العمل (أحدث أولاً)
+- 2026-12-02 — B: شاشة الإعدادات الأصلية (صوت/رسم/تحكم/عام) بتمرير ومنزلقات وRTL، `SettingsStore.kt`، `MenuStrings` موسّع (نصوص الإعدادات بالـ12 لغة من `settingsI18n/musicI18n/…`)، زر رجوع النظام يعود للقائمة. **للمسار A:** مفاتيح `SettingsStore` المتاحة لكم عند الحاجة: `vibration`, `dashAuto` (داش تلقائي), `difficulty` (normal/hard/nightmare), `controlType`, `joyPos`, `directSensitivity`, `buttonsOpacity/Size`, `fpsCap`, `gfxResolution` — اطلبوا في «طلبات بين المسارين» تمريرها عبر JNI.
 - 2026-12-02 — B: نقل شاشات الواجهة المطابقة للأصل إلى `dev/ui`: `NativeLanguageView`, `NativeMenuView`, `NativeLoadingView` (صاعقة بالمركز، عنوان فرعي عربي، شريط RTL), `NeonUi/NeonIcons/NeonIconData` (رسم أيقونات SVG الأصلية بالكود), `MenuStrings` (12 لغة). تصحيح `AndroidManifest`: عمودي فقط `sensorPortrait` (كان landscape). حفظ أفضل موجة. **بقي في B:** الإعدادات، pause، HUD، ترجمة شاشتي الترقية/game over، الحفظ والمتجر…
 - 2026-12-02 — A: رسم sprites للأعداء والزعماء واللاعب عبر atlas واحد (6×6) يبنيه Kotlin، مع بقاء الأشكال كبديل عند الفشل. تقسيم الخطة إلى مسارين.
 - 2026-12-02 — A: أصول الموسيقى والمؤثرات + `GameAudio.kt` + `Fx::sfx` bits + `nativeSfx()`؛ موسيقى الزعيم تلقائياً.

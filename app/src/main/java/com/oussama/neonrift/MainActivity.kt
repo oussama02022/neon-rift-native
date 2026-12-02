@@ -115,28 +115,38 @@ class MainActivity : Activity() {
         }, 350)
     }
 
-    private fun showLanguageSelection() {
+    private fun showLanguageSelection(fromSettings: Boolean = false) {
+        screen = "language"
         // Native recreation of #languageSelectPanel (NativeLanguageView).
         setContentView(NativeLanguageView(this, selectedLanguage) { code ->
             selectedLanguage = code
             prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
-            showMainMenu()
+            if (fromSettings) showSettings() else showMainMenu()
         })
     }
 
     private fun showMainMenu() {
+        screen = "menu"
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
-                NativeMenuView.Action.SETTINGS -> showLanguageSelection()   // temporary until the settings screen (B2)
+                NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
     }
 
+    private fun showSettings() {
+        screen = "settings"
+        if (audio == null) audio = GameAudio(this)
+        setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
+            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
+    }
+
+    private var screen = "loading"
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var audio: GameAudio? = null
@@ -165,6 +175,7 @@ class MainActivity : Activity() {
 
     private fun startGame() {
         if (audio == null) audio = GameAudio(this)
+        audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
         val frame = FrameLayout(this)
@@ -281,6 +292,7 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
+        if (gameView == null && screen != "menu" && screen != "loading") { showMainMenu(); return }
         if (gameView != null) {
             stopGame()
             showMainMenu()
