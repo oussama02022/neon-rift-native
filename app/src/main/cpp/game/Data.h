@@ -99,3 +99,5 @@ inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
 inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
 }  // namespace neon
+
+namespace neon { inline constexpr float kRarityMult[4] = {1.0f, 1.45f, 2.0f, 2.8f}; }

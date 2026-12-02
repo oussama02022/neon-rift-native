@@ -114,6 +114,7 @@ void Game::start() {
     wave = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP;
     for (int& l : upLevel) l = 0;
+    for (float& b : upBonus) b = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
     for (float& t : tempTimer) t = 0;
@@ -209,7 +210,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         for (int k = 0; k < n; k++) {
             const float a = aim + ((float)k - (n - 1) * .5f) * .14f;
             const bool crit = rnd(0, 1) < critChance();
-            const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * upLevel[UP_GIANT]) * (crit ? critMul() : 1.0f);
+            const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * eff(UP_GIANT)) * (crit ? critMul() : 1.0f);
             bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
                                1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE]});
         }
@@ -562,20 +563,20 @@ void Game::update(float dt) {
             tempTimer[i] -= dt;
             if (tempTimer[i] <= 0) upLevel[i] = 0;
         }
-    if (upLevel[UP_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + .8f * upLevel[UP_REGEN] * dt);
+    if (upLevel[UP_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + .8f * eff(UP_REGEN) * dt);
 }
 
 
 // ------------------------------------------------------------------ progression
-float Game::damageMul() const { return std::min(base::DMG_MUL_CAP, 1.0f + base::DMG_STEP * upLevel[UP_CALIBER]); }
-float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * upLevel[UP_REACTOR]); }
+float Game::damageMul() const { return std::min(base::DMG_MUL_CAP, 1.0f + base::DMG_STEP * eff(UP_CALIBER)); }
+float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR)); }
 float Game::fireInterval() const {
-    const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * upLevel[UP_OVERCLOCK]);
+    const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * eff(UP_OVERCLOCK));
     return std::max(base::RATE_MIN, 1.0f / sps);
 }
-float Game::magnetRadius() const { return base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * upLevel[UP_MAGNET]); }
-float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * upLevel[UP_CRIT]); }
-float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * upLevel[UP_CRITDMG]); }
+float Game::magnetRadius() const { return base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET)); }
+float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * eff(UP_CRIT)); }
+float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * eff(UP_CRITDMG)); }
 
 void Game::dropOrbs(const Enemy& e) {
     if (orbs.size() >= 600) return;
@@ -624,7 +625,7 @@ void Game::updateOrbs(float dt) {
 }
 
 void Game::gainXp(float v) {
-    xp += v * (1.0f + .3f * upLevel[UP_XPBOOST]);
+    xp += v * (1.0f + .3f * eff(UP_XPBOOST));
     while (xp >= xpNext) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
@@ -645,6 +646,10 @@ void Game::openLevelUp() {
         std::swap(pool[k], pool[j]);
         choices[k] = pool[k];
     }
+    for (int k = 0; k < choiceCount; k++) {  // rarity roll: common 55 / rare 28 / epic 13 / legendary 4
+        const float r = rnd(0, 100);
+        choiceRarity[k] = kUpgrades[choices[k]].temp ? 0 : (r < 55 ? 0 : r < 83 ? 1 : r < 96 ? 2 : 3);
+    }
     levelUpPending = true;
     emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
 }
@@ -653,9 +658,10 @@ void Game::pickUpgrade(int slot) {
     if (!levelUpPending || slot < 0 || slot >= choiceCount) return;
     const int id = choices[slot];
     upLevel[id]++;
+    upBonus[id] += kRarityMult[choiceRarity[slot]] - 1.0f;
     if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
     if (id == UP_ARMOR) {
-        playerMaxHp = std::min(base::HP_CAP, base::HP + base::HP_STEP * upLevel[UP_ARMOR]);
+        playerMaxHp = std::min(base::HP_CAP, base::HP + base::HP_STEP * eff(UP_ARMOR));
         playerHp = std::min(playerMaxHp, playerHp + base::HP_STEP);
     }
     levelUpPending = false;

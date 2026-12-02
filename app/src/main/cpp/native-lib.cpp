@@ -59,14 +59,14 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
-// Pairs of (upgradeId, currentLevel) for each offered card; empty when no level-up is pending.
+// Triples of (upgradeId, currentLevel, rarity 0..3) for each offered card; empty when no level-up is pending.
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoices(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     const int n = g_game.levelUpPending ? g_game.choiceCount : 0;
-    jintArray out = env->NewIntArray(n * 2);
+    jintArray out = env->NewIntArray(n * 3);
     for (int i = 0; i < n; i++) {
-        const jint pair[2] = {g_game.choices[i], g_game.upLevel[g_game.choices[i]]};
-        env->SetIntArrayRegion(out, i * 2, 2, pair);
+        const jint pair[3] = {g_game.choices[i], g_game.upLevel[g_game.choices[i]], g_game.choiceRarity[i]};
+        env->SetIntArrayRegion(out, i * 3, 3, pair);
     }
     return out;
 }

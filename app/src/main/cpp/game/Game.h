@@ -73,7 +73,7 @@ public:
     float critChance() const;
     float critMul() const;
     int multiShot() const { return upLevel[UP_MULTISHOT]; }
-    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * upLevel[UP_GIANT]; }
+    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
@@ -98,6 +98,9 @@ public:
     int level = 1;
     float xp = 0, xpNext = base::XP_BASE;
     int upLevel[kUpgradeCount] = {};
+    float upBonus[kUpgradeCount] = {};  // extra effective levels from card rarity
+    int choiceRarity[3] = {0, 0, 0};    // 0 common .. 3 legendary
+    float eff(int id) const { return (float)upLevel[id] + upBonus[id]; }
     bool levelUpPending = false;
     int choices[3] = {0, 0, 0};
     int choiceCount = 0;

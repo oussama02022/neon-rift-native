@@ -299,13 +299,15 @@ class MainActivity : Activity() {
         overlay.addView(text(if (ar) "ترقية المستوى $level" else "LEVEL UP  •  LV $level", 22f, cyan, true), LinearLayout.LayoutParams(-1, -2))
         overlay.addView(text(if (ar) "اختر ترقية" else "Choose an upgrade", 12f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        for (i in 0 until choices.size / 2) {
-            val info = UpgradeStrings.list.getOrNull(choices[i * 2]) ?: continue
-            val lvl = choices[i * 2 + 1]
+        for (i in 0 until choices.size / 3) {
+            val info = UpgradeStrings.list.getOrNull(choices[i * 3]) ?: continue
+            val lvl = choices[i * 3 + 1]
+            val rar = choices[i * 3 + 2]
+            val rarColor = intArrayOf(Color.rgb(35, 55, 78), Color.rgb(60, 140, 255), Color.rgb(190, 90, 255), Color.rgb(255, 190, 40))[rar.coerceIn(0, 3)]
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                background = panelBackground(cyan, Color.rgb(10, 18, 36))
+                background = panelBackground(if (rar > 0) rarColor else cyan, Color.rgb(10, 18, 36))
                 setPadding(dp(10), dp(12), dp(10), dp(12))
                 setOnClickListener {
                     view.pick(i)
