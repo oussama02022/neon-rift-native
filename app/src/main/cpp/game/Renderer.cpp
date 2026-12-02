@@ -30,7 +30,7 @@ void main(){
   else if(k<1.5){ float t=clamp(1.0-d,0.0,1.0); a=t*t*t*(t*(t*6.0-15.0)+10.0); a=pow(t,2.0)*0.9+a*0.1; }
   else if(k<2.5){ a=smoothstep(0.66,0.84,d)*(1.0-smoothstep(0.92,1.0,d)); }
   else if(k<3.5){ a=smoothstep(-1.0,0.55,uv.x)*(1.0-smoothstep(0.88,1.0,uv.x))*(1.0-smoothstep(0.15,1.0,abs(uv.y))); }
-  if(k>4.5){ float cell=k-5.0; vec2 t=uv*0.5+0.5; vec2 cr=vec2(mod(cell,6.0),floor(cell/6.0)); vec4 s=texture(u_tex,(cr+clamp(t,0.003,0.997))/6.0); o=vec4(s.rgb/max(s.a,0.001)*v_col.rgb, s.a*v_col.a); return; }
+  if(k>4.5){ float cell=k-5.0; vec2 t=uv*0.5+0.5; vec2 cr=vec2(mod(cell,7.0),floor(cell/7.0)); vec4 s=texture(u_tex,(cr+clamp(t,0.003,0.997))/7.0); o=vec4(s.rgb/max(s.a,0.001)*v_col.rgb, s.a*v_col.a); return; }
   o=vec4(v_col.rgb, v_col.a*a);
 })";
 
@@ -235,7 +235,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const float pulse = 1.0f + .06f * std::sin(t * (3.0f + p * 2.0f));
     const Rgb col{1.0f, .12f, .42f};
     glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
-    if (atlas_) sprite(15 + std::clamp(g.boss.id, 0, 19), bx, by, r * 2.6f, 0, C({1, 1, 1}, 1));
+    if (atlas_) sprite(19 + std::clamp(g.boss.id, 0, 19), bx, by, r * 2.6f, 0, C({1, 1, 1}, 1));
     else {
         disc(bx, by, r, C(col, 1));
         disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
@@ -268,9 +268,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const float faceA = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
             // Original sprites (atlas cells 0..13). The four later types reuse a base shape with their own tint.
-            static const int cellOf[kEnemyTypeCount] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13, 3,9,8,4};
-            const bool tinted = e.type >= MINELAYER;
-            sprite(cellOf[e.type], px, py, e.r * 2.5f, faceA, tinted ? C(lighten(c, .15f), alpha) : C({1, 1, 1}, alpha));
+            sprite(e.type, px, py, e.r * 2.5f, faceA, C({1, 1, 1}, alpha));
         } else {
             disc(px, py, e.r, C(scale(c, .5f), alpha));
             disc(px, py, e.r * .74f, C(c, alpha));
@@ -328,7 +326,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         float best = 1e18f, ang = 0;
         for (const Enemy& e : g.enemies) { const float dx = e.x - g.playerX, dy = e.y - g.playerY, dd = dx * dx + dy * dy; if (dd < best) { best = dd; ang = std::atan2(-dy, dx); } }
         if (g.boss.active && best > 1e17f) ang = std::atan2(-(g.boss.y - g.playerY), g.boss.x - g.playerX);
-        sprite(14, ppx, ppy, 40, ang, hit ? C({1, .5f, .8f}, 1) : C({1, 1, 1}, 1));
+        sprite(18, ppx, ppy, 40, ang, hit ? C({1, .5f, .8f}, 1) : C({1, 1, 1}, 1));
     } else {
         disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
         disc(ppx, ppy, 12, C(pc, 1));

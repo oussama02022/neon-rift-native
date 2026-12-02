@@ -106,18 +106,18 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativePick(slot: Int)
     private external fun nativeTouch(x: Float, y: Float, action: Int)
 
-    /** Packs the original sprites into one 6x6 atlas (192px cells): 0-13 enemies, 14 player, 15-34 bosses. */
+    /** Packs the original sprites into one 7x7 atlas (192px cells): 0-17 enemies, 18 player, 19-38 bosses. */
     private fun buildAtlas(): Int {
         val cell = 192
-        val atlas = android.graphics.Bitmap.createBitmap(cell * 6, cell * 6, android.graphics.Bitmap.Config.ARGB_8888)
+        val atlas = android.graphics.Bitmap.createBitmap(cell * 7, cell * 7, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(atlas)
         val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)
-        val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+        val names = (0..17).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
         names.forEachIndexed { i, name ->
             try {
                 context.assets.open("sprites/$name.png").use { s ->
                     val bmp = android.graphics.BitmapFactory.decodeStream(s)
-                    val dst = android.graphics.Rect((i % 6) * cell, (i / 6) * cell, (i % 6 + 1) * cell, (i / 6 + 1) * cell)
+                    val dst = android.graphics.Rect((i % 7) * cell, (i / 7) * cell, (i % 7 + 1) * cell, (i / 7 + 1) * cell)
                     canvas.drawBitmap(bmp, null, dst, paint)
                     bmp.recycle()
                 }

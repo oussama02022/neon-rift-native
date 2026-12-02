@@ -15,9 +15,8 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Native landscape reproduction of the original #menu (index.html + main-ui.css + landscape.css).
- * Same grid as `body.landscape-mode .menu-wrap`: header / top bar / tiles on the left,
- * hero buttons on the right, exit row at the bottom. Authored in dp like NativeLoadingView.
+ * Native reproduction of the original #menu (index.html + main-ui.css). Portrait: one column
+ * (header, top bar, hero buttons, tiles, exit). Wide screens keep the landscape.css two-column grid. Authored in dp like NativeLoadingView.
  */
 class NativeMenuView(
     context: Context,
@@ -111,6 +110,7 @@ class NativeMenuView(
             c.drawCircle(gx, gy, max(w, h) * .4f, p)
         }
 
+        if (h > w) { drawPortrait(c, w, h); return }
         val padX = max(dp(16f), w * .03f); val padY = dp(10f)
         val maxW = min(w - padX * 2, dp(900f))
         val x0 = (w - maxW) / 2f; val gap = dp(22f); val rowGap = dp(10f)
@@ -178,6 +178,54 @@ class NativeMenuView(
         buttons.add(Btn(Action.EXIT, er))
         fillRound(c, er, dp(10f), Color.argb(110, 40, 10, 20), Color.rgb(255, 77, 109))
         text(c, tr("خروج من اللعبة", "EXIT GAME"), er.centerX(), er.centerY() + dp(5f), 12f, Color.rgb(255, 120, 140))
+    }
+
+    private fun drawPortrait(c: Canvas, w: Float, h: Float) {
+        val padX = dp(18f); val cw = min(w - padX * 2, dp(460f)); val x0 = (w - cw) / 2f
+        val gap = dp(10f)
+        var y = max(dp(24f), h * .05f)
+        val iconR = dp(34f); val cx = w / 2f
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = dp(1.5f)
+        p.color = cyan and 0x00FFFFFF or 0x66000000; c.drawCircle(cx, y + iconR, iconR, p)
+        p.color = purple; p.strokeWidth = dp(3f)
+        c.drawArc(RectF(cx - iconR * .85f, y + iconR * .15f, cx + iconR * .85f, y + iconR * 1.85f), t * 90f, 110f, false, p)
+        text(c, "⚡", cx, y + iconR + dp(10f), 28f, cyan)
+        y += iconR * 2 + dp(14f)
+        text(c, "NEON", cx - dp(42f), y + dp(34f), 38f, cyan, true, Paint.Align.CENTER, .08f)
+        text(c, "RIFT", cx + dp(46f), y + dp(34f), 38f, purple, true, Paint.Align.CENTER, .08f)
+        y += dp(48f)
+        text(c, "ARENA ROGUELITE", cx, y + dp(8f), 10f, Color.LTGRAY, true, Paint.Align.CENTER, .3f)
+        y += dp(30f)
+        val barH = dp(40f); val bw = (cw - gap * 2 - dp(40f)) / 2f
+        stat(c, RectF(x0, y, x0 + bw, y + barH), "🏆", bestWave.toString(), gold)
+        val info = RectF(x0 + bw + gap, y, x0 + bw + gap + dp(40f), y + barH)
+        buttons.add(Btn(Action.INFO, info)); fillRound(c, info, dp(20f), Color.argb(150, 10, 18, 36), cyan)
+        text(c, "i", info.centerX(), info.centerY() + dp(5f), 15f, cyan)
+        stat(c, RectF(info.right + gap, y, x0 + cw, y + barH), "◆", shards.toString(), cyan)
+        y += barH + gap * 1.6f
+        val exitH = dp(40f); val footer = dp(26f)
+        val exitY = h - dp(14f) - footer - exitH
+        val tileH = dp(64f)
+        val heroH = max(dp(46f), min(dp(62f), (exitY - y - tileH * 2 - gap * 6) / 3f))
+        hero(c, RectF(x0, y, x0 + cw, y + heroH), Action.ENDLESS, "∞", tr("الوضع اللانهائي", "ENDLESS MODE"), cyan, purple); y += heroH + gap
+        hero(c, RectF(x0, y, x0 + cw, y + heroH), Action.STORY, "📖", tr("طور القصة", "STORY MODE"), purple, pink); y += heroH + gap
+        hero(c, RectF(x0, y, x0 + cw, y + heroH), Action.DAILY_CHALLENGES, "⏱", tr("التحديات اليومية", "DAILY CHALLENGES"), gold, Color.rgb(255, 140, 66)); y += heroH + gap * 1.6f
+        val tw = (cw - gap) / 2f
+        val tiles = listOf(
+            Triple(Action.SHOP, "🛍", tr("المتجر", "SHOP")) to gold,
+            Triple(Action.SETTINGS, "⚙", tr("الإعدادات", "SETTINGS")) to cyan,
+            Triple(Action.REWARDS, "🎁", tr("المكافآت", "REWARDS")) to purple,
+            Triple(Action.ACHIEVEMENTS, "🏅", tr("الإنجازات", "ACHIEVEMENTS")) to gold
+        )
+        tiles.forEachIndexed { i, (def, col) ->
+            val tx = x0 + (i % 2) * (tw + gap); val ty = y + (i / 2) * (tileH + gap)
+            tile(c, RectF(tx, ty, tx + tw, ty + tileH), def.first, def.second, def.third, col)
+        }
+        val er = RectF(x0, exitY, x0 + cw, exitY + exitH)
+        buttons.add(Btn(Action.EXIT, er))
+        fillRound(c, er, dp(10f), Color.argb(110, 40, 10, 20), Color.rgb(255, 77, 109))
+        text(c, tr("خروج من اللعبة", "EXIT GAME"), er.centerX(), er.centerY() + dp(5f), 13f, Color.rgb(255, 120, 140))
+        text(c, "NEON RIFT • v3.5", cx, h - dp(16f), 10f, Color.GRAY)
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {

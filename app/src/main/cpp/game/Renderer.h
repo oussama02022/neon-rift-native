@@ -15,7 +15,7 @@ struct Col { float r, g, b, a; };
 
 class Renderer {
 public:
-    void setAtlas(GLuint tex) { atlas_ = tex; }   // 6x6 sprite atlas built by Kotlin (cells: 0-13 enemies, 14 player, 15-34 bosses)
+    void setAtlas(GLuint tex) { atlas_ = tex; }   // 7x7 sprite atlas built by Kotlin (cells: 0-17 enemies, 18 player, 19-38 bosses)
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
 

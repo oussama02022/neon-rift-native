@@ -115,8 +115,9 @@ class MainActivity : Activity() {
     }
 
     private fun showLanguageSelection() {
-        // Landscape layout: brand + confirm on the left, 4x3 language grid on the right.
-        val screen = baseScreen().apply { orientation = LinearLayout.HORIZONTAL }
+        // Portrait: brand, grid, confirm stacked. Wide: brand + confirm left, grid right.
+        val wide = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
+        val screen = baseScreen().apply { orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
         val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         addBrand(side, true)
         side.addView(text("SELECT LANGUAGE", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(10) })
@@ -133,8 +134,7 @@ class MainActivity : Activity() {
             }
         }
         side.addView(confirm, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) })
-        screen.addView(side, LinearLayout.LayoutParams(0, -1, 1f))
-        val grid = android.widget.GridLayout(this).apply { columnCount = 3 }
+        val grid = android.widget.GridLayout(this).apply { columnCount = if (wide) 3 else 2 }
         languages.forEach { lang ->
             val selected = selectedLanguage == lang.code
             val button = Button(this).apply {
@@ -153,12 +153,21 @@ class MainActivity : Activity() {
             grid.addView(button, params)
         }
         val scroll = ScrollView(this).apply { addView(grid) }
-        screen.addView(scroll, LinearLayout.LayoutParams(0, -1, 1.5f).apply { leftMargin = dp(16) })
+        if (wide) {
+            screen.addView(side, LinearLayout.LayoutParams(0, -1, 1f))
+            screen.addView(scroll, LinearLayout.LayoutParams(0, -1, 1.5f).apply { leftMargin = dp(16) })
+        } else {
+            val confirmView = side.getChildAt(side.childCount - 1)
+            side.removeView(confirmView)
+            screen.addView(side, LinearLayout.LayoutParams(-1, -2))
+            screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(10); bottomMargin = dp(10) })
+            screen.addView(confirmView, LinearLayout.LayoutParams(-1, dp(54)))
+        }
         setContentView(screen)
     }
 
     private fun showMainMenu() {
-        // Landscape native recreation of the original #menu (see NativeMenuView).
+        // Native recreation of the original #menu (see NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
             when (action) {
