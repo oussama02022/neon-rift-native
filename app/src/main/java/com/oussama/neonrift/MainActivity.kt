@@ -202,11 +202,15 @@ class MainActivity : Activity() {
 
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
+    private var audio: GameAudio? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
         override fun run() {
             val view = gameView ?: return
+            val bits = view.sfx()
+            audio?.events(bits and 0xFF)
+            audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
@@ -217,11 +221,12 @@ class MainActivity : Activity() {
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
                 }
             }
-            handler.postDelayed(this, 120)
+            handler.postDelayed(this, 60)
         }
     }
 
     private fun startGame() {
+        if (audio == null) audio = GameAudio(this)
         val view = NativeGameView(this)
         gameView = view
         val frame = FrameLayout(this)
@@ -242,6 +247,7 @@ class MainActivity : Activity() {
         root = null
         gameView?.onPause()
         gameView = null
+        audio?.music("menu_a")
     }
 
     private fun showGameOver(view: NativeGameView, s: FloatArray) {
@@ -324,6 +330,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        audio?.pause()
         gameView?.onPause()
         super.onPause()
     }
@@ -331,6 +338,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         gameView?.onResume()
+        audio?.resume()
         applyImmersiveMode()
     }
 

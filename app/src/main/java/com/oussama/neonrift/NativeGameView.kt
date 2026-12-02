@@ -91,12 +91,15 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
+    /** Sound bits since last call; bit 8 set while a boss is alive. */
+    fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
     fun stats(): FloatArray = nativeStats()
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
+    private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
     private external fun nativeChoices(): IntArray

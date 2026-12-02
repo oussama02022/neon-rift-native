@@ -81,3 +81,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.start();
     g_fx.reset(g_game);
 }
+
+// Sound-effect bits accumulated since the last call (see Fx::sfx); also reports whether a boss is alive.
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSfx(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const unsigned b = g_fx.sfx;
+    g_fx.sfx = 0;
+    return (jint)(b | (g_game.boss.active ? 256u : 0u));
+}
