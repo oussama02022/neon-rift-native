@@ -64,31 +64,56 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         const float tw=(panelW-39.0f)/4.0f;
         g_settings.tab=(neon::SettingsTab)std::clamp((int)((sx-left-12.0f)/(tw+5.0f)),0,3);return;
     }
+    int count=0;
+    for(const auto& d:neon::settings_ui::kControls) if((int)d.tab==(int)g_settings.tab) ++count;
+    if(g_settings.tab==neon::SettingsTab::General) count+=3;
+    const float rowTop=120.0f;
+    const float rowGap=8.0f;
+    const float rowH=std::min(58.0f,(g_game.height/scale-rowTop-12.0f-rowGap*std::max(0,count-1))/std::max(1,count));
+    const float valueRatio=std::clamp((sx-left-26.0f)/std::max(1.0f,panelW-52.0f),0.0f,1.0f);
     int index=0;
     for(const auto& d:neon::settings_ui::kControls){
         if((int)d.tab!=(int)g_settings.tab)continue;
-        const float rowY=120.0f+index*66.0f;
-        if(sy>=rowY&&sy<=rowY+58.0f){
+        const float rowY=rowTop+index*(rowH+rowGap);
+        if(sy>=rowY&&sy<=rowY+rowH){
             switch(d.group){
                 case neon::settings_ui::Group::SoundMain: if(std::string(d.id)=="soundToggle")g_settings.audioOn=!g_settings.audioOn;else g_settings.musicOn=!g_settings.musicOn;break;
                 case neon::settings_ui::Group::MusicStyle:g_settings.musicStyle=(neon::MusicStyle)(((int)g_settings.musicStyle+1)%3);break;
-                case neon::settings_ui::Group::MusicVolume:g_settings.musicVolume=std::clamp((int)((sx-left-20)/std::max(1.0f,panelW-40)*100/5)*5,0,100);break;
-                case neon::settings_ui::Group::EffectsVolume:g_settings.sfxVolume=std::clamp((int)((sx-left-20)/std::max(1.0f,panelW-40)*100/5)*5,0,100);break;
-                case neon::settings_ui::Group::GraphicsResolution:g_settings.gfxResolutionSlider=std::clamp((int)((sx-left-20)/std::max(1.0f,panelW-40)*100/5)*5,0,100);break;
+                case neon::settings_ui::Group::MusicVolume:g_settings.musicVolume=std::clamp((int)(valueRatio*20.0f+0.5f)*5,0,100);break;
+                case neon::settings_ui::Group::EffectsVolume:g_settings.sfxVolume=std::clamp((int)(valueRatio*20.0f+0.5f)*5,0,100);break;
+                case neon::settings_ui::Group::GraphicsResolution:g_settings.gfxResolutionSlider=std::clamp((int)(valueRatio*20.0f+0.5f)*5,0,100);break;
                 case neon::settings_ui::Group::FrameRate:g_settings.fpsCap30=!g_settings.fpsCap30;break;
                 case neon::settings_ui::Group::AutoQuality:g_settings.autoQuality=!g_settings.autoQuality;break;
                 case neon::settings_ui::Group::ControlMode:g_settings.controlMode=(neon::ControlMode)(((int)g_settings.controlMode+1)%3);break;
                 case neon::settings_ui::Group::JoystickPosition:g_settings.joystickPosition=g_settings.joystickPosition==neon::JoystickPosition::Left?neon::JoystickPosition::Right:neon::JoystickPosition::Left;break;
-                case neon::settings_ui::Group::DirectSensitivity:g_settings.directSensitivity=std::clamp(50+(int)((sx-left-20)/std::max(1.0f,panelW-40)*450/10)*10,50,500);break;
-                case neon::settings_ui::Group::ButtonOpacity:g_settings.buttonsOpacity=std::clamp(20+(int)((sx-left-20)/std::max(1.0f,panelW-40)*80/5)*5,20,100);break;
-                case neon::settings_ui::Group::ButtonSize:g_settings.buttonsSize=std::clamp(60+(int)((sx-left-20)/std::max(1.0f,panelW-40)*90/5)*5,60,150);break;
+                case neon::settings_ui::Group::DirectSensitivity:g_settings.directSensitivity=50+(int)(valueRatio*45.0f+0.5f)*10;break;
+                case neon::settings_ui::Group::ButtonOpacity:g_settings.buttonsOpacity=20+(int)(valueRatio*16.0f+0.5f)*5;break;
+                case neon::settings_ui::Group::ButtonSize:g_settings.buttonsSize=60+(int)(valueRatio*18.0f+0.5f)*5;break;
+                case neon::settings_ui::Group::Language:{
+                    static const char* codes[]={"ar","en","es","zh","ja","fr","pt","ru","de","id","hi","tr"};
+                    auto it=std::find(std::begin(codes),std::end(codes),g_settings.language);
+                    const int current=it==std::end(codes)?0:(int)(it-std::begin(codes));
+                    g_settings.language=codes[(current+1)%12];
+                    break;
+                }
                 case neon::settings_ui::Group::Difficulty:g_settings.difficulty=(neon::Difficulty)(((int)g_settings.difficulty+1)%3);break;
                 case neon::settings_ui::Group::Vibration:g_settings.vibration=!g_settings.vibration;break;
                 case neon::settings_ui::Group::AutoDash:g_settings.autoDash=!g_settings.autoDash;break;
                 case neon::settings_ui::Group::AutoPause:g_settings.autoPause.enabled=!g_settings.autoPause.enabled;break;
                 default:break;
             }return;
-        }index++;
+        }
+        ++index;
+    }
+    if(g_settings.tab==neon::SettingsTab::General){
+        const bool* unused=nullptr; (void)unused;
+        const bool inSubRow=sy>=rowTop+index*(rowH+rowGap);
+        if(inSubRow){
+            const int sub=std::clamp((int)((sy-(rowTop+index*(rowH+rowGap)))/(rowH+rowGap)),0,2);
+            if(sub==0)g_settings.autoPause.onBlur=!g_settings.autoPause.onBlur;
+            else if(sub==1)g_settings.autoPause.onVisibilityChange=!g_settings.autoPause.onVisibilityChange;
+            else g_settings.autoPause.onAudioInterruption=!g_settings.autoPause.onAudioInterruption;
+        }
     }
 }
 
