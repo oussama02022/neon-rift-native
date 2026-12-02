@@ -8,7 +8,8 @@ object MetaStore {
     private fun legacy(c: Context) = c.getSharedPreferences("neon_rift", Context.MODE_PRIVATE)
 
     fun shards(c: Context): Int = p(c).getInt("shards", legacy(c).getInt("shards", 0))
-    fun addShards(c: Context, n: Int) { if (n != 0) p(c).edit().putInt("shards", (shards(c) + n).coerceAtLeast(0)).apply() }
+    fun addShards(c: Context, n: Int) { if (n != 0) p(c).edit().putInt("shards", (shards(c) + n).coerceAtLeast(0)).putInt("earned", totalEarned(c) + maxOf(n, 0)).apply() }
+    fun totalEarned(c: Context): Int = p(c).getInt("earned", 0)
     fun level(c: Context, id: String): Int = p(c).getInt("up_$id", 0)
 
     /** Cost of the next level, or -1 when maxed. */

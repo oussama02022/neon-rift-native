@@ -135,6 +135,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.DIFFICULTY -> {
                     val order = listOf("normal", "hard", "nightmare")
                     val cur = SettingsStore.str(this, "difficulty")
@@ -193,7 +194,7 @@ class MainActivity : Activity() {
                 hudView?.update(s)
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); showGameOver(view, s) }
+                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
