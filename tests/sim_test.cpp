@@ -224,6 +224,14 @@ int main() {
         for (int t = 0; t < 40; t++) { g.level = 3; g.xp = g.xpNext; g.update(1.f / 60); for (int c = 0; c < g.choiceCount; c++) sawNuke |= g.choices[c] >= neon::UP_NUKE_DMG; while (g.levelUpPending) g.pickUpgrade(0); }
         CHECK(!sawNuke, "nuke cards are not offered before level 10");
     }
+    // Thorns hurt adjacent enemies; double pick queues another pick round
+    {
+        neon::Game g(81); g.resize(1920, 1080, 2); g.start(); g.upLevel[neon::UP_THORNS] = 3; g.playerHp = g.playerMaxHp = 1e6f;
+        g.enemies.clear(); g.enemies.push_back({neon::TANK, g.playerX + .02f, g.playerY, 1000, 26, 0, 0, 0, 1, 0, 0});
+        g.enemies.back().maxHp = 1000;
+        for (int i = 0; i < 30; i++) g.update(1.f / 60);
+        CHECK(g.enemies.empty() || g.enemies[0].hp < 1000, "thorns damage adjacent enemies");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

@@ -854,6 +854,10 @@ void Game::update(float dt) {
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
     }
     streakT -= dt; if (streakT <= 0) streakN = 0;
+    if (upLevel[UP_THORNS] > 0) {  // thorns: contact aura (the original applies it every frame; scaled by dt*60 to stay frame-rate independent)
+        const float rad = (45.0f + 15.0f * upLevel[UP_THORNS]) * 2.0f / height, dmg = (2.0f + 2.0f * upLevel[UP_THORNS]) * dt * 60.0f;
+        for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp -= dmg;
+    }
     if (rb[RB_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + rb[RB_REGEN] * dt);
     updateBlades(dt);
     cleanup();
@@ -959,8 +963,9 @@ void Game::openLevelUp() {
     for (int k = 0; k < choiceCount; k++) {  // rarity roll: common 55 / rare 28 / epic 13 / legendary 4
         const float luck = std::min(35.0f, 6.0f * eff(UP_LUCK));  // luck moves weight from common to higher rarities
         const float r = rnd(0, 100) + luck * .8f;
-        choiceRarity[k] = kUpgrades[choices[k]].temp ? 0 : (r < 55 ? 0 : r < 83 ? 1 : r < 96 ? 2 : 3);
+        choiceRarity[k] = choices[k] == UP_DOUBLEPICK ? 3 : kUpgrades[choices[k]].temp ? 0 : (r < 55 ? 0 : r < 83 ? 1 : r < 96 ? 2 : 3);
     }
+    if (level % 5 == 0 && choiceCount > 0 && choiceRarity[0] == 0 && !kUpgrades[choices[0]].temp) choiceRarity[0] = 1;  // every 5th level guarantees a rare card
     levelUpPending = true;
     emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
 }
@@ -969,6 +974,7 @@ void Game::pickUpgrade(int slot) {
     if (!levelUpPending || slot < 0 || slot >= choiceCount) return;
     const int id = choices[slot];
     upLevel[id]++;
+    if (id == UP_DOUBLEPICK) pendingLevels_++;  // grants one more pick round right away
     upBonus[id] += kRarityMult[choiceRarity[slot]] - 1.0f;
     if (id == UP_BLADES) tempTimer[id] = kBladeSeconds;
     else if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];

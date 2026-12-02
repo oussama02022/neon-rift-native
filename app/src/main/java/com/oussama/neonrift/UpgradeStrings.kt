@@ -32,6 +32,8 @@ object UpgradeStrings {
         Info("nukedmg", "☢️", "NUKE POWER", "ضرر النووي +40 (من المستوى 10)", "Nuke damage +40 (from level 10)", 8),
         Info("nukeradius", "💥", "NUKE RANGE", "نصف قطر النووي أكبر", "Larger nuke radius", 6),
         Info("nukerate", "⚡", "NUKE CHARGER", "شحن النووي أسرع +25%", "Nuke charges 25% faster", 6),
-        Info("nukecharges", "🔋", "NUKE CELLS", "شحنة نووي إضافية جاهزة", "One more stored nuke charge", 2)
+        Info("nukecharges", "🔋", "NUKE CELLS", "شحنة نووي إضافية جاهزة", "One more stored nuke charge", 2),
+        Info("thorns", "🌵", "THORNS", "أذى للأعداء الملاصقين لك", "Damages enemies touching you", 5),
+        Info("doublepick", "✦", "DOUBLE PICK", "اختر ترقيتين الآن! (مرة واحدة فقط)", "Choose 2 upgrades now! (one-time only)", 1)
     )
 }
