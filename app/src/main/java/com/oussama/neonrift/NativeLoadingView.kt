@@ -39,6 +39,8 @@ class NativeLoadingView(context: Context) : View(context) {
         )
     }
     private var progress = 0
+    /** Language code (the original shows the Arabic subtitle and a right-to-left bar for "ar"). */
+    var language: String = "ar"
     private var frame = 0L
     private data class Particle(var x: Float, var y: Float, val vx: Float, val vy: Float,
                                 val radius: Float, val alpha: Float, var phase: Float, val color: Int)
@@ -74,15 +76,16 @@ class NativeLoadingView(context: Context) : View(context) {
             if (q.y < -.02f) q.y = 1.02f
             if (q.y > 1.02f) q.y = -.02f
             val a = (q.alpha * (.55f + .45f * sin(q.phase))).coerceIn(0f, .65f)
-            p.setColor(q.color); p.alpha = (a * 255f * .55f).toInt(); p.maskFilter = null
-            p.setShadowLayer(dp(9f), 0f, 0f, q.color)
-            canvas.drawCircle(q.x * w, q.y * h, dp(q.radius), p)
-            p.clearShadowLayer()
+            val gr = dp(q.radius * 5f)
+            p.reset(); p.isAntiAlias = true
+            p.shader = android.graphics.RadialGradient(q.x * w, q.y * h, gr, (q.color and 0x00FFFFFF) or ((a * 255f * .42f).toInt() shl 24), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            canvas.drawCircle(q.x * w, q.y * h, gr, p)
+            p.shader = null
         }
 
         val cx = w / 2f
         val iconSize = dp(if (w / density <= 420f) 88f else 104f)
-        val iconTop = h * .5f - dp(171f)
+        val iconTop = h * .5f - dp(145f)
         val cy = iconTop + iconSize / 2f
         val s = iconSize / 100f
         canvas.save()
@@ -108,14 +111,15 @@ class NativeLoadingView(context: Context) : View(context) {
         p.style = Paint.Style.FILL; p.color = cyan
         p.setShadowLayer(8f, 0f, 0f, cyan)
         val bolt = Path().apply { moveTo(13f,2f); lineTo(4f,13f); lineTo(11f,13f); lineTo(10f,22f); lineTo(20f,10f); lineTo(13f,10f); close() }
-        canvas.drawPath(bolt, p); p.clearShadowLayer()
+        canvas.save(); canvas.translate(50f - 12f * 1.55f, 50f - 12f * 1.55f); canvas.scale(1.55f, 1.55f)
+        canvas.drawPath(bolt, p); canvas.restore(); p.clearShadowLayer()
         canvas.restore()
 
         val small = w / density <= 420f
         val titleSize = if (small) 42f else 62f
         val titleY = iconTop + iconSize + dp(22f) + dp(titleSize * .78f)
-        val bold = Typeface.create("sans-serif-black", Typeface.BOLD)
-        p.reset(); p.isAntiAlias = true; p.typeface = bold; p.textSize = dp(titleSize)
+        val bold = Typeface.create("sans-serif", Typeface.BOLD)
+        p.reset(); p.isAntiAlias = true; p.typeface = bold; p.textSize = dp(titleSize); p.letterSpacing = .08f
         val neon = "NEON"; val rift = "RIFT"; val gap = dp(if (small) 10f else 14f)
         val nw = p.measureText(neon); val rw = p.measureText(rift)
         var tx = cx - (nw + gap + rw) / 2f
@@ -125,27 +129,29 @@ class NativeLoadingView(context: Context) : View(context) {
             purple, pink, Shader.TileMode.CLAMP)
         canvas.drawText(rift, tx, titleY, p); p.shader = null
 
-        val subY = titleY + dp(22f) + dp(10f)
+        val subY = titleY + dp(55f)
         p.reset(); p.isAntiAlias = true; p.color = 0xff475569.toInt(); p.strokeWidth = dp(1f)
         canvas.drawLine(cx - dp(122f), subY - dp(3f), cx - dp(79f), subY - dp(3f), p)
         canvas.drawLine(cx + dp(79f), subY - dp(3f), cx + dp(122f), subY - dp(3f), p)
-        centeredText(canvas, "ARENA ROGUELITE", subY, 10f, 0xff64748b.toInt(),
+        if (language == "ar") centeredText(canvas, "الساحة روغلايت", subY, 13f, 0xff64748b.toInt(), Typeface.create("sans-serif", Typeface.BOLD))
+        else centeredText(canvas, "ARENA ROGUELITE", subY, 10f, 0xff64748b.toInt(),
             Typeface.create("sans-serif", Typeface.BOLD), if (small) 4f else 6f)
 
-        val percentY = subY + dp(56f) + dp(30f)
+        val percentY = subY + dp(69f)
         centeredText(canvas, "$progress%", percentY, if (small) 26f else 30f,
             if (progress >= 100) 0xff4dffb8.toInt() else 0xfff8fafc.toInt(),
             Typeface.create("monospace", Typeface.BOLD), 2f)
         val barW = minOf(w - dp(48f), dp(392f))
         val barX = (w - barW) / 2f
-        val barY = percentY + dp(20f)
+        val barY = percentY + dp(21f)
         p.color = 0xff1e293b.toInt(); p.style = Paint.Style.FILL
         canvas.drawRoundRect(barX, barY, barX + barW, barY + dp(4f), dp(4f), dp(4f), p)
         p.shader = LinearGradient(barX, barY, barX + barW, barY,
             intArrayOf(cyan, purple, pink), null, Shader.TileMode.CLAMP)
-        canvas.drawRoundRect(barX, barY, barX + barW * progress / 100f, barY + dp(4f), dp(4f), dp(4f), p)
+        if (language == "ar") canvas.drawRoundRect(barX + barW * (100 - progress) / 100f, barY, barX + barW, barY + dp(4f), dp(4f), dp(4f), p)
+        else canvas.drawRoundRect(barX, barY, barX + barW * progress / 100f, barY + dp(4f), dp(4f), dp(4f), p)
         p.shader = null
-        centeredText(canvas, "v3.5", h - dp(36f), 11f, 0xff334155.toInt(),
+        centeredText(canvas, "v3.5", percentY + dp(11f), 11f, 0xff334155.toInt(),
             Typeface.create("monospace", Typeface.NORMAL), 4f)
         postInvalidateDelayed(50)
     }

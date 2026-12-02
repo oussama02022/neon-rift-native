@@ -101,6 +101,7 @@ class MainActivity : Activity() {
     private fun showLoading() {
         // Native recreation of the original loading composition (index.html + main-ui.css + loading.js).
         val loading = NativeLoadingView(this)
+        loading.language = selectedLanguage
         setContentView(loading)
 
         // This stage completes Android's native screen setup; later asset/system
@@ -115,89 +116,25 @@ class MainActivity : Activity() {
     }
 
     private fun showLanguageSelection() {
-        val screen = baseScreen()
-        addBrand(screen, true)
-        screen.addView(text("SELECT LANGUAGE", 20f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(14) })
-        screen.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 13f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(34)))
-        val scroll = ScrollView(this).apply { isFillViewport = false }
-        val grid = android.widget.GridLayout(this).apply {
-            columnCount = 2
-            useDefaultMargins = false
-        }
-        languages.forEach { lang ->
-            val button = Button(this).apply {
-                text = "${lang.flag}  ${lang.name}"
-                textSize = 14f
-                isAllCaps = false
-                setTextColor(if (selectedLanguage == lang.code) cyan else Color.WHITE)
-                background = panelBackground(if (selectedLanguage == lang.code) cyan else Color.rgb(35, 55, 78))
-                setOnClickListener {
-                    selectedLanguage = lang.code
-                    showLanguageSelection()
-                }
-            }
-            val params = android.widget.GridLayout.LayoutParams().apply {
-                width = 0
-                height = dp(54)
-                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-            grid.addView(button, params)
-        }
-        scroll.addView(grid)
-        screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14); bottomMargin = dp(12) })
-        val confirm = Button(this).apply {
-            text = "متابعة  ✓"
-            textSize = 16f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                prefs.edit().putString("language", selectedLanguage).putBoolean("language_chosen", true).apply()
-                showMainMenu()
-            }
-        }
-        screen.addView(confirm, LinearLayout.LayoutParams(-1, dp(54)))
-        setContentView(screen)
+        // Native recreation of #languageSelectPanel (NativeLanguageView).
+        setContentView(NativeLanguageView(this, selectedLanguage) { code ->
+            selectedLanguage = code
+            prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
+            showMainMenu()
+        })
     }
 
     private fun showMainMenu() {
-        val screen = baseScreen()
-        addBrand(screen)
-        screen.addView(text("WAVE SURVIVAL STARTS HERE", 12f, Color.LTGRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(18) })
-        val stats = TextView(this).apply {
-            text = "✦  NEON RIFT  •  v3.5"
-            textSize = 12f
-            setTextColor(cyan)
-            gravity = Gravity.CENTER
-            background = panelBackground()
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-        }
-        screen.addView(stats, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(24); bottomMargin = dp(18) })
-        val start = Button(this).apply {
-            text = "∞   الوضع اللانهائي"
-            textSize = 18f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(16).toFloat() }
-            setOnClickListener { startGame() }
-        }
-        screen.addView(start, LinearLayout.LayoutParams(-1, dp(60)))
-        val language = Button(this).apply {
-            text = "🌐   اللغة: ${languages.firstOrNull { it.code == selectedLanguage }?.name ?: "العربية"}"
-            textSize = 14f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { showLanguageSelectionFromMenu() }
-        }
-        screen.addView(language, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(12) })
-        screen.addView(text("NATIVE GAME ENGINE", 10f, Color.GRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(26) })
-        setContentView(screen)
-    }
-
-    private fun showLanguageSelectionFromMenu() {
-        showLanguageSelection()
+        // Native recreation of the original #menu (NativeMenuView).
+        val ar = selectedLanguage == "ar"
+        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
+            when (action) {
+                NativeMenuView.Action.ENDLESS -> startGame()
+                NativeMenuView.Action.SETTINGS -> showLanguageSelection()   // temporary until the settings screen (B2)
+                NativeMenuView.Action.EXIT -> finish()
+                else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
     private var root: FrameLayout? = null
@@ -215,6 +152,7 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
+                if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
