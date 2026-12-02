@@ -99,7 +99,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         return true
     }
 
-    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }\n    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }
+    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }
     fun restart() = nativeRestart()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
@@ -109,7 +109,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
-    private external fun nativeOpenSettings()\n    private external fun nativeOpenSettings()
+    private external fun nativeOpenSettings()
     private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
