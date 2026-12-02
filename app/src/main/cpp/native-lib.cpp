@@ -91,8 +91,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
                 case neon::settings_ui::Group::ButtonSize:g_settings.buttonsSize=60+(int)(valueRatio*18.0f+0.5f)*5;break;
                 case neon::settings_ui::Group::Language:{
                     static const char* codes[]={"ar","en","es","zh","ja","fr","pt","ru","de","id","hi","tr"};
-                    auto it=std::find(std::begin(codes),std::end(codes),g_settings.language);
-                    const int current=it==std::end(codes)?0:(int)(it-std::begin(codes));
+                    int current=0;
+                    for(int i=0;i<12;i++) if(g_settings.language==codes[i]) { current=i; break; }
                     g_settings.language=codes[(current+1)%12];
                     break;
                 }
@@ -106,7 +106,6 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         ++index;
     }
     if(g_settings.tab==neon::SettingsTab::General){
-        const bool* unused=nullptr; (void)unused;
         const bool inSubRow=sy>=rowTop+index*(rowH+rowGap);
         if(inSubRow){
             const int sub=std::clamp((int)((sy-(rowTop+index*(rowH+rowGap)))/(rowH+rowGap)),0,2);
