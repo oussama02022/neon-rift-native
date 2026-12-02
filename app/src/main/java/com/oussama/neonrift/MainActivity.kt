@@ -134,6 +134,12 @@ class MainActivity : Activity() {
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.DIFFICULTY -> {}
+                NativeMenuView.Action.SETTINGS -> {
+                    setContentView(NativeSettingsView(this, selectedLanguage) {
+                        selectedLanguage = prefs.getString("language", "ar") ?: "ar"
+                        showMainMenu()
+                    })
+                }
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
