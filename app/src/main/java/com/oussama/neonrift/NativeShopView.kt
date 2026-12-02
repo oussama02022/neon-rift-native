@@ -31,6 +31,8 @@ class NativeShopView(
     private val orange = Color.rgb(255, 159, 67)
 
     private fun s(k: String) = MetaData.t(language, k)
+    private fun relicName(id: String) = "relic_" + id.removePrefix("r_") + "_name"
+    private fun relicDesc(id: String) = "relic_" + id.removePrefix("r_") + "_desc"
     private fun soon() = if (language == "ar") "قريباً" else "Coming soon"
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int, tf: android.graphics.Typeface, a: Paint.Align, sp: Float = 0f) =
@@ -86,7 +88,39 @@ class NativeShopView(
         NeonUi.round(c, card, 20f, Color.rgb(9, 15, 32), Color.rgb(30, 50, 70), 1.2f, p)
         c.save(); c.clipRect(card.left + 6f, card.top + 6f, card.right - 6f, card.bottom - 6f)
         var y = card.top + 12f - scroll
-        if (tab != 0) {
+        if (tab == 3) {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            txt(c, "${RelicStore.equippedCount(ctx)}/${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 12f, NeonUi.cyan, NeonUi.mono, al(true))
+            y += 20f
+            val rarCol = intArrayOf(Color.rgb(148, 163, 184), NeonUi.cyan, NeonUi.purple, NeonUi.gold)
+            for (r0 in RelicData.list) {
+                val owned = RelicStore.owned(ctx, r0.id); val eq = RelicStore.equipped(ctx, r0.id)
+                val r = RectF(cl, y, cr, y + 92f)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), r0.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (r0.color and 0x00FFFFFF or 0x55000000) else 0)
+                    val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
+                    val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
+                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), r0.color and 0x00FFFFFF or 0x66000000, 1f, p)
+                    txt(c, r0.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
+                    txt(c, RelicData.t(language, relicName(r0.id)), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, RelicData.t(language, relicDesc(r0.id)), tx, r.top + 46f, 10.5f, rarCol[r0.rarity], NeonUi.bold, al(true))
+                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
+                    val buy = RectF(bx, r.top + 58f, bx + bw, r.top + 82f)
+                    val can = MetaStore.shards(ctx) >= r0.price
+                    val lab: String; val fill: Int; val fg: Int
+                    if (!owned) { lab = r0.price.toString(); fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
+                    else if (eq) { lab = "✓ " + RelicData.t(language, "relic_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
+                    else { lab = RelicData.t(language, "relic_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
+                    NeonUi.round(c, buy, 12f, fill, fg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                    if (!owned) NeonIcons.draw(c, "shard", buy.left + 22f, buy.centerY(), 13f, fg, p)
+                    txt(c, lab, if (!owned) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (!owned) Paint.Align.LEFT else Paint.Align.CENTER)
+                    hits.add(Hit(buy, 4, r0))
+                }
+                y += 100f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        } else if (tab != 0) {
             txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
             maxScroll = 0f
         } else {
@@ -182,6 +216,11 @@ class NativeShopView(
                     0 -> onClose()
                     1 -> { tab = h.ref as Int; scroll = 0f; info = null }
                     3 -> info = if (info == h.ref) null else h.ref as String
+                    4 -> {
+                        val rl = h.ref as RelicData.Relic
+                        if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
+                        else if (!RelicStore.toggle(context, rl)) say(if (language == "ar") "الخانات ممتلئة (3)" else "All 3 slots in use")
+                    }
                     2 -> {
                         val u = h.ref as MetaData.Upgrade
                         if (MetaStore.cost(context, u) < 0) say("MAX")

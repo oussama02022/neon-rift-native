@@ -215,6 +215,7 @@ class MainActivity : Activity() {
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
+        view.setRelics(RelicStore.equippedIndices(this))
         if (story > 0) view.startStory(story) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
