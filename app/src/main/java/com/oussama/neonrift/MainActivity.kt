@@ -115,40 +115,15 @@ class MainActivity : Activity() {
     }
 
     private fun showLanguageSelection() {
-        val screen = baseScreen()
-        addBrand(screen, true)
-        screen.addView(text("SELECT LANGUAGE", 20f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(14) })
-        screen.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 13f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(34)))
-        val scroll = ScrollView(this).apply { isFillViewport = false }
-        val grid = android.widget.GridLayout(this).apply {
-            columnCount = 2
-            useDefaultMargins = false
-        }
-        languages.forEach { lang ->
-            val button = Button(this).apply {
-                text = "${lang.flag}  ${lang.name}"
-                textSize = 14f
-                isAllCaps = false
-                setTextColor(if (selectedLanguage == lang.code) cyan else Color.WHITE)
-                background = panelBackground(if (selectedLanguage == lang.code) cyan else Color.rgb(35, 55, 78))
-                setOnClickListener {
-                    selectedLanguage = lang.code
-                    showLanguageSelection()
-                }
-            }
-            val params = android.widget.GridLayout.LayoutParams().apply {
-                width = 0
-                height = dp(54)
-                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-            grid.addView(button, params)
-        }
-        scroll.addView(grid)
-        screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14); bottomMargin = dp(12) })
+        // Landscape layout: brand + confirm on the left, 4x3 language grid on the right.
+        val screen = baseScreen().apply { orientation = LinearLayout.HORIZONTAL }
+        val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        addBrand(side, true)
+        side.addView(text("SELECT LANGUAGE", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(10) })
+        side.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
         val confirm = Button(this).apply {
-            text = "متابعة  ✓"
-            textSize = 16f
+            text = if (selectedLanguage == "ar") "متابعة  ✓" else "Continue  ✓"
+            textSize = 15f
             isAllCaps = false
             setTextColor(Color.rgb(4, 14, 25))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
@@ -157,43 +132,42 @@ class MainActivity : Activity() {
                 showMainMenu()
             }
         }
-        screen.addView(confirm, LinearLayout.LayoutParams(-1, dp(54)))
+        side.addView(confirm, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) })
+        screen.addView(side, LinearLayout.LayoutParams(0, -1, 1f))
+        val grid = android.widget.GridLayout(this).apply { columnCount = 3 }
+        languages.forEach { lang ->
+            val selected = selectedLanguage == lang.code
+            val button = Button(this).apply {
+                text = "${lang.flag}  ${lang.name}"
+                textSize = 13f
+                isAllCaps = false
+                setTextColor(if (selected) cyan else Color.WHITE)
+                background = panelBackground(if (selected) cyan else Color.rgb(35, 55, 78))
+                setOnClickListener { selectedLanguage = lang.code; showLanguageSelection() }
+            }
+            val params = android.widget.GridLayout.LayoutParams().apply {
+                width = 0; height = dp(46)
+                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                setMargins(dp(4), dp(4), dp(4), dp(4))
+            }
+            grid.addView(button, params)
+        }
+        val scroll = ScrollView(this).apply { addView(grid) }
+        screen.addView(scroll, LinearLayout.LayoutParams(0, -1, 1.5f).apply { leftMargin = dp(16) })
         setContentView(screen)
     }
 
     private fun showMainMenu() {
-        val screen = baseScreen()
-        addBrand(screen)
-        screen.addView(text("WAVE SURVIVAL STARTS HERE", 12f, Color.LTGRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(18) })
-        val stats = TextView(this).apply {
-            text = "✦  NEON RIFT  •  v3.5"
-            textSize = 12f
-            setTextColor(cyan)
-            gravity = Gravity.CENTER
-            background = panelBackground()
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-        }
-        screen.addView(stats, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(24); bottomMargin = dp(18) })
-        val start = Button(this).apply {
-            text = "∞   الوضع اللانهائي"
-            textSize = 18f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(16).toFloat() }
-            setOnClickListener { startGame() }
-        }
-        screen.addView(start, LinearLayout.LayoutParams(-1, dp(60)))
-        val language = Button(this).apply {
-            text = "🌐   اللغة: ${languages.firstOrNull { it.code == selectedLanguage }?.name ?: "العربية"}"
-            textSize = 14f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { showLanguageSelectionFromMenu() }
-        }
-        screen.addView(language, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(12) })
-        screen.addView(text("NATIVE GAME ENGINE", 10f, Color.GRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(26) })
-        setContentView(screen)
+        // Landscape native recreation of the original #menu (see NativeMenuView).
+        val ar = selectedLanguage == "ar"
+        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
+            when (action) {
+                NativeMenuView.Action.ENDLESS -> startGame()
+                NativeMenuView.Action.SETTINGS -> showLanguageSelectionFromMenu()
+                NativeMenuView.Action.EXIT -> finish()
+                else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
     private fun showLanguageSelectionFromMenu() {
@@ -215,6 +189,7 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
+                if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
