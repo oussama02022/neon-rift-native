@@ -1,0 +1,85 @@
+package com.oussama.neonrift
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
+
+/** Shared look of the original menu/language screens (main-ui.css). All sizes are dp; callers pre-scale the canvas. */
+object NeonUi {
+    val cyan = Color.rgb(82, 247, 255)
+    val purple = Color.rgb(167, 139, 250)
+    val pink = Color.rgb(236, 72, 153)
+    val gold = Color.rgb(255, 209, 102)
+    val panel = Color.rgb(10, 18, 38)       // #0a1226
+    val border = Color.rgb(30, 41, 59)      // #1e293b
+    val slate = Color.rgb(148, 163, 184)
+    val text = Color.rgb(224, 242, 254)     // #e0f2fe
+    val bg = Color.rgb(3, 7, 18)
+    val black = Typeface.create("sans-serif-black", Typeface.BOLD)
+    val bold = Typeface.create("sans-serif", Typeface.BOLD)
+    val mono = Typeface.create("monospace", Typeface.BOLD)
+
+    /** Faint drifting colour blobs, like the canvas behind the original menu. */
+    fun backdrop(c: Canvas, w: Float, h: Float, t: Float, p: Paint) {
+        c.drawColor(bg)
+        val cols = intArrayOf(cyan, purple, pink, Color.rgb(77, 255, 184), cyan, purple)
+        for (i in cols.indices) {
+            val x = w * ((i * 0.37f + 0.1f + t * 0.004f * (i + 1)) % 1f)
+            val y = h * ((i * 0.53f + 0.05f + sin(t * .2f + i) * .02f) % 1f)
+            val r = 22f * (1 + i % 3)
+            p.reset(); p.isAntiAlias = true
+            p.shader = RadialGradient(x, y, r, cols[i] and 0x00FFFFFF or 0x1F000000, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawCircle(x, y, r, p)
+        }
+    }
+
+    fun round(c: Canvas, r: RectF, rad: Float, fill: Int, stroke: Int, sw: Float, p: Paint, glow: Int = 0) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = fill
+        if (glow != 0) p.setShadowLayer(14f, 0f, 0f, glow)
+        c.drawRoundRect(r, rad, rad, p)
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = sw; p.color = stroke
+        c.drawRoundRect(r, rad, rad, p)
+    }
+
+    fun label(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, tf: Typeface, align: Paint.Align, spacing: Float, p: Paint) {
+        p.reset(); p.isAntiAlias = true; p.color = color; p.textSize = size; p.typeface = tf; p.textAlign = align; p.letterSpacing = spacing
+        c.drawText(s, x, y, p)
+    }
+
+    /** Gradient glowing title (cyan → purple → pink) as in `.lang-select-title`. */
+    fun gradientTitle(c: Canvas, s: String, cx: Float, y: Float, size: Float, spacing: Float, p: Paint) {
+        p.reset(); p.isAntiAlias = true; p.textSize = size; p.typeface = black; p.letterSpacing = spacing; p.textAlign = Paint.Align.LEFT
+        val w = p.measureText(s); val x = cx - w / 2f
+        p.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(cyan, purple, pink), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+        p.setShadowLayer(size * .5f, 0f, 0f, cyan and 0x00FFFFFF or 0x66000000)
+        c.drawText(s, x, y, p)
+    }
+
+    /** Round emblem: dashed outer ring, two rotating gradient arcs, dark core with an icon (`.menu-icon` / `.lang-select-icon`). */
+    fun emblem(c: Canvas, cx: Float, cy: Float, r: Float, icon: String, t: Float, p: Paint) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = r * .02f + .6f
+        p.color = cyan and 0x00FFFFFF or 0x40000000
+        p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(1.5f, 3.5f), 0f)
+        c.drawCircle(cx, cy, r, p)
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = r * .045f + .8f; p.strokeCap = Paint.Cap.ROUND
+        val ar = r * .86f; val box = RectF(cx - ar, cy - ar, cx + ar, cy + ar)
+        p.color = cyan; c.drawArc(box, -80f + t * 40f, 100f, false, p)
+        p.color = pink; c.drawArc(box, 100f + t * 40f, 100f, false, p)
+        val ir = r * .64f
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL
+        p.shader = RadialGradient(cx, cy, ir, Color.rgb(14, 40, 56), Color.rgb(8, 22, 36), Shader.TileMode.CLAMP)
+        c.drawCircle(cx, cy, ir, p)
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = .8f; p.color = cyan and 0x00FFFFFF or 0x55000000
+        c.drawCircle(cx, cy, ir, p)
+        NeonIcons.draw(c, icon, cx, cy, ir * 1.05f, cyan, p)
+    }
+}

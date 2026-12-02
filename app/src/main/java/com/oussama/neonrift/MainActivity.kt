@@ -115,55 +115,12 @@ class MainActivity : Activity() {
     }
 
     private fun showLanguageSelection() {
-        // Portrait: brand, grid, confirm stacked. Wide: brand + confirm left, grid right.
-        val wide = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
-        val screen = baseScreen().apply { orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
-        val side = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        addBrand(side, true)
-        side.addView(text("SELECT LANGUAGE", 16f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(36)).apply { topMargin = dp(10) })
-        side.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
-        val confirm = Button(this).apply {
-            text = if (selectedLanguage == "ar") "متابعة  ✓" else "Continue  ✓"
-            textSize = 15f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                prefs.edit().putString("language", selectedLanguage).putBoolean("language_chosen", true).apply()
-                showMainMenu()
-            }
-        }
-        side.addView(confirm, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) })
-        val grid = android.widget.GridLayout(this).apply { columnCount = if (wide) 3 else 2 }
-        languages.forEach { lang ->
-            val selected = selectedLanguage == lang.code
-            val button = Button(this).apply {
-                text = "${lang.flag}  ${lang.name}"
-                textSize = 13f
-                isAllCaps = false
-                setTextColor(if (selected) cyan else Color.WHITE)
-                background = panelBackground(if (selected) cyan else Color.rgb(35, 55, 78))
-                setOnClickListener { selectedLanguage = lang.code; showLanguageSelection() }
-            }
-            val params = android.widget.GridLayout.LayoutParams().apply {
-                width = 0; height = dp(46)
-                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
-            }
-            grid.addView(button, params)
-        }
-        val scroll = ScrollView(this).apply { addView(grid) }
-        if (wide) {
-            screen.addView(side, LinearLayout.LayoutParams(0, -1, 1f))
-            screen.addView(scroll, LinearLayout.LayoutParams(0, -1, 1.5f).apply { leftMargin = dp(16) })
-        } else {
-            val confirmView = side.getChildAt(side.childCount - 1)
-            side.removeView(confirmView)
-            screen.addView(side, LinearLayout.LayoutParams(-1, -2))
-            screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(10); bottomMargin = dp(10) })
-            screen.addView(confirmView, LinearLayout.LayoutParams(-1, dp(54)))
-        }
-        setContentView(screen)
+        // Native recreation of #languageSelectPanel (see NativeLanguageView).
+        setContentView(NativeLanguageView(this, selectedLanguage) { code ->
+            selectedLanguage = code
+            prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
+            showMainMenu()
+        })
     }
 
     private fun showMainMenu() {
@@ -173,6 +130,7 @@ class MainActivity : Activity() {
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showLanguageSelectionFromMenu()
+                NativeMenuView.Action.DIFFICULTY -> {}
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
