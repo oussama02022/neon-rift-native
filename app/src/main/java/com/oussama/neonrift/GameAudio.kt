@@ -22,14 +22,18 @@ class GameAudio(private val context: Context) {
         context.assets.openFd("sfx/$name.ogg").use { pool.load(it, 1) }
     }
     private var player: MediaPlayer? = null
+    private var soundOn = true
+    private var musicOn = true
+    private var sfxVol = .9f
+    private var musicVol = .35f
     private var track = ""
     private var resumed = true
 
     private fun play(index: Int) {
         val now = SystemClock.uptimeMillis()
-        if (!resumed || now - lastPlayed[index] < minGapMs[index]) return
+        if (!resumed || !soundOn || now - lastPlayed[index] < minGapMs[index]) return
         lastPlayed[index] = now
-        pool.play(sounds[index], 1f, 1f, 1, 0, 1f)
+        pool.play(sounds[index], sfxVol, sfxVol, 1, 0, 1f)
     }
 
     fun events(bits: Int) {
@@ -50,9 +54,21 @@ class GameAudio(private val context: Context) {
                 .build())
             context.assets.openFd("music/$name.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
             isLooping = true
-            setVolume(.55f, .55f)
+            setVolume(musicVol, musicVol)
             prepare()
-            if (resumed) start()
+            if (resumed && musicOn) start()
+        }
+    }
+
+    /** Applies the settings-panel values (SettingsStore) immediately. */
+    fun applySettings() {
+        soundOn = SettingsStore.bool(context, "sound")
+        musicOn = SettingsStore.bool(context, "music")
+        sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
+        musicVol = SettingsStore.int(context, "musicVolume") / 100f
+        player?.let {
+            it.setVolume(musicVol, musicVol)
+            if (!musicOn && it.isPlaying) it.pause() else if (musicOn && resumed && !it.isPlaying) it.start()
         }
     }
 
@@ -64,7 +80,7 @@ class GameAudio(private val context: Context) {
 
     fun resume() {
         resumed = true
-        player?.start()
+        if (musicOn) player?.start()
         pool.autoResume()
     }
 

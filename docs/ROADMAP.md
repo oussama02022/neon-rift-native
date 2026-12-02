@@ -27,15 +27,16 @@
 7. ⬜ أداء: رسم instanced، حدود الجسيمات، قياس FPS على أجهزة ضعيفة.
 
 ## مسار B — الواجهة والنشر (يعمل عليه المطوّر الثاني)
-1. ⬜ نظام نصوص ولغات: 12 لغة (ar/en/fr/es/…) من `js/i18n` في الأصل، RTL، خط مناسب.
-2. ⬜ القائمة الرئيسية الكاملة، الإعدادات (صوت، لغة، جودة)، شاشة إيقاف مؤقت (pause) تستدعي `NativeGameView.pause()`.
-3. ⬜ ترجمة شاشتي الترقية و game over (`UpgradeStrings.kt` → كل اللغات) + HUD (مؤقتات القوى المؤقتة، شريط XP، شريط الزعيم).
+1. 🟨 نظام نصوص ولغات (✅ `MenuStrings.kt` للقائمة/اللغة بالـ12 لغة، ✅ أيقونات SVG الأصلية `NeonIcons`؛ ⬜ بقية النصوص، RTL، خط): 12 لغة (ar/en/fr/es/…) من `js/i18n` في الأصل، RTL، خط مناسب.
+2. 🟨 القائمة الرئيسية (✅ مطابقة للأصل: `NativeMenuView`) + اختيار اللغة (✅ `NativeLanguageView`) + التحميل (✅). ✅ الإعدادات (`NativeSettingsView`: 4 تبويبات كالأصل، تُحفظ في `SettingsStore`، الصوت/الموسيقى/المستويات تُطبَّق فوراً عبر `GameAudio.applySettings`)، ✅ إيقاف مؤقت (`PauseView` + أزرار HUD `HudButtonsView`: إيقاف/إعدادات، زر الرجوع، إيقاف تلقائي عند مغادرة التطبيق) (pause) تستدعي `NativeGameView.pause()`.
+3. 🟨 ترجمة شاشتي الترقية و game over (✅ نصوص `UpgradeI18n.kt` + `MenuStrings` بالـ12 لغة؛ الترقيات الجديدة بلا نص أصلي تعود لـ`UpgradeStrings`) + HUD (مؤقتات القوى المؤقتة، شريط XP، شريط الزعيم).
 4. ⬜ الحفظ والـ meta (عملة، ترقيات دائمة، إنجازات) بـ DataStore/SharedPreferences.
 5. ⬜ المتجر واختيار السلاح/المرافق/الشخصية، شاشة اختيار المستوى.
 6. ⬜ التحدي اليومي، Google Play Games (لوحة صدارة)، الإعلانات، الفوترة.
 7. ⬜ الإصدار: أيقونة، splash، توقيع، AAB، سياسة الخصوصية، workflow للـ release.
 
 ## طلبات بين المسارين
+- (B → A) إعدادات تحتاج دعماً من النواة لاحقاً: `fpsCap` (30/60)، `gfxResolution` (دقة الرسم)، `difficulty` (مضاعفات صحة/سرعة/ضرر الأعداء 1/1.35/1.8)، `dashAuto`، `controlType/joyPos/directSensitivity/buttonsSize/opacity` (ستنتقل عبر `NativeGameView` عند توفر JNI).
 - (B → A) واجهة JNI مطلوبة: `nativePause(Boolean)`، `nativeSetWeapon(id)`، `nativeSetCompanion(id)`، `nativeStartLevel(n)`. A يضيفها ويسجّلها هنا.
 - (A → B) نصوص الترقيات الجديدة تُضاف إلى `UpgradeStrings.kt` عند ظهور ترقية جديدة في `Data.h`.
 
@@ -47,6 +48,9 @@
 - 2026-12-02 — A: مهارات المرافقين في `Game::updateCompanion` (+ `Enemy::slow` للتبريد، توهج جليدي في الرسم) واختبار يمرّ على الـ12. (B: تحتاج شاشة اختيار المرافق → `nativeSetCompanion(id)`، سأضيفها عند الطلب.)
 - 2026-12-02 — A: `Game::bossAttack()` (أنماط 0–9، 12، 15، 19 بوحدات العالم) + `bossAimedVolley`؛ `Game::dash()` مع مناعة ومحاكاة إطارات i-frames؛ JNI: `nativeDash()` و`nativeDashCooldown()`؛ اختبار لكل الزعماء. أضفت زر «DASH» مؤقتاً في `MainActivity.kt` (**B**: انقله لواجهتك وحسّنه؛ وطلب الإيقاف المؤقت ما زال لك).
 - 2026-12-02 — A: ندرة الترقيات: `Game::eff(id)` = المستوى + مكافأة الندرة، `choiceRarity[3]`؛ `nativeChoices()` صار يرجع ثلاثيات (id, level, rarity)؛ بطاقة الترقية تتلوّن بالندرة. (B: نصوص الندرة بكل اللغات في UpgradeStrings/واجهتك.)
+- 2026-12-02 — B: إيقاف مؤقت (زر HUD + شاشة PauseView + زر الرجوع + إيقاف تلقائي عند مغادرة التطبيق، يحترم إعداد `autoPause`)، إعدادات داخل اللعب، ترجمة game over والترقية بالـ12 لغة (`UpgradeI18n.kt` مولَّد من `upg_<id>_name/desc` الأصلية). الإيقاف حالياً عبر `GameView.onPause()` (يجمّد حلقة الرسم والمحاكاة)؛ **طلب A:** `nativePause(Boolean)` لإيقاف حقيقي للمحاكاة مع بقاء الرسم. **بقي في B:** HUD (شريط XP/الزعيم/مؤقتات)، الحفظ والـ meta، المتجر، التحدي اليومي…
+- 2026-12-02 — B: شاشة الإعدادات الأصلية (صوت/رسم/تحكم/عام) بتمرير ومنزلقات وRTL، `SettingsStore.kt`، `MenuStrings` موسّع (نصوص الإعدادات بالـ12 لغة من `settingsI18n/musicI18n/…`)، زر رجوع النظام يعود للقائمة. **للمسار A:** مفاتيح `SettingsStore` المتاحة لكم عند الحاجة: `vibration`, `dashAuto` (داش تلقائي), `difficulty` (normal/hard/nightmare), `controlType`, `joyPos`, `directSensitivity`, `buttonsOpacity/Size`, `fpsCap`, `gfxResolution` — اطلبوا في «طلبات بين المسارين» تمريرها عبر JNI.
+- 2026-12-02 — B: نقل شاشات الواجهة المطابقة للأصل إلى `dev/ui`: `NativeLanguageView`, `NativeMenuView`, `NativeLoadingView` (صاعقة بالمركز، عنوان فرعي عربي، شريط RTL), `NeonUi/NeonIcons/NeonIconData` (رسم أيقونات SVG الأصلية بالكود), `MenuStrings` (12 لغة). تصحيح `AndroidManifest`: عمودي فقط `sensorPortrait` (كان landscape). حفظ أفضل موجة. **بقي في B:** الإعدادات، pause، HUD، ترجمة شاشتي الترقية/game over، الحفظ والمتجر…
 - 2026-12-02 — A: رسم sprites للأعداء والزعماء واللاعب عبر atlas واحد (6×6) يبنيه Kotlin، مع بقاء الأشكال كبديل عند الفشل. تقسيم الخطة إلى مسارين.
 - 2026-12-02 — A: أصول الموسيقى والمؤثرات + `GameAudio.kt` + `Fx::sfx` bits + `nativeSfx()`؛ موسيقى الزعيم تلقائياً.
 - 2026-12-01 — A: ترقيات مؤقتة، أعداء healer/ghost/elite/dasher/minelayer/vortex/lancer/hive، game over، إصلاح وحدات الحركة.
