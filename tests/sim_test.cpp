@@ -158,6 +158,19 @@ int main() {
         for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "relic run stays finite");
     }
+    // Story mode: level 1 is winnable by auto-fire, boss levels spawn the matching boss, restart replays the level
+    {
+        neon::Game g(21); g.resize(1920, 1080, 2); g.startStory(1);
+        CHECK(g.storyLevel == 1 && g.spawnLeft == 12, "story level 1 has 12 enemies");
+        for (int i = 0; i < 60 * 120 && !g.storyWon && !g.gameOver; i++) g.update(1.f / 60);
+        CHECK(g.storyWon && g.storyStars >= 1, "story level 1 can be cleared");
+        g.restart(); CHECK(g.storyLevel == 1 && !g.storyWon, "restart replays the same level");
+        g.startStory(30); CHECK(g.boss.active && g.boss.id == 2, "level 30 spawns boss #3");
+        g.startStory(9); CHECK(g.spawnLeft == (int)((12 + 0) * .7f), "elite level has fewer, tougher enemies");
+        g.startStory(200); for (int i = 0; i < 600; i++) g.update(1.f / 60);
+        CHECK(finite(g), "level 200 stays finite");
+        g.start(); CHECK(g.storyLevel == 0, "start() returns to endless");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

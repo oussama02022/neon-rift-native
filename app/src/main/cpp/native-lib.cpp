@@ -50,13 +50,14 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_renderer.render(g_game, g_fx);
 }
 
-// [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills]
+// [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStats(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    const float v[9] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
-                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills};
-    jfloatArray out = env->NewFloatArray(9);
-    env->SetFloatArrayRegion(out, 0, 9, v);
+    const float v[12] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
+                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills,
+                         (float)g_game.storyLevel, g_game.storyWon ? 1.0f : 0.0f, (float)g_game.storyStars};
+    jfloatArray out = env->NewFloatArray(12);
+    env->SetFloatArrayRegion(out, 0, 12, v);
     return out;
 }
 
@@ -79,7 +80,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    g_game.start();
+    g_game.restart();
     g_fx.reset(g_game);
 }
 
@@ -114,4 +115,17 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     std::vector<jint> v(n > 0 ? n : 1);
     if (n > 0) env->GetIntArrayRegion(ids, 0, n, v.data());
     g_game.equipRelics(v.data(), (int)n);
+}
+
+// Start story level 1..200 (chapter = (level+9)/10). Restart then replays the same level; nativeStartEndless returns to endless.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startStory(level);
+    g_fx.reset(g_game);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartEndless(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.start();
+    g_fx.reset(g_game);
 }

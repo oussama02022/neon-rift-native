@@ -98,13 +98,15 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
+    fun startStory(level: Int) = nativeStartStory(level)
+    fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
     fun dash(): Boolean = nativeDash()
     fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
-    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
+    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()
@@ -113,6 +115,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeDash(): Boolean
     private external fun nativeDashCooldown(): Float
     private external fun nativeSetRelics(ids: IntArray)
+    private external fun nativeStartStory(level: Int)
+    private external fun nativeStartEndless()
     private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray

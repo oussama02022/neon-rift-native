@@ -54,9 +54,9 @@ int Game::maxRanged() const {
 
 Enemy Game::makeEnemy(int type, float x, float y) {
     const EnemyDef& d = kEnemyDefs[type];
-    const float hp = d.hp + wave * d.hpW;
-    const float speed = std::min(d.speed + std::min(wave, 40) * d.spW, 196.0f);
-    Enemy e{type, x, y, hp, d.r, speed, d.touch, d.bullet, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
+    const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul;
+    const float speed = std::min(d.speed + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul;
+    Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul, d.bullet * storyDmgMul * storyEliteMul, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
     e.maxHp = hp;
     e.timer = type == HEALER ? 3.0f : (type == GHOST ? 3.5f : 0.0f);
@@ -96,6 +96,39 @@ void Game::spawnEnemy() {
     }
 }
 
+void Game::startStory(int level) {
+    level = std::clamp(level, 1, 200);
+    start();
+    storyLevel = level; storyWon = false; storyStars = 0;
+    wave = level;
+    const float l = (float)(level - 1), chapter = (float)((level + 9) / 10);
+    storyHpMul = 1 + l * .15f + std::pow(l, 1.5f) * .01f;
+    storyDmgMul = 1 + l * .08f + std::pow(l, 1.3f) * .005f;
+    storySpeedMul = 1 + l * .008f;
+    const bool bossLevel = level % 10 == 0, elite = level % 10 == 9;
+    storyEliteMul = elite ? 1.5f : 1.0f;
+    spawnTimer_ = .5f;
+    emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
+    if (bossLevel) {
+        spawnLeft = 0;
+        const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 1.1f * 2.0f / height;
+        const float hp = 7500 + (chapter - 1) * 6000;
+        boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
+                static_cast<float>(52 + std::min(20, level / 10)), 58.0f, 1.5f, 0, 0, 1, level / 10 - 1};
+        storyDmgMul = 1;  // boss damage comes from its own table
+    } else {
+        const int base = 12 + ((int)chapter - 1) * 2;
+        spawnLeft = elite ? (int)(base * .7f) : base;
+    }
+}
+
+void Game::finishStory() {
+    storyWon = true;
+    const float ratio = playerHp / std::max(1.0f, playerMaxHp);
+    storyStars = ratio >= .85f ? 3 : (ratio >= .5f ? 2 : 1);
+    emit(EvType::LevelUp, playerX, playerY, 24, .4f, 1.0f, .6f, storyLevel);
+}
+
 void Game::beginWave() {
     spawnLeft = (wave % 10 == 0) ? 0 : std::min(8 + wave * 2, 80);
     spawnTimer_ = .2f;
@@ -112,6 +145,7 @@ void Game::beginWave() {
 
 void Game::start() {
     wave = 1;
+    storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
@@ -689,6 +723,7 @@ void Game::cleanup() {
         emit(EvType::PlayerDeath, playerX, playerY, 16, .08f, .88f, 1.0f);
         return;
     }
+    if (spawnLeft <= 0 && enemies.empty() && !boss.active && storyLevel > 0) { finishStory(); return; }
     if (spawnLeft <= 0 && enemies.empty() && !boss.active) {
         wave++;
         beginWave();
@@ -705,7 +740,7 @@ bool Game::dash() {
 }
 
 void Game::update(float dt) {
-    if (levelUpPending || gameOver) return;  // paused: picking an upgrade / run finished
+    if (levelUpPending || gameOver || storyWon) return;  // paused: picking an upgrade / run finished / level cleared
     dt = std::clamp(dt, 0.0f, .05f);
     const float hpBefore = playerHp;
     dashCd = std::max(0.0f, dashCd - dt);

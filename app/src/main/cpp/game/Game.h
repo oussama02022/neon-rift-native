@@ -88,6 +88,14 @@ public:
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
     void updateBlades(float dt);
+    // Story mode (js/modes/story.js + core/storyConfig.js): 200 levels, 20 chapters, boss every 10th, elite every 10th-1.
+    int storyLevel = 0;            // 0 = endless
+    bool storyWon = false;
+    int storyStars = 0;            // 1..3 from remaining HP (>=0 / .5 / .85)
+    float storyHpMul = 1, storyDmgMul = 1, storySpeedMul = 1, storyEliteMul = 1;
+    void startStory(int level);
+    void restart() { if (storyLevel > 0) startStory(storyLevel); else start(); }
+    void finishStory();
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
     float rb[kRelicStatCount] = {};
     void equipRelics(const int* idx, int n) {
