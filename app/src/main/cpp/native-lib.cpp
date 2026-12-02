@@ -9,15 +9,28 @@
 #include "game/Fx.h"
 #include "game/Game.h"
 #include "game/Renderer.h"
+#include "game/Settings.h"
 
 namespace {
 constexpr const char* TAG = "NeonRiftNative";
 neon::Game g_game;
 neon::Renderer g_renderer;
 neon::Fx g_fx;
+neon::Settings g_settings;
+bool g_settingsOpen = false;
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 }  // namespace
+
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeSettingsGLView_nativeOpenSettings(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_settingsOpen = true;
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeSettingsGLView_nativeCloseSettings(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_settingsOpen = false;
+}
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
@@ -51,7 +64,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_last = now;
     g_game.update(dt);
     g_fx.update(dt, g_game);
-    g_renderer.render(g_game, g_fx);
+    g_renderer.render(g_game, g_fx, g_settings, g_settingsOpen);
 }
 
 // [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills]
