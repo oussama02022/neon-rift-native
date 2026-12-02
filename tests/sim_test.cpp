@@ -216,6 +216,14 @@ int main() {
         CHECK(b.storyHpMul > a.storyHpMul * 1.9f, "NG+ makes enemies tougher");
         b.restart(); CHECK(b.ngPlus == 2 && b.storyLevel == 5, "restart keeps NG+");
     }
+    // Nuke upgrades raise capacity and only appear once unlocked
+    {
+        neon::Game g(71); g.resize(1920, 1080, 2); g.start();
+        g.upLevel[neon::UP_NUKE_CHARGES] = 2; CHECK(g.nukeMaxReady() == 5, "nuke cells add stored charges");
+        bool sawNuke = false;
+        for (int t = 0; t < 40; t++) { g.level = 3; g.xp = g.xpNext; g.update(1.f / 60); for (int c = 0; c < g.choiceCount; c++) sawNuke |= g.choices[c] >= neon::UP_NUKE_DMG; while (g.levelUpPending) g.pickUpgrade(0); }
+        CHECK(!sawNuke, "nuke cards are not offered before level 10");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

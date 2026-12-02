@@ -715,6 +715,9 @@ void Game::updateBullets(float dt) {
                     emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
                     if (!b.enemy && rnd(0, 1) < rb[RB_EXPLOSIVE] * .4f) explode(b.x, b.y, 60, b.damage * .5f);
                     if (rnd(0, 1) < rb[RB_FREEZE]) e.slow = 2.0f;
+                    if (rb[RB_CHAIN] > 0 && rnd(0, 1) < rb[RB_CHAIN]) {  // chain master: arc to the nearest other enemy
+                        for (auto& o : enemies) if (o.uid != e.uid && o.hp > 0 && std::hypot(o.x - e.x, o.y - e.y) < 160 * 2.0f / height) { o.hp -= b.damage * .6f; break; }
+                    }
                     if (rnd(0, 1) < rb[RB_LIFESTEAL]) playerHp = std::min(playerMaxHp, playerHp + 2.0f);
                     const int ex = upLevel[UP_EXPLOSIVE];
                     if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
@@ -740,10 +743,10 @@ void Game::cleanup() {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
             kills++;
-            if (nukeUnlocked() && nukeReady < 3) {
-                nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE]);
-                while (nukeCharge >= 100 && nukeReady < 3) { nukeCharge -= 100; nukeReady++; }
-                if (nukeReady >= 3) nukeCharge = 0;
+            if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
+                nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE] + .25f * upLevel[UP_NUKE_RATE]);
+                while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
+                if (nukeReady >= nukeMaxReady()) nukeCharge = 0;
             }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
@@ -793,7 +796,8 @@ void Game::cleanup() {
 bool Game::nuke() {
     if (!nukeUnlocked() || nukeReady <= 0 || levelUpPending || gameOver || storyWon) return false;
     nukeReady--;
-    const float k = 2.0f / height, radius = 280.0f, dmg = 230.0f * (1.0f + rb[RB_NUKEDMG]);
+    const float k = 2.0f / height, radius = std::min(450.0f, 280.0f + 28.33f * upLevel[UP_NUKE_RADIUS]);
+    const float dmg = std::min(550.0f, 230.0f + 40.0f * upLevel[UP_NUKE_DMG]) * (1.0f + rb[RB_NUKEDMG]);
     emit(EvType::Explosion, playerX, playerY, radius, 1, 1, 1);
     emit(EvType::Explosion, playerX, playerY, radius * .6f, .6f, .9f, 1);
     for (auto& e : enemies) {
@@ -944,7 +948,7 @@ void Game::gainXp(float v) {
 void Game::openLevelUp() {
     pendingLevels_--;
     int pool[kUpgradeCount], n = 0;
-    for (int i = 0; i < kUpgradeCount; i++) if (upLevel[i] < kUpgrades[i].maxLevel) pool[n++] = i;
+    for (int i = 0; i < kUpgradeCount; i++) if (upLevel[i] < kUpgrades[i].maxLevel && (i < UP_NUKE_DMG || nukeUnlocked())) pool[n++] = i;
     if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
     choiceCount = std::min(3, n);
     for (int k = 0; k < choiceCount; k++) {

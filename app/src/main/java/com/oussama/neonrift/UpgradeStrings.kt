@@ -28,6 +28,10 @@ object UpgradeStrings {
         Info("surge", "✨", "LEVEL SURGE", "شفاء 10% من الصحة عند كل مستوى", "Heal 10% max HP on level-up", 5),
         Info("orbmagnet", "🌠", "ORB MAGNET", "مدى جذب الأوربات +25%", "Orb pickup range +25%", 5),
         Info("luck", "🍀", "LUCK", "فرصة أعلى لبطاقات نادرة", "Better chance of rare cards", 4),
-        Info("blades", "⚔️", "ORBIT BLADES", "شفرات تدور حولك 40 ثانية (حتى 3)", "Spinning blades for 40s (up to 3)", 3)
+        Info("blades", "⚔️", "ORBIT BLADES", "شفرات تدور حولك 40 ثانية (حتى 3)", "Spinning blades for 40s (up to 3)", 3),
+        Info("nukedmg", "☢️", "NUKE POWER", "ضرر النووي +40 (من المستوى 10)", "Nuke damage +40 (from level 10)", 8),
+        Info("nukeradius", "💥", "NUKE RANGE", "نصف قطر النووي أكبر", "Larger nuke radius", 6),
+        Info("nukerate", "⚡", "NUKE CHARGER", "شحن النووي أسرع +25%", "Nuke charges 25% faster", 6),
+        Info("nukecharges", "🔋", "NUKE CELLS", "شحنة نووي إضافية جاهزة", "One more stored nuke charge", 2)
     )
 }
