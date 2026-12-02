@@ -146,7 +146,11 @@ class MainActivity : Activity() {
         metaScreenOpen = true
         setContentView(NativeSettingsView(this, selectedLanguage, prefs,
             onBack = { metaScreenOpen = false; showMainMenu() },
-            onLanguage = { showLanguageSelection() }
+            onLanguage = { showLanguageSelection() },
+            onSettingChanged = { key, enabled ->
+                if (key == "audio_on") audio?.setEffectsEnabled(enabled)
+                if (key == "music_on") audio?.setMusicEnabled(enabled)
+            }
         ))
     }
 
@@ -192,6 +196,8 @@ class MainActivity : Activity() {
     private fun startGame() {
         lastSeenKills = 0
         if (audio == null) audio = GameAudio(this)
+        audio?.setEffectsEnabled(prefs.getBoolean("audio_on", true))
+        audio?.setMusicEnabled(prefs.getBoolean("music_on", true))
         val view = NativeGameView(this)
         gameView = view
         val frame = FrameLayout(this)
