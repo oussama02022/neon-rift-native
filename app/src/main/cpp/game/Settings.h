@@ -1,10 +1,12 @@
 // Source-faithful settings state extracted from the original Neon Rift DOM and JS.
-// UI layout and platform side effects are implemented by the native settings view/Android bridge.
+// Rendering and Android side effects are connected by the native settings screen/bridge.
 #pragma once
 
 #include <algorithm>
 #include <cmath>
 #include <string>
+
+#include "SettingsLayout.h"
 
 namespace neon {
 
@@ -23,9 +25,9 @@ struct AutoPauseSettings {
 
 struct Settings {
     SettingsTab tab = SettingsTab::Sound;
-    bool openedFromHud = false; // controls whether the original "back to menu" action is visible
+    bool openedFromHud = false;
 
-    // #sound pane — original defaults and HTML range attributes.
+    // Sound pane: defaults and ranges from the original settings.js.
     bool audioOn = true;
     bool musicOn = true;
     MusicStyle musicStyle = MusicStyle::Classic;
@@ -33,37 +35,30 @@ struct Settings {
     int sfxVolume = 90;   // 0..100, step 5
     bool vibration = true;
 
-    // #gfx pane.
-    int gfxResolutionSlider = 50; // 0..100, step 5; piecewise 0.5x..2.0x, 50 => 1.0x
-    bool fpsCap30 = false;        // toggle switches render cap between 60 and 30
+    // Graphics pane.
+    int gfxResolutionSlider = 50; // 0..100, step 5; 50 => 1.0x
+    bool fpsCap30 = false;
     bool autoQuality = true;
 
-    // #controls pane.
+    // Controls pane.
     ControlMode controlMode = ControlMode::JoystickStatic;
     JoystickPosition joystickPosition = JoystickPosition::Left;
     int directSensitivity = 100; // 50..500, step 10
     int buttonsOpacity = 100;    // 20..100, step 5
     int buttonsSize = 100;       // 60..150, step 5
 
-    // #general pane. Difficulty and auto-dash are owned by their original systems.
+    // General pane.
     std::string language = "ar";
     Difficulty difficulty = Difficulty::Normal;
     bool autoDash = false;
     AutoPauseSettings autoPause;
 
     static float resolutionFromSlider(int value) {
-        value = std::clamp(value, 0, 100);
-        const float r = value <= 50
-            ? 0.5f + (value / 50.0f) * 0.5f
-            : 1.0f + ((value - 50) / 50.0f);
-        return std::round(r * 100.0f) / 100.0f;
+        return settings_ui::resolutionFromSlider(value);
     }
 
     static int sliderFromResolution(float resolution) {
-        const float v = resolution <= 1.0f
-            ? (resolution - 0.5f) / 0.5f * 50.0f
-            : 50.0f + (resolution - 1.0f) * 50.0f;
-        return std::clamp(static_cast<int>(std::round(v)), 0, 100);
+        return settings_ui::sliderFromResolution(resolution);
     }
 
     static float normalized(int percent) {
