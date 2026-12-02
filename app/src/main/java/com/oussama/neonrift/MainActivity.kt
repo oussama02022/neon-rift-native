@@ -20,6 +20,7 @@ import android.widget.TextView
 class MainActivity : Activity() {
     private var gameView: NativeGameView? = null
     private var metaScreenOpen = false
+    private var lastSeenKills = 0
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("neon_rift", MODE_PRIVATE) }
     private var selectedLanguage = "ar"
@@ -120,6 +121,7 @@ class MainActivity : Activity() {
         // Native recreation of #languageSelectPanel (see NativeLanguageView).
         setContentView(NativeLanguageView(this, selectedLanguage) { code ->
             selectedLanguage = code
+            metaScreenOpen = false
             prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
             showMainMenu()
         })
@@ -172,7 +174,11 @@ class MainActivity : Activity() {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[8].toInt() > prefs.getInt("total_kills", 0)) prefs.edit().putInt("total_kills", s[8].toInt()).apply()
+                val currentKills = s[8].toInt()
+                if (currentKills > lastSeenKills) {
+                    prefs.edit().putInt("total_kills", prefs.getInt("total_kills", 0) + currentKills - lastSeenKills).apply()
+                    lastSeenKills = currentKills
+                }
                 if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
@@ -184,6 +190,7 @@ class MainActivity : Activity() {
     }
 
     private fun startGame() {
+        lastSeenKills = 0
         if (audio == null) audio = GameAudio(this)
         val view = NativeGameView(this)
         gameView = view
