@@ -19,6 +19,7 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
     private var gameView: NativeGameView? = null
+    private var metaScreenOpen = false
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("neon_rift", MODE_PRIVATE) }
     private var selectedLanguage = "ar"
@@ -130,7 +131,8 @@ class MainActivity : Activity() {
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
-                NativeMenuView.Action.SETTINGS -> showLanguageSelectionFromMenu()
+                NativeMenuView.Action.SETTINGS -> showSettings()
+                NativeMenuView.Action.ACHIEVEMENTS -> showAchievements()
                 NativeMenuView.Action.DIFFICULTY -> {}
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
@@ -138,8 +140,20 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun showLanguageSelectionFromMenu() {
-        showLanguageSelection()
+    private fun showSettings() {
+        metaScreenOpen = true
+        setContentView(NativeSettingsView(this, selectedLanguage, prefs,
+            onBack = { metaScreenOpen = false; showMainMenu() },
+            onLanguage = { showLanguageSelection() }
+        ))
+    }
+
+    private fun showAchievements() {
+        metaScreenOpen = true
+        setContentView(NativeAchievementsView(this, selectedLanguage,
+            prefs.getInt("best_wave", 1), prefs.getInt("total_kills", 0),
+            onBack = { metaScreenOpen = false; showMainMenu() }
+        ))
     }
 
     private var root: FrameLayout? = null
@@ -158,6 +172,7 @@ class MainActivity : Activity() {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
+                if (s[8].toInt() > prefs.getInt("total_kills", 0)) prefs.edit().putInt("total_kills", s[8].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
@@ -288,6 +303,9 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         if (gameView != null) {
             stopGame()
+            showMainMenu()
+        } else if (metaScreenOpen) {
+            metaScreenOpen = false
             showMainMenu()
         } else {
             super.onBackPressed()
