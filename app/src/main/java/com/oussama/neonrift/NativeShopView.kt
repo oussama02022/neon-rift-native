@@ -120,6 +120,36 @@ class NativeShopView(
                 y += 100f
             }
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        } else if (tab == 4) {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            val rarCol = intArrayOf(Color.rgb(148, 163, 184), NeonUi.cyan, NeonUi.purple, NeonUi.gold)
+            for (k0 in CompData.list) {
+                val owned = CompStore.owned(ctx, k0.id); val eq = CompStore.active(ctx) == k0.id
+                val r = RectF(cl, y, cr, y + 92f)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), k0.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (k0.color and 0x00FFFFFF or 0x55000000) else 0)
+                    val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
+                    val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
+                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), k0.color and 0x00FFFFFF or 0x66000000, 1f, p)
+                    txt(c, k0.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
+                    txt(c, CompData.t(language, "comp_" + k0.id + "_name"), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, CompData.t(language, "comp_" + k0.id + "_desc"), tx, r.top + 46f, 10.5f, rarCol[k0.rarity], NeonUi.bold, al(true))
+                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
+                    val buy = RectF(bx, r.top + 58f, bx + bw, r.top + 82f)
+                    val can = MetaStore.shards(ctx) >= k0.price
+                    val lab: String; val fill: Int; val fg: Int
+                    if (!owned) { lab = k0.price.toString(); fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
+                    else if (eq) { lab = "✓ " + RelicData.t(language, "relic_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
+                    else { lab = RelicData.t(language, "relic_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
+                    NeonUi.round(c, buy, 12f, fill, fg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                    if (!owned) NeonIcons.draw(c, "shard", buy.left + 22f, buy.centerY(), 13f, fg, p)
+                    txt(c, lab, if (!owned) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (!owned) Paint.Align.LEFT else Paint.Align.CENTER)
+                    hits.add(Hit(buy, 5, k0))
+                }
+                y += 100f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab != 0) {
             txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
             maxScroll = 0f
@@ -216,6 +246,11 @@ class NativeShopView(
                     0 -> onClose()
                     1 -> { tab = h.ref as Int; scroll = 0f; info = null }
                     3 -> info = if (info == h.ref) null else h.ref as String
+                    5 -> {
+                        val kc = h.ref as CompData.Comp
+                        if (!CompStore.owned(context, kc.id)) { if (CompStore.buy(context, kc)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
+                        else CompStore.toggle(context, kc)
+                    }
                     4 -> {
                         val rl = h.ref as RelicData.Relic
                         if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
