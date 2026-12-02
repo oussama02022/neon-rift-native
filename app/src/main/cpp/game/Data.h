@@ -130,3 +130,13 @@ inline constexpr RelicDef kRelics[kRelicCount] = {
     {"r_eagle_eye", 3, RB_BSPEED, .20f, RB_CRIT, .05f}, {"r_mirror_shield", 3, RB_REFLECT, .08f, -1, 0},
     {"r_chain_master", 3, RB_CHAIN, .10f, -1, 0},   {"r_berserker", 3, RB_BERSERK, .5f, -1, 0}};
 }  // namespace neon
+
+// ---- Weapon evolutions (config.js WEAPON_EVOLUTIONS): secondary weapon + equipped relic = empowered weapon ----
+namespace neon {
+struct EvoDef { int weapon; int relic; const char* id; };  // indices into kWeapons / kRelics
+inline constexpr int kEvoCount = 12;
+inline constexpr EvoDef kEvos[kEvoCount] = {
+    {0, 13, "meteor_shot"}, {3, 20, "infinity_beam"}, {7, 28, "storm_caller"}, {10, 25, "headhunter"},
+    {5, 24, "supernova"},   {9, 7, "black_hole"},     {1, 17, "minigun_madness"}, {2, 13, "inferno_breath"},
+    {6, 28, "returning_storm"}, {4, 14, "absolute_zero"}, {8, 19, "apocalypse"}, {11, 16, "singularity"}};
+}  // namespace neon

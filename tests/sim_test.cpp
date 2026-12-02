@@ -171,6 +171,22 @@ int main() {
         CHECK(finite(g), "level 200 stays finite");
         g.start(); CHECK(g.storyLevel == 0, "start() returns to endless");
     }
+    // Evolutions: relic + weapon combination turns on the empowered version
+    {
+        neon::Game g(31); g.resize(1920, 1080, 2); g.start();
+        g.setSecondary(5); CHECK(!g.evolved(5), "rocket not evolved without relic");
+        const int ids[] = {24}; g.equipRelics(ids, 1);
+        CHECK(g.evolved(5) && !g.evolved(0), "nuke core evolves the rocket only");
+        g.wave = 12; g.playerHp = g.playerMaxHp = 1e6f;
+        for (int i = 0; i < 1200; i++) g.update(1.f / 60);
+        CHECK(finite(g), "evolved weapon run stays finite");
+        for (int w = 0; w < neon::kEvoCount; w++) {
+            neon::Game h(40 + w); h.resize(1920, 1080, 2); h.start(); h.setSecondary(neon::kEvos[w].weapon);
+            const int r[] = {neon::kEvos[w].relic}; h.equipRelics(r, 1); h.wave = 14; h.playerHp = h.playerMaxHp = 1e6f;
+            for (int i = 0; i < 900; i++) h.update(1.f / 60);
+            CHECK(finite(h) && h.evolved(neon::kEvos[w].weapon), "every evolution runs");
+        }
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

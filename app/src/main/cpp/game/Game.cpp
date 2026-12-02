@@ -282,8 +282,9 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit,
-                               upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? 99 : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? 3 : 0)});
+                               w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evolved(secondaryIndex_) ? 1.5f : 1.0f),
+                               false, KIND_WEAPON + secondaryIndex_, crit,
+                               upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -584,9 +585,28 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
         return best;
     };
+    const bool evo = evolved(w);
+    if (evo) {  // evolution extras on top of the base effect
+        switch (w) {
+            case 0: explode(x, y, 90, b.damage * .9f); break;                                  // meteor shot
+            case 2: explode(x, y, 90, b.damage * .6f); break;                                  // inferno breath
+            case 5: explode(x, y, 260, b.damage * 1.6f); break;                                // supernova
+            case 8: explode(x, y, 150, b.damage * .8f); break;                                 // apocalypse
+            case 10: for (auto& e : enemies) if (e.uid == uid && e.hp < e.maxHp * .3f) e.hp = 0; break;  // headhunter execute
+            case 9: case 11: {                                                                 // black hole / singularity: pull
+                const float R = (w == 11 ? 500 : 220) * k, pull = (w == 11 ? 90 : 60) * k;
+                for (auto& e : enemies) {
+                    const float dx = x - e.x, dy = y - e.y, d = std::hypot(dx, dy);
+                    if (d < R && d > .001f) { e.x += dx / d * std::min(pull, d); e.y += dy / d * std::min(pull, d); }
+                }
+                break;
+            }
+            default: break;
+        }
+    }
     switch (w) {
-        case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = 2.0f; break;                 // flame: ignite
-        case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = 2.5f; break;                 // cryo: freeze-slow
+        case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f; break;                 // flame: ignite
+        case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = evo ? 3.5f : 2.5f; break;                 // cryo: freeze-slow
         case 5: explode(x, y, 70, b.damage * .8f); break;                                       // rocket
         case 6: {                                                                               // disc: bounce to the next enemy
             const int n = nearest(x, y, uid, 300);
@@ -598,7 +618,7 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
         case 7: {                                                                               // chain lightning to 2 more targets
             int from = uid, cx = 0; float fx = x, fy = y;
-            for (int hop = 0; hop < 2; hop++) {
+            for (int hop = 0; hop < (evo ? 5 : 2); hop++) {
                 const int n = nearest(fx, fy, from, 150);
                 if (n < 0) break;
                 enemies[n].hp -= b.damage * .6f; from = enemies[n].uid; fx = enemies[n].x; fy = enemies[n].y; cx++;

@@ -98,9 +98,16 @@ public:
     void finishStory();
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
     float rb[kRelicStatCount] = {};
+    bool relicOn[kRelicCount] = {};
+    bool evolved(int weapon) const {  // true when the matching relic for this weapon's evolution is equipped
+        for (const EvoDef& e : kEvos) if (e.weapon == weapon) return relicOn[e.relic];
+        return false;
+    }
     void equipRelics(const int* idx, int n) {
         for (float& v : rb) v = 0;
+        for (bool& b : relicOn) b = false;
         for (int i = 0; i < n; i++) if (idx[i] >= 0 && idx[i] < kRelicCount) {
+            relicOn[idx[i]] = true;
             const RelicDef& r = kRelics[idx[i]];
             if (r.k1 >= 0) rb[r.k1] += r.v1;
             if (r.k2 >= 0) rb[r.k2] += r.v2;
