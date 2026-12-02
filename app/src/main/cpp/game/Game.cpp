@@ -782,6 +782,12 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    if (bullets.size() > 1400) {  // hard cap: drop the oldest hostile bullets first (keeps frame time bounded in bullet hells)
+        size_t drop = bullets.size() - 1400;
+        std::vector<Bullet> kept; kept.reserve(1400);
+        for (auto& b : bullets) { if (drop > 0 && b.enemy) { drop--; continue; } kept.push_back(b); }
+        bullets.swap(kept);
+    }
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
         const float red = invuln > 0 ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING) + rb[RB_DR] / 100.0f);
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
