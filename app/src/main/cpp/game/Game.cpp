@@ -114,9 +114,10 @@ void Game::spawnEnemy() {
     }
 }
 
-void Game::startStory(int level) {
+void Game::startStory(int level, int ng) {
     level = std::clamp(level, 1, 200);
     start();
+    ngPlus = std::max(0, ng);
     storyLevel = level; storyWon = false; storyStars = 0;
     wave = level;
     const float l = (float)(level - 1), chapter = (float)((level + 9) / 10);
@@ -125,6 +126,7 @@ void Game::startStory(int level) {
     storySpeedMul = 1 + l * .008f;
     const bool bossLevel = level % 10 == 0, elite = level % 10 == 9;
     storyEliteMul = elite ? 1.5f : 1.0f;
+    storyHpMul *= 1.0f + .5f * ngPlus; storyDmgMul *= 1.0f + .3f * ngPlus; storySpeedMul *= 1.0f + .1f * ngPlus;
     spawnTimer_ = .5f;
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
     if (bossLevel) {
@@ -137,6 +139,19 @@ void Game::startStory(int level) {
     } else {
         const int base = 12 + ((int)chapter - 1) * 2;
         spawnLeft = elite ? (int)(base * .7f) : base;
+    }
+}
+
+void Game::startDaily(unsigned seed) {
+    rng_.seed(seed);
+    start();
+    dailyMutator = (int)(seed % 5);
+    switch (dailyMutator) {
+        case 0: playerMaxHp = playerHp = 50; for (int i = 0; i < 3; i++) upLevel[UP_CALIBER]++; break;   // glass cannon
+        case 1: spawnRateMul = 1.7f; break;                                                         // swarm
+        case 2: storyHpMul = 1.5f; storyDmgMul = 1.3f; break;                                       // armored
+        case 3: storySpeedMul = 1.3f; break;                                                        // fast
+        default: rb[RB_REGEN] += 1.0f; playerMaxHp = playerHp = 70; break;                          // frail but regenerating
     }
 }
 
@@ -163,6 +178,7 @@ void Game::beginWave() {
 
 void Game::start() {
     wave = 1;
+    ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
     for (int& l : upLevel) l = 0;
@@ -816,7 +832,7 @@ void Game::update(float dt) {
     if (spawnLeft > 0 && spawnTimer_ <= 0 && (int)enemies.size() < kMaxEnemies) {
         spawnEnemy();
         spawnLeft--;
-        spawnTimer_ = std::max(.1f, .6f - wave * .008f);
+        spawnTimer_ = std::max(.1f, .6f - wave * .008f) / spawnRateMul;
     }
 
     updatePlayerWeapons(dt, aspect);

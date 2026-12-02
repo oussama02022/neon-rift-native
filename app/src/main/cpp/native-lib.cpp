@@ -118,9 +118,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 }
 
 // Start story level 1..200 (chapter = (level+9)/10). Restart then replays the same level; nativeStartEndless returns to endless.
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level) {
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level, jint ng) {
     std::lock_guard<std::mutex> lock(g_mu);
-    g_game.startStory(level);
+    g_game.startStory(level, ng);
     g_fx.reset(g_game);
 }
 
@@ -142,4 +142,11 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     jfloatArray out = env->NewFloatArray(3);
     env->SetFloatArrayRegion(out, 0, 3, v);
     return out;
+}
+
+// Daily challenge: pass e.g. the day number (yyyymmdd) as the seed; the same seed gives the same mutator.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartDaily(JNIEnv*, jobject, jint seed) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startDaily((unsigned)seed);
+    g_fx.reset(g_game);
 }

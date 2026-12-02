@@ -97,9 +97,14 @@ public:
     bool storyWon = false;
     int storyStars = 0;            // 1..3 from remaining HP (>=0 / .5 / .85)
     float storyHpMul = 1, storyDmgMul = 1, storySpeedMul = 1, storyEliteMul = 1;
-    void startStory(int level);
-    void restart() { if (storyLevel > 0) startStory(storyLevel); else start(); }
+    void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (+50% enemy stats per cycle)
+    int ngPlus = 0;
+    // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
+    int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
+    float spawnRateMul = 1;
+    void startDaily(unsigned seed);
     void finishStory();
+    void restart() { if (storyLevel > 0) startStory(storyLevel, ngPlus); else start(); }
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
     float rb[kRelicStatCount] = {};
     bool relicOn[kRelicCount] = {};

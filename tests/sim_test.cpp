@@ -202,6 +202,20 @@ int main() {
         CHECK(fired && g.nukeReady == 0 && (g.enemies.empty() || g.enemies[0].hp < 50), "nuke fires and damages");
         CHECK(!g.nuke(), "nuke needs a charge");
     }
+    // Daily mutators and NG+
+    for (unsigned sd = 0; sd < 5; sd++) {
+        neon::Game g(60 + sd); g.resize(1920, 1080, 2); g.startDaily(20261202 + sd);
+        CHECK(g.dailyMutator == (int)((20261202 + sd) % 5), "daily mutator follows the seed");
+        g.playerHp = g.playerMaxHp = 1e6f;
+        for (int i = 0; i < 900; i++) g.update(1.f / 60);
+        CHECK(finite(g), "daily run stays finite");
+    }
+    {
+        neon::Game a(1), b(1); a.resize(1920, 1080, 2); b.resize(1920, 1080, 2);
+        a.startStory(5, 0); b.startStory(5, 2);
+        CHECK(b.storyHpMul > a.storyHpMul * 1.9f, "NG+ makes enemies tougher");
+        b.restart(); CHECK(b.ngPlus == 2 && b.storyLevel == 5, "restart keeps NG+");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

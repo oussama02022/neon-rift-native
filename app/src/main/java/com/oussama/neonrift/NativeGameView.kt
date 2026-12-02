@@ -101,7 +101,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun nuke(): Boolean = nativeNuke()
     /** [unlocked 0/1, ready 0..3, charge 0..100] */
     fun nukeState(): FloatArray = nativeNukeState()
-    fun startStory(level: Int) = nativeStartStory(level)
+    fun startStory(level: Int, ngPlus: Int = 0) = nativeStartStory(level, ngPlus)
+    /** seed e.g. yyyymmdd; mutator = seed % 5 (0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail+regen) */
+    fun startDaily(seed: Int) = nativeStartDaily(seed)
     fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
@@ -118,7 +120,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeDash(): Boolean
     private external fun nativeDashCooldown(): Float
     private external fun nativeSetRelics(ids: IntArray)
-    private external fun nativeStartStory(level: Int)
+    private external fun nativeStartDaily(seed: Int)
+    private external fun nativeStartStory(level: Int, ngPlus: Int)
     private external fun nativeStartEndless()
     private external fun nativeNuke(): Boolean
     private external fun nativeNukeState(): FloatArray
