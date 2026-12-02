@@ -183,12 +183,48 @@ class MainActivity : Activity() {
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
+        frame.addView(HudButtonsView(this) { which -> if (which == 0) showPause() else showPause(openSettings = true) },
+            FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(10); leftMargin = dp(10) })
         root = frame
         setContentView(frame)
         handler.post(hudTick)
     }
 
+    private var pauseOverlay: View? = null
+    private var resumeInGame = false
+
+    private fun showPause(openSettings: Boolean = false) {
+        val frame = root ?: return
+        if (pauseOverlay != null) return
+        gameView?.onPause(); audio?.pause()
+        val overlay = PauseView(this, selectedLanguage) { action ->
+            when (action) {
+                PauseView.Action.RESUME -> resumeGame()
+                PauseView.Action.SETTINGS -> showInGameSettings()
+                PauseView.Action.MENU -> { resumeGame(); stopGame(); showMainMenu() }
+            }
+        }
+        pauseOverlay = overlay
+        frame.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        if (openSettings) showInGameSettings()
+    }
+
+    private fun showInGameSettings() {
+        val frame = root ?: return
+        var settingsView: View? = null
+        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
+            onLanguage = { }, onClose = { frame.removeView(settingsView) })
+        frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun resumeGame() {
+        pauseOverlay?.let { root?.removeView(it) }
+        pauseOverlay = null
+        gameView?.onResume(); audio?.resume()
+    }
+
     private fun stopGame() {
+        pauseOverlay = null
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
@@ -207,12 +243,11 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.argb(225, 12, 3, 8))
             isClickable = true
         }
-        overlay.addView(text(if (ar) "انتهت اللعبة" else "GAME OVER", 30f, Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
-        val stats = if (ar) "الموجة ${s[3].toInt()}   •   المستوى ${s[0].toInt()}   •   القتلى ${s[8].toInt()}"
-                    else "WAVE ${s[3].toInt()}   •   LV ${s[0].toInt()}   •   KILLS ${s[8].toInt()}"
+        overlay.addView(text(MenuStrings.t(selectedLanguage, "gameover"), 28f, Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
+        val stats = "${MenuStrings.t(selectedLanguage, "wave").trim()} ${s[3].toInt()}   •   LV ${s[0].toInt()}   •   ${MenuStrings.t(selectedLanguage, "kills").trim()} ${s[8].toInt()}"
         overlay.addView(text(stats, 15f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(56)))
         val retry = Button(this).apply {
-            text = if (ar) "إعادة المحاولة" else "TRY AGAIN"
+            text = MenuStrings.t(selectedLanguage, "retry")
             isAllCaps = false
             textSize = 16f
             setTextColor(Color.rgb(4, 14, 25))
@@ -225,7 +260,7 @@ class MainActivity : Activity() {
         }
         overlay.addView(retry, LinearLayout.LayoutParams(dp(260), dp(52)))
         val menu = Button(this).apply {
-            text = if (ar) "القائمة الرئيسية" else "MAIN MENU"
+            text = MenuStrings.t(selectedLanguage, "backToMenu")
             isAllCaps = false
             setTextColor(Color.WHITE)
             background = panelBackground()
@@ -245,8 +280,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
             isClickable = true
         }
-        overlay.addView(text(if (ar) "ترقية المستوى $level" else "LEVEL UP  •  LV $level", 22f, cyan, true), LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(if (ar) "اختر ترقية" else "Choose an upgrade", 12f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
+        overlay.addView(text("${MenuStrings.t(selectedLanguage, "levelup")}  •  LV $level", 22f, cyan, true), LinearLayout.LayoutParams(-1, -2))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         for (i in 0 until choices.size / 2) {
             val info = UpgradeStrings.list.getOrNull(choices[i * 2]) ?: continue
@@ -263,8 +297,8 @@ class MainActivity : Activity() {
                 }
             }
             card.addView(text(info.icon, 34f, Color.WHITE))
-            card.addView(text(info.name, 14f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-            card.addView(text(if (ar) info.ar else info.en, 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            card.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 14f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             card.addView(text("${lvl} → ${lvl + 1} / ${info.max}", 11f, purple, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
         }
@@ -279,6 +313,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause")
         audio?.pause()
         gameView?.onPause()
         super.onPause()
@@ -289,13 +324,13 @@ class MainActivity : Activity() {
         gameView?.onResume()
         audio?.resume()
         applyImmersiveMode()
+        if (resumeInGame) { resumeInGame = false; showPause() }
     }
 
     override fun onBackPressed() {
         if (gameView == null && screen != "menu" && screen != "loading") { showMainMenu(); return }
         if (gameView != null) {
-            stopGame()
-            showMainMenu()
+            if (pauseOverlay != null) resumeGame() else showPause()
         } else {
             super.onBackPressed()
         }
