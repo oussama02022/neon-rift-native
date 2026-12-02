@@ -51,6 +51,20 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     override fun onTouch(view: View?, event: MotionEvent): Boolean {
+        if (settingsMode) {
+            val index = event.actionIndex.coerceIn(0, event.pointerCount - 1)
+            val action = when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> 0
+                MotionEvent.ACTION_MOVE -> 1
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> 2
+                else -> -1
+            }
+            if (action >= 0) {
+                val x = event.getX(index); val y = event.getY(index)
+                queueEvent { nativeTouch(x, y, action) }
+            }
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 if (joystickPointerId == MotionEvent.INVALID_POINTER_ID) {
@@ -91,7 +105,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         return true
     }
 
-    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }\n    fun restart() = nativeRestart()
+    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }\n    fun openSettings() { settingsMode = true; queueEvent { nativeOpenSettings() } }
+    fun restart() = nativeRestart()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
@@ -100,7 +115,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
-    private external fun nativeOpenSettings()\n    private external fun nativeSfx(): Int
+    private external fun nativeOpenSettings()\n    private external fun nativeOpenSettings()
+    private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
     private external fun nativeChoices(): IntArray
