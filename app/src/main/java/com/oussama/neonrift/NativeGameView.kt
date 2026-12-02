@@ -98,6 +98,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
+    fun nuke(): Boolean = nativeNuke()
+    /** [unlocked 0/1, ready 0..3, charge 0..100] */
+    fun nukeState(): FloatArray = nativeNukeState()
     fun startStory(level: Int) = nativeStartStory(level)
     fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
@@ -117,6 +120,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeSetRelics(ids: IntArray)
     private external fun nativeStartStory(level: Int)
     private external fun nativeStartEndless()
+    private external fun nativeNuke(): Boolean
+    private external fun nativeNukeState(): FloatArray
     private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray

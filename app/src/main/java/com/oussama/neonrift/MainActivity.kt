@@ -151,6 +151,7 @@ class MainActivity : Activity() {
     private var hudText: TextView? = null
     private var audio: GameAudio? = null
     private var dashButton: TextView? = null
+    private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
@@ -161,6 +162,12 @@ class MainActivity : Activity() {
             audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
             val cd = view.dashCooldown()
             dashButton?.apply { alpha = if (cd > 0) .45f else 1f; text = if (cd > 0) cd.toInt().plus(1).toString() else if (selectedLanguage == "ar") "اندفاع" else "DASH" }
+            val ns = view.nukeState()
+            nukeButton?.apply {
+                visibility = if (ns[0] > 0) View.VISIBLE else View.GONE
+                alpha = if (ns[1] > 0) 1f else .45f
+                text = if (ns[1] > 0) "☢${ns[1].toInt()}" else "${ns[2].toInt()}%"
+            }
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
@@ -193,6 +200,14 @@ class MainActivity : Activity() {
         }
         frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
         dashButton = dashBtn
+        val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(Color.rgb(255, 80, 80), Color.argb(200, 30, 10, 20))
+            visibility = View.GONE
+            setOnClickListener { if (view.nuke()) audio?.click() }
+        }
+        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(70), dp(70), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(130); rightMargin = dp(32) })
+        nukeButton = nukeBtn
         frame.addView(HudButtonsView(this) { which -> if (which == 0) showPause() else showPause(openSettings = true) },
             FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(10); leftMargin = dp(10) })
         root = frame
@@ -240,6 +255,7 @@ class MainActivity : Activity() {
         gameOverOverlay = null
         hudText = null
         dashButton = null
+        nukeButton = null
         root = null
         gameView?.onPause()
         gameView = null

@@ -175,6 +175,7 @@ void Game::start() {
     playerX = playerY = 0;
     playerHp = 100;
     hitTimer = 0;
+    nukeCharge = 0; nukeReady = 0;
     dashCd = dashT = invuln = 0;
     enemies.clear();
     bullets.clear();
@@ -723,6 +724,11 @@ void Game::cleanup() {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
             kills++;
+            if (nukeUnlocked() && nukeReady < 3) {
+                nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE]);
+                while (nukeCharge >= 100 && nukeReady < 3) { nukeCharge -= 100; nukeReady++; }
+                if (nukeReady >= 3) nukeCharge = 0;
+            }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
             if (it->type == SPLITTER) {
@@ -766,6 +772,26 @@ void Game::cleanup() {
         wave++;
         beginWave();
     }
+}
+
+bool Game::nuke() {
+    if (!nukeUnlocked() || nukeReady <= 0 || levelUpPending || gameOver || storyWon) return false;
+    nukeReady--;
+    const float k = 2.0f / height, radius = 280.0f, dmg = 230.0f * (1.0f + rb[RB_NUKEDMG]);
+    emit(EvType::Explosion, playerX, playerY, radius, 1, 1, 1);
+    emit(EvType::Explosion, playerX, playerY, radius * .6f, .6f, .9f, 1);
+    for (auto& e : enemies) {
+        if (e.hp <= 0) continue;
+        const float dx = e.x - playerX, dy = e.y - playerY, d = std::hypot(dx, dy) / k;
+        if (d < radius + e.r) {
+            e.hp -= dmg * (1.0f - std::min(1.0f, d / radius) * .5f);
+            const float a = std::atan2(dy, dx);
+            e.x += std::cos(a) * 60 * k; e.y += std::sin(a) * 60 * k;
+        }
+    }
+    if (boss.active && std::hypot(boss.x - playerX, boss.y - playerY) / k < radius + boss.r) boss.hp -= dmg * .35f;
+    for (auto& b : bullets) if (b.enemy && std::hypot(b.x - playerX, b.y - playerY) / k < radius) b.life = 0;  // clears hostile bullets
+    return true;
 }
 
 bool Game::dash() {

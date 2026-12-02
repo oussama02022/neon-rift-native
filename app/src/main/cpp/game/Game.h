@@ -88,6 +88,10 @@ public:
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
     void updateBlades(float dt);
+    // Nuke (original: unlocks at level 10, +6 charge per kill, 100 charge = 1 ready, max 3 ready)
+    float nukeCharge = 0; int nukeReady = 0;
+    bool nukeUnlocked() const { return level >= 10; }
+    bool nuke();
     // Story mode (js/modes/story.js + core/storyConfig.js): 200 levels, 20 chapters, boss every 10th, elite every 10th-1.
     int storyLevel = 0;            // 0 = endless
     bool storyWon = false;

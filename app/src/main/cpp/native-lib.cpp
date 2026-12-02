@@ -129,3 +129,17 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.start();
     g_fx.reset(g_game);
 }
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNuke(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.nuke() ? JNI_TRUE : JNI_FALSE;
+}
+
+// [unlocked 0/1, ready 0..3, charge 0..100]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNukeState(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const float v[3] = {g_game.nukeUnlocked() ? 1.0f : 0.0f, (float)g_game.nukeReady, g_game.nukeCharge};
+    jfloatArray out = env->NewFloatArray(3);
+    env->SetFloatArrayRegion(out, 0, 3, v);
+    return out;
+}

@@ -191,6 +191,17 @@ int main() {
             CHECK(finite(h) && h.evolved(neon::kEvos[w].weapon), "every evolution runs");
         }
     }
+    // Nuke: locked before level 10, charges from kills, clears the screen
+    {
+        neon::Game g(51); g.resize(1920, 1080, 2); g.start();
+        CHECK(!g.nuke(), "nuke locked below level 10");
+        g.level = 10; g.nukeReady = 1; g.playerHp = g.playerMaxHp = 1e6f; g.update(1.f / 60);
+        g.enemies.clear(); g.enemies.push_back({neon::CHASER, g.playerX + .2f, g.playerY, 50, 14, 0, 3, 0, 1, 0, 0});
+        const bool fired = g.nuke();
+        for (int i = 0; i < 5; i++) g.update(1.f / 60);
+        CHECK(fired && g.nukeReady == 0 && (g.enemies.empty() || g.enemies[0].hp < 50), "nuke fires and damages");
+        CHECK(!g.nuke(), "nuke needs a charge");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
