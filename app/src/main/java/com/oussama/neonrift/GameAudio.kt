@@ -24,10 +24,12 @@ class GameAudio(private val context: Context) {
     private var player: MediaPlayer? = null
     private var track = ""
     private var resumed = true
+    private var effectsEnabled = true
+    private var musicEnabled = true
 
     private fun play(index: Int) {
         val now = SystemClock.uptimeMillis()
-        if (!resumed || now - lastPlayed[index] < minGapMs[index]) return
+        if (!resumed || !effectsEnabled || now - lastPlayed[index] < minGapMs[index]) return
         lastPlayed[index] = now
         pool.play(sounds[index], 1f, 1f, 1, 0, 1f)
     }
@@ -52,7 +54,7 @@ class GameAudio(private val context: Context) {
             isLooping = true
             setVolume(.55f, .55f)
             prepare()
-            if (resumed) start()
+            if (resumed && musicEnabled) start()
         }
     }
 
@@ -64,8 +66,14 @@ class GameAudio(private val context: Context) {
 
     fun resume() {
         resumed = true
-        player?.start()
+        if (musicEnabled) player?.start()
         pool.autoResume()
+    }
+
+    fun setEffectsEnabled(enabled: Boolean) { effectsEnabled = enabled }
+    fun setMusicEnabled(enabled: Boolean) {
+        musicEnabled = enabled
+        if (enabled && resumed) player?.start() else player?.pause()
     }
 
     fun release() {
