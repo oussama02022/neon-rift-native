@@ -75,8 +75,6 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                         joystickPointerId = event.getPointerId(index)
                         queueEvent { nativeTouch(x, y, 0) }
                     }
-                }
-            }
 
             MotionEvent.ACTION_MOVE -> {
                 if (joystickPointerId != MotionEvent.INVALID_POINTER_ID) {
@@ -86,8 +84,6 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                         val y = event.getY(index)
                         queueEvent { nativeTouch(x, y, 1) }
                     }
-                }
-            }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
@@ -95,13 +91,11 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                     joystickPointerId = MotionEvent.INVALID_POINTER_ID
                     queueEvent { nativeTouch(event.getX(index), event.getY(index), 2) }
                 }
-            }
 
             MotionEvent.ACTION_CANCEL -> {
                 joystickPointerId = MotionEvent.INVALID_POINTER_ID
                 queueEvent { nativeTouch(0f, 0f, 2) }
             }
-        }
         return true
     }
 
@@ -165,7 +159,6 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
             nativeRender()
         }
-    }
 
     private external fun nativeInit()
     private external fun nativeSetAtlas(tex: Int)
@@ -176,5 +169,3 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         init {
             System.loadLibrary("neonrift")
         }
-    }
-}
