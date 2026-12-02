@@ -129,14 +129,20 @@ class MainActivity : Activity() {
         screen = "menu"
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
-        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
+        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
+                NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
+    }
+
+    private fun showShop() {
+        screen = "shop"
+        setContentView(NativeShopView(this, selectedLanguage) { showMainMenu() })
     }
 
     private fun showSettings() {
@@ -173,7 +179,7 @@ class MainActivity : Activity() {
                 val ar = selectedLanguage == "ar"
                 hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
+                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this, MetaStore.runReward(s[3].toInt(), s[8].toInt())); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())

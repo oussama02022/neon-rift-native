@@ -1,0 +1,200 @@
+package com.oussama.neonrift
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.abs
+import kotlin.math.max
+
+/** Native reproduction of the original #shopPanel: header (close, title, shard pill), tab strip and the permanent-upgrade list. */
+class NativeShopView(
+    context: Context,
+    private val language: String,
+    private val onClose: () -> Unit
+) : View(context) {
+    private val p = Paint()
+    private val rtl get() = language == "ar"
+    private var scale = 1f
+    private var scroll = 0f; private var maxScroll = 0f
+    private var tabScroll = 0f; private var maxTabScroll = 0f
+    private var tab = 0
+    private var info: String? = null
+    private var toast = ""; private var toastUntil = 0L
+    private class Hit(val r: RectF, val kind: Int, val ref: Any?)
+    private val hits = ArrayList<Hit>()
+    private val tabs = listOf("tabUpgrades" to "⚙", "tabWeapons" to "⚔", "tabSkins" to "✦", "tabRelics" to "◆", "tabCompanions" to "♥", "tabShards" to "◇")
+    private val dim = Color.rgb(100, 116, 139)
+    private val orange = Color.rgb(255, 159, 67)
+
+    private fun s(k: String) = MetaData.t(language, k)
+    private fun soon() = if (language == "ar") "قريباً" else "Coming soon"
+    private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
+    private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int, tf: android.graphics.Typeface, a: Paint.Align, sp: Float = 0f) =
+        NeonUi.label(c, t, x, y, size, col, tf, a, sp, p)
+    private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
+
+    private fun frame() { postInvalidateOnAnimation() }
+
+    override fun onDraw(c: Canvas) {
+        val w = width.toFloat(); val h = height.toFloat()
+        scale = w / 360f; val lh = h / scale
+        c.save(); c.scale(scale, scale)
+        val t = System.nanoTime() / 1e9f
+        NeonUi.backdrop(c, 360f, lh, t, p)
+        hits.clear()
+        val ctx = context
+        // outer panel
+        NeonUi.round(c, RectF(10f, 12f, 350f, lh - 12f), 22f, NeonUi.panel, Color.rgb(70, 60, 45), 1.2f, p)
+
+        // header: close | title | shard pill
+        val closeR = RectF(mx(24f, 40f), 28f, mx(24f, 40f) + 40f, 68f)
+        NeonUi.round(c, closeR, 20f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
+        c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
+        c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
+        hits.add(Hit(closeR, 0, null))
+        NeonUi.gradientTitle(c, s("shop"), 180f, 56f, 26f, .1f, p)
+        val shards = MetaStore.shards(ctx)
+        val pillW = 82f
+        val pill = RectF(if (rtl) 24f else 254f, 28f, (if (rtl) 24f else 254f) + pillW, 68f)
+        NeonUi.round(c, pill, 14f, Color.rgb(24, 22, 28), Color.rgb(110, 90, 50), 1.2f, p)
+        NeonIcons.draw(c, "shard", pill.left + 20f, pill.centerY(), 16f, NeonUi.gold, p)
+        txt(c, shards.toString(), pill.left + 32f, pill.centerY() + 6.5f, 18f, NeonUi.gold, NeonUi.mono, Paint.Align.LEFT)
+
+        // tab strip (horizontally scrollable)
+        val tabW = 76f; val gap = 8f; val ty = 82f; val th = 54f
+        val stripL = 24f; val stripR = 336f
+        maxTabScroll = max(0f, tabs.size * (tabW + gap) - gap - (stripR - stripL))
+        c.save(); c.clipRect(stripL - 4f, ty - 2f, stripR + 4f, ty + th + 2f)
+        for ((i, tb) in tabs.withIndex()) {
+            val x = stripL + i * (tabW + gap) - tabScroll
+            val r = RectF(x, ty, x + tabW, ty + th)
+            val on = i == tab
+            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(11, 18, 36), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p, if (on) (NeonUi.cyan and 0x00FFFFFF or 0x55000000) else 0)
+            txt(c, tb.second, r.centerX(), r.top + 24f, 17f, if (on) NeonUi.text else dim, NeonUi.bold, Paint.Align.CENTER)
+            txt(c, s(tb.first), r.centerX(), r.top + 44f, 10.5f, if (on) NeonUi.text else dim, NeonUi.bold, Paint.Align.CENTER)
+            hits.add(Hit(RectF(maxOf(r.left, stripL), r.top, minOf(r.right, stripR), r.bottom), 1, i))
+        }
+        c.restore()
+
+        // content card
+        val card = RectF(24f, 148f, 336f, lh - 28f)
+        NeonUi.round(c, card, 20f, Color.rgb(9, 15, 32), Color.rgb(30, 50, 70), 1.2f, p)
+        c.save(); c.clipRect(card.left + 6f, card.top + 6f, card.right - 6f, card.bottom - 6f)
+        var y = card.top + 12f - scroll
+        if (tab != 0) {
+            txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
+            maxScroll = 0f
+        } else {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            for (u in MetaData.upgrades) {
+                val lvl = MetaStore.level(ctx, u.id); val cost = MetaStore.cost(ctx, u)
+                val showInfo = info == u.id
+                val ch = if (showInfo) 128f else 96f
+                val r = RectF(cl, y, cr, y + ch)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    val accent = u.color ?: NeonUi.cyan
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), accent and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    // icon tile
+                    val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
+                    val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
+                    NeonUi.round(c, tile, 10f, Color.rgb(16, 40, 50), accent and 0x00FFFFFF or 0x66000000, 1f, p)
+                    txt(c, u.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
+                    txt(c, s("meta_${u.id}_name"), tx, r.top + 28f, 15.5f, NeonUi.text, NeonUi.black, al(true))
+                    // level pill
+                    val lt = "LV $lvl/${u.max}"
+                    p.reset(); p.textSize = 10.5f; p.typeface = NeonUi.mono
+                    val lw = p.measureText(lt) + 14f
+                    val lr = if (rtl) RectF(tx - lw, r.top + 36f, tx, r.top + 54f) else RectF(tx, r.top + 36f, tx + lw, r.top + 54f)
+                    NeonUi.round(c, lr, 6f, Color.rgb(10, 50, 56), Color.rgb(30, 110, 120), 1f, p)
+                    txt(c, lt, lr.centerX(), lr.centerY() + 4f, 10.5f, NeonUi.cyan, NeonUi.mono, Paint.Align.CENTER)
+                    // info bubble
+                    val bx = if (rtl) r.left + 12f else r.right - 12f - 22f
+                    val bub = RectF(bx, r.top + 10f, bx + 22f, r.top + 32f)
+                    NeonUi.round(c, bub, 11f, Color.rgb(10, 40, 48), NeonUi.cyan and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    txt(c, "!", bub.centerX(), bub.centerY() + 5f, 14f, NeonUi.cyan, NeonUi.black, Paint.Align.CENTER)
+                    hits.add(Hit(bub, 3, u.id))
+                    // pips
+                    val py = r.top + 74f
+                    val pipW = 12f; val pipGap = 3f
+                    val totalW = u.max * pipW + (u.max - 1) * pipGap
+                    for (k in 0 until u.max) {
+                        val px = if (rtl) r.right - 14f - pipW - k * (pipW + pipGap) else r.left + 14f + k * (pipW + pipGap)
+                        val pr = RectF(px, py, px + pipW, py + 6f)
+                        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = if (k < lvl) accent else Color.rgb(30, 41, 59)
+                        c.drawRoundRect(pr, 3f, 3f, p)
+                    }
+                    // buy button
+                    val bw = 74f
+                    val buy = if (rtl) RectF(r.left + 12f, r.top + 62f, r.left + 12f + bw, r.top + 88f) else RectF(r.right - 12f - bw, r.top + 62f, r.right - 12f, r.top + 88f)
+                    val can = cost >= 0 && shards >= cost
+                    val maxed = cost < 0
+                    NeonUi.round(c, buy, 13f, if (maxed) Color.rgb(20, 60, 40) else if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40), if (maxed) Color.rgb(77, 255, 184) else if (can) Color.rgb(255, 200, 100) else Color.rgb(90, 76, 50), 1f, p, if (can) 0x66FF9F43.toInt() else 0)
+                    if (maxed) txt(c, "MAX", buy.centerX(), buy.centerY() + 5f, 13f, Color.rgb(77, 255, 184), NeonUi.black, Paint.Align.CENTER)
+                    else {
+                        NeonIcons.draw(c, "shard", buy.left + 16f, buy.centerY(), 13f, if (can) Color.rgb(40, 20, 0) else dim, p)
+                        txt(c, cost.toString(), buy.left + 26f, buy.centerY() + 5.5f, 15f, if (can) Color.rgb(40, 20, 0) else dim, NeonUi.black, Paint.Align.LEFT)
+                    }
+                    hits.add(Hit(buy, 2, u))
+                    if (showInfo) {
+                        val d = s("meta_${u.id}_desc")
+                        txt(c, d, if (rtl) r.right - 14f else r.left + 14f, r.top + 112f, 11.5f, NeonUi.slate, NeonUi.bold, al(true))
+                    }
+                }
+                y += ch + 10f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        }
+        c.restore()
+        if (System.currentTimeMillis() < toastUntil) {
+            val tr = RectF(60f, lh - 80f, 300f, lh - 44f)
+            NeonUi.round(c, tr, 14f, Color.rgb(20, 28, 48), NeonUi.cyan, 1.2f, p)
+            txt(c, toast, 180f, tr.centerY() + 5f, 13f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER)
+            frame()
+        }
+        c.restore()
+    }
+
+    private var downX = 0f; private var downY = 0f; private var moved = false; private var startScroll = 0f; private var startTab = 0f; private var inTabs = false
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; moved = false; startScroll = scroll; startTab = tabScroll; inTabs = (e.y / scale) in 80f..140f; return true }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = e.x - downX; val dy = e.y - downY
+                if (!moved && (abs(dx) > 12f || abs(dy) > 12f)) moved = true
+                if (moved) {
+                    if (inTabs) tabScroll = (startTab - dx / scale).coerceIn(0f, maxTabScroll) else scroll = (startScroll - dy / scale).coerceIn(0f, maxScroll)
+                    invalidate()
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (moved) return true
+                val lx = e.x / scale; val ly = e.y / scale
+                val h = hits.lastOrNull { it.r.contains(lx, ly) } ?: return true
+                when (h.kind) {
+                    0 -> onClose()
+                    1 -> { tab = h.ref as Int; scroll = 0f; info = null }
+                    3 -> info = if (info == h.ref) null else h.ref as String
+                    2 -> {
+                        val u = h.ref as MetaData.Upgrade
+                        if (MetaStore.cost(context, u) < 0) say("MAX")
+                        else if (MetaStore.buy(context, u)) say("+1 " + s("meta_${u.id}_name") + " (${MetaStore.level(context, u.id)}/${u.max})")
+                        else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
+                    }
+                }
+                invalidate()
+                return true
+            }
+        }
+        return true
+    }
+
+    private fun say(m: String) { toast = m; toastUntil = System.currentTimeMillis() + 1800; invalidate() }
+}
