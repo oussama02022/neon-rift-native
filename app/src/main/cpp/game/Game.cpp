@@ -73,6 +73,21 @@ void Game::spawnOne(int type, float angle, float extra) {
 }
 
 void Game::spawnEnemy() {
+    if (storyLevel > 0) {  // story: each chapter has its own roster
+        const std::vector<int>& roster = kChapterEnemies[std::clamp((storyLevel + 9) / 10 - 1, 0, 19)];
+        int rangedNow = 0;
+        for (auto& e : enemies) if (kEnemyDefs[e.type].ranged) rangedNow++;
+        int pick = roster[(int)rnd(0, (float)roster.size()) % roster.size()];
+        for (int tries = 0; tries < 4 && kEnemyDefs[pick].ranged && rangedNow >= maxRanged(); tries++)
+            pick = roster[(int)rnd(0, (float)roster.size()) % roster.size()];
+        const float a = rnd(0, 2 * kPi);
+        if (pick == SWARM) {
+            for (int i = 0; i < 3 + storyLevel / 20 && (int)enemies.size() < kMaxEnemies; i++) spawnOne(pick, a + rnd(-.5f, .5f), rnd(-40, 40));
+        } else {
+            spawnOne(pick, a);
+        }
+        return;
+    }
     int rangedCount = 0;
     for (auto& e : enemies) if (kEnemyDefs[e.type].ranged) rangedCount++;
     int chosen = -1;

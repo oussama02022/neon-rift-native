@@ -1,6 +1,7 @@
 // Static game data tables ported from js/core/config.js.
 // Pure data: no GL, no Android. Safe to compile on the host for tests.
 #pragma once
+#include <vector>
 
 namespace neon {
 
@@ -139,4 +140,30 @@ inline constexpr EvoDef kEvos[kEvoCount] = {
     {0, 13, "meteor_shot"}, {3, 20, "infinity_beam"}, {7, 28, "storm_caller"}, {10, 25, "headhunter"},
     {5, 24, "supernova"},   {9, 7, "black_hole"},     {1, 17, "minigun_madness"}, {2, 13, "inferno_breath"},
     {6, 28, "returning_storm"}, {4, 14, "absolute_zero"}, {8, 19, "apocalypse"}, {11, 16, "singularity"}};
+}  // namespace neon
+
+// Story chapter enemy rosters (original storyConfig.js ids mapped onto the native enemy types)
+namespace neon {
+inline const std::vector<int> kChapterEnemies[20] = {
+    {CHASER, SPEEDER, SWARM},  // chapter 1
+    {CHASER, SHOOTER, SPEEDER, SWARM},  // chapter 2
+    {CHASER, SHOOTER, TANK, SPEEDER},  // chapter 3
+    {SHOOTER, TANK, GHOST, CHASER, SPEEDER},  // chapter 4
+    {CHASER, TANK, GHOST, BOMBER, SWARM},  // chapter 5
+    {SHOOTER, TANK, GHOST, BOMBER, SPLITTER},  // chapter 6
+    {TANK, GHOST, BOMBER, VORTEX, CHASER},  // chapter 7
+    {SHOOTER, BOMBER, VORTEX, DASHER, TANK},  // chapter 8
+    {TANK, VORTEX, DASHER, LANCER, ELITE, SNIPER},  // chapter 9
+    {TANK, GHOST, DASHER, LANCER, CHASER, ORBITER},  // chapter 10
+    {GHOST, VORTEX, LANCER, HIVE, ELITE, DASHER},  // chapter 11
+    {TANK, VORTEX, DASHER, HIVE, SNIPER, ORBITER},  // chapter 12
+    {GHOST, VORTEX, LANCER, HIVE, ORBITER, ELITE, HEALER},  // chapter 13
+    {GHOST, LANCER, HIVE, HEALER, SHOOTER, SNIPER, DASHER, ELITE},  // chapter 14
+    {VORTEX, LANCER, HIVE, HEALER, GHOST, ORBITER, SPLITTER},  // chapter 15
+    {GHOST, DASHER, HIVE, HEALER, SNIPER, TANK},  // chapter 16
+    {VORTEX, LANCER, HIVE, HEALER, SPLITTER, ELITE, DASHER, SHOOTER},  // chapter 17
+    {BOMBER, DASHER, HIVE, HEALER, TANK, ORBITER, SNIPER},  // chapter 18
+    {GHOST, LANCER, HIVE, HEALER, ELITE, DASHER, ORBITER, SPLITTER},  // chapter 19
+    {CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, VORTEX, LANCER, HIVE},  // chapter 20
+};
 }  // namespace neon

@@ -167,6 +167,10 @@ int main() {
         g.restart(); CHECK(g.storyLevel == 1 && !g.storyWon, "restart replays the same level");
         g.startStory(30); CHECK(g.boss.active && g.boss.id == 2, "level 30 spawns boss #3");
         g.startStory(9); CHECK(g.spawnLeft == (int)((12 + 0) * .7f), "elite level has fewer, tougher enemies");
+        g.startStory(1); g.playerHp = g.playerMaxHp = 1e6f; for (int i = 0; i < 300; i++) g.update(1.f / 60);
+        bool onlyRoster = true;
+        for (auto& e : g.enemies) { bool ok = false; for (int r : neon::kChapterEnemies[0]) ok |= r == e.type; onlyRoster &= ok; }
+        CHECK(onlyRoster && !g.enemies.empty(), "chapter 1 only spawns its own roster");
         g.startStory(200); for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "level 200 stays finite");
         g.start(); CHECK(g.storyLevel == 0, "start() returns to endless");
