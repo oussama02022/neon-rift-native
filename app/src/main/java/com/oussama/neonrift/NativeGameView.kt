@@ -1,7 +1,14 @@
 package com.oussama.neonrift
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.opengl.GLES30
 import android.opengl.GLSurfaceView
+import android.opengl.GLUtils
 import android.view.MotionEvent
 import android.view.View
 
@@ -109,6 +116,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private inner class GameRenderer : Renderer {
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeInit()
+            buildAtlas()
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
@@ -120,6 +128,40 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
+    /** Packs enemy_0..13, player, boss_0..19 into one 6x6 texture (128px cells) so sprites batch with the shapes. */
+    private fun buildAtlas() {
+        try {
+            val cell = 128
+            val n = 6
+            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+            val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(sheet)
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            names.forEachIndexed { i, name ->
+                context.assets.open("sprites/$name.png").use { stream ->
+                    val bmp = BitmapFactory.decodeStream(stream) ?: return@use
+                    val x = (i % n) * cell
+                    val y = (i / n) * cell
+                    canvas.drawBitmap(bmp, null, Rect(x, y, x + cell, y + cell), paint)
+                    bmp.recycle()
+                }
+            }
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[0])
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, sheet, 0)
+            sheet.recycle()
+            nativeSetAtlas(ids[0], n)
+        } catch (e: Exception) {
+            nativeSetAtlas(0, 1)  // fall back to vector shapes
+        }
+    }
+
+    private external fun nativeSetAtlas(tex: Int, cells: Int)
     private external fun nativeInit()
     private external fun nativeResize(width: Int, height: Int, density: Float)
     private external fun nativeRender()

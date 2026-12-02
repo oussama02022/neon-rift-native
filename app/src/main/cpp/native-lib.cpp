@@ -89,3 +89,8 @@ extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_fx.sfx = 0;
     return (jint)(b | (g_game.boss.active ? 256u : 0u));
 }
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAtlas(JNIEnv*, jobject, jint tex, jint cells) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.setAtlas((GLuint)tex, cells);
+}
