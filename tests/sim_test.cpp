@@ -1,7 +1,9 @@
 // Headless simulation test: runs the game core on the host (no GL, no Android).
-// Build: g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp -o sim_test
+// Build and run: bash tests/run.sh
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <cstdint>
 #include <cstdlib>
 
 #include "Fx.h"
@@ -17,7 +19,418 @@ static bool finite(const neon::Game& g) {
     return !g.boss.active || (std::isfinite(g.boss.x) && std::isfinite(g.boss.y));
 }
 
+// ------------------------------------------------------------------ per-system tests
+static bool near(float a, float b, float eps = 1e-3f) { return std::fabs(a - b) < eps; }
+static constexpr float kPx = 2.0f / 1080;  // px -> world at the 1920x1080 test size (density 1)
+static constexpr float kDt = 1.0f / 60;
+
+static neon::Enemy dummy(int type, float x, float y, float hp = 1e9f) {
+    const neon::EnemyDef& d = neon::kEnemyDefs[type];
+    neon::Enemy e{type, x, y, hp, d.r, 0, 0, 0, 1e9f, 0, 0};  // speed/touch 0, never shoots
+    e.maxHp = hp;
+    e.uid = 5000;
+    return e;
+}
+
+// A run with nothing happening: no spawns, passive companion, one far enemy that keeps the wave alive.
+static neon::Game quiet(unsigned seed = 11) {
+    neon::Game g(seed);
+    g.resize(1920, 1080, 1);
+    g.start();
+    g.spawnLeft = 0;
+    g.companionIndex = 0;  // pixie: no damage, no healing
+    g.enemies.push_back(dummy(neon::CHASER, 5.0f, 0.0f));
+    g.enemies.back().uid = 4999;
+    g.events.clear();
+    return g;
+}
+
+static void run(neon::Game& g, int frames) {
+    for (int i = 0; i < frames; i++) { g.events.clear(); g.update(kDt); }
+}
+
+static void testPlayer() {
+    neon::Game g = quiet();
+    const auto j = g.joystick();
+    g.touch(j.cx + j.maxTravel * 3, j.cy, 0);  // beyond full travel is normalised
+    run(g, 60);
+    CHECK(near(g.playerX, neon::base::SPEED * kPx) && near(g.playerY, 0), "player moves at base speed");
+    g.touch(j.cx, j.cy, 2);
+    const float x = g.playerX;
+    run(g, 30);
+    CHECK(g.playerX == x, "releasing the joystick stops the player");
+    g.upLevel[neon::UP_REACTOR] = 2; g.playerX = 0;
+    g.touch(j.cx, j.cy - j.maxTravel, 0);  // up
+    run(g, 30);
+    CHECK(near(g.playerY, neon::base::SPEED * 1.2f * .5f * kPx), "reactor adds 10% speed per level");
+    run(g, 600);
+    CHECK(g.playerY > 3.0f, "the world is unbounded");
+    const float y = g.playerY;
+    g.update(10.0f);
+    CHECK(near(g.playerY - y, .05f * neon::base::SPEED * 1.2f * kPx), "huge dt is clamped to 50ms");
+}
+
+static void testWaves() {
+    neon::Game g(21); g.resize(1920, 1080, 1); g.start();
+    CHECK(g.spawnLeft == 10, "wave 1 spawns 8 + 2*wave");
+    bool onlyUnlocked = true;
+    for (int i = 0; i < 600; i++) {
+        g.playerHp = g.playerMaxHp; if (g.levelUpPending) g.pickUpgrade(0);
+        g.update(kDt);
+        for (auto& e : g.enemies) if (g.wave == 1 && neon::kEnemyDefs[e.type].unlock > 1) onlyUnlocked = false;
+    }
+    CHECK(onlyUnlocked, "wave 1 only spawns unlocked enemy types");
+    g = quiet(); g.wave = 4; g.lastEventWave = 4; g.playerHp = 20; g.enemies.clear();  // no random event
+    g.update(kDt);
+    CHECK(g.wave == 5 && g.spawnLeft == 18 && g.playerHp == g.playerMaxHp, "cleared wave advances; wave 5 refills HP");
+    g = quiet(); g.wave = 60; g.lastEventWave = 60; g.enemies.clear();
+    g.update(kDt);
+    CHECK(g.wave == 61 && g.spawnLeft == 80, "spawn count capped at 80");
+}
+
+static void testEnemies() {
+    {   // splitter -> 3 swarm children
+        neon::Game g = quiet(); g.wave = 12;
+        g.enemies.push_back(dummy(neon::SPLITTER, 3.0f, 0, 0));
+        run(g, 1);
+        int kids = 0; bool hpOk = true;
+        for (auto& e : g.enemies) if (e.type == neon::SWARM) { kids++; hpOk = hpOk && e.hp == 18 + 12 * 3 && e.r == 7; }
+        CHECK(kids == 3 && hpOk && g.kills == 1, "splitter splits into 3 swarm units");
+    }
+    {   // healer restores nearby damaged allies
+        neon::Game g = quiet(); g.wave = 25;
+        neon::Enemy h = dummy(neon::HEALER, 1.0f, 0); h.timer = 0; h.uid = 1;
+        neon::Enemy ally = dummy(neon::TANK, 1.1f, 0, 500); ally.hp = 100; ally.uid = 2;
+        g.enemies.push_back(h); g.enemies.push_back(ally);
+        run(g, 1);
+        CHECK(near(g.enemies[2].hp, 100 + 25 + 25 * 2), "healer heals 25 + 2*wave");
+    }
+    {   // ghost blinks next to the player
+        neon::Game g = quiet();
+        neon::Enemy e = dummy(neon::GHOST, 1.5f, 0); e.timer = 0;
+        g.enemies.push_back(e);
+        run(g, 1);
+        const float d = std::hypot(g.enemies[1].x - g.playerX, g.enemies[1].y - g.playerY) / kPx;
+        CHECK(d >= 149 && d <= 241, "ghost teleports 150-240px from the player");
+    }
+    {   // dasher: chase -> wind-up -> dash -> chase
+        neon::Game g = quiet(); g.playerHp = g.playerMaxHp = 1e6f;
+        neon::Enemy e = dummy(neon::DASHER, 200 * kPx, 0); e.speed = 70; e.timer = 0;
+        g.enemies.push_back(e);
+        bool seen[3] = {}; bool back = false;
+        for (int i = 0; i < 120; i++) { run(g, 1); const int st = g.enemies[1].state; if (st == 0 && seen[2]) back = true; seen[st] = true; }
+        CHECK(seen[1] && seen[2] && back, "dasher cycles through its three states");
+    }
+    {   // berserker speeds up as it loses health
+        neon::Game g = quiet();
+        neon::Enemy a = dummy(neon::BERSERKER, 1.5f, .5f, 100); a.speed = 70; a.uid = 1;
+        neon::Enemy b = dummy(neon::BERSERKER, 1.5f, -.5f, 100); b.speed = 70; b.hp = 10; b.uid = 2;
+        g.enemies.push_back(a); g.enemies.push_back(b);
+        run(g, 30);
+        CHECK(std::hypot(g.enemies[2].x, g.enemies[2].y) < std::hypot(g.enemies[1].x, g.enemies[1].y), "wounded berserker is faster");
+    }
+    {   // shooter keeps its distance and fires
+        neon::Game g = quiet();
+        neon::Enemy e = dummy(neon::SHOOTER, 100 * kPx, 0); e.speed = 62; e.bullet = 8; e.shot = .01f;
+        g.enemies.push_back(e);
+        run(g, 1);
+        bool fired = false; for (auto& b : g.bullets) fired = fired || (b.enemy && b.kind == neon::KIND_ENEMY && b.damage == 8);
+        CHECK(g.enemies[1].x > 100 * kPx && fired, "shooter backs off when close and fires");
+    }
+}
+
+static void testBullets() {
+    auto shot = [](float x, float damage, bool enemy) { return neon::Bullet{x, 0, 0, 0, 1.0f, 6, damage, enemy}; };
+    {
+        neon::Game g = quiet();
+        neon::Enemy a = dummy(neon::TANK, 2.3f, 0, 100); a.uid = 1; g.enemies.push_back(a);  // beyond auto-fire range
+        g.bullets.push_back(shot(2.0f, 30, false));
+        g.bullets.back().vx = 1.0f;
+        run(g, 40);
+        CHECK(near(g.enemies[1].hp, 70) && g.bullets.empty(), "player bullet damages once and is consumed");
+    }
+    {
+        neon::Game g = quiet();
+        neon::Enemy a = dummy(neon::TANK, 2.1f, 0, 100); a.uid = 1;
+        neon::Enemy b = dummy(neon::TANK, 2.35f, 0, 100); b.uid = 2;
+        g.enemies.push_back(a); g.enemies.push_back(b);
+        g.bullets.push_back(shot(1.95f, 30, false));
+        g.bullets.back().vx = 1.0f; g.bullets.back().pierce = 1;
+        run(g, 40);
+        CHECK(near(g.enemies[1].hp, 70) && near(g.enemies[2].hp, 70) && g.bullets.empty(), "piercing bullet hits two enemies once each");
+    }
+    {
+        neon::Game g = quiet(); g.companionIndex = 1;
+        g.bullets.push_back(shot(g.playerX, 12, true));
+        run(g, 1);
+        CHECK(near(g.playerHp, 88) && g.hitTimer > 0, "enemy bullet damages the player");
+        neon::Bullet m = shot(g.playerX, 20, true); m.mine = true; m.arm = .5f; m.life = 9;
+        g.bullets = {m};
+        run(g, 20);
+        CHECK(near(g.playerHp, 88), "mine is harmless while arming");
+        run(g, 30);
+        CHECK(near(g.playerHp, 68) && g.bullets.empty(), "armed mine detonates");
+        g.bullets = {shot(1.5f, 5, true)}; g.bullets[0].life = .1f;
+        run(g, 10);
+        CHECK(g.bullets.empty(), "expired bullets are removed");
+    }
+    {
+        neon::Game g = quiet(); g.upLevel[neon::UP_EXPLOSIVE] = 1; g.tempTimer[neon::UP_EXPLOSIVE] = 100;
+        neon::Enemy a = dummy(neon::TANK, 1.5f, 0, 1000); a.uid = 1;
+        neon::Enemy b = dummy(neon::TANK, 1.5f, 60 * kPx, 1000); b.uid = 2;
+        g.enemies.push_back(a); g.enemies.push_back(b);
+        g.bullets.push_back(shot(1.5f, 100, false));
+        run(g, 1);
+        CHECK(near(g.enemies[1].hp, 1000 - 100 - 40) && near(g.enemies[2].hp, 1000 - 40), "explosive rounds splash 40% at level 1");
+    }
+}
+
+static void testWeapons() {
+    neon::Game g = quiet(); g.upLevel[neon::UP_MULTISHOT] = 2;
+    g.enemies.push_back(dummy(neon::TANK, 1.0f, 0));
+    run(g, 1);
+    int primary = 0; for (auto& b : g.bullets) if (b.kind == neon::KIND_PRIMARY) primary++;
+    CHECK(primary == 3, "multishot level 2 fires 3 primary bullets");
+    int shotgun = 0, smg = 0; bool order = true;
+    for (int i = 0; i < 900; i++) {
+        run(g, 1);
+        for (auto& e : g.events) if (e.type == neon::EvType::Shot) {
+            if (e.a == neon::KIND_WEAPON + 0) { shotgun++; if (smg) order = false; }
+            if (e.a == neon::KIND_WEAPON + 1) smg++;
+        }
+        if (smg) break;
+    }
+    CHECK(shotgun == neon::kWeapons[0].charges && smg > 0 && order, "secondary weapon rotates after its charges");
+    g = quiet(); run(g, 120);
+    CHECK(g.bullets.empty(), "no firing when every enemy is out of range");
+}
+
+static void testCompanions() {
+    neon::Game g = quiet(); g.companionIndex = 3; g.playerHp = 50;  // medic
+    run(g, 60);
+    CHECK(near(g.playerHp, 54), "medic heals 4");
+    g = quiet(); g.companionIndex = 1;  // drone
+    g.enemies.push_back(dummy(neon::TANK, 150 * kPx, 0));
+    bool fired = false;
+    for (int i = 0; i < 60; i++) { run(g, 1); for (auto& b : g.bullets) fired = fired || (b.kind == neon::KIND_COMPANION && b.damage == 8); }
+    CHECK(fired, "drone shoots enemies in range");
+    g = quiet(); g.companionIndex = 4;  // aegis
+    g.bullets.push_back({0, 0, 0, 0, 1.0f, 6, 20, true});
+    run(g, 1);
+    CHECK(near(g.playerHp, 100 - 20 * .45f), "aegis shields the player");
+}
+
+static void testBoss() {
+    neon::Game g = quiet(); g.wave = 9; g.enemies.clear();
+    g.update(kDt);
+    CHECK(g.wave == 10 && g.boss.active && g.spawnLeft == 0, "wave 10 is a boss wave");
+    CHECK(near(g.boss.maxHp, (600 + 10 * 90) * 1.25f) && g.boss.id == 0 && g.boss.r == 53, "first boss stats");
+    const float hpAt[3] = {1.0f, .5f, .2f};
+    const int bulletsAt[3] = {8, 12, 16};  // boss 0 fires pattern 0 (radial)
+    for (int p = 0; p < 3; p++) {
+        g.bullets.clear(); g.boss.x = 1.5f; g.boss.y = 0; g.boss.hp = g.boss.maxHp * hpAt[p]; g.boss.shot = 0;
+        g.companionIndex = 0; g.boss.burstLeft = 0;
+        run(g, 1);
+        int n = 0; for (auto& b : g.bullets) if (b.kind == neon::KIND_BOSS) n++;
+        CHECK(g.boss.phase == p + 1 && n == bulletsAt[p], "boss phase and volley size");
+    }
+    g.enemies.push_back(dummy(neon::CHASER, 5.0f, 0));
+    g.orbs.clear(); g.pickups.clear(); g.boss.x = 1.5f; g.boss.y = 0; g.boss.hp = 0;
+    run(g, 1);
+    bool enemyBullets = false; for (auto& b : g.bullets) enemyBullets = enemyBullets || b.enemy;
+    float xp = 0; for (auto& o : g.orbs) xp += o.v;
+    CHECK(!g.boss.active && !enemyBullets && near(xp, 15 * 50.0f) && g.pickups.size() == 2, "boss death drops orbs and pickups, clears bullets");
+    g.enemies.clear(); g.lastEventWave = g.wave;
+    run(g, 1);
+    CHECK(g.wave == 11, "next wave after the boss");
+}
+
+static void testOrbs() {
+    neon::Game g = quiet();
+    g.orbs.push_back({60 * kPx, 0, 5, 0});
+    g.orbs.push_back({600 * kPx, 0, 5, 0});
+    run(g, 60);
+    CHECK(g.orbs.size() == 1 && near(g.orbs[0].x, 600 * kPx) && near(g.xp, 5), "magnet collects only nearby orbs");
+    g = quiet();
+    for (int i = 0; i < 25; i++) g.orbs.push_back({800 * kPx, 0, 2, 0});
+    run(g, 40);
+    CHECK(g.orbs.size() == 1 && near(g.orbs[0].v, 50), "crowded orbs merge and keep their value");
+    g = quiet();
+    g.enemies.push_back(dummy(neon::TANK, 3.0f, 0, 0));
+    run(g, 1);
+    CHECK(g.orbs.size() == 1 && g.orbs[0].v == neon::kEnemyDefs[neon::TANK].val, "kill drops the enemy XP value");
+}
+
+static void testProgression() {
+    neon::Game g = quiet();
+    g.orbs.push_back({0, 0, 80, 0});
+    run(g, 1);
+    CHECK(g.level == 2 && g.xpNext == 90, "xp curve: 80 -> 90");
+    g.pickUpgrade(99);
+    CHECK(g.levelUpPending, "invalid slot is ignored");
+    const float x = g.playerX;
+    g.touch(0, 0, 0); run(g, 10);
+    CHECK(g.playerX == x, "simulation pauses while picking");
+    auto force = [&](int id) { g.levelUpPending = true; g.choiceCount = 1; g.choices[0] = id; g.choiceRarity[0] = 0; g.pickUpgrade(0); };
+    g.playerHp = 50; force(neon::UP_ARMOR);
+    CHECK(g.playerMaxHp == 115 && g.playerHp == 65, "armor raises max HP and heals the step");
+    force(neon::UP_DURATION); force(neon::UP_PIERCE);
+    CHECK(g.tempTimer[neon::UP_PIERCE] == neon::kTempBaseDuration + neon::kTempDurationStep, "duration extends temporary upgrades");
+    g.upLevel[neon::UP_CRIT] = 99; g.upLevel[neon::UP_CRITDMG] = 99; g.upLevel[neon::UP_REACTOR] = 99;
+    CHECK(g.critChance() == neon::base::CRIT_CAP && g.critMul() == neon::base::CRITDMG_CAP && g.speedMul() == neon::base::SPEED_MUL_CAP, "crit and speed caps");
+    g = quiet(); g.upLevel[neon::UP_LIFESTEAL] = 2; g.tempTimer[neon::UP_LIFESTEAL] = 100; g.playerHp = 50;
+    g.enemies.push_back(dummy(neon::CHASER, 3.0f, 0, 0));
+    run(g, 1);
+    CHECK(near(g.playerHp, 52), "lifesteal heals 1 per level per kill");
+}
+
+// ------------------------------------------------------------------ determinism with a fixed seed
+template <class T> static void mix(std::uint64_t& h, const T& v) {
+    unsigned char b[sizeof(T)];
+    std::memcpy(b, &v, sizeof(T));
+    for (unsigned char c : b) h = (h ^ c) * 1099511628211ull;
+}
+
+// Plays a scripted run and hashes the whole simulation state and event stream every frame.
+static std::uint64_t traceRun(unsigned seed, int startWave) {
+    neon::Game g(seed); g.resize(1920, 1080, 1);
+    if (startWave < 0) g.startStory(-startWave); else { g.start(); g.wave = startWave; }
+    std::uint64_t h = 1469598103934665603ull;
+    for (int i = 0; i < 6000; i++) {
+        const auto j = g.joystick();
+        g.touch(j.cx + std::cos(i * .01f) * j.maxTravel, j.cy + std::sin(i * .013f) * j.maxTravel, i ? 1 : 0);
+        if (g.levelUpPending) g.pickUpgrade(i % g.choiceCount);
+        if (g.storyWon) g.restart();
+        if (i % 300 == 0) { g.dash(); g.nuke(); }
+        g.playerHp = g.playerMaxHp;  // immortal, so the run reaches later waves
+        g.events.clear();
+        g.update(kDt);
+        mix(h, g.playerX); mix(h, g.playerY); mix(h, g.wave); mix(h, g.kills); mix(h, g.level); mix(h, g.xp);
+        mix(h, g.boss.active); mix(h, g.boss.x); mix(h, g.boss.y); mix(h, g.boss.hp);
+        for (auto& e : g.enemies) { mix(h, e.type); mix(h, e.x); mix(h, e.y); mix(h, e.hp); mix(h, e.state); mix(h, e.uid); }
+        for (auto& b : g.bullets) { mix(h, b.x); mix(h, b.y); mix(h, b.damage); mix(h, b.kind); }
+        for (auto& o : g.orbs) { mix(h, o.x); mix(h, o.y); mix(h, o.v); }
+        for (auto& p : g.pickups) { mix(h, p.kind); mix(h, p.x); mix(h, p.y); }
+        for (auto& e : g.events) { mix(h, e.type); mix(h, e.x); mix(h, e.y); mix(h, e.a); }
+    }
+    return h;
+}
+
+static void testDeterminism() {
+    for (int wave : {1, 9, 49, -5, -20}) {
+        const std::uint64_t a = traceRun(1234, wave);
+        CHECK(a == traceRun(1234, wave), "same seed reproduces the exact run");
+        CHECK(a != traceRun(4321, wave), "a different seed gives a different run");
+    }
+}
+static void testPerks() {
+    neon::Game g = quiet(); g.upLevel[neon::UP_STREAK] = 2;
+    for (int i = 0; i < 3; i++) g.enemies.push_back(dummy(neon::CHASER, 3.0f, 0, 0));
+    run(g, 1);
+    CHECK(g.streakN == 3 && near(g.damageMul(), 1.0f + 3 * .012f * 2), "kill streak raises damage");
+    run(g, 200);
+    CHECK(g.streakN == 0 && near(g.damageMul(), 1), "kill streak fades");
+    g = quiet(); g.upLevel[neon::UP_PLATING] = 5;
+    g.bullets.push_back({0, 0, 0, 0, 1.0f, 6, 20, true});
+    run(g, 1);
+    CHECK(near(g.playerHp, 100 - 20 * .8f), "plating reduces damage by 4% per level");
+    g = quiet(); g.upLevel[neon::UP_ADRENALINE] = 5;
+    CHECK(near(g.fireInterval(), .5f), "adrenaline idle at full health");
+    g.playerHp = 30;
+    CHECK(near(g.fireInterval(), .3f), "adrenaline speeds up firing at low health");
+    g = quiet(); g.upLevel[neon::UP_SURGE] = 2; g.upLevel[neon::UP_BRAINCHIP] = 5; g.playerHp = 50;
+    g.orbs.push_back({0, 0, 60, 0});
+    run(g, 1);
+    CHECK(g.level == 2 && near(g.xp, 60 * 1.4f - 80, .01f) && near(g.playerHp, 70), "brain chip XP and level surge heal");
+    g = quiet();
+    const float r = g.magnetRadius(); g.upLevel[neon::UP_ORBMAGNET] = 4;
+    CHECK(near(g.magnetRadius(), r * 2, .01f), "orb magnet widens the pickup range");
+    g = quiet(); g.upLevel[neon::UP_BLADES] = 2; g.tempTimer[neon::UP_BLADES] = 100;
+    CHECK(g.bladeCount() == 2, "blade count follows the level");
+    float bx, by; g.bladeAngle = 0; g.bladePos(0, bx, by);
+    g.enemies.push_back(dummy(neon::TANK, bx, by, 1000));
+    run(g, 1);
+    CHECK(g.enemies[1].hp < 1000, "orbiting blades cut enemies");
+    float left[2];
+    for (int lv = 0; lv < 2; lv++) {  // same frame with and without thorns, so the player's own shot cancels out
+        g = quiet(); g.upLevel[neon::UP_THORNS] = lv;
+        g.enemies.push_back(dummy(neon::TANK, 50 * kPx, 0, 1000));
+        run(g, 1);
+        left[lv] = g.enemies[1].hp;
+    }
+    CHECK(near(left[0] - left[1], 4, .01f), "thorns aura damages nearby enemies");
+}
+
+static void testAbilities() {
+    neon::Game g = quiet();
+    CHECK(g.dash() && !g.dash(), "dash starts once and goes on cooldown");
+    g.bullets.push_back({0, 0, 0, 0, 1.0f, 60, 20, true});
+    run(g, 1);
+    CHECK(near(g.playerHp, 100), "dash gives invulnerability");
+    run(g, 40);
+    CHECK(near(g.playerY, 210 * kPx, .002f) && near(g.dashCd, 10 - 41 * kDt, .01f), "dash covers 210px, 10s cooldown");
+    g = quiet(); g.nukeReady = 1;
+    CHECK(!g.nuke(), "nuke is locked below level 10");
+    g.level = 10;
+    g.enemies.push_back(dummy(neon::TANK, 100 * kPx, 0, 1000));
+    g.bullets.push_back({100 * kPx, 0, 0, 0, 1.0f, 6, 5, true});
+    CHECK(g.nuke() && g.nukeReady == 0 && g.enemies[1].hp < 1000 && g.bullets[0].life == 0, "nuke damages and clears bullets");
+}
+
+static void testPickups() {
+    neon::Game g = quiet(); g.playerHp = 50;
+    g.applyPickup(neon::PK_HEAL);
+    CHECK(near(g.playerHp, 80), "heal pickup restores 30%");
+    g.applyPickup(neon::PK_COINS);
+    CHECK(near(g.shards, 1.1f), "coin pickup adds shards");
+    g.applyPickup(neon::PK_PIERCE);
+    CHECK(g.upLevel[neon::UP_PIERCE] == 1 && g.tempTimer[neon::UP_PIERCE] == 10, "temp upgrade pickup lasts 10s");
+    run(g, 620);
+    CHECK(g.upLevel[neon::UP_PIERCE] == 0, "temp upgrade expires");
+    g.applyPickup(neon::PK_FREEZE);
+    CHECK(g.enemies[0].frozen == 4.0f, "freeze pickup freezes enemies");
+    g.playerHp = 50;
+    g.pickups.push_back({neon::PK_SHIELD, 0, 0, 14, 0});
+    run(g, 1);
+    CHECK(g.pickups.empty() && g.tShield > 9, "walking over a pickup applies it");
+}
+
+static void testModesAndRelics() {
+    neon::Game g(31); g.resize(1920, 1080, 1);
+    g.startStory(1);
+    CHECK(g.storyLevel == 1 && g.spawnLeft == 12 && !g.boss.active, "story level 1");
+    g.spawnLeft = 0; g.update(kDt);
+    CHECK(g.storyWon && g.storyStars == 3, "clearing a story level awards stars");
+    g.restart();
+    CHECK(g.storyLevel == 1 && !g.storyWon, "restart keeps the story level");
+    g.startStory(20);
+    CHECK(g.boss.active && g.spawnLeft == 0 && near(g.boss.maxHp, 7500 + 6000) && g.boss.id == 1, "story boss every 10th level");
+    g.startDaily(100);
+    CHECK(g.dailyMutator == 0 && g.playerHp == 50 && g.upLevel[neon::UP_CALIBER] == 3, "daily glass cannon mutator");
+    g.start();
+    CHECK(g.storyLevel == 0 && g.dailyMutator == -1 && g.playerHp == 100, "endless start resets the mode");
+    g.wave = 10; g.spawnLeft = 0; g.lastEventWave = 0; g.rollWaveEvent();
+    CHECK(g.waveEvent == -1, "no random events on boss waves");
+    const int rel[2] = {1, 13};  // vitality, explosive rounds
+    g.equipRelics(rel, 2); g.start();
+    CHECK(g.playerMaxHp == 120 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
+}
+
 int main() {
+    testPlayer();
+    testWaves();
+    testEnemies();
+    testBullets();
+    testWeapons();
+    testCompanions();
+    testBoss();
+    testOrbs();
+    testProgression();
+    testPerks();
+    testAbilities();
+    testPickups();
+    testModesAndRelics();
+    testDeterminism();
     const int sizes[][2] = {{2400, 1080}, {1280, 720}, {1080, 2400}};
     for (auto& s : sizes) {
         neon::Game g(12345);
