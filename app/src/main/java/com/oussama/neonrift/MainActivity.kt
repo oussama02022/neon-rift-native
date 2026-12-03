@@ -135,6 +135,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { sd -> startGame(0, sd) }, { showMainMenu() })) }
                 NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
@@ -196,7 +197,7 @@ class MainActivity : Activity() {
                 hudView?.update(s)
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
+                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -209,14 +210,17 @@ class MainActivity : Activity() {
     private var storyLevel = 0
     private var storyRecorded = false
 
-    private fun startGame(story: Int = 0) {
-        storyLevel = story; storyRecorded = false
+    private var dailySeed = 0
+    private var dailyRecorded = false
+
+    private fun startGame(story: Int = 0, daily: Int = 0) {
+        storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
         view.setRelics(RelicStore.equippedIndices(this))
-        if (story > 0) view.startStory(story) else view.startEndless()
+        if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
