@@ -21,7 +21,22 @@ struct CompanionDef {
     float cr, cg, cb;
 };
 
-enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, kEnemyTypeCount };
+enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE,
+                 GRUNT, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2,  // story-only (storyConfig.js)
+                 kEnemyTypeCount };
+// Logic family an enemy type behaves as (story types reuse the handlers of the base types)
+inline constexpr int behaviorOf(int t) {
+    switch (t) {
+        case GRUNT: case GUARDIAN: case COMMANDER: return CHASER;
+        case RANGER: case SORCERER: return SHOOTER;
+        case WRAITH: return GHOST;
+        case BOMBER2: return BOMBER;
+        case SHIFTER: return SPLITTER;
+        case ASSASSIN: return DASHER;
+        case HEALER2: return HEALER;
+        default: return t;
+    }
+}
 
 struct EnemyDef {
     float r, hp, hpW, speed, spW, touch, bullet;
@@ -76,7 +91,17 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {15, 60, 6, 58, .8f, 3, 18, 9, 1, 1.0f, .70f, 0, true, 20},       // minelayer
     {17, 90, 10, 50, .8f, 3, 0, 13, 1, .48f, .36f, 1.0f, false, 24},  // vortex
     {15, 70, 7, 55, .8f, 4, 14, 17, 1, 1.0f, .18f, .39f, true, 24},   // lancer
-    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32}};// hive
+    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32},  // hive
+    {14, 60, 6, 85, 1.8f, 5, 0, 99999, 0, .49f, .83f, .63f, false, 8},      // grunt
+    {15, 80, 8, 65, 1.2f, 6, 14, 99999, 0, .37f, .66f, 1.0f, true, 12},     // ranger
+    {24, 260, 22, 45, .8f, 9, 0, 99999, 0, .66f, .42f, 1.0f, false, 20},    // guardian
+    {13, 75, 7, 75, 1.5f, 7, 0, 99999, 0, .88f, .88f, 1.0f, false, 14},     // wraith
+    {15, 65, 6, 110, 2, 12, 0, 99999, 0, 1.0f, .36f, .20f, false, 15},      // bomber2
+    {16, 95, 9, 60, 1.2f, 5, 18, 99999, 0, 1.0f, .82f, .40f, true, 18},     // sorcerer
+    {16, 100, 10, 80, 1.5f, 5, 0, 99999, 0, .30f, 1.0f, .72f, false, 16},  // shifter
+    {14, 85, 8, 80, 1.2f, 8, 0, 99999, 0, .30f, .30f, .62f, false, 22},     // assassin
+    {20, 300, 25, 95, 1.8f, 10, 0, 99999, 0, 1.0f, .62f, .26f, false, 35},  // commander
+    {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25}};    // healer2
 
 
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
@@ -149,25 +174,25 @@ inline constexpr EvoDef kEvos[kEvoCount] = {
 // Story chapter enemy rosters (original storyConfig.js ids mapped onto the native enemy types)
 namespace neon {
 inline const std::vector<int> kChapterEnemies[20] = {
-    {CHASER, SPEEDER, SWARM},  // chapter 1
-    {CHASER, SHOOTER, SPEEDER, SWARM},  // chapter 2
-    {CHASER, SHOOTER, TANK, SPEEDER},  // chapter 3
-    {SHOOTER, TANK, GHOST, CHASER, SPEEDER},  // chapter 4
-    {CHASER, TANK, GHOST, BOMBER, SWARM},  // chapter 5
-    {SHOOTER, TANK, GHOST, BOMBER, SPLITTER},  // chapter 6
-    {TANK, GHOST, BOMBER, VORTEX, CHASER},  // chapter 7
-    {SHOOTER, BOMBER, VORTEX, DASHER, TANK},  // chapter 8
-    {TANK, VORTEX, DASHER, LANCER, ELITE, SNIPER},  // chapter 9
-    {TANK, GHOST, DASHER, LANCER, CHASER, ORBITER},  // chapter 10
-    {GHOST, VORTEX, LANCER, HIVE, ELITE, DASHER},  // chapter 11
-    {TANK, VORTEX, DASHER, HIVE, SNIPER, ORBITER},  // chapter 12
-    {GHOST, VORTEX, LANCER, HIVE, ORBITER, ELITE, HEALER},  // chapter 13
-    {GHOST, LANCER, HIVE, HEALER, SHOOTER, SNIPER, DASHER, ELITE},  // chapter 14
-    {VORTEX, LANCER, HIVE, HEALER, GHOST, ORBITER, SPLITTER},  // chapter 15
-    {GHOST, DASHER, HIVE, HEALER, SNIPER, TANK},  // chapter 16
-    {VORTEX, LANCER, HIVE, HEALER, SPLITTER, ELITE, DASHER, SHOOTER},  // chapter 17
-    {BOMBER, DASHER, HIVE, HEALER, TANK, ORBITER, SNIPER},  // chapter 18
-    {GHOST, LANCER, HIVE, HEALER, ELITE, DASHER, ORBITER, SPLITTER},  // chapter 19
-    {CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, VORTEX, LANCER, HIVE},  // chapter 20
+    {GRUNT, CHASER, SPEEDER, SWARM},  // chapter 1
+    {GRUNT, CHASER, RANGER, SPEEDER, SWARM},  // chapter 2
+    {GRUNT, RANGER, GUARDIAN, CHASER, SPEEDER, SHOOTER},  // chapter 3
+    {RANGER, GUARDIAN, WRAITH, CHASER, SHOOTER, SPEEDER},  // chapter 4
+    {GRUNT, GUARDIAN, WRAITH, BOMBER2, BOMBER, SWARM},  // chapter 5
+    {RANGER, GUARDIAN, WRAITH, BOMBER2, SHOOTER, SPLITTER},  // chapter 6
+    {GUARDIAN, WRAITH, BOMBER2, SORCERER, GHOST, CHASER},  // chapter 7
+    {RANGER, BOMBER2, SORCERER, SHIFTER, BOMBER, TANK},  // chapter 8
+    {GUARDIAN, SORCERER, SHIFTER, ASSASSIN, TANK, ELITE, SNIPER},  // chapter 9
+    {GUARDIAN, WRAITH, SHIFTER, ASSASSIN, TANK, CHASER, ORBITER},  // chapter 10
+    {WRAITH, SORCERER, ASSASSIN, COMMANDER, GHOST, ELITE, DASHER},  // chapter 11
+    {GUARDIAN, SORCERER, SHIFTER, COMMANDER, TANK, SNIPER, ORBITER},  // chapter 12
+    {WRAITH, SORCERER, ASSASSIN, COMMANDER, ORBITER, ELITE, HEALER},  // chapter 13
+    {WRAITH, ASSASSIN, COMMANDER, HEALER2, SHOOTER, SNIPER, DASHER, ELITE},  // chapter 14
+    {SORCERER, ASSASSIN, COMMANDER, HEALER2, GHOST, ORBITER, WRAITH, SPLITTER},  // chapter 15
+    {WRAITH, SHIFTER, COMMANDER, HEALER2, SNIPER, DASHER, GHOST, TANK},  // chapter 16
+    {SORCERER, ASSASSIN, COMMANDER, HEALER2, SPLITTER, ELITE, DASHER, SHOOTER},  // chapter 17
+    {BOMBER2, SHIFTER, COMMANDER, HEALER2, TANK, DASHER, BOMBER, ORBITER, SNIPER},  // chapter 18
+    {WRAITH, ASSASSIN, COMMANDER, HEALER2, GHOST, ELITE, DASHER, ORBITER, SPLITTER},  // chapter 19
+    {GRUNT, CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2},  // chapter 20
 };
 }  // namespace neon

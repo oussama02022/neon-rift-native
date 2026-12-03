@@ -160,7 +160,7 @@ int main() {
     }
     // Story mode: level 1 is winnable by auto-fire, boss levels spawn the matching boss, restart replays the level
     {
-        neon::Game g(21); g.resize(1920, 1080, 2); g.startStory(1);
+        neon::Game g(21); g.resize(1920, 1080, 2); g.startStory(1); g.playerMaxHp = g.playerHp = 400;  // an idle player: grunts (touch 5) outdamage the starting HP
         CHECK(g.storyLevel == 1 && g.spawnLeft == 12, "story level 1 has 12 enemies");
         for (int i = 0; i < 60 * 120 && !g.storyWon && !g.gameOver; i++) g.update(1.f / 60);
         CHECK(g.storyWon && g.storyStars >= 1, "story level 1 can be cleared");
@@ -254,6 +254,22 @@ int main() {
         bool tempOffered = false;
         for (int t = 0; t < 40; t++) { g.level = 3; g.xp = g.xpNext; g.update(1.f / 60); for (int c = 0; c < g.choiceCount; c++) tempOffered |= neon::kUpgrades[g.choices[c]].temp; while (g.levelUpPending) g.pickUpgrade(0); }
         CHECK(!tempOffered, "temp powers are never offered as level-up cards");
+    }
+    // Story-only enemy types: every one spawns, behaves, and dies without breaking the sim; none appear in endless
+    {
+        for (int ty = neon::GRUNT; ty < neon::kEnemyTypeCount; ty++) {
+            neon::Game g(300 + ty); g.resize(1920, 1080, 2); g.start(); g.wave = 12; g.playerMaxHp = g.playerHp = 1000;
+            for (int i = 0; i < 3; i++) {
+                g.enemies.push_back({ty, g.playerX + .5f, g.playerY + .3f * i, 200, 14, 70, 3, 10, 1, 0, 0});
+                g.enemies.back().maxHp = 200; g.enemies.back().uid = 950 + i;
+            }
+            for (int i = 0; i < 600; i++) g.update(1.f / 60);
+            CHECK(finite(g), "story enemy type stays finite");
+        }
+        neon::Game g(9); g.resize(1920, 1080, 2); g.start();
+        bool storyOnly = false;
+        for (int i = 0; i < 60 * 90; i++) { g.update(1.f / 60); g.playerHp = g.playerMaxHp; for (auto& e : g.enemies) storyOnly |= e.type >= neon::GRUNT; }
+        CHECK(!storyOnly, "endless mode never spawns story-only enemies");
     }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {

@@ -62,7 +62,7 @@ Enemy Game::makeEnemy(int type, float x, float y) {
     Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul, d.bullet * storyDmgMul * storyEliteMul, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
     e.maxHp = hp;
-    e.timer = type == HEALER ? 3.0f : (type == GHOST ? 3.5f : 0.0f);
+    e.timer = type == HEALER ? 3.0f : (type == HEALER2 ? 2.5f : (type == GHOST ? 3.5f : (type == WRAITH ? 3.0f : 0.0f)));
     return e;
 }
 
@@ -451,44 +451,45 @@ void Game::updateEnemies(float dt) {
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
+        const int bt = behaviorOf(e.type);
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
         e.slow = std::max(0.0f, e.slow - dt); e.frozen = std::max(0.0f, e.frozen - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f) * (e.frozen > 0 ? 0.0f : 1.0f);
         e.touchCd = std::max(0.0f, e.touchCd - dt);
-        if (e.type == SHOOTER || e.type == SNIPER || e.type == ORBITER) {
-            const float desired = e.type == SHOOTER ? 270 : (e.type == SNIPER ? 490 : 180);
+        if (bt == SHOOTER || bt == SNIPER || bt == ORBITER) {
+            const float desired = e.type == RANGER ? 300 : (e.type == SORCERER ? 260 : (bt == SHOOTER ? 270 : (bt == SNIPER ? 490 : 180)));
             if (dpx > desired + 35) { e.x += c * sp * dt; e.y += s * sp * dt; }
             else if (dpx < desired - 35) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
-            if (e.type == ORBITER) {
+            if (bt == ORBITER) {
                 e.x += std::cos(a + kPi / 2) * sp * .7f * dt;
                 e.y += std::sin(a + kPi / 2) * sp * .7f * dt;
             }
             e.shot -= dt;
             if (e.shot <= 0) {
-                e.shot = e.type == SNIPER ? 2.4f : (e.type == ORBITER ? 1.6f : 1.9f);
-                const float bs = e.type == SNIPER ? 520 : (e.type == ORBITER ? 260 : 280);
+                e.shot = bt == SNIPER ? 2.4f : (bt == ORBITER ? 1.6f : 1.9f);
+                const float bs = bt == SNIPER ? 520 : (bt == ORBITER ? 260 : 280);
                 const float v = bs * k;
-                bullets.push_back({e.x, e.y, c * v, s * v, 3, e.type == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
+                bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
             }
-        } else if (e.type == HEALER) {
+        } else if (bt == HEALER) {
             if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
             else if (dpx > 340) { e.x += c * sp * dt; e.y += s * sp * dt; }
             e.timer -= dt;
             if (e.timer <= 0) {
-                e.timer = 3.0f;
-                const float amount = 25.0f + wave * 2.0f;
+                e.timer = e.type == HEALER2 ? 2.5f : 3.0f;
+                const float amount = bt == HEALER && e.type == HEALER2 ? 60.0f : 25.0f + wave * 2.0f;
                 bool any = false;
                 for (auto& ally : enemies) {
                     if (&ally == &e || ally.hp <= 0 || ally.hp >= ally.maxHp) continue;
-                    if (std::hypot(ally.x - e.x, ally.y - e.y) < 200 * k) { ally.hp = std::min(ally.maxHp, ally.hp + amount); any = true; }
+                    if (std::hypot(ally.x - e.x, ally.y - e.y) < (e.type == HEALER2 ? 220 : 200) * k) { ally.hp = std::min(ally.maxHp, ally.hp + amount); any = true; }
                 }
                 if (any) emit(EvType::Heal, e.x, e.y, 200, .49f, 1.0f, .69f);
             }
-        } else if (e.type == GHOST) {
+        } else if (bt == GHOST) {
             e.timer -= dt;
             if (e.timer <= 0 && dpx > 160) {  // blink to a random spot around the player
-                e.timer = 3.5f;
+                e.timer = e.type == WRAITH ? 3.0f : 3.5f;
                 emit(EvType::Teleport, e.x, e.y, e.r, 1, 1, 1);
                 const float ta = rnd(0, 2 * kPi), tr = rnd(150, 240) * k;
                 e.x = playerX + std::cos(ta) * tr;
@@ -498,7 +499,7 @@ void Game::updateEnemies(float dt) {
                 e.x += c * sp * dt;
                 e.y += s * sp * dt;
             }
-        } else if (e.type == DASHER) {
+        } else if (bt == DASHER) {
             e.timer -= dt;
             if (e.state == 0) {
                 e.x += c * sp * .6f * dt;
@@ -507,18 +508,18 @@ void Game::updateEnemies(float dt) {
             } else if (e.state == 1) {
                 if (e.timer <= 0) { e.state = 2; e.timer = .35f; e.phase = a; }  // lock the dash direction
             } else {
-                e.x += std::cos(e.phase) * sp * 3 * dt;
-                e.y += std::sin(e.phase) * sp * 3 * dt;
+                e.x += std::cos(e.phase) * sp * (e.type == ASSASSIN ? 4.0f : 3.0f) * dt;
+                e.y += std::sin(e.phase) * sp * (e.type == ASSASSIN ? 4.0f : 3.0f) * dt;
                 if (e.timer <= 0) { e.state = 0; e.timer = 1.2f; }
             }
-        } else if (e.type == BERSERKER) {  // faster and angrier as its health drops
+        } else if (bt == BERSERKER) {  // faster and angrier as its health drops
             const float rage = 1.0f + (1.0f - std::max(0.0f, e.hp / e.maxHp)) * 1.1f;
             const float s2 = std::min(sp * rage, 196.0f * 1.3f * k);
             e.x += c * s2 * dt;
             e.y += s * s2 * dt;
-        } else if (e.type == BOMBER) {
+        } else if (bt == BOMBER) {
             if (dpx > e.r + 16 + 15) { e.x += c * sp * dt; e.y += s * sp * dt; }
-        } else if (e.type == MINELAYER) {
+        } else if (bt == MINELAYER) {
             if (dpx > 390) { e.x += c * sp * dt; e.y += s * sp * dt; }
             else if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
             const float w = std::sin(e.phase) * sp * .5f * dt;
@@ -537,7 +538,7 @@ void Game::updateEnemies(float dt) {
                     bullets.push_back(m);
                 }
             }
-        } else if (e.type == VORTEX) {
+        } else if (bt == VORTEX) {
             e.timer += dt * 2.6f;  // spin angle (visual)
             if (dpx > 250) { e.x += c * sp * dt; e.y += s * sp * dt; }
             else if (dpx < 175) { e.x -= c * sp * .7f * dt; e.y -= s * sp * .7f * dt; }
@@ -547,7 +548,7 @@ void Game::updateEnemies(float dt) {
                 playerX -= c * pull * dt;
                 playerY -= s * pull * dt;
             }
-        } else if (e.type == LANCER) {
+        } else if (bt == LANCER) {
             if (e.state == 0) {
                 if (dpx > 520) { e.x += c * sp * dt; e.y += s * sp * dt; }
                 else if (dpx < 380) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
@@ -566,7 +567,7 @@ void Game::updateEnemies(float dt) {
                     if (--e.burst <= 0) { e.state = 0; e.shot = 2.4f; }
                 }
             }
-        } else if (e.type == HIVE) {
+        } else if (bt == HIVE) {
             if (dpx > 340) { e.x += c * sp * dt; e.y += s * sp * dt; }
             else if (dpx < 240) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
             e.shot -= dt;
@@ -591,8 +592,8 @@ void Game::updateEnemies(float dt) {
             e.touchCd = .5f;
             hitTimer = .12f;
             emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
-            if (e.type == BOMBER) {  // detonates on contact
-                explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
+            if (bt == BOMBER) {  // detonates on contact
+                if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
                 e.hp = 0;
             }
         }
@@ -830,8 +831,8 @@ void Game::cleanup() {
             }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
-            if (it->type == SPLITTER) {
-                for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
+            if (behaviorOf(it->type) == SPLITTER) {
+                for (int n = 0, cnt = it->type == SHIFTER ? 4 : 3; n < cnt && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
                     child.type = SWARM;
                     child.r = 7;

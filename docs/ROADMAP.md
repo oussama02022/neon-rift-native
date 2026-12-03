@@ -85,3 +85,4 @@
 - سابقاً: هيكل Android + شاشة التحميل/اللغة/القائمة + CI.
 
 - Track A: ground power-up drops (14 kinds, weights/effects as original extras.js), temp powers no longer level-up cards, scavenger perk, pickup/shield rendering, frozen enemies/boss, tests.
+- Track A: 10 story-only enemy types with original stats and exact 20-chapter rosters (storyConfig.js), behaviors mapped via behaviorOf(), tests (all types stay finite, never spawn in endless).

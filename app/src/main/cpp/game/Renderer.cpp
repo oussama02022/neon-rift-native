@@ -268,19 +268,20 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
     for (const Enemy& e : g.enemies) {
         const EnemyDef& d = kEnemyDefs[e.type];
+        const int bt = behaviorOf(e.type);
         float px, py;
         toPx(g, e.x, e.y, px, py);
         Rgb c{d.cr, d.cg, d.cb};
         if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
         float gl = 2.4f;
-        if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
-        const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
+        if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
+        const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
         glow(px, py, e.r * gl, C(c, .28f * alpha));
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
-            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4};
+            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 5, 8, 6, 13, 12, 10};
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
             sprite(kSp[e.type], px, py, e.r * 1.75f, C(e.owner > 0 ? c : tint, alpha), face);
         } else {
@@ -289,15 +290,15 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
         }
         if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
-        if (e.type == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
+        if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
         if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
-        if (e.type == HEALER) {  // green cross
+        if (bt == HEALER) {  // green cross
             rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
             rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
         }
-        if (e.type == DASHER && e.state == 1)  // wind-up warning
+        if (bt == DASHER && e.state == 1)  // wind-up warning
             ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
-        if (e.type == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
+        if (bt == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
         if (e.type == VORTEX) {  // spinning arcs + faint field radius
             ringShape(px, py, 330.0f, C(c, .07f));
             for (int i = 0; i < 3; i++) {
@@ -311,7 +312,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
         }
         if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
-        if (e.type == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
+        if (bt == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
         // "eye" looks at the player
         const float a = face;
         if (!atlas_) disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
