@@ -10,6 +10,7 @@
 #include "Fx.h"
 #include "Game.h"
 #include "GameState.h"
+#include "Quality.h"
 
 static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
@@ -464,7 +465,38 @@ static void testGameState() {
           bad.persistent.next == 80 && bad.persistent.maxHp == 100 && bad.persistent.crit == .08, "invalid values are clamped or ignored");
 }
 
+static void testQuality() {
+    CHECK(neon::deviceQualityLevel(true, 2, 8) == 0 && neon::deviceQualityLevel(true, 6, 8) == 1 && neon::deviceQualityLevel(false, 8, 8) == 2 &&
+          neon::deviceQualityLevel(false, 8, 2) == 0, "device quality level");
+    CHECK(neon::qualityProfile(1).maxParticles == 160 && neon::qualityProfile(2).starCount == 120, "quality profiles");
+    neon::AutoQuality q(neon::qualityProfile(1));
+    double now = 100000;
+    auto ticks = [&](int n, double ms, bool paused = false) { for (int i = 0; i < n; i++) q.tick(ms, true, paused, now += 1000); };
+    ticks(3, 30);
+    CHECK(q.tier() == 0, "short lag is tolerated");
+    ticks(1, 30);
+    CHECK(q.tier() == 1 && q.maxParticles() == 128 && q.resolutionCap() == 2, "sustained lag lowers particles, resolution waits");
+    ticks(1, 30, true);
+    CHECK(q.resolutionCap() == 0.9 && q.resolution(1.0) == 0.9 && q.resolution(0.5) == 0.5, "resolution applies on pause, never raises");
+    ticks(8, 50);
+    CHECK(q.tier() == 1, "cooldown after a change");
+    ticks(4, 50);
+    CHECK(q.tier() == 2 && q.resolutionCap() == 0.8, "severe lag applies resolution immediately");
+    ticks(8 + 30, 16);
+    CHECK(q.tier() == 2, "no recovery within 60 seconds");
+    ticks(30, 16);
+    CHECK(q.tier() == 1, "recovers gradually");
+    q.setOn(false);
+    CHECK(q.tier() == 0 && q.resolutionCap() == 2, "turning it off restores full quality");
+    neon::FrameTimeAverage avg;
+    for (int i = 0; i < 400; i++) avg.add(1.0 / 30);
+    CHECK(avg.ms() > 33 && avg.ms() < 33.4, "frame time average");
+    avg.add(5.0);
+    CHECK(avg.ms() < 33.4, "stalls are ignored by the average");
+}
+
 int main() {
+    testQuality();
     testGameState();
     testFixedStep();
     testPlayer();
