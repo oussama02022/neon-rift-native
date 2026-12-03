@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# A newer push to the same branch/PR supersedes the running build
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,11 +23,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Host simulation test (game core, no GL)
+      # Host tests (no GL, no Android). Every file in tests/ runs; any failure stops the build.
+      # Keep these commands in sync with docs/ROADMAP.md (and add new test files here).
+      - name: Host tests (simulation, textures)
         run: |
-          g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp app/src/main/cpp/game/Fx.cpp -o sim_test
+          set -euo pipefail
+          FLAGS="-std=c++17 -O1 -Wall -Wextra"
+          G=app/src/main/cpp/game
+          # all simulation units (everything in game/ except the GL renderer)
+          UNITS=$(ls $G/*.cpp | grep -v Renderer.cpp)
+          g++ $FLAGS -I$G tests/sim_test.cpp $UNITS -o sim_test
           ./sim_test
-          g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test
+          g++ $FLAGS -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o texture_test
           ./texture_test
 
       - name: Set up JDK 17
@@ -46,6 +58,11 @@ jobs:
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+
+      - name: Check APK contains the native library
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          unzip -l "$APK" | grep -E "lib/.*/libneonrift\.so"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

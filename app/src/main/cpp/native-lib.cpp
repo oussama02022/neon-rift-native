@@ -1,5 +1,7 @@
 // JNI bridge only. Game logic lives in game/Game.*, drawing in game/Renderer.*.
 #include <GLES3/gl3.h>
+#include <android/asset_manager.h>
+#include <android/asset_manager_jni.h>
 #include <android/log.h>
 #include <jni.h>
 
@@ -16,12 +18,32 @@ constexpr const char* TAG = "NeonRiftNative";
 neon::Game g_game;
 neon::Renderer g_renderer;
 neon::Fx g_fx;
+AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 }  // namespace
 
+// Platform layer for neon::TextureManager: named assets are read from the APK's assets folder.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAssetManager(JNIEnv* env, jobject, jobject mgr) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    static jobject s_ref = nullptr;
+    if (s_ref) env->DeleteGlobalRef(s_ref);
+    s_ref = env->NewGlobalRef(mgr);
+    g_assets = AAssetManager_fromJava(env, s_ref);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.textures().setAssetLoader([](const std::string& name, std::vector<uint8_t>& bytes) {
+        if (!g_assets) return false;
+        AAsset* a = AAssetManager_open(g_assets, name.c_str(), AASSET_MODE_BUFFER);
+        if (!a) return false;
+        const off_t len = AAsset_getLength(a);
+        bytes.resize(static_cast<size_t>(len));
+        const int got = len > 0 ? AAsset_read(a, bytes.data(), static_cast<size_t>(len)) : 0;
+        AAsset_close(a);
+        return got == len;
+    });
     if (!g_renderer.init()) __android_log_print(ANDROID_LOG_ERROR, TAG, "renderer init failed");
     g_game.start();
     g_fx.reset(g_game);

@@ -4,8 +4,18 @@ project(neonrift LANGUAGES CXX)
 add_library(neonrift SHARED
     native-lib.cpp
     game/Game.cpp
+    game/Player.cpp
+    game/Enemies.cpp
+    game/Bosses.cpp
+    game/Companions.cpp
+    game/Weapons.cpp
+    game/Bullets.cpp
+    game/Orbs.cpp
+    game/Progression.cpp
     game/Fx.cpp
-    game/Renderer.cpp)
+    game/Renderer.cpp
+    game/render/Image.cpp
+    game/render/Texture.cpp)
 target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(neonrift PRIVATE cxx_std_17)
 

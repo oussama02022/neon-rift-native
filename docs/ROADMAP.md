@@ -22,7 +22,13 @@
 - 2026-12-02 — B: متجر الترقيات الدائمة (B4): `NativeShopView` مطابق للأصل (رأس + شظايا + 6 تبويبات + 19 ترقية بأسعارها وترجماتها الـ12)، `MetaStore` (شظايا ومستويات في SharedPreferences)، `MetaData` مولّد من meta.js. تُمنح شظايا عند نهاية الجولة. تبويبات الأسلحة/الأشكال/الآثار/الرفقاء/الشظايا معلّمة «قريباً». (B → A): تأثير الترقيات (vitality/precision/agility/wisdom/magnet/range/...) يحتاج `nativeSetMeta(int[] levels)` ليقرأه الـcore؛ المستويات متاحة من `MetaStore.level(ctx,id)`.
 - كل مسار يعمل في فرعه: `dev/core` (A) و `dev/ui` (B)، ويدمج في `native-core` عبر PR بعد نجاح CI.
 - إن احتاج مسار شيئاً من الآخر: يكتبه في «طلبات بين المسارين» ولا يعدّل الملف بنفسه.
-- التحقق قبل كل دفع: `g++ -std=c++17 -Wall -Wextra -Igame tests/sim_test.cpp game/Game.cpp game/Fx.cpp` ثم تشغيل الاختبار، ونجاح CI.
+- التحقق قبل كل دفع (من جذر المستودع؛ نفس أوامر CI):
+  ```
+  G=app/src/main/cpp/game; UNITS=$(ls $G/*.cpp | grep -v Renderer.cpp)   # كل وحدات المحاكاة بدون الرسم
+  g++ -std=c++17 -O1 -Wall -Wextra -I$G tests/sim_test.cpp $UNITS -o sim_test && ./sim_test
+  g++ -std=c++17 -O1 -Wall -Wextra -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o texture_test && ./texture_test
+  ```
+  ثم نجاح CI. أي اختبار جديد في `tests/` يُضاف إلى خطوة «Host tests» في `.github/workflows/android-native.yml`.
 
 ## قاعدة الدمج (إلزامية لكلا المسارين — بعد كل خطوة منجزة)
 هدفها: أن يخرج بعد كل خطوة **APK واحد** فيه عمل المسارين معاً ليجرّبه صاحب المشروع.

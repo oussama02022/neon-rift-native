@@ -553,5 +553,3 @@ void Renderer::render(const Game& g, const Fx& fx) {
 
 // Render-side units (part B), built as part of this translation unit so CMake/CI/test commands stay valid.
 // Do not also list them there while these includes exist (see CONVERSION_PLAN section 6, request 3).
-#include "render/Image.cpp"
-#include "render/Texture.cpp"

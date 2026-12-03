@@ -286,11 +286,3 @@ void Game::update(float dt) {
 }  // namespace neon
 
 // Units (see list at the top). They are part of this translation unit until the build lists them separately.
-#include "Player.cpp"
-#include "Enemies.cpp"
-#include "Bosses.cpp"
-#include "Companions.cpp"
-#include "Weapons.cpp"
-#include "Bullets.cpp"
-#include "Orbs.cpp"
-#include "Progression.cpp"

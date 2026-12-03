@@ -134,6 +134,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
     private inner class GameRenderer : Renderer {
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
+            nativeSetAssetManager(context.assets)
             nativeInit()
             buildAtlas()
         }
@@ -181,6 +182,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     private external fun nativeSetAtlas(tex: Int, cells: Int)
+    private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)
     private external fun nativeInit()
     private external fun nativeResize(width: Int, height: Int, density: Float)
     private external fun nativeRender()
