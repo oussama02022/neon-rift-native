@@ -199,6 +199,43 @@ class NativeShopView(
                 y += ch + 10f
             }
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        } else if (tab == 2) {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            val rarCol = mapOf("common" to Color.rgb(148, 163, 184), "rare" to NeonUi.cyan, "epic" to NeonUi.purple, "legendary" to NeonUi.gold)
+            for (sk in SkinData.list) {
+                val own = SkinStore.owned(ctx, sk.id); val eq = SkinStore.equipped(ctx) == sk.id
+                val r = RectF(cl, y, cr, y + 96f)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), sk.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (sk.color and 0x00FFFFFF or 0x55000000) else 0)
+                    val ix = if (rtl) r.right - 14f - 40f else r.left + 14f
+                    val tile = RectF(ix, r.top + 12f, ix + 40f, r.top + 52f)
+                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), sk.color and 0x00FFFFFF or 0x66000000, 1f, p)
+                    // ship preview: arrow-head in the skin colours
+                    val sx = tile.centerX(); val sy = tile.centerY()
+                    p.reset(); p.isAntiAlias = true; p.color = sk.color
+                    val path = android.graphics.Path().apply { moveTo(sx, sy - 14f); lineTo(sx + 11f, sy + 11f); lineTo(sx, sy + 5f); lineTo(sx - 11f, sy + 11f); close() }
+                    c.drawPath(path, p)
+                    p.color = sk.color2; c.drawCircle(sx, sy + 1f, 3f, p)
+                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
+                    txt(c, SkinData.t(language, sk.nameKey), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, SkinData.t(language, "rarity_" + sk.rarity), tx, r.top + 46f, 10.5f, rarCol[sk.rarity] ?: NeonUi.cyan, NeonUi.bold, al(true))
+                    txt(c, SkinData.t(language, sk.abilityKey), if (rtl) r.right - 14f else r.left + 14f, r.top + 70f, 10f, Color.rgb(174, 185, 213), NeonUi.bold, al(true))
+                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
+                    val buy = RectF(bx, r.top + 14f, bx + bw, r.top + 38f)
+                    val lab: String; val fill: Int; val fg: Int
+                    if (eq) { lab = "✓ " + SkinData.t(language, "skin_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
+                    else if (own) { lab = SkinData.t(language, "skin_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
+                    else if (sk.ad > 0) { lab = "▶ 0/${sk.ad}"; fill = Color.rgb(40, 34, 60); fg = dim }
+                    else { lab = sk.price.toString(); val can = MetaStore.shards(ctx) >= sk.price; fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
+                    NeonUi.round(c, buy, 12f, fill, fg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                    val priced = !own && sk.ad == 0
+                    if (priced) NeonIcons.draw(c, "shard", buy.left + 22f, buy.centerY(), 13f, fg, p)
+                    txt(c, lab, if (priced) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (priced) Paint.Align.LEFT else Paint.Align.CENTER)
+                    hits.add(Hit(buy, 7, sk))
+                }
+                y += 104f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab != 0) {
             txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
             maxScroll = 0f
@@ -307,6 +344,12 @@ class NativeShopView(
                         val rl = h.ref as RelicData.Relic
                         if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
                         else if (!RelicStore.toggle(context, rl)) say(if (language == "ar") "الخانات ممتلئة (3)" else "All 3 slots in use")
+                    }
+                    7 -> {
+                        val sk = h.ref as SkinData.Skin
+                        if (SkinStore.owned(context, sk.id)) SkinStore.equip(context, sk.id)
+                        else if (sk.ad > 0) say(if (language == "ar") "قريباً" else "Coming soon")
+                        else if (SkinStore.buy(context, sk)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
                     }
                     6 -> {
                         @Suppress("UNCHECKED_CAST") val pr = h.ref as Pair<WeaponData.Weapon, WeaponData.Up>
