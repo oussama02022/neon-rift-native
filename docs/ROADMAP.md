@@ -22,7 +22,10 @@
 ## اختبار النواة محلياً
 ```
 g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/Game.cpp app/src/main/cpp/game/Fx.cpp -o sim_test && ./sim_test
+g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/perks_test.cpp app/src/main/cpp/game/Game.cpp -o perks_test && ./perks_test
+g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test
 ```
+(CI `.github/workflows/android-native.yml` يشغّل الثلاثة تلقائياً ثم يبني الـAPK ويرفعه كـ artifact باسم `neon-rift-native-debug`.)
 
 ## إصلاح مهم في هذه الدفعة
 النموذج الأولي كان يرسم الإحداثي x كأنه NDC مباشرة بينما المحاكاة تستخدم x∈[-aspect,aspect]، فكان الرسم منضغطاً أفقياً (ومؤشر الصحة خارج الشاشة). الرسم الآن يحوّل world→بكسل بشكل موحّد (`Renderer::toPx`).
