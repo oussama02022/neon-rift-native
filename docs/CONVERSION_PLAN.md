@@ -1,0 +1,221 @@
+# Neon Rift → Native — خطة العمل المشتركة (A–G)
+
+> **المرجع الوحيد لجميع الوكلاء.** كل وكيل: يقرأه أولاً، ينفّذ مهمة من جزئه، يدمجها في `main`، يعلّمها هنا، ويسجّلها في سجل الدمج.
+> المصدر الأصلي: `neon-rift.zip` في جذر المستودع (JS + PixiJS + CSS). الهدف: C++17 + OpenGL ES + Kotlin للواجهات/المنصة.
+> الخارطة العامة: `docs/ROADMAP.md`. هذا الملف هو **لوحة المهام التفصيلية** لها.
+
+---
+
+## 0) القواعد الذهبية
+
+1. **بناء واحد فقط** على `main`. كل ما يُنجز يُدمج فيه ويبقى يعمل.
+2. **المهمة لا تُعتبر منتهية** إلا بعد كل ما يلي:
+   - الاختبار المضيف ينجح:
+     `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/*.cpp(بدون Renderer.cpp) -o sim_test && ./sim_test`
+     (استخدم الأمر الدقيق الموجود في `docs/ROADMAP.md` وحدّثه إذا أُضيفت ملفات).
+   - بناء Android ينجح (CI في `.github/workflows/android-native.yml` أخضر، أو `./gradlew assembleDebug` محلياً).
+   - الكود مدموج في `main`.
+   - المهمة معلّمة `[x]` + سطر في **سجل الدمج** (القسم 7).
+3. **لا تعدّل ملفات جزء آخر.** تغيير مشترك؟ سجّله في القسم 6 (طلبات الواجهات) وانتقل لمهمة أخرى.
+4. **انقل منطق JS حرفياً**: أرقام، أزمنة، معادلات، أسماء. ممنوع التحسين أو إعادة التصميم. إن وجدت خطأ في الأصل سجّله في القسم 9 ولا تغيّره.
+5. **المحاكاة (Game) لا تعرف OpenGL ولا Android.** تتواصل مع الرسم/الصوت فقط عبر `Event` (انظر `Game.h`). الرسم والصوت لا يكتبان في حالة Game.
+6. **لا تبدأ مهمة قبل اكتمال تبعياتها.**
+7. **لا تترك `main` مكسوراً.** إن كُسر: أصلحه فوراً أو `git revert` لدمجك.
+8. مهمة صغيرة منتهية أفضل من كبيرة معلّقة. التزم بمهمة واحدة في كل دمج.
+
+---
+
+## 1) الوضع الحالي للمستودع (كما هو فعلاً)
+
+```
+app/src/main/cpp/
+  native-lib.cpp        JNI  (G)
+  CMakeLists.txt        (G)
+  game/
+    Data.h              جداول البيانات من config.js (A)
+    Game.h / Game.cpp   المحاكاة — ملف كبير (~32KB) (A يقسّمه، ثم C/D)
+    Renderer.h / .cpp   OpenGL ES (B)
+    Fx.h / Fx.cpp       جسيمات وأحداث بصرية (B)
+    Biome.h             البيئات (B)
+app/src/main/java/      واجهات Kotlin: تحميل/لغة/قائمة (F, G)
+tests/sim_test.cpp      اختبار المحاكاة على الجهاز المضيف (A)
+.github/workflows/android-native.yml   CI (G)
+```
+
+**منجز مسبقاً (من ROADMAP):** المرحلة 0 (هيكل Android + قوائم Kotlin + CI) ✅ | 1 (فصل Game/Renderer/JNI) ✅ | 1.5 (biomes، parallax، توهج، رصاص لكل سلاح، جسيمات) ✅ | 2a (XP، مستويات، 9 ترقيات، حرجة) ✅ | 2b (ترقيات مؤقتة، أعداء healer/ghost/elite/dasher، game over) ✅.
+
+> ⚠️ **عنق الزجاجة:** `Game.cpp` ملف واحد كبير. إن عدّله 3 وكلاء معاً فستتعارض التعديلات. لذلك المهمة **A1** (تقسيمه إلى وحدات) أول شيء، ولا يبدأ C وD عملهما على المحاكاة قبلها.
+
+---
+
+## 2) الأجزاء السبعة
+
+| الجزء | المسؤولية | ملفاته | مصدر JS (داخل الـ zip) |
+|---|---|---|---|
+| **A** | البنية والبيانات والاختبارات | `game/Data.h`, تقسيم `Game.cpp`, `tests/`, `tools/` | `js/core/config.js, state.js, utils.js, fixedStep.js, engine.js, perf.js, quality.js, autoQuality.js`, `main.js` |
+| **B** | الرسم والمؤثرات | `game/Renderer.*`, `Fx.*`, `Biome.h`, `render/*` | `js/systems/biomebg, scenery, vfx, juice, lifeFX, worldFX, realismFX, playerFX, playerSignature, companionArt`, `entities/bossArt, enemyVisuals, enemyHD, enemyRealistic`, `core/skinRenderers, icons, preloadTextures` |
+| **C** | الأعداء والزعماء | `game/Enemies.*`, `game/Bosses.*` (بعد A1) | `js/entities/enemy, enemyAI, enemyExtra, boss, bossRealistic, storyBoss, storyEnemy, orb, tankCannon`, `systems/hazards` |
+| **D** | التقدّم والأنظمة والأوضاع والرفاق | `game/Perks.*`, `Companions.*`, `Weapons.*`, `Relics.*`, `Modes.*`, `Save.*` (بعد A1) | `js/systems/perks, relics, evolutions, companions, companionSkills, weaponProcs, skinAbilities, dash, meta, ngplus, achievements, dailyChallenge, waveEvents, waveThemes, difficulty, rebalance, save, expansion, extras, flow, runSummary`, `modes/*`, `core/challenges, storyConfig` |
+| **E** | الصوت | `audio/*` (جديد) | `js/systems/audio, music, companionSfx`, `companionSfxData.js` + `assets/music`, `assets/sfx` |
+| **F** | الواجهة والنصوص والترجمات | Kotlin UI + `ui/*` | `js/ui/*`, `core/input, controls`, `systems/i18n*.js`, `css/*`, `index.html` |
+| **G** | المنصة والبناء والدمج | Gradle, Manifest, JNI, CI, Kotlin منصّات | `core/admob, iap, sdk, security`, `systems/playGames*`, `ui/ads, adHelper`, `android-setup/*` |
+
+**G هو حارس الدمج:** يتحقق أن `main` يعمل ويحدّث القسم 8.
+
+---
+
+## 3) واجهات التواصل بين الأجزاء
+
+| من → إلى | الآلية |
+|---|---|
+| Game → Renderer/Fx/Audio | `Game::events` (`Event` + `EvType`): تُضاف أنواع جديدة بطلب في القسم 6 |
+| Renderer ← Game | قراءة فقط من حقول `Game` العامة (`enemies, bullets, boss, orbs, ...`) |
+| Kotlin UI ↔ C++ | JNI في `native-lib.cpp` (G يملكه، الآخرون يطلبون دوال جديدة بالقسم 6) |
+| بيانات اللعبة | `Data.h` (A يملكه؛ الآخرون يضيفون جداولهم عبر A أو في ملف بيانات خاص بهم) |
+
+---
+
+## 4) المهام
+
+**التعليم:** غيّر `[ ]` إلى `[x]` ثم أضف في نفس السطر: `✅ اسم-الوكيل | التاريخ | commit`.
+
+### الجزء A — البنية والبيانات
+- [ ] **A1** ⭐ *أول مهمة في المشروع.* تقسيم `Game.cpp` إلى وحدات (`Player`, `Enemies`, `Bullets`, `Orbs`, `Progression`, `Boss`…) **بدون تغيير أي سلوك** (الاختبار يعطي نفس النتائج قبل/بعد بنفس البذرة). *(—)*
+- [ ] **A2** توسيع `tests/sim_test.cpp`: اختبارات لكل نظام + اختبار حتمي ببذرة ثابتة + ملف تشغيل واحد (`tests/run.sh`). *(A1)*
+- [ ] **A3** سكربت `tools/` يولّد/يتحقق `Data.h` من `config.js` (مقارنة الأرقام). *(—)*
+- [ ] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)*
+- [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)*
+- [ ] **A6** الجودة التلقائية والأداء (`quality, autoQuality, perf`) + Object Pool للرصاص والجسيمات + شبكة مكانية للتصادم. *(A1)*
+- [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
+
+### الجزء B — الرسم والمؤثرات
+- [ ] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)*
+- [ ] **B2** رسم الأعداء بأشكالها الأصلية (`enemyVisuals`, `enemyHD`, `enemyRealistic`) بدل الدوائر. *(B1)*
+- [ ] **B3** رسم الزعماء (`bossArt`, `bossRealistic`) — 18 زعيماً. *(B1)*
+- [ ] **B4** رسم المرافقين (12) (`companionArt`) + سكنات اللاعب (`skinRenderers`, `playerSignature`). *(B1)*
+- [ ] **B5** مؤثرات الأعداء الجديدة: mines, vortex, lancer beam, hive, bomber (أحداث من C). *(C حسب الحاجة)*
+- [ ] **B6** مؤثرات الأسلحة الثانوية والتطورات والـ relics. *(D حسب الحاجة)*
+- [ ] **B7** Scenery/worldFX/realismFX المتبقي من الأصل. *(—)*
+- [ ] **B8** Post-processing (Bloom) حسب مستوى الجودة. *(A6)*
+
+### الجزء C — الأعداء والزعماء
+*(تبدأ بعد A1)*
+- [ ] **C1** أعداء minelayer + lancer (ROADMAP 2c). *(A1, A4)*
+- [ ] **C2** أعداء vortex + hive (+ drones) + bomber الانفجاري. *(C1)*
+- [ ] **C3** `enemyAI` المتبقي + `enemyExtra` + `tankCannon` + `hazards`. *(C2)*
+- [ ] **C4** الزعماء 1–6: مراحل وأنماط هجوم وصحة حسب `boss.js`. *(A1)*
+- [ ] **C5** الزعماء 7–12. *(C4)*
+- [ ] **C6** الزعماء 13–18 (`bossRealistic`). *(C5)*
+- [ ] **C7** أعداء وزعماء وضع القصة (`storyEnemy`, `storyBoss`). *(C6, D6)*
+
+### الجزء D — التقدّم والأنظمة
+*(تبدأ بعد A1)*
+- [ ] **D1** الـ perks التسعة (streak ✔ جزئياً, brainchip, plating, adrenaline, blades, scavenger, surge, orbmagnet, luck) + النووي. *(A1)*
+- [ ] **D2** ندرة الترقيات (common..legendary) واختيارها. *(D1)*
+- [ ] **D3** الأسلحة الثانوية + التطورات (`evolutions`, `weaponProcs`). *(A1)*
+- [ ] **D4** الـ Relics (`relics`). *(D2)*
+- [ ] **D5** المرافقون الـ12 ومهاراتهم (`companions`, `companionSkills`). *(A1, B4 للرسم)*
+- [ ] **D6** الأوضاع: لانهائي (`endless`, `waveEvents`, `waveThemes`, `difficulty`, `rebalance`) ثم القصة (`story`, `storyConfig`). *(D1, C4)*
+- [ ] **D7** الحفظ (`save`, `meta`, `ngplus`) في ملفات التطبيق + ترحيل الإصدارات + نسخة احتياطية. *(A7)*
+- [ ] **D8** الإنجازات والتحديات اليومية (`achievements`, `dailyChallenge`, `challenges`). *(D7)*
+- [ ] **D9** `dash, skinAbilities, expansion, extras, flow, runSummary`. *(D3)*
+
+### الجزء E — الصوت
+- [ ] **E1** محرك الصوت (Oboe/AAudio) + Mixer + جسر لأحداث `Event`. *(G لـ CMake)*
+- [ ] **E2** فك OGG (stb_vorbis) وتحميل `assets/`. *(E1)*
+- [ ] **E3** المؤثرات (SFX) المرتبطة بـ `EvType`. *(E2)*
+- [ ] **E4** الموسيقى التكيفية (عادي/calm/rhythm) والانتقال بين القوائم/اللعب/الزعيم/فوز/هزيمة. *(E2)*
+- [ ] **E5** أصوات المرافقين (`companionSfx`). *(E3, D5)*
+- [ ] **E6** Audio Focus، الإيقاف في الخلفية، إعدادات الصوت. *(E4)*
+> لا تنقل `musicData.js` (7MB): استخدم ملفات `.ogg` مباشرة.
+
+### الجزء F — الواجهة
+- [ ] **F1** رسم النصوص: FreeType + HarfBuzz (**العربية RTL ضرورية**) + Font Atlas. *(B1)*
+- [ ] **F2** نظام ترجمة `t(key)` + نقل 12 لغة من `i18n*.js` إلى جداول. *(F1)*
+- [ ] **F3** HUD كامل (`hud, hudRim, enemyPointer, hudCustomizer`). *(F1)*
+- [ ] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)*
+- [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)*
+- [ ] **F6** معلومات/إنجازات/ريليكس/مرافقون/إحصائيات (`info, achievementsUI, relicsUI, companionsUI, stats`). *(F2)*
+- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)*
+- [ ] **F8** تحكّم اللمس المتقدم (`input, controls`) + شاشة المساعدة. *(—)*
+
+### الجزء G — المنصة والدمج
+- [ ] **G1** إصلاح/تحسين CI: تشغيل `tests/` + بناء APK + رفعه كـ artifact. *(—)*
+- [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر)*
+- [ ] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)*
+- [ ] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)*
+- [ ] **G5** Play Games (`playGames, playGamesIds`). *(G2)*
+- [ ] **G6** الأمان (`security`): تحقق التوقيع وحماية الحفظ. *(D7)*
+- [ ] **G7** **حارس الدمج:** مراجعة دورية لـ `main` + تحديث القسم 8. *(مستمر)*
+- [ ] **G8** Release: توقيع، R8، AAB، اختبار أجهزة. *(الكل)*
+
+---
+
+## 5) بوابات التقدّم (Gates)
+
+| البوابة | المعيار | مهام |
+|---|---|---|
+| **M0** (منجزة) | بنية + قوائم + نواة + رسم + ترقيات أساسية | ROADMAP 0–2b |
+| **M1** | `Game.cpp` مقسّم والاختبارات تعمل | A1, A2, G1 |
+| **M2** | كل الأعداء + perks + ندرة | C1–C3, D1–D2 |
+| **M3** | زعماء + أسلحة ثانوية + مرافقون + رسم أصلي | C4–C6, D3–D5, B2–B4 |
+| **M4** | نصوص وHUD وترجمات + حفظ | F1–F4, D7 |
+| **M5** | صوت كامل + أوضاع + متجر | E1–E6, D6, F5–F7 |
+| **M6** | إعلانات وشراء وPlay Games | G3–G5 |
+| **M7** | Release | G8 |
+
+**Smoke Test على الجهاز:** تشغيل → قائمة → جولة 60 ثانية بلا انهيار → Home ثم عودة → FPS ≥ 30.
+
+---
+
+## 6) طلبات الواجهات (Interface Requests)
+
+| # | من | إلى | الطلب | الحالة |
+|---|----|-----|-------|--------|
+| 1 | — | — | (مثال) B يطلب حدث `EvType::BossPhase` من C | ⏳ |
+
+---
+
+## 7) سجل الدمج (الأحدث في الأعلى)
+
+| التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+---
+
+## 8) لوحة الحالة (يحدّثها G7)
+
+| الجزء | منجز / كل | آخر دمج |
+|---|---|---|
+| A | 0 / 7 | — |
+| B | 0 / 8 | — |
+| C | 0 / 7 | — |
+| D | 0 / 9 | — |
+| E | 0 / 6 | — |
+| F | 0 / 8 | — |
+| G | 0 / 8 | — |
+
+**البوابة الحالية:** M1 (تنتظر A1)
+
+---
+
+## 9) أخطاء/اختلافات مكتشفة في الأصل (لا تُصلح، فقط سجّل)
+
+- (فارغ)
+
+---
+
+## 10) خطوات كل وكيل
+
+```
+1. git pull origin main
+2. اقرأ هذا الملف: ما المهام المتاحة لجزئي وتبعياتها منجزة؟
+3. اختر مهمة واحدة
+4. افتح مصدر JS الموافق (من neon-rift.zip محلياً) وانقل المنطق حرفياً داخل ملفات جزئك
+5. شغّل اختبار sim ثم بناء Android (أو انتظر CI أخضر)
+6. علّم [x] + سطر في سجل الدمج (قسم 7)
+7. git commit -m "[C1] minelayer + lancer"
+8. git pull --rebase origin main  ← حل التعارض ثم أعد الاختبار
+9. git push origin main
+```
