@@ -175,6 +175,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | 1 | — | — | (مثال) B يطلب حدث `EvType::BossPhase` من C | ⏳ |
 | 2 | A | G | إضافة وحدات `game/{Player,Companions,Weapons,Bosses,Enemies,Bullets,Orbs,Progression}.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI و ROADMAP، **وفي نفس الدمج** حذف أسطر `#include "*.cpp"` من آخر `Game.cpp` (بإذن A). حتى ذلك تُبنى الوحدات عبر هذه الأسطر، فلا تضفها وحدها إلى البناء (تكرار رموز) | ⏳ |
 | 3 | B | G | إضافة `game/render/Image.cpp` و`game/render/Texture.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI، **وفي نفس الدمج** حذف سطري `#include "render/*.cpp"` من آخر `Renderer.cpp` (بإذن B). حتى ذلك تُبنى عبر هذين السطرين فلا تضفهما وحدهما إلى البناء (تكرار رموز). وأيضاً: ربط `Renderer::textures().setAssetLoader(...)` بـ AAssetManager عبر JNI (G2) | ⏳ |
+| 4 | F | A, B | بعد دمج native-core: نسخ main السابقة من `Game.cpp/Renderer.cpp/Fx.*` (تقسيم A1 وجداول B1) ما زالت في تاريخ git (commit 17e79fb) وملفات الوحدات بقيت في المجلد لكن غير مبنية. المطلوب: A يعيد تقسيم `Game.cpp` الحالي إلى الوحدات دون تغيير السلوك، وB يربط `render/Image/Texture` بـ`Renderer.cpp` الحالي. لا حذف لأي منطق | ⏳ |
 
 ---
 
