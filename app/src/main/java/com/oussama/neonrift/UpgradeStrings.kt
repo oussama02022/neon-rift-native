@@ -20,6 +20,13 @@ object UpgradeStrings {
         Info("explosive", "🔴", "PLASMA BURST", "مؤقت — انفجار عند الإصابة", "Temp — explode on hit", 5),
         Info("homing", "🎯", "SEEKER AI", "مؤقت — الرصاص يتبع الأعداء", "Temp — homing bullets", 5),
         Info("regen", "💚", "NANO REGEN", "مؤقت — استعادة HP تلقائيًا", "Temp — auto regen", 5),
-        Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5)
+        Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5),
+        // Perks (js/systems/perks.js) — same order as the native enum
+        Info("streak", "🔥", "KILL STREAK", "كل قتل متتالٍ يرفع ضررك +1.2% لكل مستوى (حتى 10 طبقات)، وتتلاشى بعد 3ث بلا قتل", "Each consecutive kill adds +1.2% damage per level (up to 10 stacks); fades after 3s without a kill", 5),
+        Info("brainchip", "🧠", "BRAIN CHIP", "خبرة +8% لكل مستوى", "XP gain +8% per level", 5),
+        Info("plating", "🛡️", "DAMAGE PLATING", "ضرر مُستلَم −4% لكل مستوى (حتى −20%)", "Damage taken −4% per level (up to −20%)", 5),
+        Info("adrenaline", "💉", "ADRENALINE", "تحت 40% صحة: إطلاق أسرع 8% لكل مستوى", "Below 40% HP: fire rate +8% per level", 5),
+        Info("surge", "✨", "LEVEL SURGE", "عند رفع المستوى تُشفى 10% من صحتك لكل مستوى", "Heal 10% max HP on level-up per level", 5),
+        Info("orbmagnet", "🌠", "PERMANENT ORB MAGNET", "مدى جذب الأوربات +25% لكل مستوى فوق مداك الحالي (دون تجاوز الحد الأقصى)", "Orb pull range +25% per level on top of your current range (never above the hard cap)", 5)
     )
 }
