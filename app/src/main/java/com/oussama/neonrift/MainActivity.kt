@@ -168,7 +168,8 @@ class MainActivity : Activity() {
         screen = "settings"
         if (audio == null) audio = GameAudio(this)
         setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
-            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
+            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() },
+            onControls = { setContentView(NativeControlsView(this, selectedLanguage) { showSettings() }) }))
     }
 
     private var screen = "loading"
