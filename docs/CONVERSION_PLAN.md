@@ -89,7 +89,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
 
 ### الجزء B — الرسم والمؤثرات
-- [x] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)* ✅ Claude (B) | 2026-12-03 | commit-B1
+- [x] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)* ✅ Claude (B) | 2026-12-03 | 9390a43
 - [ ] **B2** رسم الأعداء بأشكالها الأصلية (`enemyVisuals`, `enemyHD`, `enemyRealistic`) بدل الدوائر. *(B1)*
 - [ ] **B3** رسم الزعماء (`bossArt`, `bossRealistic`) — 18 زعيماً. *(B1)*
 - [ ] **B4** رسم المرافقين (12) (`companionArt`) + سكنات اللاعب (`skinRenderers`, `playerSignature`). *(B1)*
@@ -182,7 +182,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
-| 2026-12-03 | Claude (B) | B1 | commit-B1 | ✅ sim + perks + `texture_test` | ⏳ CI على main | `game/render/`: `Image` (فك PNG عبر stb_image v2.34، حزمة atlas بأرفف مع حافة 1px)، `Texture` (مدير GL: صفحات atlas، textures منفردة، إعادة الرفع بعد فقد السياق، `setAssetLoader`). مضمّنة في `Renderer.cpp` (طلب 3). لا تغيير في الرسم بعد. اختبار: `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test` |
+| 2026-12-03 | Claude (B) | B1 | 9390a43 | ✅ sim + perks + `texture_test` | ⏳ CI على main | `game/render/`: `Image` (فك PNG عبر stb_image v2.34، حزمة atlas بأرفف مع حافة 1px)، `Texture` (مدير GL: صفحات atlas، textures منفردة، إعادة الرفع بعد فقد السياق، `setAssetLoader`). مضمّنة في `Renderer.cpp` (طلب 3). لا تغيير في الرسم بعد. اختبار: `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test` |
 | 2026-12-03 | Claude (A) | A1 | dd4846e | ✅ sim + perks | ✅ CI (PR #2) | نقل الدوال حرفياً إلى 8 وحدات مضمّنة في `Game.cpp`؛ بصمة الحالة والأحداث مطابقة قبل/بعد (36 جولة ببذور ثابتة، 720000 إطار). C: `Enemies.cpp`/`Bosses.cpp`، D: `Companions.cpp`/`Weapons.cpp`/`Progression.cpp`. انظر الطلب 2 |
 
 ---
