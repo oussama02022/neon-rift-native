@@ -189,6 +189,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
 | 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ⏳ |
 | 14 | A | D, G | `game/GameState.h` جاهزة (`StoryState` = تقدّم القصة + لاعب القصة المتنقّل `storyPersistent` + NG+، و`RunStats`، و`saveStory/loadStory`). المطلوب من D6/D7: حمل `StoryPlayer` بين المراحل (النواة الحالية تبدأ كل مرحلة من الصفر بخلاف الأصل) وتحديث `RunStats`؛ ومن G: دالتا JNI لقراءة/تمرير نص الحفظ وتخزينه عبر `SaveManager` (تقدّم النجوم في `StoryStore` يبقى مصدره حتى الربط) | ⏳ |
+| 15 | A | B, G | `game/Quality.h` جاهزة (مستويات الأداء، `AutoQuality`، متوسط زمن الإطار). المطلوب من G: كشف الجهاز (`deviceQualityLevel`)، تغذية `FrameTimeAverage` أثناء اللعب، واستدعاء `AutoQuality::tick` مرة كل ثانية. ومن B: تطبيق `maxParticles()`/`starCount()` على المؤثرات، و`resolution()` على دقة الرسم، و`qualityProfile().low` على B8. |
 
 ---
 
@@ -196,6 +197,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (A) | A6 (المرحلة 1: الجودة) | 109d661 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `Quality.h` منقولة من `perf/quality/autoQuality.js`؛ الربط في الطلب 15. A6 تبقى مفتوحة (Pool + الشبكة المكانية). |
 | 2026-12-04 | Claude (A) | A7 | 0c7f6c0 | ✅ `tests/run.sh` (ومع ASan+UBSan) | ⏳ CI (ترويسة فقط + اختبارات) | القيم الافتراضية وقواعد التحقق عند التحميل منقولة من `state.js`؛ صيغة النص خاصة بالنسخة الأصلية (native). غير مربوطة باللعب بعد |
 | 2026-12-04 | Claude (A) | A5 (الجزء الخاص بـA) | 0f73442 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `FixedStep.h`: خطوة 1/60، حد 5 خطوات، سقف 100ms، تنعيم ±1.2ms، سقف الإطار 33ms، وإطار التوقف خطوة واحدة. غير مربوطة بعد |
 | 2026-12-04 | Claude (A) | A4 | aa0f7b4 | ✅ `tests/run.sh` + `check_data.sh` (763 قيمة، 0 اختلاف) | ⏳ CI | `kExpansionEnemies` (بيانات فقط، لا تغيير في اللعب)؛ التحقق يشمل أعداء القصة والتوسعة وقوائم الفصول وفترات المرافقين. الطلبات 10–12 |
