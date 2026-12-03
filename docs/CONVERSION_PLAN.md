@@ -89,7 +89,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)* ✅ Claude (A) | 2026-12-04 | aa0f7b4
 - [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)* — 🔶 الحلقة جاهزة ومختبرة (`game/FixedStep.h`، 0f73442)؛ تنتظر ربط G (طلب 13) ثم تُعلّم
 - [ ] **A6** الجودة التلقائية والأداء (`quality, autoQuality, perf`) + Object Pool للرصاص والجسيمات + شبكة مكانية للتصادم. *(A1)*
-- [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
+- [x] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)* ✅ Claude (A) | 2026-12-04 | 0c7f6c0 (`game/GameState.h`؛ الربط باللعب طلب 14)
 
 ### الجزء B — الرسم والمؤثرات
 - [x] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)* ✅ Claude (B) | 2026-12-03 | 9390a43
@@ -188,6 +188,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 11 | A | D, F | الأصل يستبدل قائمة الآثار وقت التشغيل: `main.js` يستدعي `rebalanceAll()` فتحل `NEW_RELICS` (20 أثراً بمعرّفات `relic_*` وقيم مختلفة، `systems/rebalance.js`) محل `RELICS` في `config.js`. `Data.h::kRelics` و`RelicData.kt` منقولان من `config.js` (30 أثراً). المطلوب: D4 وF يتفقان على نقل `NEW_RELICS` (تعديل `Data.h` بإذن A) | ⏳ |
 | 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
 | 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ⏳ |
+| 14 | A | D, G | `game/GameState.h` جاهزة (`StoryState` = تقدّم القصة + لاعب القصة المتنقّل `storyPersistent` + NG+، و`RunStats`، و`saveStory/loadStory`). المطلوب من D6/D7: حمل `StoryPlayer` بين المراحل (النواة الحالية تبدأ كل مرحلة من الصفر بخلاف الأصل) وتحديث `RunStats`؛ ومن G: دالتا JNI لقراءة/تمرير نص الحفظ وتخزينه عبر `SaveManager` (تقدّم النجوم في `StoryStore` يبقى مصدره حتى الربط) | ⏳ |
 
 ---
 
@@ -195,6 +196,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (A) | A7 | 0c7f6c0 | ✅ `tests/run.sh` (ومع ASan+UBSan) | ⏳ CI (ترويسة فقط + اختبارات) | القيم الافتراضية وقواعد التحقق عند التحميل منقولة من `state.js`؛ صيغة النص خاصة بالنسخة الأصلية (native). غير مربوطة باللعب بعد |
 | 2026-12-04 | Claude (A) | A5 (الجزء الخاص بـA) | 0f73442 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `FixedStep.h`: خطوة 1/60، حد 5 خطوات، سقف 100ms، تنعيم ±1.2ms، سقف الإطار 33ms، وإطار التوقف خطوة واحدة. غير مربوطة بعد |
 | 2026-12-04 | Claude (A) | A4 | aa0f7b4 | ✅ `tests/run.sh` + `check_data.sh` (763 قيمة، 0 اختلاف) | ⏳ CI | `kExpansionEnemies` (بيانات فقط، لا تغيير في اللعب)؛ التحقق يشمل أعداء القصة والتوسعة وقوائم الفصول وفترات المرافقين. الطلبات 10–12 |
 | 2026-12-04 | Claude (A) | A3 (تعليم) | b48456b | ✅ `check_data.sh`: 543 قيمة، 0 اختلاف | ✅ CI على b48456b | الأداة كانت مدموجة دون تعليم المهمة |
