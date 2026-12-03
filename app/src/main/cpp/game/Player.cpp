@@ -1,9 +1,6 @@
-// Player movement (part A).
-// Included by Game.cpp (not listed in the build files yet, see CONVERSION_PLAN.md section 6).
+// Game unit: player movement, nuke, dash. Moved verbatim from Game.cpp (A1). Built via #include at the end of Game.cpp.
 #include "Game.h"
-
-#include <algorithm>
-#include <cmath>
+#include "GameInternal.h"
 
 namespace neon {
 
@@ -14,12 +11,48 @@ void Game::updatePlayer(float dt, float aspect) {
         float dy = (joy.cy - touchY) / joy.maxTravel;
         const float magnitude = std::hypot(dx, dy);
         if (magnitude > 1.0f) { dx /= magnitude; dy /= magnitude; }
+        if (magnitude > .15f) { moveDx = dx / std::max(magnitude, 1.0f); moveDy = dy / std::max(magnitude, 1.0f); }
         const float spd = base::SPEED * speedMul();
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
     }
-    playerX = std::clamp(playerX, -aspect + .04f, aspect - .04f);
-    playerY = std::clamp(playerY, -.94f, .94f);
+    if (dashT > 0) {  // dash: 210 px over .36 s
+        const float step = std::min(dt, dashT);
+        playerX += dashDx * (210.0f / .36f) * step * 2.0f / height;
+        playerY += dashDy * (210.0f / .36f) * step * 2.0f / height;
+        dashT -= step;
+    }
+    (void)aspect;  // unbounded world: the camera follows the player (as in the original)
+}
+
+bool Game::nuke() {
+    if (!nukeUnlocked() || nukeReady <= 0 || levelUpPending || gameOver || storyWon) return false;
+    nukeReady--;
+    const float k = 2.0f / height, radius = std::min(450.0f, 280.0f + 28.33f * upLevel[UP_NUKE_RADIUS]);
+    const float dmg = std::min(550.0f, 230.0f + 40.0f * upLevel[UP_NUKE_DMG]) * (1.0f + rb[RB_NUKEDMG]);
+    emit(EvType::Explosion, playerX, playerY, radius, 1, 1, 1);
+    emit(EvType::Explosion, playerX, playerY, radius * .6f, .6f, .9f, 1);
+    for (auto& e : enemies) {
+        if (e.hp <= 0) continue;
+        const float dx = e.x - playerX, dy = e.y - playerY, d = std::hypot(dx, dy) / k;
+        if (d < radius + e.r) {
+            e.hp -= dmg * (1.0f - std::min(1.0f, d / radius) * .5f);
+            const float a = std::atan2(dy, dx);
+            e.x += std::cos(a) * 60 * k; e.y += std::sin(a) * 60 * k;
+        }
+    }
+    if (boss.active && std::hypot(boss.x - playerX, boss.y - playerY) / k < radius + boss.r) boss.hp -= dmg * .35f;
+    for (auto& b : bullets) if (b.enemy && std::hypot(b.x - playerX, b.y - playerY) / k < radius) b.life = 0;  // clears hostile bullets
+    return true;
+}
+
+bool Game::dash() {
+    if (dashCd > 0 || dashT > 0 || levelUpPending || gameOver) return false;
+    const float m = std::max(.001f, std::hypot(moveDx, moveDy));
+    dashDx = moveDx / m; dashDy = moveDy / m;
+    dashT = .36f; dashCd = 10.0f; invuln = 2.0f;
+    emit(EvType::Teleport, playerX, playerY, 16, .3f, .9f, 1.0f);
+    return true;
 }
 
 }  // namespace neon

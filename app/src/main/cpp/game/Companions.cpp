@@ -1,9 +1,6 @@
-// Companion orbit and attacks (part D).
-// Included by Game.cpp (not listed in the build files yet, see CONVERSION_PLAN.md section 6).
+// Game unit: companion behaviour. Moved verbatim from Game.cpp (A1). Built via #include at the end of Game.cpp.
 #include "Game.h"
-
-#include <algorithm>
-#include <cmath>
+#include "GameInternal.h"
 
 namespace neon {
 
@@ -36,6 +33,15 @@ void Game::updateCompanion(float dt) {
         if (comp.behavior == 9) {  // phoenix: area burst
             for (auto& e : enemies)
                 if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 115 * 2 / height) e.hp -= comp.damage * .8f;
+        }
+        switch (comp.behavior) {
+            case 2: bullets.back().pierce = 1; break;                                   // firefly: piercing bolt
+            case 5: playerHp = std::min(playerMaxHp, playerHp + (comp.hp >= 100 ? 1.5f : .8f)); break;  // bat/wolf: bite heals
+            case 6: for (auto& e : enemies)                                              // frost: chill nearby enemies
+                        if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 130 * 2 / height) e.slow = 2.5f;
+                    emit(EvType::Explosion, t.x, t.y, 30, .6f, .9f, 1.0f); break;
+            case 7: explode(t.x, t.y, 100, comp.damage * .7f); break;                    // mortar: shell blast
+            default: break;
         }
         companionTimer_ = comp.interval;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
