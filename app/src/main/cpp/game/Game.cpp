@@ -116,6 +116,7 @@ void Game::start() {
     for (int& l : upLevel) l = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
+    streakCount = 0; streakTimer = 0;
     for (float& t : tempTimer) t = 0;
     orbs.clear();
     playerX = playerY = 0;
@@ -192,7 +193,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
     updateCompanion(dt);
 
-    if (!(fireTimer_ <= 0 && !enemies.empty())) return;
+    if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
 
     int best = -1;
     float bd = 1e9f;
@@ -209,7 +210,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         for (int k = 0; k < n; k++) {
             const float a = aim + ((float)k - (n - 1) * .5f) * .14f;
             const bool crit = rnd(0, 1) < critChance();
-            const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * upLevel[UP_GIANT]) * (crit ? critMul() : 1.0f);
+            const float dmg = base::DMG * damageMul() * streakMul() * (1 + base::BULLET_SIZE_DMG_BONUS * upLevel[UP_GIANT]) * (crit ? critMul() : 1.0f);
             bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
                                1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE]});
         }
@@ -229,7 +230,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit, upLevel[UP_PIERCE]});
+                               w.damage * damageMul() * streakMul() * (crit ? critMul() : 1.0f), false, KIND_WEAPON + secondaryIndex_, crit, upLevel[UP_PIERCE]});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -268,7 +269,7 @@ void Game::updateBoss(float dt) {
         }
     }
     if (d < (boss.r + 16) * k && boss.touchCd <= 0) {
-        playerHp = std::max(0.0f, playerHp - 7);
+        playerHp = std::max(0.0f, playerHp - 7 * damageTakenMul());
         boss.touchCd = .6f;
         hitTimer = .15f;
         emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
@@ -276,7 +277,7 @@ void Game::updateBoss(float dt) {
 }
 
 void Game::updateEnemies(float dt) {
-    const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
+    const float taken = damageTakenMul();
     const float k = 2.0f / height;  // px -> world
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     for (auto& e : enemies) {
@@ -415,7 +416,7 @@ void Game::updateEnemies(float dt) {
             e.y += s * sp * dt;
         }
         if (d < (e.r + 16) * k && e.touchCd <= 0) {
-            playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
+            playerHp = std::max(0.0f, playerHp - e.touch * taken);
             e.touchCd = .5f;
             hitTimer = .12f;
             emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
@@ -456,13 +457,13 @@ void Game::updateBullets(float dt) {
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     }
-    const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
+    const float taken = damageTakenMul();
     for (auto& b : bullets) {
         if (b.life <= 0) continue;
         if (b.enemy) {
             if (b.mine && b.arm > 0) { b.arm -= dt; continue; }  // still arming
             if (std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {
-                playerHp = std::max(0.0f, playerHp - b.damage * damageMul);
+                playerHp = std::max(0.0f, playerHp - b.damage * taken);
                 if (b.mine) emit(EvType::Explosion, b.x, b.y, 40, 1.0f, .7f, 0);
                 b.life = 0;
                 hitTimer = .12f;
@@ -495,6 +496,10 @@ void Game::cleanup() {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
             kills++;
+            if (upLevel[UP_STREAK] > 0) {  // perk: each kill stacks damage, fades after a few seconds
+                streakCount = std::min(perk::STREAK_MAX, streakCount + 1);
+                streakTimer = perk::STREAK_WINDOW;
+            }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
             if (it->type == SPLITTER) {
                 for (int n = 0; n < 3 && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
@@ -563,6 +568,10 @@ void Game::update(float dt) {
             if (tempTimer[i] <= 0) upLevel[i] = 0;
         }
     if (upLevel[UP_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + .8f * upLevel[UP_REGEN] * dt);
+    if (streakCount > 0) {  // kill streak fades when no kill lands within the window
+        streakTimer -= dt;
+        if (streakTimer <= 0) streakCount = 0;
+    }
 }
 
 
@@ -571,11 +580,28 @@ float Game::damageMul() const { return std::min(base::DMG_MUL_CAP, 1.0f + base::
 float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * upLevel[UP_REACTOR]); }
 float Game::fireInterval() const {
     const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * upLevel[UP_OVERCLOCK]);
-    return std::max(base::RATE_MIN, 1.0f / sps);
+    float interval = std::max(base::RATE_MIN, 1.0f / sps);
+    const int adr = upLevel[UP_ADRENALINE];  // perk: below 40% HP the gun fires faster
+    if (adr > 0 && playerMaxHp > 0 && playerHp / playerMaxHp < perk::ADRENALINE_HP)
+        interval = std::max(perk::MIN_FIRE_INTERVAL, interval * (1.0f - perk::ADRENALINE_RATE * adr));
+    return interval;
 }
-float Game::magnetRadius() const { return base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * upLevel[UP_MAGNET]); }
+float Game::magnetRadius() const {
+    float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * upLevel[UP_MAGNET]);
+    const int om = upLevel[UP_ORBMAGNET];  // perk: extra range on top, never above the hard cap
+    if (om > 0) r = std::max(r, std::min(r * (1.0f + perk::ORBMAGNET_STEP * om), base::MAGNET * base::MAGNET_MUL_CAP));
+    return r;
+}
 float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * upLevel[UP_CRIT]); }
 float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * upLevel[UP_CRITDMG]); }
+float Game::streakMul() const {
+    const int l = upLevel[UP_STREAK];
+    return (l > 0 && streakCount > 0) ? 1.0f + streakCount * perk::STREAK_DMG * l : 1.0f;
+}
+float Game::damageTakenMul() const {
+    const float plating = std::min(perk::PLATING_STEP * upLevel[UP_PLATING], perk::DMG_REDUCTION_CAP);
+    return (shieldActive(companionIndex) ? .45f : 1.0f) * (1.0f - plating);
+}
 
 void Game::dropOrbs(const Enemy& e) {
     if (orbs.size() >= 600) return;
@@ -624,12 +650,19 @@ void Game::updateOrbs(float dt) {
 }
 
 void Game::gainXp(float v) {
-    xp += v * (1.0f + .3f * upLevel[UP_XPBOOST]);
+    // brainchip perk (+8%/level) stacks multiplicatively with the temporary xpboost power
+    xp += v * (1.0f + perk::BRAINCHIP_XP * upLevel[UP_BRAINCHIP]) * (1.0f + .3f * upLevel[UP_XPBOOST]);
+    int gained = 0;
     while (xp >= xpNext) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
         level++;
         pendingLevels_++;
+        gained++;
+    }
+    if (gained > 0 && upLevel[UP_SURGE] > 0) {  // surge perk: heal a slice of max HP per level gained
+        playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * perk::SURGE_HEAL * upLevel[UP_SURGE] * gained);
+        emit(EvType::Heal, playerX, playerY, 40, .30f, 1.0f, .72f);
     }
     if (pendingLevels_ > 0 && !levelUpPending) openLevelUp();
 }
