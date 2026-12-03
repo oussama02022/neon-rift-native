@@ -63,4 +63,5 @@ class ScreenshotTest {
     @Test fun hud() = shot("11_hud", InGameHudView(ctx, "ar").also { it.update(floatArrayOf(7f, 40f, 100f, 12f, 63f, 100f, 0f, 0f, 143f, 0f, 0f, 0f)) })
     @Test fun gameover() = shot("12_gameover", GameOverView(ctx, "ar", 143, 12, 7, 9, 250, {}, {}))
     @Test fun gameoverEn() = shot("12_gameover_en", GameOverView(ctx, "en", 143, 12, 7, 9, 250, {}, {}))
+    @Test fun stats() = shot("13_stats", NativeStatsView(ctx, "ar", mapOf("statLvl" to "7", "statHp" to "80 / 100"), {}))
 }

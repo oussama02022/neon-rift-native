@@ -251,7 +251,8 @@ class MainActivity : Activity() {
             if (which == 0) {
                 if (pauseOverlay == null && !quickPaused) { quickPaused = true; gameView?.onPause(); audio?.pause(); hb?.paused = true }
                 else { quickPaused = false; gameView?.onResume(); audio?.resume(); hb?.paused = false }
-            } else showPause(openSettings = true)
+            } else if (which == 1) showStats()
+            else showPause(openSettings = true)
         }
         frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
         root = frame
@@ -260,6 +261,22 @@ class MainActivity : Activity() {
     }
 
     private var quickPaused = false
+    private var statsOverlay: View? = null
+    private fun showStats() {
+        val fr = root as? FrameLayout ?: return
+        if (statsOverlay != null) return
+        val wasPaused = quickPaused || pauseOverlay != null
+        if (!wasPaused) gameView?.onPause()
+        val st = gameView?.stats()
+        val vals = HashMap<String, String>()
+        if (st != null && st.size > 5) { vals["statLvl"] = "${st[0].toInt()}"; vals["statHp"] = "${Math.ceil(st[4].toDouble()).toInt()} / ${st[5].toInt()}" }
+        val v = NativeStatsView(this, selectedLanguage, vals) {
+            statsOverlay?.let { fr.removeView(it) }; statsOverlay = null
+            if (!wasPaused) gameView?.onResume()
+        }
+        statsOverlay = v
+        fr.addView(v, FrameLayout.LayoutParams(-1, -1))
+    }
     private var pauseOverlay: View? = null
     private var resumeInGame = false
 

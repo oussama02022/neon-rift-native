@@ -22,20 +22,20 @@ class HudButtonsView(context: Context, private val onTap: (Int) -> Unit) : View(
     private val size = 34f; private val gap = 8f
     private fun rect(i: Int) = RectF(2f + i * (size + gap), 2f, 2f + i * (size + gap) + size, 2f + size)
     override fun onMeasure(w: Int, h: Int) {
-        setMeasuredDimension(((2 * size + gap + 4f) * density).toInt(), ((size + 4f) * density).toInt())
+        setMeasuredDimension(((3 * size + 2 * gap + 4f) * density).toInt(), ((size + 4f) * density).toInt())
     }
     override fun onDraw(c: Canvas) {
         c.save(); c.scale(density, density); alpha = .72f
-        for (i in 0..1) {
+        for (i in 0..2) {
             val r = rect(i); val d = if (down == i) 1f else 0f
             NeonUi.round(c, RectF(r.left + d, r.top + d, r.right - d, r.bottom - d), 12f, Color.argb(204, 5, 10, 20), Color.argb(85, 82, 247, 255), 1f, p)
-            NeonIcons.draw(c, if (i == 0) (if (paused) "play" else "pause") else "gear", r.centerX(), r.centerY(), 18f, NeonUi.cyan, p)
+            NeonIcons.draw(c, if (i == 0) (if (paused) "play" else "pause") else if (i == 1) "chart" else "gear", r.centerX(), r.centerY(), 18f, NeonUi.cyan, p)
         }
         c.restore()
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val x = e.x / density; val y = e.y / density
-        val hit = (0..1).firstOrNull { rect(it).contains(x, y) } ?: -1
+        val hit = (0..2).firstOrNull { rect(it).contains(x, y) } ?: -1
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { down = hit; invalidate() }
             MotionEvent.ACTION_UP -> { val d = down; down = -1; invalidate(); if (d >= 0 && d == hit) onTap(d) }
