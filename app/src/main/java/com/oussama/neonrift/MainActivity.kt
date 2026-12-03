@@ -129,14 +129,35 @@ class MainActivity : Activity() {
         screen = "menu"
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
-        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), prefs.getInt("shards", 0)) { action ->
+        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
             when (action) {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
+                NativeMenuView.Action.SHOP -> showShop()
+                NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.DIFFICULTY -> {
+                    val order = listOf("normal", "hard", "nightmare")
+                    val cur = SettingsStore.str(this, "difficulty")
+                    SettingsStore.setStr(this, "difficulty", order[(order.indexOf(cur) + 1) % order.size])
+                    showMainMenu()
+                }
                 NativeMenuView.Action.EXIT -> finish()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
+    }
+
+    private fun showStory() {
+        screen = "story"
+        setContentView(NativeStoryView(this, selectedLanguage, { lvl -> startGame(lvl) }, { showMainMenu() }))
+    }
+
+    private fun showShop() {
+        screen = "shop"
+        setContentView(NativeShopView(this, selectedLanguage) { showMainMenu() })
     }
 
     private fun showSettings() {
@@ -149,6 +170,7 @@ class MainActivity : Activity() {
     private var screen = "loading"
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
+    private var hudView: InGameHudView? = null
     private var audio: GameAudio? = null
     private var dashButton: TextView? = null
     private var nukeButton: TextView? = null
@@ -171,9 +193,10 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
+                hudView?.update(s)
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
+                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -183,16 +206,24 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun startGame() {
+    private var storyLevel = 0
+    private var storyRecorded = false
+
+    private fun startGame(story: Int = 0) {
+        storyLevel = story; storyRecorded = false
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
+        view.setRelics(RelicStore.equippedIndices(this))
+        if (story > 0) view.startStory(story) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
+        hud.visibility = View.GONE
+        hudView = InGameHudView(this, selectedLanguage).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
@@ -253,7 +284,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null
+        hudText = null; hudView = null
         dashButton = null
         nukeButton = null
         root = null
