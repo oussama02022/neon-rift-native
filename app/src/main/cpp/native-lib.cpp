@@ -4,6 +4,7 @@
 #include <android/asset_manager_jni.h>
 #include <android/log.h>
 #include <jni.h>
+#include <unistd.h>
 
 #include <chrono>
 #include <mutex>
@@ -12,6 +13,7 @@
 #include "game/Fx.h"
 #include "game/FixedStep.h"
 #include "game/Game.h"
+#include "game/Quality.h"
 #include "game/Renderer.h"
 
 namespace {
@@ -19,6 +21,11 @@ constexpr const char* TAG = "NeonRiftNative";
 neon::Game g_game;
 neon::Renderer g_renderer;
 neon::Fx g_fx;
+// Silent auto-quality (perf.js/autoQuality.js): device level at start, frame-time EMA fed every frame, tick once per second.
+int g_qualityLevel = 1;
+neon::AutoQuality g_autoQ{neon::qualityProfile(1)};
+neon::FrameTimeAverage g_frameAvg;
+double g_qualityAccum = 0;  // seconds since the last AutoQuality::tick
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
@@ -50,6 +57,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.start();
     g_fx.reset(g_game);
     g_step.reset();
+    // perfDetectDevice: Android is always "mobile"; RAM and core count come from the kernel.
+    const double memGb = (double)sysconf(_SC_PHYS_PAGES) * (double)sysconf(_SC_PAGESIZE) / (1024.0 * 1024.0 * 1024.0);
+    const long cores = sysconf(_SC_NPROCESSORS_ONLN);
+    g_qualityLevel = neon::deviceQualityLevel(true, memGb, (int)cores);
+    g_autoQ = neon::AutoQuality(neon::qualityProfile(g_qualityLevel));
+    g_frameAvg = neon::FrameTimeAverage();
+    g_qualityAccum = 0;
     g_last = std::chrono::steady_clock::now();
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
@@ -73,6 +87,26 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
     g_fx.update(dt, g_game);
     g_renderer.render(g_game, g_fx);
+    // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
+    // A pending level-up counts as the "paused" safe moment, when a deferred resolution change may apply.
+    if (!g_game.gameOver) g_frameAvg.add(dt);
+    g_qualityAccum += dt;
+    if (g_qualityAccum >= 1.0) {
+        g_qualityAccum = 0;
+        const double nowMs = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
+        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending, nowMs);
+    }
+}
+
+// Visual budgets for the renderer/UI (track B applies them): [deviceLevel 0..2, autoTier 0..3, maxParticles, starCount,
+// resolutionCap (use min(user resolution, cap)), frameMsEma]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeQuality(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const float v[6] = {(float)g_qualityLevel, (float)g_autoQ.tier(), (float)g_autoQ.maxParticles(), (float)g_autoQ.starCount(),
+                        (float)g_autoQ.resolutionCap(), (float)g_frameAvg.ms()};
+    jfloatArray out = env->NewFloatArray(6);
+    env->SetFloatArrayRegion(out, 0, 6, v);
+    return out;
 }
 
 // [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars]
