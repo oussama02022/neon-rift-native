@@ -36,6 +36,13 @@ android {
     // Release signing is read from environment variables (set as GitHub secrets); without them the release build stays unsigned.
     val ksPath = System.getenv("NEON_KEYSTORE_PATH")
     signingConfigs {
+        // Fixed debug key (committed on purpose) so every CI build installs over the previous one instead of failing with a signature mismatch.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (ksPath != null) {
             create("release") {
                 storeFile = file(ksPath)
