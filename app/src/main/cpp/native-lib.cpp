@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "game/Fx.h"
+#include "game/FixedStep.h"
 #include "game/Game.h"
 #include "game/Renderer.h"
 
@@ -18,6 +19,7 @@ constexpr const char* TAG = "NeonRiftNative";
 neon::Game g_game;
 neon::Renderer g_renderer;
 neon::Fx g_fx;
+neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
@@ -47,6 +49,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     if (!g_renderer.init()) __android_log_print(ANDROID_LOG_ERROR, TAG, "renderer init failed");
     g_game.start();
     g_fx.reset(g_game);
+    g_step.reset();
     g_last = std::chrono::steady_clock::now();
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
@@ -67,7 +70,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     const auto now = std::chrono::steady_clock::now();
     const float dt = std::chrono::duration<float>(now - g_last).count();
     g_last = now;
-    g_game.update(dt);
+    g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
     g_fx.update(dt, g_game);
     g_renderer.render(g_game, g_fx);
 }
@@ -104,6 +107,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.restart();
     g_fx.reset(g_game);
+    g_step.reset();
 }
 
 // Sound-effect bits accumulated since the last call (see Fx::sfx); also reports whether a boss is alive.
@@ -144,12 +148,14 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.startStory(level, ng);
     g_fx.reset(g_game);
+    g_step.reset();
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartEndless(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.start();
     g_fx.reset(g_game);
+    g_step.reset();
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNuke(JNIEnv*, jobject) {
@@ -171,6 +177,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.startDaily((unsigned)seed);
     g_fx.reset(g_game);
+    g_step.reset();
 }
 
 // Current random wave event index (-1 none) for the UI banner; names/subtitles come from the UI strings (we_<id>)
