@@ -60,7 +60,7 @@ class NativeShopView(
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
         hits.add(Hit(closeR, 0, null))
         p.reset(); p.isAntiAlias = true; p.textSize = 24f; p.typeface = NeonUi.black; p.letterSpacing = .1f; p.textAlign = Paint.Align.CENTER; p.color = NeonUi.cyan
-        p.setShadowLayer(14f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x88000000); c.drawText(s("shop"), 180f, 56f, p)
+        p.setShadowLayer(14f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x88000000.toInt()); c.drawText(s("shop"), 180f, 56f, p)
         val shards = MetaStore.shards(ctx)
         val pillW = 82f
         val pill = RectF(if (rtl) 24f else 254f, 28f, (if (rtl) 24f else 254f) + pillW, 68f)
