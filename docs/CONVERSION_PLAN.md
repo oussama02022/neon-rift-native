@@ -140,7 +140,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **F8** تحكّم اللمس المتقدم (`input, controls`) + شاشة المساعدة. *(—)*
 
 ### الجزء G — المنصة والدمج
-- [ ] **G1** إصلاح/تحسين CI: تشغيل `tests/` + بناء APK + رفعه كـ artifact. *(—)*
+- [x] **G1** إصلاح/تحسين CI: تشغيل `tests/` + بناء APK + رفعه كـ artifact. *(—)* ✅ Claude (G) | 2026-12-03 | b76080b
 - [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر)*
 - [ ] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)*
 - [ ] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)*
@@ -182,6 +182,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | Claude (G) | G1 | b76080b | ✅ sim + perks + texture (في CI) | ✅ CI أخضر على main | `android-native.yml`: يشغّل الآن **كل** اختبارات `tests/` (كان `sim_test` فقط) ويتوقف عند أي فشل، فحص وجود `libneonrift.so` داخل الـAPK، إلغاء التشغيلات القديمة لنفس الفرع، رفع الـAPK كـ artifact `neon-rift-native-debug`. أوامر الاختبارات الثلاثة موثّقة في `docs/ROADMAP.md`. عند إضافة اختبار جديد (A2) أضفه لخطوة الاختبارات في الـworkflow |
 | 2026-12-03 | Claude (B) | B1 | 9390a43 | ✅ sim + perks + `texture_test` | ⏳ CI على main | `game/render/`: `Image` (فك PNG عبر stb_image v2.34، حزمة atlas بأرفف مع حافة 1px)، `Texture` (مدير GL: صفحات atlas، textures منفردة، إعادة الرفع بعد فقد السياق، `setAssetLoader`). مضمّنة في `Renderer.cpp` (طلب 3). لا تغيير في الرسم بعد. اختبار: `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test` |
 | 2026-12-03 | Claude (A) | A1 | dd4846e | ✅ sim + perks | ✅ CI (PR #2) | نقل الدوال حرفياً إلى 8 وحدات مضمّنة في `Game.cpp`؛ بصمة الحالة والأحداث مطابقة قبل/بعد (36 جولة ببذور ثابتة، 720000 إطار). C: `Enemies.cpp`/`Bosses.cpp`، D: `Companions.cpp`/`Weapons.cpp`/`Progression.cpp`. انظر الطلب 2 |
 
@@ -197,7 +198,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | D | 0 / 9 | — |
 | E | 0 / 6 | — |
 | F | 0 / 8 | — |
-| G | 0 / 8 | — |
+| G | 1 / 8 | 2026-12-03 (G1) |
 
 **البوابة الحالية:** M1 (تنتظر A1)
 
