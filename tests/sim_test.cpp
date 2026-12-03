@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 
+#include "FixedStep.h"
 #include "Fx.h"
 #include "Game.h"
 
@@ -416,7 +417,34 @@ static void testModesAndRelics() {
     CHECK(g.playerMaxHp == 120 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
 }
 
+static void testFixedStep() {
+    neon::FixedStep fs;
+    int calls = 0; bool exact = true;
+    auto up = [&](float dt) { calls++; exact = exact && dt == static_cast<float>(neon::FixedStep::kDt); };
+    CHECK(fs.advance(1.0 / 60, up) == 1 && fs.advance(.0175, up) == 1 && fs.advance(.0158, up) == 1, "jittery 60Hz frames give one step each");
+    fs.reset();
+    CHECK(fs.advance(1.0 / 120, up) == 0 && fs.advance(1.0 / 120, up) == 1, "120Hz screens step every other frame");
+    fs.reset();
+    CHECK(fs.advance(5.0, up) == neon::FixedStep::kMaxStepsPerFrame, "huge dt is capped");
+    fs.reset(); calls = 0;
+    for (int i = 0; i < 300; i++) fs.advance(1.0 / 30, up);
+    CHECK(calls == 600, "30 fps keeps the 60Hz simulation rate");
+    fs.reset();
+    CHECK(fs.frame(2.0, up) == 1, "a stall runs one normal step without catch-up");
+    fs.reset();
+    CHECK(fs.frame(.05, up) == 2 && fs.alpha() >= 0 && fs.alpha() <= 1, "slow frame is clamped to 33ms");
+    CHECK(exact, "every step uses the fixed dt");
+    neon::Game a(8), b(8); neon::FixedStep sa, sb;  // different frame rates, same number of steps => same result
+    a.resize(1920, 1080, 1); b.resize(1920, 1080, 1); a.start(); b.start();
+    auto run1 = [](neon::Game& g, neon::FixedStep& s, double dt) {
+        while (s.frames() < 1200) s.advance(dt, [&](float d) { if (s.frames() < 1200) { if (g.levelUpPending) g.pickUpgrade(0); g.update(d); } });
+    };
+    run1(a, sa, 1.0 / 60); run1(b, sb, 1.0 / 30);
+    CHECK(a.playerHp == b.playerHp && a.wave == b.wave && a.enemies.size() == b.enemies.size(), "simulation is independent of the frame rate");
+}
+
 int main() {
+    testFixedStep();
     testPlayer();
     testWaves();
     testEnemies();
