@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Renders every native UI screen to build/screens/*.png so the layout can be compared with the original game (360x780 dp, xhdpi). */
+/** Renders every native UI screen to build/screens (PNG files) so the layout can be compared with the original game (360x780 dp, xhdpi). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xhdpi")
