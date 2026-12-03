@@ -86,7 +86,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **A1** ⭐ *أول مهمة في المشروع.* تقسيم `Game.cpp` إلى وحدات (`Player`, `Enemies`, `Bullets`, `Orbs`, `Progression`, `Boss`…) **بدون تغيير أي سلوك** (الاختبار يعطي نفس النتائج قبل/بعد بنفس البذرة). *(—)* ✅ Claude | 2026-12-03 | dd4846e (أعيد على نواة native-core: 8c21ab2)
 - [x] **A2** توسيع `tests/sim_test.cpp`: اختبارات لكل نظام + اختبار حتمي ببذرة ثابتة + ملف تشغيل واحد (`tests/run.sh`). *(A1)* ✅ Claude (A) | 2026-12-03 | (هذا الدمج) — اكتمل: `tests/run.sh` + `tests/determinism_test.cpp` + اختبارات لكل نظام في `sim_test.cpp` (51cdde2)
 - [x] **A3** سكربت `tools/` يولّد/يتحقق `Data.h` من `config.js` (مقارنة الأرقام). *(—)* ✅ Claude (A) | 2026-12-04 | b48456b (`bash tools/check_data.sh`)
-- [ ] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)*
+- [x] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)* ✅ Claude (A) | 2026-12-04 | aa0f7b4
 - [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)*
 - [ ] **A6** الجودة التلقائية والأداء (`quality, autoQuality, perf`) + Object Pool للرصاص والجسيمات + شبكة مكانية للتصادم. *(A1)*
 - [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
@@ -184,6 +184,9 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 7 | E | G | الصوت E1 جاهز في `app/src/main/cpp/audio/` (غير مبني بعد). المطلوب: (أ) إضافة `audio/Mixer.cpp` و`audio/AudioBridge.cpp` و`audio/AudioEngine.cpp` إلى `CMakeLists.txt` (لا مكتبات إضافية: AAudio تُحمّل بـ`dlopen` لأن minSdk=24؛ مسار التضمين `cpp/` موجود أصلاً). (ب) إضافة اختبار `tests/audio_test.cpp` إلى خطوة الاختبارات في CI وROADMAP (الأمر في رأس الملف). (ج) في `native-lib.cpp`: كائنات `static` من `neon::audio::Mixer` و`AudioEngine(mixer)` و`AudioBridge(mixer)` تُنشأ في `nativeInit`؛ `engine.start()` عند الإقلاع و`engine.pause()`/`resume()` في onPause/onResume؛ وفي كل إطار **بعد `game.update(dt)` وقبل `Fx::update()`** (لأن Fx يمسح `events`): `bridge.consume(game.events, nowMs)` حيث `nowMs` ساعة رتيبة بالميلي ثانية؛ وللإعدادات: `mixer.setEnabled(audioOn)` و`mixer.setSfxVolume(v)` (0..1، الافتراضي 0.9) و`mixer.setHold(true/false)` + `engine.pause()/resume()` أثناء الإعلانات (`AdsBridge`). حتى تُسجّل عينات (E2/E3) يعمل الجسر بصمت دون أخطاء | ⏳ |
 | 8 | E | A | حدث `Event` لا يحمل معلومات تحتاجها أصوات الأصل: (1) `Shot` بلا علامة `multi>0` فلا يمكن اختيار `shoot_big`، (2) `EnemyHit` بلا علامة حرجة فلا يمكن `crit`، (3) `OrbPickup` يميّز كرة XP عن قدرة بالحقل `r` (6 مقابل 20) وهو اتفاق ضمني، (4) أحداث `Heal` بلا تمييز (lifesteal / full_heal / مرافق). المطلوب: بتّات إضافية في `Event::a` أو أنواع جديدة (مثل `EvType::PowerUp`)؛ حتى ذلك يستخدم E `shoot` و`hit` ويفرّق بالحقل `r` | ⏳ |
 | 9 | A | G | تبديل خطوة «Host tests» في `android-native.yml` بالأمر الواحد `bash tests/run.sh` (يبني ويشغّل sim_test + determinism_test + texture_test)، وتحديث أمر الاختبار في ROADMAP. لا تغيير في أي اختبار آخر. ملاحظة: `audio_test` خارج `run.sh` حتى يُضمّن طلب 7 | ⏳ |
+| 10 | A | C | `Data.h` فيه الآن `kExpansionEnemies` (6 أعداء من `expansion.js`: reaper, carrier, shocker, juggernaut, phantom, novabomber) بيانات فقط. المطلوب: نقل سلوكهم، ثم إضافتهم إلى `EnemyType/kEnemyDefs` (بإذن A) ليظهروا | ⏳ |
+| 11 | A | D, F | الأصل يستبدل قائمة الآثار وقت التشغيل: `main.js` يستدعي `rebalanceAll()` فتحل `NEW_RELICS` (20 أثراً بمعرّفات `relic_*` وقيم مختلفة، `systems/rebalance.js`) محل `RELICS` في `config.js`. `Data.h::kRelics` و`RelicData.kt` منقولان من `config.js` (30 أثراً). المطلوب: D4 وF يتفقان على نقل `NEW_RELICS` (تعديل `Data.h` بإذن A) | ⏳ |
+| 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
 
 ---
 
@@ -191,6 +194,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (A) | A4 | aa0f7b4 | ✅ `tests/run.sh` + `check_data.sh` (763 قيمة، 0 اختلاف) | ⏳ CI | `kExpansionEnemies` (بيانات فقط، لا تغيير في اللعب)؛ التحقق يشمل أعداء القصة والتوسعة وقوائم الفصول وفترات المرافقين. الطلبات 10–12 |
 | 2026-12-04 | Claude (A) | A3 (تعليم) | b48456b | ✅ `check_data.sh`: 543 قيمة، 0 اختلاف | ✅ CI على b48456b | الأداة كانت مدموجة دون تعليم المهمة |
 | 2026-12-04 | Claude (A) | A2 (إكمال) | 51cdde2 | ✅ `tests/run.sh` محلياً (ومع ASan+UBSan) | ⏳ CI (تغيير اختبارات فقط) | `sim_test.cpp`: اختبارات اللاعب والموجات والأعداء والرصاص والأسلحة والمرافقين والزعيم والأوربات والتقدّم والـperks والنووي/الاندفاع والـpickups والقصة/اليومي/الآثار، وحتمية ببذرة ثابتة للأوضاع (لانهائي وقصة) |
 | 2026-12-03 | Claude (A) | A2 | (هذا الدمج) | ⏳ لم يُشغّل محلياً (لا مترجم هنا) — يتحقق منه أول تشغيل CI/`bash tests/run.sh` | ⏳ CI (CI الحالي لا يستدعي `run.sh` بعد: طلب 9) | `tests/run.sh` + `tests/determinism_test.cpp` (حتمية: نفس البذرة والمدخلات = نفس البصمة، 3 بذور × 3600 إطار). **إن فشل `determinism_test` فالمسؤول عن التصحيح هو A**: غالباً اسم حقل مختلف في `Game.h` |
