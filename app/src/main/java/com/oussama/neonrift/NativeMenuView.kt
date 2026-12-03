@@ -103,13 +103,13 @@ class NativeMenuView(
         NeonUi.emblem(c, cx, 52f, 35f, "bolt", t, p)
         // title: NEON (cyan) RIFT (purple→pink), glowing
         // one centered string so it can never drift; NEON stays cyan, RIFT fades purple -> pink via gradient stops
-        val title = "NEON RIFT"
+        val brand = "NEON RIFT"
         p.reset(); p.isAntiAlias = true; p.textSize = 38f; p.typeface = NeonUi.black; p.letterSpacing = .1f; p.textAlign = Paint.Align.CENTER
-        val tw = p.measureText(title); val x0 = cx - tw / 2f
-        val split = (p.measureText("NEON ") / tw).coerceIn(.3f, .7f)
+        val brandW = p.measureText(brand); val brandX = cx - brandW / 2f
+        val brandSplit = (p.measureText("NEON ") / brandW).coerceIn(.3f, .7f)
         p.setShadowLayer(18f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x77000000)
-        p.shader = LinearGradient(x0, 0f, x0 + tw, 0f, intArrayOf(NeonUi.cyan, NeonUi.cyan, NeonUi.purple, NeonUi.pink), floatArrayOf(0f, split - .02f, split, 1f), Shader.TileMode.CLAMP)
-        c.drawText(title, cx, 132f, p)
+        p.shader = LinearGradient(brandX, 0f, brandX + brandW, 0f, intArrayOf(NeonUi.cyan, NeonUi.cyan, NeonUi.purple, NeonUi.pink), floatArrayOf(0f, brandSplit - .02f, brandSplit, 1f), Shader.TileMode.CLAMP)
+        c.drawText(brand, cx, 132f, p)
         // subtitle with side lines
         NeonUi.label(c, "ARENA ROGUELITE", cx, 156f, 10f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, .4f, p)
         p.reset(); p.color = Color.rgb(51, 65, 85); c.drawRect(l + 8f, 152.5f, l + 48f, 153.5f, p); c.drawRect(l + cw - 48f, 152.5f, l + cw - 8f, 153.5f, p)
