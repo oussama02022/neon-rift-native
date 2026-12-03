@@ -150,3 +150,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.startDaily((unsigned)seed);
     g_fx.reset(g_game);
 }
+
+// Current random wave event index (-1 none) for the UI banner; names/subtitles come from the UI strings (we_<id>)
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWaveEvent(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.waveEvent;
+}

@@ -87,3 +87,4 @@
 - Track A: ground power-up drops (14 kinds, weights/effects as original extras.js), temp powers no longer level-up cards, scavenger perk, pickup/shield rendering, frozen enemies/boss, tests.
 - Track A: 10 story-only enemy types with original stats and exact 20-chapter rosters (storyConfig.js), behaviors mapped via behaviorOf(), tests (all types stay finite, never spawn in endless).
 - Track A: sorcerer homing bolts (Bullet::seek) + test.
+- Track A: random wave events (waveEvents.js: rush/elite/horde/surround/bounty/supply) in endless — sim + clear reward + JNI `NativeGameView.nativeWaveEvent()` (index -1..5, ids in kWaveEvents). **For Track B:** declare `external fun nativeWaveEvent(): Int` and show a banner (ids → strings `we_<id>`, colors in Data.h) when the value changes to >= 0.

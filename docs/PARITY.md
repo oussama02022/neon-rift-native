@@ -17,4 +17,4 @@
 - **الرسم**: sprites والمؤثرات أُعيد بناؤها بـ GLES (أفضل من الأصل في الجسيمات/التوهج) لكنها ليست نسخة بكسل بكسل.
 - **scavenger** والـ achievements وسجلّ الإنجازات وحفظ التقدم (مسار B).
 
-- Power-up drops and scavenger perk: implemented.
+- Power-up drops, scavenger perk and random wave events: implemented.

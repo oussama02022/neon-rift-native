@@ -115,6 +115,9 @@ public:
     void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (+50% enemy stats per cycle)
     int ngPlus = 0;
     // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
+    // Random wave events (waveEvents.js): -1 none, else index into kWaveEvents; multipliers apply to enemies spawned this wave
+    int waveEvent = -1, lastEventWave = 0;
+    float evHp = 1, evSpeed = 1, evDmg = 1, evVal = 1, evGap = 1;
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
     float spawnRateMul = 1;
     void startDaily(unsigned seed);
@@ -141,6 +144,7 @@ public:
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
+    void rollWaveEvent();
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
     // --- state (read by the renderer / tests) ---

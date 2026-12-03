@@ -57,9 +57,9 @@ int Game::maxRanged() const {
 
 Enemy Game::makeEnemy(int type, float x, float y) {
     const EnemyDef& d = kEnemyDefs[type];
-    const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul;
-    const float speed = std::min(d.speed + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul;
-    Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul, d.bullet * storyDmgMul * storyEliteMul, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
+    const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul * evHp;
+    const float speed = std::min(d.speed * 1.0f + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul * evSpeed;
+    Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul * evDmg, d.bullet * storyDmgMul * storyEliteMul * evDmg, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
     e.maxHp = hp;
     e.timer = type == HEALER ? 3.0f : (type == HEALER2 ? 2.5f : (type == GHOST ? 3.5f : (type == WRAITH ? 3.0f : 0.0f)));
@@ -162,9 +162,31 @@ void Game::finishStory() {
     emit(EvType::LevelUp, playerX, playerY, 24, .4f, 1.0f, .6f, storyLevel);
 }
 
+void Game::rollWaveEvent() {  // endless only: 35% chance from wave 4, never on boss waves or two waves in a row
+    evHp = evSpeed = evDmg = evVal = evGap = 1; waveEvent = -1;
+    if (storyLevel > 0 || dailyMutator >= 0 || wave < 4 || wave % 10 == 0 || wave - lastEventWave < 2 || rnd(0, 1) >= .35f) return;
+    waveEvent = std::min(kWaveEventCount - 1, (int)rnd(0, (float)kWaveEventCount));
+    const WaveEventDef& ev = kWaveEvents[waveEvent];
+    lastEventWave = wave;
+    evHp = ev.hp; evSpeed = ev.speed; evDmg = ev.dmg; evVal = ev.val; evGap = ev.gap;
+    spawnLeft = std::max(1, std::min(80, (int)std::lround(spawnLeft * ev.count)));
+    emit(EvType::Heal, playerX, playerY, 160, ev.cr, ev.cg, ev.cb);
+    if (ev.supply) {  // supply drop: a heal pickup and some XP near the player
+        pickups.push_back({PK_HEAL, playerX + 60 * 2.0f / height, playerY - 40 * 2.0f / height, 14.0f, 0});
+        for (int j = 0; j < 5; j++) { const float a = rnd(0, 2 * kPi), r = rnd(70, 150) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
+    }
+    if (ev.ring > 0) {  // surround: a ring of chasers around the player
+        const float rad = (std::max(width, height) * .62f + 80) * 2.0f / height;
+        const int n = std::min(ev.ring, std::max(0, kMaxEnemies - (int)enemies.size()));
+        for (int i = 0; i < n; i++) { const float a = 2 * kPi / n * i; enemies.push_back(makeEnemy(CHASER, playerX + std::cos(a) * rad, playerY + std::sin(a) * rad)); }
+        spawnLeft = std::max(0, spawnLeft - n);
+    }
+}
+
 void Game::beginWave() {
     spawnLeft = (wave % 10 == 0) ? 0 : std::min(8 + wave * 2, 80);
     spawnTimer_ = .2f;
+    rollWaveEvent();
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) {
@@ -178,6 +200,7 @@ void Game::beginWave() {
 
 void Game::start() {
     wave = 1;
+    waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
@@ -880,6 +903,11 @@ void Game::cleanup() {
     }
     if (spawnLeft <= 0 && enemies.empty() && !boss.active && storyLevel > 0) { finishStory(); return; }
     if (spawnLeft <= 0 && enemies.empty() && !boss.active) {
+        if (waveEvent >= 0) {  // event cleared: small XP reward scaled with the risk
+            const int id = waveEvent, n = (id == 1 || id == 3 || id == 0) ? 6 : 3;
+            for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
+            waveEvent = -1;
+        }
         wave++;
         beginWave();
     }
@@ -928,7 +956,7 @@ void Game::update(float dt) {
     if (spawnLeft > 0 && spawnTimer_ <= 0 && (int)enemies.size() < kMaxEnemies) {
         spawnEnemy();
         spawnLeft--;
-        spawnTimer_ = std::max(.1f, .6f - wave * .008f) / spawnRateMul;
+        spawnTimer_ = std::max(.1f, .6f - wave * .008f) * evGap / spawnRateMul;
     }
 
     updatePlayerWeapons(dt, aspect);
@@ -996,7 +1024,7 @@ float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG +
 
 void Game::dropOrbs(const Enemy& e) {
     if (orbs.size() >= 600) return;
-    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, kEnemyDefs[e.type].val, 0});
+    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, kEnemyDefs[e.type].val * evVal, 0});
 }
 
 void Game::updateOrbs(float dt) {

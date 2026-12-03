@@ -196,3 +196,13 @@ inline const std::vector<int> kChapterEnemies[20] = {
     {GRUNT, CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2},  // chapter 20
 };
 }  // namespace neon
+
+// Random endless-mode wave events (js/systems/waveEvents.js)
+namespace neon {
+struct WaveEventDef { const char* id; float count, hp, speed, dmg, val, gap; int ring; bool supply; float cr, cg, cb; };
+inline constexpr int kWaveEventCount = 6;
+inline constexpr WaveEventDef kWaveEvents[kWaveEventCount] = {
+    {"rush", 1.3f, .8f, 1.25f, 1, 1, .7f, 0, false, .32f, .97f, 1},       {"elite", .5f, 1.8f, 1, 1.2f, 2.2f, 1.2f, 0, false, 1, .82f, .40f},
+    {"horde", 1.8f, .55f, .95f, .9f, .7f, .6f, 0, false, 1, .48f, .35f}, {"surround", 1, 1, 1, 1, 1, 1, 8, false, 1, .30f, .43f},
+    {"bounty", .8f, 1.15f, 1, 1, 3, 1, 0, false, 1, .88f, .40f},         {"supply", .9f, .9f, 1, 1, 1, 1.1f, 0, true, .49f, 1, .69f}};
+}  // namespace neon

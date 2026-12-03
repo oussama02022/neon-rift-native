@@ -281,6 +281,27 @@ int main() {
         CHECK(g.bullets.empty() || std::hypot(g.bullets[0].x - g.playerX, g.bullets[0].y - g.playerY) < d0 || g.playerHp < g.playerMaxHp, "seeking bolt closes in on the player");
         CHECK(g.bullets.empty() || g.bullets[0].vx > 0, "seeking bolt turned towards the player");
     }
+    // Wave events: roll only in endless from wave 4, apply multipliers and the right ids, never on boss waves
+    {
+        int seen[neon::kWaveEventCount] = {0}; bool bad = false;
+        for (int s = 0; s < 400; s++) {
+            neon::Game g(1000 + s); g.resize(1920, 1080, 2); g.start();
+            g.wave = 4 + s % 5; if (g.wave % 10 == 0) g.wave++;
+            g.lastEventWave = 0; g.spawnLeft = 20; g.rollWaveEvent();
+            if (g.waveEvent >= 0) {
+                seen[g.waveEvent]++;
+                const auto& ev = neon::kWaveEvents[g.waveEvent];
+                bad |= g.evHp != ev.hp || g.spawnLeft < 0 || g.spawnLeft > 80 || (int)g.enemies.size() > neon::kMaxEnemies;
+                if (ev.ring) bad |= g.enemies.size() < 8;
+            }
+        }
+        int kinds = 0; for (int c : seen) kinds += c > 0;
+        CHECK(kinds == neon::kWaveEventCount && !bad, "all six wave events occur with sane effects");
+        neon::Game g(1); g.resize(1920, 1080, 2); g.start(); g.wave = 10; g.lastEventWave = 0; g.spawnLeft = 20; g.rollWaveEvent();
+        CHECK(g.waveEvent < 0, "no event on boss waves");
+        neon::Game s(2); s.resize(1920, 1080, 2); s.startStory(3); s.wave = 6; s.rollWaveEvent();
+        CHECK(s.waveEvent < 0, "no event in story");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;
