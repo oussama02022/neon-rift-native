@@ -149,6 +149,113 @@ void Renderer::rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Co
     push(x0, y0, 0, 0, 4, c00); push(x1, y1, 0, 0, 4, c11); push(x0, y1, 0, 0, 4, c01);
 }
 
+void Renderer::fillPoly(float cx, float cy, const float* pts, int n, float s, float ang, Col c, bool additive) {
+    if (c.a <= 0.003f || n < 3) return;
+    setMode(additive);
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    for (int i = 0; i < n; i++) {
+        const int j = (i + 1) % n;
+        const float ax = pts[i * 2] * s, ay = pts[i * 2 + 1] * s, bx = pts[j * 2] * s, by = pts[j * 2 + 1] * s;
+        push(cx, cy, 0, 0, 4, c);
+        push(cx + ax * ca - ay * sa, cy + ax * sa + ay * ca, 0, 0, 4, c);
+        push(cx + bx * ca - by * sa, cy + bx * sa + by * ca, 0, 0, 4, c);
+    }
+}
+
+// Shapes follow ED.minelayer / ED.vortex / ED.lancer / ED.hive (body geometry, glow spots and their timing);
+// shading is simplified to dark rim + body colour + light core. +x points at the player.
+void Renderer::drawEnemyShape(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha) {
+    (void)g;
+    const float t = fx.time, R = e.r * 1.75f;
+    const float ca = std::cos(face), sa = std::sin(face);
+    auto at = [&](float lx, float ly, float& x, float& y) { x = px + (lx * ca - ly * sa) * R; y = py + (lx * sa + ly * ca) * R; };
+    const Rgb acc = lighten(c, .55f);
+    auto body = [&](const float* p, int n, float s) {
+        fillPoly(px, py, p, n, R * s, face, C(scale(c, .42f), alpha));
+        fillPoly(px, py, p, n, R * s * .88f, face, C(c, alpha));
+        fillPoly(px, py, p, n, R * s * .5f, face, C(lighten(c, .4f), alpha * .45f));
+    };
+    auto socket = [&](float lx, float ly, float rr) {
+        float x, y; at(lx, ly, x, y);
+        disc(x, y, rr * R, C({.03f, .03f, .06f}, alpha * .9f));
+        disc(x, y, rr * R * .5f, C(acc, alpha));
+    };
+    auto spot = [&](float lx, float ly, float rr, Rgb col, float a) {
+        float x, y; at(lx, ly, x, y);
+        glow(x, y, rr * R * 2.0f, C(col, a * alpha));
+    };
+    float hexp[12];
+    for (int k = 0; k < 6; k++) { hexp[k * 2] = std::cos(k * 1.0472f); hexp[k * 2 + 1] = std::sin(k * 1.0472f); }
+    const float ph = e.phase;
+
+    switch (e.type) {
+    case MINELAYER: {
+        static const float P[14] = {.98f, 0, .4f, -.72f, -.6f, -.88f, -.98f, -.45f, -.98f, .45f, -.6f, .88f, .4f, .72f};
+        body(P, 7, 1.0f);
+        float x, y;
+        at(-.55f, -.45f, x, y); disc(x, y, R * .26f, C(scale(c, .6f), alpha));
+        at(-.55f, .45f, x, y); disc(x, y, R * .26f, C(scale(c, .6f), alpha));
+        float x0, y0, x1, y1; at(.9f, 0, x0, y0); at(-.1f, 0, x1, y1);
+        quad((x0 + x1) * .5f, (y0 + y1) * .5f, std::hypot(x0 - x1, y0 - y1) * .5f, R * .06f, face, 4, C(lighten(c, .6f), alpha * .6f), false);
+        socket(.35f, 0, .2f);
+        const float a = .5f + .5f * std::sin(t * 5), b = .5f + .5f * std::sin(t * 5 + 3.14159f);
+        spot(-.55f, -.45f, .22f, {1, .23f, .12f}, .3f + .6f * a);
+        spot(-.55f, .45f, .22f, {1, .23f, .12f}, .3f + .6f * b);
+        spot(.35f, 0, .24f, acc, .6f);
+        break;
+    }
+    case VORTEX: {
+        disc(px, py, R * .62f, C(scale(c, .42f), alpha));
+        disc(px, py, R * .55f, C(c, alpha));
+        socket(0, 0, .3f);
+        const float spin = t * 3.4f + ph;
+        for (int k = 0; k < 3; k++) {  // spiral arms: a = base + u*1.9, radius r*(.55 + u*.8)
+            const float base = spin + k * 2.0944f;
+            for (int j = 0; j <= 12; j++) {
+                const float u = j / 12.0f, a = base + u * 1.9f, rr = R * (.55f + u * .8f);
+                { const float gr = R * .24f * (1.0f - u * .55f); quad(px + std::cos(a) * rr, py + std::sin(a) * rr, gr, gr, 0, 1, C(c, .95f * (1.0f - u) * alpha), true); }
+            }
+        }
+        glow(px, py, R * .52f, C({1, 1, 1}, (.6f + .3f * std::sin(t * 6)) * alpha));
+        break;
+    }
+    case LANCER: {
+        float x, y;
+        {  // glowing flame behind (c.flame(-0.9,0,0.9,0.35))
+            at(-.9f, 0, x, y); glow(x, y, R * .9f, C({1, .55f, .2f}, .55f * alpha));
+        }
+        at(1.05f, 0, x, y);  // forward plate
+        quad(x, y, R * 1.25f * .5f, R * .22f * .5f, face, 4, C(lighten(c, .25f), alpha), false);
+        for (int s = -1; s <= 1; s += 2) {  // two back-swept blades
+            const float ba = face + s * 3.14159f * .72f;
+            quad(px + std::cos(ba) * R * .475f, py + std::sin(ba) * R * .475f, R * .475f, R * .07f, ba, 4, C(scale(c, .8f), alpha), false);
+        }
+        static const float P[12] = {.5f, 0, .15f, -.3f, -.6f, -.55f, -.95f, 0, -.6f, .55f, .15f, .3f};
+        body(P, 6, 1.0f);
+        socket(-.1f, 0, .2f);
+        float k = .45f;
+        if (e.state == 1) k = .5f + .5f * (1.0f - std::min(1.0f, std::max(0.0f, e.timer)));
+        spot(1.72f, 0, .1f + .3f * k, {1, .27f, .4f}, k);
+        spot(-.1f, 0, .26f, acc, .6f);
+        break;
+    }
+    case HIVE: {
+        body(hexp, 6, 1.0f);
+        for (int k = 0; k < 6; k++) {  // six honeycomb cells
+            const float a = k * 1.0472f + .5236f;
+            float x, y; at(std::cos(a) * .58f, std::sin(a) * .58f, x, y);
+            fillPoly(x, y, hexp, 6, R * .22f, face, C({0, 0, 0}, .55f * alpha));
+            const float pr = .5f + .5f * std::sin(t * 3 - k * 1.0f + ph);
+            glow(x, y, R * .4f, C(acc, (.25f + .7f * pr) * alpha));
+        }
+        fillPoly(px, py, hexp, 6, R * .3f, face, C(lighten(c, .35f), alpha));
+        glow(px, py, R * .56f, C({1, 1, 1}, .7f * alpha));
+        break;
+    }
+    default: break;
+    }
+}
+
 void Renderer::toPx(const Game& g, float wx, float wy, float& px, float& py) const {
     px = vw_ * .5f + (wx - g.playerX) * vh_ * .5f;  // camera = player
     py = vh_ * .5f - (wy - g.playerY) * vh_ * .5f;
@@ -284,7 +391,10 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 5, 8, 6, 13, 12, 10};
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
-            sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
+            if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
+                drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
+            else
+                sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
         } else {
         disc(px, py, e.r, C(scale(c, .5f), alpha));
         disc(px, py, e.r * .74f, C(c, alpha));
@@ -550,6 +660,3 @@ void Renderer::render(const Game& g, const Fx& fx) {
 }
 
 }  // namespace neon
-
-// Render-side units (part B), built as part of this translation unit so CMake/CI/test commands stay valid.
-// Do not also list them there while these includes exist (see CONVERSION_PLAN section 6, request 3).

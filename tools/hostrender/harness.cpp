@@ -53,6 +53,15 @@ int main(int argc, char** argv) {
     float seconds = 8;
     if (scene == "mid") { g.wave = 12; g.upLevel[neon::UP_MULTISHOT] = 2; g.upLevel[neon::UP_OVERCLOCK] = 3; g.upLevel[neon::UP_PIERCE] = 1; seconds = 14; }
     else if (scene == "boss") { g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; seconds = 6; }
+    else if (scene == "shapes") {  // B2: one of each procedural enemy around the player
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.2f;
+        const int ts[4] = {neon::MINELAYER, neon::VORTEX, neon::LANCER, neon::HIVE};
+        const float rs[4] = {15, 17, 15, 24};
+        for (int i = 0; i < 4; i++) {
+            neon::Enemy e{}; e.type = ts[i]; e.r = rs[i]; e.hp = e.maxHp = 100; e.x = g.playerX + (i - 1.5f) * 0.28f; e.y = g.playerY + 0.15f;
+            g.enemies.push_back(e);
+        }
+    }
     else if (scene == "late") { g.wave = 34; g.upLevel[neon::UP_MULTISHOT] = 3; g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_BLADES] = 3; seconds = 16; }
     const neon::JoystickGeometry js = g.joystick();  // static stick: drive it around its own centre (dp -> px)
     const float k = density, cxp = js.cx * k, cyp = js.cy * k, travel = js.maxTravel * .55f;

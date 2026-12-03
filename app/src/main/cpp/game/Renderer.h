@@ -32,6 +32,10 @@ private:
     void ringShape(float cx, float cy, float radius, Col c, bool additive = true) { quad(cx, cy, radius, radius, 0, 2, c, additive); }
     void sprite(int cell, float cx, float cy, float half, Col c, float ang);
     void rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive);
+    // Convex/star-shaped polygon fan around (cx,cy): pts are n (x,y) pairs scaled by s and rotated by ang (B2).
+    void fillPoly(float cx, float cy, const float* pts, int n, float s, float ang, Col c, bool additive = false);
+    // Procedural bodies for the four enemy types that have no sprite of their own (js/entities/enemyVisuals.js ED.*).
+    void drawEnemyShape(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha);
 
     // --- scene ---
     void toPx(const Game& g, float wx, float wy, float& px, float& py) const;
