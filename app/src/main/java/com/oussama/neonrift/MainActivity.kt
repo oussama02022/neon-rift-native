@@ -49,6 +49,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         applyImmersiveMode()
         PlayGamesBridge.init(this)
+        AdsBridge.init(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         selectedLanguage = prefs.getString("language", "ar") ?: "ar"
         showLoading()

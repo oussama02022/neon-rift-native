@@ -53,6 +53,10 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true  // BuildConfig.DEBUG selects test vs real ad units
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -77,6 +81,7 @@ android {
 
 dependencies {
     implementation("com.google.android.gms:play-services-games-v2:21.0.0")
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }
