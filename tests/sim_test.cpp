@@ -9,6 +9,7 @@
 #include "FixedStep.h"
 #include "Fx.h"
 #include "Game.h"
+#include "GameState.h"
 
 static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
@@ -443,7 +444,28 @@ static void testFixedStep() {
     CHECK(a.playerHp == b.playerHp && a.wave == b.wave && a.enemies.size() == b.enemies.size(), "simulation is independent of the frame rate");
 }
 
+static void testGameState() {
+    neon::StoryState s;
+    CHECK(s.unlocked == 1 && s.persistent.maxHp == 100 && s.persistent.next == 80 && s.persistent.critDmg == 2 &&
+          s.persistent.nuke.radius == 280 && s.persistent.storyWeaponId == "pistol", "story state defaults");
+    s.unlocked = 14; s.stars[1] = 3; s.stars[13] = 2; s.ngPlus = 1; s.ngPlusUnlocked = 2;
+    s.persistent.level = 9; s.persistent.xp = 12.5; s.persistent.crit = .21; s.persistent.nuke.unlocked = true;
+    s.persistent.storyWeaponId = "railgun"; s.persistent.perks["streak"] = 2; s.persistent.doublePickUsed = true;
+    neon::StoryState r;
+    CHECK(neon::loadStory(neon::saveStory(s), r), "story save loads");
+    CHECK(r.unlocked == 14 && r.levelStars(1) == 3 && r.totalStars() == 5 && r.completedCount() == 2 && r.ngPlus == 1 && r.ngPlusUnlocked == 2, "progress round trip");
+    CHECK(r.persistent.level == 9 && r.persistent.xp == 12.5 && r.persistent.crit == .21 && r.persistent.nuke.unlocked &&
+          r.persistent.storyWeaponId == "railgun" && r.persistent.perks["streak"] == 2, "story player round trip");
+    CHECK(!r.persistent.doublePickUsed, "doublePickUsed is not restored, as in the original");
+    neon::StoryState bad;
+    CHECK(!neon::loadStory("garbage", bad) && bad.unlocked == 1, "foreign text is rejected");
+    CHECK(neon::loadStory("neon_story_v2\nunlocked=999\nstar.2=7\nstar.3=-1\np.level=0\np.xp=-5\np.next=0\np.maxHp=abc\np.crit=nan\n", bad), "damaged save still loads");
+    CHECK(bad.unlocked == 200 && bad.levelStars(2) == 3 && bad.completedCount() == 1 && bad.persistent.level == 1 && bad.persistent.xp == 0 &&
+          bad.persistent.next == 80 && bad.persistent.maxHp == 100 && bad.persistent.crit == .08, "invalid values are clamped or ignored");
+}
+
 int main() {
+    testGameState();
     testFixedStep();
     testPlayer();
     testWaves();
