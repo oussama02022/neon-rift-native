@@ -76,6 +76,7 @@ android {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-games-v2:21.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }

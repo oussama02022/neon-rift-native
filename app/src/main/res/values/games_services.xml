@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play Games application id (from games-ids.xml; a public identifier, not a secret) -->
+<resources>
+    <string name="game_services_project_id" translatable="false">923265743630</string>
+</resources>
