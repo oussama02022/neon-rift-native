@@ -131,7 +131,7 @@ void Game::startStory(int level, int ng) {
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
     if (bossLevel) {
         spawnLeft = 0;
-        const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 1.1f * 2.0f / height;
+        const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 0.55f * 2.0f / height;
         const float hp = 7500 + (chapter - 1) * 6000;
         boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
                 static_cast<float>(52 + std::min(20, level / 10)), 58.0f, 1.5f, 0, 0, 1, level / 10 - 1};
@@ -190,7 +190,7 @@ void Game::beginWave() {
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) {
-        const float a = rnd(0, 2 * kPi), rad = std::max(width, height) * 1.1f;
+        const float a = rnd(0, 2 * kPi), rad = std::max(width, height) * 0.55f;
         const float reach = rad * 2.0f / height;
         const float hp = (600 + wave * 90) * 1.25f;
         boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
