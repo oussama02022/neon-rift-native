@@ -87,7 +87,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **A2** توسيع `tests/sim_test.cpp`: اختبارات لكل نظام + اختبار حتمي ببذرة ثابتة + ملف تشغيل واحد (`tests/run.sh`). *(A1)* ✅ Claude (A) | 2026-12-03 | (هذا الدمج) — اكتمل: `tests/run.sh` + `tests/determinism_test.cpp` + اختبارات لكل نظام في `sim_test.cpp` (51cdde2)
 - [x] **A3** سكربت `tools/` يولّد/يتحقق `Data.h` من `config.js` (مقارنة الأرقام). *(—)* ✅ Claude (A) | 2026-12-04 | b48456b (`bash tools/check_data.sh`)
 - [x] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)* ✅ Claude (A) | 2026-12-04 | aa0f7b4
-- [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)*
+- [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)* — 🔶 الحلقة جاهزة ومختبرة (`game/FixedStep.h`، 0f73442)؛ تنتظر ربط G (طلب 13) ثم تُعلّم
 - [ ] **A6** الجودة التلقائية والأداء (`quality, autoQuality, perf`) + Object Pool للرصاص والجسيمات + شبكة مكانية للتصادم. *(A1)*
 - [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
 
@@ -187,6 +187,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 10 | A | C | `Data.h` فيه الآن `kExpansionEnemies` (6 أعداء من `expansion.js`: reaper, carrier, shocker, juggernaut, phantom, novabomber) بيانات فقط. المطلوب: نقل سلوكهم، ثم إضافتهم إلى `EnemyType/kEnemyDefs` (بإذن A) ليظهروا | ⏳ |
 | 11 | A | D, F | الأصل يستبدل قائمة الآثار وقت التشغيل: `main.js` يستدعي `rebalanceAll()` فتحل `NEW_RELICS` (20 أثراً بمعرّفات `relic_*` وقيم مختلفة، `systems/rebalance.js`) محل `RELICS` في `config.js`. `Data.h::kRelics` و`RelicData.kt` منقولان من `config.js` (30 أثراً). المطلوب: D4 وF يتفقان على نقل `NEW_RELICS` (تعديل `Data.h` بإذن A) | ⏳ |
 | 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
+| 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ⏳ |
 
 ---
 
@@ -194,6 +195,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (A) | A5 (الجزء الخاص بـA) | 0f73442 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `FixedStep.h`: خطوة 1/60، حد 5 خطوات، سقف 100ms، تنعيم ±1.2ms، سقف الإطار 33ms، وإطار التوقف خطوة واحدة. غير مربوطة بعد |
 | 2026-12-04 | Claude (A) | A4 | aa0f7b4 | ✅ `tests/run.sh` + `check_data.sh` (763 قيمة، 0 اختلاف) | ⏳ CI | `kExpansionEnemies` (بيانات فقط، لا تغيير في اللعب)؛ التحقق يشمل أعداء القصة والتوسعة وقوائم الفصول وفترات المرافقين. الطلبات 10–12 |
 | 2026-12-04 | Claude (A) | A3 (تعليم) | b48456b | ✅ `check_data.sh`: 543 قيمة، 0 اختلاف | ✅ CI على b48456b | الأداة كانت مدموجة دون تعليم المهمة |
 | 2026-12-04 | Claude (A) | A2 (إكمال) | 51cdde2 | ✅ `tests/run.sh` محلياً (ومع ASan+UBSan) | ⏳ CI (تغيير اختبارات فقط) | `sim_test.cpp`: اختبارات اللاعب والموجات والأعداء والرصاص والأسلحة والمرافقين والزعيم والأوربات والتقدّم والـperks والنووي/الاندفاع والـpickups والقصة/اليومي/الآثار، وحتمية ببذرة ثابتة للأوضاع (لانهائي وقصة) |
