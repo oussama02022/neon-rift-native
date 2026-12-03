@@ -87,7 +87,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Publish screenshots to the ui-screens branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/native-core'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           if ls app/build/screens/*.png >/dev/null 2>&1; then
