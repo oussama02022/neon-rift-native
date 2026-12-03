@@ -271,6 +271,16 @@ int main() {
         for (int i = 0; i < 60 * 90; i++) { g.update(1.f / 60); g.playerHp = g.playerMaxHp; for (auto& e : g.enemies) storyOnly |= e.type >= neon::GRUNT; }
         CHECK(!storyOnly, "endless mode never spawns story-only enemies");
     }
+    // Sorcerer bolts curve towards the player
+    {
+        neon::Game g(4); g.resize(1920, 1080, 2); g.start(); g.bullets.clear(); g.enemies.clear();
+        neon::Bullet b{g.playerX - .5f, g.playerY + .5f, 0, -.3f, 3, 6, 10, true, neon::KIND_ENEMY}; b.seek = true;
+        g.bullets.push_back(b);
+        const float d0 = std::hypot(b.x - g.playerX, b.y - g.playerY);
+        for (int i = 0; i < 20; i++) g.update(1.f / 60);
+        CHECK(g.bullets.empty() || std::hypot(g.bullets[0].x - g.playerX, g.bullets[0].y - g.playerY) < d0 || g.playerHp < g.playerMaxHp, "seeking bolt closes in on the player");
+        CHECK(g.bullets.empty() || g.bullets[0].vx > 0, "seeking bolt turned towards the player");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

@@ -471,6 +471,7 @@ void Game::updateEnemies(float dt) {
                 const float bs = bt == SNIPER ? 520 : (bt == ORBITER ? 260 : 280);
                 const float v = bs * k;
                 bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
+                bullets.back().seek = e.type == SORCERER;
             }
         } else if (bt == HEALER) {
             if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
@@ -678,6 +679,14 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
 void Game::updateBullets(float dt) {
     const int homing = upLevel[UP_HOMING];
     for (auto& b : bullets) {
+        if (b.seek && b.enemy && b.life > 0) {  // homing bolt: turn towards the player at a limited rate
+            const float sp2 = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
+            float diff = std::atan2(playerY - b.y, playerX - b.x) - cur;
+            while (diff > kPi) diff -= 2 * kPi;
+            while (diff < -kPi) diff += 2 * kPi;
+            const float na = cur + std::clamp(diff, -1.8f * dt, 1.8f * dt);
+            b.vx = std::cos(na) * sp2; b.vy = std::sin(na) * sp2;
+        }
         const bool swarm = b.kind == KIND_WEAPON + 8;
         if ((homing > 0 || swarm || rb[RB_HOMING] > 0) && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
             int best = -1;

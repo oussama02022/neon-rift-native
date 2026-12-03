@@ -35,6 +35,7 @@ struct Bullet {
     int pierce = 0, lastUid = -1;
     bool mine = false;           // stationary enemy mine
     float arm = 0;               // seconds before a mine becomes dangerous
+    bool seek = false;           // sorcerer bolt: steers towards the player
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
