@@ -33,6 +33,19 @@ android {
         }
     }
 
+    // Release signing is read from environment variables (set as GitHub secrets); without them the release build stays unsigned.
+    val ksPath = System.getenv("NEON_KEYSTORE_PATH")
+    signingConfigs {
+        if (ksPath != null) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("NEON_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NEON_KEY_ALIAS")
+                keyPassword = System.getenv("NEON_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -40,6 +53,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            if (ksPath != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
