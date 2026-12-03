@@ -89,7 +89,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **A7** إدارة الحالة العامة (`state.js`) وتنظيم `GameState` القابل للحفظ. *(A1)*
 
 ### الجزء B — الرسم والمؤثرات
-- [ ] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)*
+- [x] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)* ✅ Claude (B) | 2026-12-03 | commit-B1
 - [ ] **B2** رسم الأعداء بأشكالها الأصلية (`enemyVisuals`, `enemyHD`, `enemyRealistic`) بدل الدوائر. *(B1)*
 - [ ] **B3** رسم الزعماء (`bossArt`, `bossRealistic`) — 18 زعيماً. *(B1)*
 - [ ] **B4** رسم المرافقين (12) (`companionArt`) + سكنات اللاعب (`skinRenderers`, `playerSignature`). *(B1)*
@@ -174,6 +174,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 |---|----|-----|-------|--------|
 | 1 | — | — | (مثال) B يطلب حدث `EvType::BossPhase` من C | ⏳ |
 | 2 | A | G | إضافة وحدات `game/{Player,Companions,Weapons,Bosses,Enemies,Bullets,Orbs,Progression}.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI و ROADMAP، **وفي نفس الدمج** حذف أسطر `#include "*.cpp"` من آخر `Game.cpp` (بإذن A). حتى ذلك تُبنى الوحدات عبر هذه الأسطر، فلا تضفها وحدها إلى البناء (تكرار رموز) | ⏳ |
+| 3 | B | G | إضافة `game/render/Image.cpp` و`game/render/Texture.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI، **وفي نفس الدمج** حذف سطري `#include "render/*.cpp"` من آخر `Renderer.cpp` (بإذن B). حتى ذلك تُبنى عبر هذين السطرين فلا تضفهما وحدهما إلى البناء (تكرار رموز). وأيضاً: ربط `Renderer::textures().setAssetLoader(...)` بـ AAssetManager عبر JNI (G2) | ⏳ |
 
 ---
 
@@ -181,6 +182,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | Claude (B) | B1 | commit-B1 | ✅ sim + perks + `texture_test` | ⏳ CI على main | `game/render/`: `Image` (فك PNG عبر stb_image v2.34، حزمة atlas بأرفف مع حافة 1px)، `Texture` (مدير GL: صفحات atlas، textures منفردة، إعادة الرفع بعد فقد السياق، `setAssetLoader`). مضمّنة في `Renderer.cpp` (طلب 3). لا تغيير في الرسم بعد. اختبار: `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test` |
 | 2026-12-03 | Claude (A) | A1 | dd4846e | ✅ sim + perks | ✅ CI (PR #2) | نقل الدوال حرفياً إلى 8 وحدات مضمّنة في `Game.cpp`؛ بصمة الحالة والأحداث مطابقة قبل/بعد (36 جولة ببذور ثابتة، 720000 إطار). C: `Enemies.cpp`/`Bosses.cpp`، D: `Companions.cpp`/`Weapons.cpp`/`Progression.cpp`. انظر الطلب 2 |
 
 ---
@@ -190,7 +192,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | الجزء | منجز / كل | آخر دمج |
 |---|---|---|
 | A | 0 / 7 | — |
-| B | 0 / 8 | — |
+| B | 1 / 8 | 2026-12-03 (B1) |
 | C | 0 / 7 | — |
 | D | 0 / 9 | — |
 | E | 0 / 6 | — |

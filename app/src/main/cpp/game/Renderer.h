@@ -8,6 +8,7 @@
 
 #include "Fx.h"
 #include "Game.h"
+#include "render/Texture.h"
 
 namespace neon {
 
@@ -17,6 +18,7 @@ class Renderer {
 public:
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
+    TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
 
 private:
     // --- batching (all coordinates in screen pixels, origin top-left) ---
@@ -42,6 +44,7 @@ private:
     void drawJoystick(const Game& g, const Fx& fx);
     void drawHud(const Game& g, const Fx& fx);
 
+    TextureManager textures_;
     GLuint program_ = 0, vbo_ = 0;
     GLint offsetU_ = -1;
     std::vector<float> verts_;
