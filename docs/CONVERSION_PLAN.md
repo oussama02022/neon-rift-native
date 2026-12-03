@@ -136,7 +136,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [x] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)* ✅ Claude (F) | 2026-12-03 | af6f705 (بطاقات الندرة + `GameOverView`)
 - [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)* — جزئي: اللغة والإعدادات والمتجر (الترقيات/الآثار/المرافقون) منجزة؛ متبقٍ: تبويبات الأسلحة/الأسطح/الشظايا (تحتاج D)
 - [ ] **F6** معلومات/إنجازات/ريليكس/مرافقون/إحصائيات (`info, achievementsUI, relicsUI, companionsUI, stats`). *(F2)* — جزئي: المعلومات والإنجازات والآثار والمرافقون منجزة؛ شاشة الإحصائيات (`NativeStatsView` + زر 📊 في الـHUD) منجزة شكلاً؛ القيم عدا المستوى/HP تظهر «—» حتى يوفّر A دالة JNI `nativePlayerStats` (ضرر، معدل، سرعة، مغناطيس، multi، crit، critDmg، حجم الرصاصة، thorns، مدة القدرات، مستويات القدرات المؤقتة)
-- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)* — جزئي: لوحة القصة والمكافآت اليومية والتحدي اليومي منجزة؛ متبقٍ: weaponSelect, storyLoadout, storyResult
+- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)* — جزئي: لوحة القصة والمكافآت اليومية والتحدي اليومي منجزة؛ storyResult منجزة (`StoryResultView`: نجوم + مكافأة + التالي/إعادة/القائمة)؛ متبقٍ: weaponSelect, storyLoadout (يحتاجان نظام الأسلحة في النواة)
 - [ ] **F8** تحكّم اللمس المتقدم (`input, controls`) + شاشة المساعدة. *(—)*
 
 ### الجزء G — المنصة والدمج

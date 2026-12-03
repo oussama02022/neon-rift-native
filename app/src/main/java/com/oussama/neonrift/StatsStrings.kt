@@ -1,6 +1,6 @@
 package com.oussama.neonrift
 
-// Generated: player-stats panel texts (12 languages) from the original i18n.
+// Generated: player-stats and story-result texts (12 languages) from the original i18n.
 object StatsStrings {
     private val data: Map<String, Map<String, String>> = mapOf(
         "ar" to mapOf(
@@ -27,7 +27,14 @@ object StatsStrings {
             "statRegen" to "تجديد",
             "statXp" to "XP إضافي",
             "inactive" to "غير نشط",
-            "levelShort" to "مست"
+            "levelShort" to "مست",
+            "storyLevelDone" to "أكملت المرحلة!",
+            "storyLevelFail" to "فشلت المرحلة",
+            "levelPrefix" to "المرحلة ",
+            "story_tryAgain" to "حاول مرة أخرى",
+            "nextLevel" to "المرحلة التالية",
+            "retry" to "إعادة",
+            "backToMenu" to "القائمة"
         ),
         "en" to mapOf(
             "stats" to "Player Stats",
@@ -53,7 +60,14 @@ object StatsStrings {
             "statRegen" to "Regen",
             "statXp" to "Bonus XP",
             "inactive" to "Inactive",
-            "levelShort" to "Lv"
+            "levelShort" to "Lv",
+            "storyLevelDone" to "Level Complete!",
+            "storyLevelFail" to "Level Failed",
+            "levelPrefix" to "Level ",
+            "story_tryAgain" to "Try Again",
+            "nextLevel" to "Next Level",
+            "retry" to "Retry",
+            "backToMenu" to "Menu"
         ),
         "es" to mapOf(
             "stats" to "Estadísticas del Jugador",
@@ -79,7 +93,14 @@ object StatsStrings {
             "statRegen" to "Regeneración",
             "statXp" to "XP Extra",
             "inactive" to "Inactivo",
-            "levelShort" to "Nv"
+            "levelShort" to "Nv",
+            "storyLevelDone" to "¡Nivel Completado!",
+            "storyLevelFail" to "Nivel Fallido",
+            "levelPrefix" to "Nivel ",
+            "story_tryAgain" to "Intentar de nuevo",
+            "nextLevel" to "Siguiente Nivel",
+            "retry" to "Reintentar",
+            "backToMenu" to "Menú"
         ),
         "zh" to mapOf(
             "stats" to "玩家统计",
@@ -105,7 +126,14 @@ object StatsStrings {
             "statRegen" to "恢复",
             "statXp" to "额外经验",
             "inactive" to "未激活",
-            "levelShort" to "级"
+            "levelShort" to "级",
+            "storyLevelDone" to "关卡完成！",
+            "storyLevelFail" to "关卡失败",
+            "levelPrefix" to "关卡 ",
+            "story_tryAgain" to "重试",
+            "nextLevel" to "下一关",
+            "retry" to "重试",
+            "backToMenu" to "菜单"
         ),
         "ja" to mapOf(
             "stats" to "プレイヤー統計",
@@ -131,7 +159,14 @@ object StatsStrings {
             "statRegen" to "再生",
             "statXp" to "ボーナス経験値",
             "inactive" to "非アクティブ",
-            "levelShort" to "Lv"
+            "levelShort" to "Lv",
+            "storyLevelDone" to "レベル完了！",
+            "storyLevelFail" to "レベル失敗",
+            "levelPrefix" to "レベル ",
+            "story_tryAgain" to "再試行",
+            "nextLevel" to "次のレベル",
+            "retry" to "再試行",
+            "backToMenu" to "メニュー"
         ),
         "fr" to mapOf(
             "stats" to "Statistiques du Joueur",
@@ -157,7 +192,14 @@ object StatsStrings {
             "statRegen" to "Régén",
             "statXp" to "XP Bonus",
             "inactive" to "Inactif",
-            "levelShort" to "Nv"
+            "levelShort" to "Nv",
+            "storyLevelDone" to "Niveau Terminé !",
+            "storyLevelFail" to "Niveau Échoué",
+            "levelPrefix" to "Niveau ",
+            "story_tryAgain" to "Réessayer",
+            "nextLevel" to "Niveau Suivant",
+            "retry" to "Réessayer",
+            "backToMenu" to "Menu"
         ),
         "pt" to mapOf(
             "stats" to "Estatísticas do Jogador",
@@ -183,7 +225,14 @@ object StatsStrings {
             "statRegen" to "Regeneração",
             "statXp" to "XP Extra",
             "inactive" to "Inativo",
-            "levelShort" to "Nv"
+            "levelShort" to "Nv",
+            "storyLevelDone" to "Nível Completo!",
+            "storyLevelFail" to "Nível Falhou",
+            "levelPrefix" to "Nível ",
+            "story_tryAgain" to "Tentar de novo",
+            "nextLevel" to "Próximo Nível",
+            "retry" to "Tentar",
+            "backToMenu" to "Menu"
         ),
         "ru" to mapOf(
             "stats" to "Статистика Игрока",
@@ -209,7 +258,14 @@ object StatsStrings {
             "statRegen" to "Регенерация",
             "statXp" to "Бонус Опыта",
             "inactive" to "Неактивно",
-            "levelShort" to "Ур"
+            "levelShort" to "Ур",
+            "storyLevelDone" to "Уровень Пройден!",
+            "storyLevelFail" to "Уровень Провален",
+            "levelPrefix" to "Уровень ",
+            "story_tryAgain" to "Повторить",
+            "nextLevel" to "Следующий Уровень",
+            "retry" to "Повторить",
+            "backToMenu" to "Меню"
         ),
         "de" to mapOf(
             "stats" to "Spielerwerte",
@@ -235,7 +291,14 @@ object StatsStrings {
             "statRegen" to "Regen.",
             "statXp" to "Bonus-XP",
             "inactive" to "Inaktiv",
-            "levelShort" to "Lv"
+            "levelShort" to "Lv",
+            "storyLevelDone" to "Level geschafft!",
+            "storyLevelFail" to "Level gescheitert",
+            "levelPrefix" to "Level ",
+            "story_tryAgain" to "Nochmal versuchen",
+            "nextLevel" to "Nächstes Level",
+            "retry" to "Neu starten",
+            "backToMenu" to "Menü"
         ),
         "id" to mapOf(
             "stats" to "Statistik Pemain",
@@ -261,7 +324,14 @@ object StatsStrings {
             "statRegen" to "Regenerasi",
             "statXp" to "XP Bonus",
             "inactive" to "Nonaktif",
-            "levelShort" to "Lv"
+            "levelShort" to "Lv",
+            "storyLevelDone" to "Level Selesai!",
+            "storyLevelFail" to "Level Gagal",
+            "levelPrefix" to "Level ",
+            "story_tryAgain" to "Coba Lagi",
+            "nextLevel" to "Level Berikutnya",
+            "retry" to "Ulangi",
+            "backToMenu" to "Menu"
         ),
         "hi" to mapOf(
             "stats" to "प्लेयर स्टैट्स",
@@ -287,7 +357,14 @@ object StatsStrings {
             "statRegen" to "रीजेन",
             "statXp" to "बोनस XP",
             "inactive" to "निष्क्रिय",
-            "levelShort" to "लेवल"
+            "levelShort" to "लेवल",
+            "storyLevelDone" to "लेवल पूरा!",
+            "storyLevelFail" to "लेवल फेल",
+            "levelPrefix" to "लेवल ",
+            "story_tryAgain" to "दोबारा कोशिश",
+            "nextLevel" to "अगला लेवल",
+            "retry" to "फिर से",
+            "backToMenu" to "मेनू"
         ),
         "tr" to mapOf(
             "stats" to "Oyuncu Durumu",
@@ -313,7 +390,14 @@ object StatsStrings {
             "statRegen" to "Yenilenme",
             "statXp" to "Bonus XP",
             "inactive" to "Pasif",
-            "levelShort" to "Sv"
+            "levelShort" to "Sv",
+            "storyLevelDone" to "Seviye Tamamlandı!",
+            "storyLevelFail" to "Seviye Başarısız",
+            "levelPrefix" to "Seviye ",
+            "story_tryAgain" to "Tekrar Dene",
+            "nextLevel" to "Sonraki Seviye",
+            "retry" to "Tekrar",
+            "backToMenu" to "Menü"
         )
     )
     fun t(lang: String, key: String): String = data[lang]?.get(key)?.takeIf { it.isNotEmpty() } ?: data["en"]?.get(key) ?: key

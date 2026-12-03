@@ -325,6 +325,16 @@ class MainActivity : Activity() {
     }
 
     private fun showGameOver(view: NativeGameView, s: FloatArray) {
+        if (storyLevel > 0) {
+            val win = s.size >= 12 && s[10] > 0.5f
+            val lvl = storyLevel
+            val v = StoryResultView(this, selectedLanguage, lvl, win, if (win) s[11].toInt().coerceIn(1, 3) else 0,
+                MetaStore.storyReward(this, lvl), lvl < 200,
+                { stopGame(); startGame(lvl + 1) }, { stopGame(); startGame(lvl) }, { stopGame(); showMainMenu() })
+            gameOverOverlay = v
+            root?.addView(v, FrameLayout.LayoutParams(-1, -1))
+            return
+        }
         val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),

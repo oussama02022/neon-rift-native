@@ -64,4 +64,6 @@ class ScreenshotTest {
     @Test fun gameover() = shot("12_gameover", GameOverView(ctx, "ar", 143, 12, 7, 9, 250, {}, {}))
     @Test fun gameoverEn() = shot("12_gameover_en", GameOverView(ctx, "en", 143, 12, 7, 9, 250, {}, {}))
     @Test fun stats() = shot("13_stats", NativeStatsView(ctx, "ar", mapOf("statLvl" to "7", "statHp" to "80 / 100"), {}))
+    @Test fun storyResult() = shot("14_story_result", StoryResultView(ctx, "ar", 7, true, 2, 6, true, {}, {}, {}))
+    @Test fun storyResultFail() = shot("14_story_result_fail", StoryResultView(ctx, "en", 7, false, 0, 6, true, {}, {}, {}))
 }
