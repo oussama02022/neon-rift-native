@@ -59,6 +59,9 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
 
+      - name: Release build check (R8 + resource shrinking, unsigned)
+        run: gradle --no-daemon assembleRelease
+
       - name: Check APK contains the native library
         run: |
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
