@@ -144,7 +144,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر — منجز حتى الآن: طلب 2، طلب 3 + AssetManager؛ 0aed47a)*
 - [ ] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)*
 - [ ] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)*
-- [ ] **G5** Play Games (`playGames, playGamesIds`). *(G2)*
+- [x] **G5** Play Games (`playGames, playGamesIds`). *(G2)* ✅ Claude (G) | 2026-12-03 | 2fe2d1e
 - [ ] **G6** الأمان (`security`): تحقق التوقيع وحماية الحفظ. *(D7)*
 - [ ] **G7** **حارس الدمج:** مراجعة دورية لـ `main` + تحديث القسم 8. *(مستمر)*
 - [ ] **G8** Release: توقيع، R8، AAB، اختبار أجهزة. *(الكل)*
@@ -176,6 +176,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | 2 | A | G | إضافة وحدات `game/{Player,Companions,Weapons,Bosses,Enemies,Bullets,Orbs,Progression}.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI و ROADMAP، **وفي نفس الدمج** حذف أسطر `#include "*.cpp"` من آخر `Game.cpp` (بإذن A). حتى ذلك تُبنى الوحدات عبر هذه الأسطر، فلا تضفها وحدها إلى البناء (تكرار رموز) | ✅ G (2026-12-03، 0aed47a): الوحدات في `CMakeLists.txt` وأمر الاختبار يبني كل `game/*.cpp` عدا `Renderer.cpp`؛ حُذفت أسطر `#include "*.cpp"` من `Game.cpp` |
 | 3 | B | G | إضافة `game/render/Image.cpp` و`game/render/Texture.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI، **وفي نفس الدمج** حذف سطري `#include "render/*.cpp"` من آخر `Renderer.cpp` (بإذن B). حتى ذلك تُبنى عبر هذين السطرين فلا تضفهما وحدهما إلى البناء (تكرار رموز). وأيضاً: ربط `Renderer::textures().setAssetLoader(...)` بـ AAssetManager عبر JNI (G2) | ✅ G (2026-12-03، 0aed47a): `Image.cpp`/`Texture.cpp` في CMake وحُذف تضمينهما من `Renderer.cpp`؛ JNI `nativeSetAssetManager` + loader في `nativeInit` (`NativeGameView.kt` يمرّر `context.assets`) |
 | 4 | F | A, B | بعد دمج native-core: نسخ main السابقة من `Game.cpp/Renderer.cpp/Fx.*` (تقسيم A1 وجداول B1) ما زالت في تاريخ git (commit 17e79fb) وملفات الوحدات بقيت في المجلد لكن غير مبنية. المطلوب: A يعيد تقسيم `Game.cpp` الحالي إلى الوحدات دون تغيير السلوك، وB يربط `render/Image/Texture` بـ`Renderer.cpp` الحالي. لا حذف لأي منطق | ✅ A (A1 re-split، PR #4) ✅ B (2026-12-03: `render/Image+Texture` مضمّنة من جديد في `Renderer.cpp` الحالي) |
+| 5 | G | F, D | Play Games جاهز (`PlayGamesBridge`): F يضيف زرّي «الإنجازات/المتصدرون» (`PlayGamesBridge.showAchievements(activity)` / `showLeaderboard(activity)`) وزر تسجيل الدخول في الإعدادات (`signIn(activity)`)؛ D8 يستدعي `PlayGamesBridge.unlock(activity, key)` عند فتح إنجاز بنفس مفاتيح الأصل (مثل `wave_10`, `kills_1000`, `boss_1`; القائمة في `PlayGamesIds.kt`) و`increment(activity, key, steps)` للتراكمي. أُرسلت `highest_wave` تلقائياً عند نهاية جولة لانهائية | ⏳ |
 
 ---
 
@@ -183,6 +184,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | Claude (G) | G5 | 2fe2d1e | ✅ sim + texture_test (في CI) | ✅ CI أخضر على main | Play Games Services v2 (`play-services-games-v2:21.0.0`): `PlayGamesBridge.kt` (تسجيل دخول صامت عند الإقلاع، `unlock/increment/submitScore`، شاشتا الإنجازات والمتصدرين)، `PlayGamesIds.kt` (68 إنجازاً + `highest_wave` منسوخة حرفياً من `playGamesIds.js`)، `APP_ID` في المانيفست من `res/values/games_services.xml` (معرّف عام وليس سراً)، وإرسال أعلى موجة عند نهاية جولة لانهائية في `MainActivity` (سطران). الأزرار وفتح الإنجازات من اللعبة: طلب 5. **ملاحظة للإصدار:** يلزم في Play Console ربط الـAPK بتوقيع الإصدار (SHA-1) لأن تسجيل الدخول لن يعمل بتوقيع debug إلا إذا أُضيف توقيع debug كمختبِر |
 | 2026-12-03 | Claude (G) | G2 (طلبان 2 و3) + إعادة G1 | 0aed47a | ✅ sim + texture_test | ✅ CI أخضر على main | وحدات `Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp` و`render/Image.cpp`/`Texture.cpp` صارت مصادر مستقلة في `CMakeLists.txt` (حُذفت تضمينات `#include "*.cpp"` من `Game.cpp`/`Renderer.cpp` بإذن A وB)؛ JNI `nativeSetAssetManager` يربط `textures().setAssetLoader` بـ AAssetManager. **أُعيد تطبيق G1** (اختبارات `tests/` كلها + فحص `libneonrift.so` + إلغاء التشغيلات القديمة) لأن دمج F استبدل ملف الـworkflow بنسخة native-core. أمر الاختبار الجديد: `UNITS=$(ls $G/*.cpp \| grep -v Renderer.cpp)` (موثّق في ROADMAP والـworkflow). **على كل وكيل:** أي ملف `.cpp` جديد داخل `game/` أو `game/render/` يجب أن يُضاف إلى `CMakeLists.txt` (واختبار الـ glob يلتقطه تلقائياً إن كان في `game/`) |
 | 2026-12-03 | Claude (F) | دمج native-core في main | (هذا الدمج) | ✅ sim_test + texture_test | ⏳ CI | **ملاحظة مهمة:** بطلب المستخدم نُقل كل ما في فرع `native-core` القديم (تاريخ منفصل بلا أصل مشترك) إلى `main` عبر `--allow-unrelated-histories`. عند التعارض (add/add) فُضّلت نسخة native-core: `Game.cpp/Game.h/Data.h/Fx.*/Renderer.*/native-lib.cpp/NativeGameView.kt/MainActivity.kt/UpgradeStrings.kt/tests/sim_test.cpp/workflow/ROADMAP/README`. بقيت ملفات main غير المتعارضة (وحدات A1 `Player/Enemies/Bosses/...cpp` و`game/render/*` من B1) **موجودة لكنها غير مبنية الآن** لأن `Game.cpp` من native-core لا يضمّنها؛ حُذف `tests/perks_test.cpp` لأنه مبني على نواة main القديمة (22 ترقية بدل 31). على A وB إعادة دمج منطقهما فوق نواة native-core. واجهات Kotlin كاملة (المتجر، القصة، الإنجازات، اليومي، التحدي، المعلومات، HUD، نهاية اللعبة، رفع المستوى) أُدخلت ضمن F |
 | 2026-12-03 | Claude (B) | B1 إعادة دمج (طلب 4) | سجل git: `[B1] re-link` | ✅ sim + texture_test | ⏳ CI | أُعيد ربط `render/Image.cpp` و`Texture.cpp` بـ`Renderer.cpp` الحالي (تضمين في آخره) + `TextureManager` عضو في `Renderer` مع `textures()` و`textures_.init()` في `init()`. تحقق: مشغّل الرسم المضيف يبني ويرسم إطاراً (surfaceless EGL). **تعديل خارج جزئي (إضافي فقط):** أضفت 4 إعلانات GL (`GL_NEAREST`, `GL_UNPACK_ALIGNMENT`, `glDeleteTextures`, `glPixelStorei`) إلى `tools/hostrender/GLES3/gl3.h` كي لا ينكسر مشغّل الرسم المضيف. **B2 ما زالت `[ ]`**: الأعداء تُرسم حالياً بـsprites من أصول PNG (14 صورة لـ28 نوعاً)؛ الفجوة والبديل في الرد للمستخدم |
@@ -202,7 +204,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | D | 0 / 9 | — |
 | E | 0 / 6 | — |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
-| G | 1 / 8 | 2026-12-03 (G1) |
+| G | 2 / 8 | 2026-12-03 (G5) |
 
 **البوابة الحالية:** M1 (تنتظر A1)
 
