@@ -104,6 +104,19 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25}};    // healer2
 
 
+// ---- Expansion endless enemies (NEW_EN in js/systems/expansion.js) ----
+// Data only: not in EnemyType yet, so they do not spawn until part C ports their behaviour.
+struct ExpansionEnemyDef { const char* id; EnemyDef def; };
+inline constexpr int kExpansionEnemyCount = 6;
+inline constexpr ExpansionEnemyDef kExpansionEnemies[kExpansionEnemyCount] = {
+    {"reaper",     {15, 90, 9, 95, 1.4f, 8, 0, 55, 1, .85f, .08f, .29f, false, 30}},
+    {"carrier",    {24, 260, 26, 34, .4f, 6, 10, 70, 1, .18f, .83f, 1.0f, true, 45}},
+    {"shocker",    {16, 120, 12, 60, .8f, 5, 12, 90, 1, 1.0f, .95f, .24f, true, 36}},
+    {"juggernaut", {34, 520, 48, 30, .35f, 14, 0, 110, 1, .69f, .72f, .78f, false, 70}},
+    {"phantom",    {15, 110, 11, 70, 1, 6, 14, 140, 1, .65f, .55f, .98f, true, 42}},
+    {"novabomber", {18, 130, 13, 80, 1.1f, 7, 0, 180, 1, 1.0f, .54f, .12f, false, 48}}};
+
+
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
 namespace base {
 inline constexpr float HP = 100, HP_STEP = 15, SPEED = 245, DMG = 18, RATE_BASE_SPS = 2.0f, RATE_SPS_STEP = .5f,

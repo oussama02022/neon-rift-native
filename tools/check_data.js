@@ -3,9 +3,11 @@
  *   node tools/check_data.js [path/to/config.js] [path/to/Data.h]
  * Default config path: $NEON_CONFIG, else neon-rift/js/core/config.js (or use tools/check_data.sh, which reads it from neon-rift.zip).
  * Exit code 1 on any mismatch. Mismatches are findings: record them in docs/CONVERSION_PLAN.md section 9, do not "fix" the original.
- * Checked: 12 secondary weapons, 12 companions, the 18 endless enemy types (matched by name), player base stats and caps,
+ * Checked: 12 secondary weapons, 12 companions, the 18 endless enemy types (matched by name), 10 story enemies,
+ * 6 expansion enemies, story chapter rosters, player base stats and caps,
  * 31 upgrades (matched by id; native order differs on purpose) and rarity multipliers.
- * Not checked yet: story-only enemies (storyConfig.js), bosses, relics, evolutions, wave events. */
+ * storyConfig.js and expansion.js are looked up relative to config.js (the original js/ layout).
+ * Not checked yet: bosses, relics, evolutions, wave events. */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const cfgPath = process.argv[2] || process.env.NEON_CONFIG || 'neon-rift/js/core/config.js';
@@ -58,7 +60,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   R.forEach((r, i) => {
     const c = C.COMPANIONS[i], id = r[0].replace(/"/g, ''), s = c.stats;
     chk(`companion[${i}] id`, id, c.id);
-    chk(`${id}.damage`, num(r[1]), s.damage); chk(`${id}.range`, num(r[3]), s.range); chk(`${id}.orbit`, num(r[4]), s.orbitRadius); chk(`${id}.hp`, num(r[5]), s.hp);
+    chk(`${id}.damage`, num(r[1]), s.damage); chk(`${id}.interval`, num(r[2]), s.fireRate); chk(`${id}.range`, num(r[3]), s.range); chk(`${id}.orbit`, num(r[4]), s.orbitRadius); chk(`${id}.hp`, num(r[5]), s.hp);
     const [cr, cg, cb] = hex(c.color);
     chk(`${id}.cr`, num(r[7]), cr, COLOR_EPS); chk(`${id}.cg`, num(r[8]), cg, COLOR_EPS); chk(`${id}.cb`, num(r[9]), cb, COLOR_EPS);
   });
@@ -104,6 +106,45 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   });
   const rm = /kRarityMult\[4\]\s*=\s*\{([^}]*)\}/.exec(H)[1].split(',').map(num);
   ['common', 'rare', 'epic', 'legendary'].forEach((k, i) => chk('rarity mult ' + k, rm[i], C.RARITY[k].mult));
+}
+// ---- story enemies, chapter rosters (storyConfig.js) and expansion enemies (expansion.js) ----
+{
+  const jsDir = path.join(path.dirname(cfgPath), '..');
+  vm.runInContext(fs.readFileSync(path.join(jsDir, 'core/storyConfig.js'), 'utf8'), ctx);
+  const S = vm.runInContext('({STORY_ENEMY_TYPES,STORY_CHAPTERS})', ctx);
+  const names = H.slice(after(/enum EnemyType\s*\{/)).split('}')[0].split(',').map((t) => t.trim()).filter(Boolean);
+  const R = rows(braceBody(after(/kEnemyDefs\[kEnemyTypeCount\]\s*=\s*/)));
+  const stats = (k, r, e) => {
+    [['r', 0, e.r], ['hp', 1, e.hp], ['hpW', 2, e.hpW], ['speed', 3, e.speed], ['spW', 4, e.spW], ['touch', 5, e.touchDmg], ['bullet', 6, e.bulletDmg], ['val', 13, e.val]]
+      .forEach(([n, i, v]) => chk(`${k}.${n}`, num(r[i]), v));
+    if (k === 'assassin') console.log('KNOWN assassin colour: lighter in native than the original #1a1a2e (CONVERSION_PLAN section 6)');
+    else hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
+  };
+  const keys = Object.keys(S.STORY_ENEMY_TYPES);
+  chk('story enemy count', names.length - 1 - 18, keys.length);
+  keys.forEach((k) => {
+    const idx = names.findIndex((n) => n.toLowerCase() === k);
+    if (idx < 0) { fail(`story enemy ${k}: missing from enum EnemyType`); return; }
+    stats(k, R[idx], S.STORY_ENEMY_TYPES[k]);
+  });
+  const chapters = rows(braceBody(after(/kChapterEnemies\[20\]\s*=\s*/)));
+  chk('chapter count', chapters.length, S.STORY_CHAPTERS.length);
+  S.STORY_CHAPTERS.forEach((c, i) => chk(`chapter ${i + 1} roster`, (chapters[i] || []).join(',').toLowerCase(), c.enemies.join(',')));
+
+  const src = fs.readFileSync(path.join(jsDir, 'systems/expansion.js'), 'utf8');
+  const lit = /var NEW_EN = (\{[\s\S]*?\n {2}\});/.exec(src)[1];
+  const X = vm.runInContext('(' + lit + ')', ctx);
+  const ranged = /\[([^\]]*)\]\.forEach\(function \(k\) \{ RANGED_TYPES\.push/.exec(src)[1];
+  const E = rows(braceBody(after(/kExpansionEnemies\[kExpansionEnemyCount\]\s*=\s*/)));
+  chk('expansion enemy count', E.length, Object.keys(X).length);
+  Object.keys(X).forEach((k) => {
+    const row = E.find((r) => r[0] === `"${k}"`);
+    if (!row) { fail(`expansion enemy ${k}: missing from kExpansionEnemies`); return; }
+    const r = rows(row.slice(1).join(','))[0];
+    stats(k, r, X[k]);
+    chk(`${k}.unlock`, num(r[7]), X[k].unlock);
+    chk(`${k}.ranged`, num(r[12]), ranged.includes(`'${k}'`) ? 1 : 0);
+  });
 }
 console.log(`${checked} values checked, ${bad} mismatch(es)`);
 process.exit(bad ? 1 : 0);
