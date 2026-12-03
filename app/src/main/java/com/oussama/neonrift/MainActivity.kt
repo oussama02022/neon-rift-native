@@ -195,9 +195,9 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s)
-                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)) }
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) { MetaStore.addShards(this@MainActivity, MetaStore.runReward(s[3].toInt(), s[8].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
+                if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())

@@ -39,7 +39,7 @@ object DailyStore {
     fun claim(c: Context): Int {
         if (!available(c)) return 0
         val day = currentDay(c); val st = nextStreak(c)
-        val give = (reward(day) * (1 + bonusPct(st))).toInt()
+        val give = Math.round(reward(day) * (1 + bonusPct(st))).toInt()
         MetaStore.addShards(c, give)
         p(c).edit().putLong("last", System.currentTimeMillis()).putInt("streak", st).putInt("day", if (day >= 28) 1 else day + 1).apply()
         return give
@@ -92,7 +92,7 @@ class NativeDailyView(context: Context, private val language: String, private va
         NeonUi.round(c, claimHit, 18f, if (avail) Color.rgb(255, 176, 70) else Color.rgb(24, 30, 46), if (avail) Color.rgb(255, 200, 100) else NeonUi.border, 1.4f, p, if (avail) 0x66FF9F43.toInt() else 0)
         val fg = if (avail) Color.rgb(40, 20, 0) else NeonUi.slate
         if (avail) {
-            val give = (DailyStore.reward(day) * (1 + DailyStore.bonusPct(st))).toInt()
+            val give = Math.round(DailyStore.reward(day) * (1 + DailyStore.bonusPct(st))).toInt()
             NeonUi.label(c, s("daily_claim") + "  +" + give, claimHit.centerX(), claimHit.centerY() + 7f, 20f, fg, NeonUi.black, Paint.Align.CENTER, .04f, p)
         } else {
             val ms = DailyStore.msLeft(ctx); val hh = ms / 3600_000L; val mm = ms / 60_000L % 60; val ss = ms / 1000L % 60
