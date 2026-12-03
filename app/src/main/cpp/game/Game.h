@@ -79,6 +79,9 @@ public:
     int streakN = 0; float streakT = 0, bladeAngle = 0;
     int bladeCount() const { return upLevel[UP_BLADES] > 0 ? std::min(3, upLevel[UP_BLADES]) : 0; }
     void bladePos(int i, float& x, float& y) const;
+    int bladeStartWave = 1;            // endless: blades fade 3 waves after they were picked (perks.js BLADE_WAVES)
+    float omCd = 20, omActive = 0;     // orbmagnet lv5 pull pulse: cooldown to next pulse / seconds of pull left
+    void updateOrbMagnetPulse(float dt);
     float dashCd = 0, dashT = 0, invuln = 0;
     float dashDx = 0, dashDy = 1, moveDx = 0, moveDy = 1;
 
