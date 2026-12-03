@@ -8,7 +8,6 @@
 
 #include "Fx.h"
 #include "Game.h"
-#include "render/Texture.h"
 
 namespace neon {
 
@@ -18,7 +17,7 @@ class Renderer {
 public:
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
-    TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
+    void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
 
 private:
     // --- batching (all coordinates in screen pixels, origin top-left) ---
@@ -29,6 +28,7 @@ private:
     void disc(float cx, float cy, float radius, Col c, bool additive = false) { quad(cx, cy, radius, radius, 0, 0, c, additive); }
     void glow(float cx, float cy, float radius, Col c) { quad(cx, cy, radius, radius, 0, 1, c, true); }
     void ringShape(float cx, float cy, float radius, Col c, bool additive = true) { quad(cx, cy, radius, radius, 0, 2, c, additive); }
+    void sprite(int cell, float cx, float cy, float half, Col c, float ang);
     void rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive);
 
     // --- scene ---
@@ -44,9 +44,10 @@ private:
     void drawJoystick(const Game& g, const Fx& fx);
     void drawHud(const Game& g, const Fx& fx);
 
-    TextureManager textures_;
     GLuint program_ = 0, vbo_ = 0;
-    GLint offsetU_ = -1;
+    GLint offsetU_ = -1, texU_ = -1, nU_ = -1;
+    GLuint atlas_ = 0;
+    int atlasN_ = 0;
     std::vector<float> verts_;
     bool additive_ = false;
     int vw_ = 1, vh_ = 1;

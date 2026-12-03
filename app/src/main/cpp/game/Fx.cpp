@@ -82,28 +82,34 @@ void Fx::update(float dt, Game& g) {
         const Rgb c{e.cr, e.cg, e.cb};
         switch (e.type) {
             case EvType::Shot: {
+                sfx |= 1u<<0;
                 const Rgb w = weaponColor(e.a, g);
                 burst(g, e.x, e.y, e.a >= KIND_WEAPON ? 5 : 2, e.a >= KIND_WEAPON ? 170.f : 90.f, 3.0f, w, .18f);
                 break;
             }
             case EvType::EnemyHit:
+                sfx |= 1u<<1;
                 burst(g, e.x, e.y, 4, 150, 3.0f, c, .28f);
                 break;
             case EvType::EnemyKill:
+                sfx |= 1u<<2;
                 burst(g, e.x, e.y, 12, 240, 4.5f, c, .55f);
                 burst(g, e.x, e.y, 5, 120, 6.5f, Rgb{1, 1, 1}, .3f);
                 ring(e.x, e.y, e.r * .6f, e.r * 7.0f, c, .38f);
                 shake = std::min(.02f, shake + .0035f);
                 break;
             case EvType::PlayerHit:
+                sfx |= 1u<<5;
                 damageFlash = 1;
                 burst(g, e.x, e.y, 8, 200, 4.0f, Rgb{1, .2f, .2f}, .4f);
                 shake = std::min(.035f, shake + .018f);
                 break;
             case EvType::BossHit:
+                sfx |= 1u<<1;
                 burst(g, e.x, e.y, 3, 150, 3.5f, c, .3f);
                 break;
             case EvType::BossKill:
+                sfx |= 1u<<7;
                 burst(g, e.x, e.y, 70, 420, 6.0f, c, 1.1f);
                 burst(g, e.x, e.y, 30, 260, 8.0f, Rgb{1, 1, 1}, .8f);
                 ring(e.x, e.y, e.r * .5f, e.r * 9.0f, c, .8f);
@@ -113,9 +119,11 @@ void Fx::update(float dt, Game& g) {
                 biomeFlash = std::max(biomeFlash, .6f);
                 break;
             case EvType::OrbPickup:
+                sfx |= 1u<<3;
                 burst(g, e.x, e.y, 2, 80, 2.5f, c, .2f);
                 break;
             case EvType::LevelUp:
+                sfx |= 1u<<4;
                 burst(g, e.x, e.y, 40, 320, 5.0f, Rgb{1, .85f, .4f}, .9f);
                 ring(e.x, e.y, 14, 260, Rgb{1, .85f, .4f}, .7f);
                 ring(e.x, e.y, 10, 420, accent, .9f);
@@ -134,12 +142,14 @@ void Fx::update(float dt, Game& g) {
                 shake = std::min(.02f, shake + .004f);
                 break;
             case EvType::PlayerDeath:
+                sfx |= 1u<<5;
                 burst(g, e.x, e.y, 60, 380, 6.0f, c, 1.0f);
                 burst(g, e.x, e.y, 25, 220, 7.0f, Rgb{1, 1, 1}, .7f);
                 ring(e.x, e.y, 16, 520, c, .9f);
                 shake = .05f;
                 break;
             case EvType::WaveStart: {
+                sfx |= (e.a % 10 == 0 ? 1u<<6 : 0u);
                 bannerWave = e.a;
                 waveBanner = 2.0f;
                 const int idx = biomeIndexForWave(e.a);

@@ -54,6 +54,7 @@ public:
 
     // --- read by Renderer ---
     float time = 0;
+    unsigned sfx = 0;  // sound bits (shoot,hit,die,xp,level,hurt,bossSpawn,bossDie); polled by Kotlin
     std::vector<Particle> particles;
     std::vector<BgStar> stars;
     std::vector<BgMote> motes;

@@ -101,6 +101,7 @@ class MainActivity : Activity() {
     private fun showLoading() {
         // Native recreation of the original loading composition (index.html + main-ui.css + loading.js).
         val loading = NativeLoadingView(this)
+        loading.language = selectedLanguage
         setContentView(loading)
 
         // This stage completes Android's native screen setup; later asset/system
@@ -114,169 +115,201 @@ class MainActivity : Activity() {
         }, 350)
     }
 
-    private fun showLanguageSelection() {
-        val screen = baseScreen()
-        addBrand(screen, true)
-        screen.addView(text("SELECT LANGUAGE", 20f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(14) })
-        screen.addView(text("يمكنك تغيير اللغة لاحقاً من الإعدادات", 13f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(34)))
-        val scroll = ScrollView(this).apply { isFillViewport = false }
-        val grid = android.widget.GridLayout(this).apply {
-            columnCount = 2
-            useDefaultMargins = false
-        }
-        languages.forEach { lang ->
-            val button = Button(this).apply {
-                text = "${lang.flag}  ${lang.name}"
-                textSize = 14f
-                isAllCaps = false
-                setTextColor(if (selectedLanguage == lang.code) cyan else Color.WHITE)
-                background = panelBackground(if (selectedLanguage == lang.code) cyan else Color.rgb(35, 55, 78))
-                setOnClickListener {
-                    selectedLanguage = lang.code
-                    showLanguageSelection()
-                }
-            }
-            val params = android.widget.GridLayout.LayoutParams().apply {
-                width = 0
-                height = dp(54)
-                columnSpec = android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
-                setMargins(dp(5), dp(5), dp(5), dp(5))
-            }
-            grid.addView(button, params)
-        }
-        scroll.addView(grid)
-        screen.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14); bottomMargin = dp(12) })
-        val confirm = Button(this).apply {
-            text = "متابعة  ✓"
-            textSize = 16f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                prefs.edit().putString("language", selectedLanguage).putBoolean("language_chosen", true).apply()
-                showMainMenu()
-            }
-        }
-        screen.addView(confirm, LinearLayout.LayoutParams(-1, dp(54)))
-        setContentView(screen)
+    private fun showLanguageSelection(fromSettings: Boolean = false) {
+        screen = "language"
+        // Native recreation of #languageSelectPanel (NativeLanguageView).
+        setContentView(NativeLanguageView(this, selectedLanguage) { code ->
+            selectedLanguage = code
+            prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
+            if (fromSettings) showSettings() else showMainMenu()
+        })
     }
 
     private fun showMainMenu() {
-        val screen = baseScreen()
-        addBrand(screen)
-        screen.addView(text("WAVE SURVIVAL STARTS HERE", 12f, Color.LTGRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(18) })
-        val stats = TextView(this).apply {
-            text = "✦  NEON RIFT  •  v3.5"
-            textSize = 12f
-            setTextColor(cyan)
-            gravity = Gravity.CENTER
-            background = panelBackground()
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-        }
-        screen.addView(stats, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(24); bottomMargin = dp(18) })
-        val start = Button(this).apply {
-            text = "∞   الوضع اللانهائي"
-            textSize = 18f
-            isAllCaps = false
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(16).toFloat() }
-            setOnClickListener { startGame() }
-        }
-        screen.addView(start, LinearLayout.LayoutParams(-1, dp(60)))
-        val language = Button(this).apply {
-            text = "🌐   اللغة: ${languages.firstOrNull { it.code == selectedLanguage }?.name ?: "العربية"}"
-            textSize = 14f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { showLanguageSelectionFromMenu() }
-        }
-        screen.addView(language, LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(12) })
-        screen.addView(text("NATIVE GAME ENGINE", 10f, Color.GRAY, true), LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(26) })
-        setContentView(screen)
+        screen = "menu"
+        // Native recreation of the original #menu (NativeMenuView).
+        val ar = selectedLanguage == "ar"
+        setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
+            when (action) {
+                NativeMenuView.Action.ENDLESS -> startGame()
+                NativeMenuView.Action.SETTINGS -> showSettings()
+                NativeMenuView.Action.SHOP -> showShop()
+                NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { sd -> startGame(0, sd) }, { showMainMenu() })) }
+                NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
+                NativeMenuView.Action.DIFFICULTY -> {
+                    val order = listOf("normal", "hard", "nightmare")
+                    val cur = SettingsStore.str(this, "difficulty")
+                    SettingsStore.setStr(this, "difficulty", order[(order.indexOf(cur) + 1) % order.size])
+                    showMainMenu()
+                }
+                NativeMenuView.Action.EXIT -> finish()
+                else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
     }
 
-    private fun showLanguageSelectionFromMenu() {
-        showLanguageSelection()
+    private fun showStory() {
+        screen = "story"
+        setContentView(NativeStoryView(this, selectedLanguage, { lvl -> startGame(lvl) }, { showMainMenu() }))
     }
 
+    private fun showShop() {
+        screen = "shop"
+        setContentView(NativeShopView(this, selectedLanguage) { showMainMenu() })
+    }
+
+    private fun showSettings() {
+        screen = "settings"
+        if (audio == null) audio = GameAudio(this)
+        setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
+            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
+    }
+
+    private var screen = "loading"
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
+    private var hudView: InGameHudView? = null
+    private var audio: GameAudio? = null
+    private var dashButton: TextView? = null
+    private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
         override fun run() {
             val view = gameView ?: return
+            val bits = view.sfx()
+            audio?.events(bits and 0xFF)
+            audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
+            val cd = view.dashCooldown()
+            dashButton?.apply { alpha = if (cd > 0) .45f else 1f; text = if (cd > 0) cd.toInt().plus(1).toString() else if (selectedLanguage == "ar") "اندفاع" else "DASH" }
+            val ns = view.nukeState()
+            nukeButton?.apply {
+                visibility = if (ns[0] > 0) View.VISIBLE else View.GONE
+                alpha = if (ns[1] > 0) 1f else .45f
+                text = if (ns[1] > 0) "☢${ns[1].toInt()}" else "${ns[2].toInt()}%"
+            }
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudText?.text = if (ar) "المستوى ${s[0].toInt()}   •   الموجة ${s[3].toInt()}" else "LV ${s[0].toInt()}   •   WAVE ${s[3].toInt()}"
-                if (s[7] > 0.5f && gameOverOverlay == null) showGameOver(view, s)
+                hudView?.update(s)
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
+                if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
+                if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
                 }
             }
-            handler.postDelayed(this, 120)
+            handler.postDelayed(this, 60)
         }
     }
 
-    private fun startGame() {
+    private var storyLevel = 0
+    private var storyRecorded = false
+
+    private var dailySeed = 0
+    private var dailyRecorded = false
+
+    private fun startGame(story: Int = 0, daily: Int = 0) {
+        storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false
+        if (audio == null) audio = GameAudio(this)
+        audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
+        view.setRelics(RelicStore.equippedIndices(this))
+        if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
+        hud.visibility = View.GONE
+        hudView = InGameHudView(this, selectedLanguage).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
+            setOnClickListener { if (view.dash()) audio?.click() }
+        }
+        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
+        dashButton = dashBtn
+        val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(Color.rgb(255, 80, 80), Color.argb(200, 30, 10, 20))
+            visibility = View.GONE
+            setOnClickListener { if (view.nuke()) audio?.click() }
+        }
+        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(70), dp(70), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(130); rightMargin = dp(32) })
+        nukeButton = nukeBtn
+        var hb: HudButtonsView? = null
+        hb = HudButtonsView(this) { which ->
+            if (which == 0) {
+                if (pauseOverlay == null && !quickPaused) { quickPaused = true; gameView?.onPause(); audio?.pause(); hb?.paused = true }
+                else { quickPaused = false; gameView?.onResume(); audio?.resume(); hb?.paused = false }
+            } else showPause(openSettings = true)
+        }
+        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
         root = frame
         setContentView(frame)
         handler.post(hudTick)
     }
 
+    private var quickPaused = false
+    private var pauseOverlay: View? = null
+    private var resumeInGame = false
+
+    private fun showPause(openSettings: Boolean = false) {
+        val frame = root ?: return
+        if (pauseOverlay != null) return
+        gameView?.onPause(); audio?.pause()
+        val overlay = PauseView(this, selectedLanguage) { action ->
+            when (action) {
+                PauseView.Action.RESUME -> resumeGame()
+                PauseView.Action.SETTINGS -> showInGameSettings()
+                PauseView.Action.MENU -> { resumeGame(); stopGame(); showMainMenu() }
+            }
+        }
+        pauseOverlay = overlay
+        frame.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        if (openSettings) showInGameSettings()
+    }
+
+    private fun showInGameSettings() {
+        val frame = root ?: return
+        var settingsView: View? = null
+        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
+            onLanguage = { }, onClose = { frame.removeView(settingsView) })
+        frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun resumeGame() {
+        pauseOverlay?.let { root?.removeView(it) }
+        pauseOverlay = null; quickPaused = false
+        gameView?.onResume(); audio?.resume()
+    }
+
     private fun stopGame() {
+        pauseOverlay = null
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null
+        hudText = null; hudView = null
+        dashButton = null
+        nukeButton = null
         root = null
         gameView?.onPause()
         gameView = null
+        audio?.music("menu_a")
     }
 
     private fun showGameOver(view: NativeGameView, s: FloatArray) {
-        val ar = selectedLanguage == "ar"
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 12, 3, 8))
-            isClickable = true
-        }
-        overlay.addView(text(if (ar) "انتهت اللعبة" else "GAME OVER", 30f, Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
-        val stats = if (ar) "الموجة ${s[3].toInt()}   •   المستوى ${s[0].toInt()}   •   القتلى ${s[8].toInt()}"
-                    else "WAVE ${s[3].toInt()}   •   LV ${s[0].toInt()}   •   KILLS ${s[8].toInt()}"
-        overlay.addView(text(stats, 15f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(56)))
-        val retry = Button(this).apply {
-            text = if (ar) "إعادة المحاولة" else "TRY AGAIN"
-            isAllCaps = false
-            textSize = 16f
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                view.restart()
-                root?.removeView(overlay)
-                gameOverOverlay = null
-            }
-        }
-        overlay.addView(retry, LinearLayout.LayoutParams(dp(260), dp(52)))
-        val menu = Button(this).apply {
-            text = if (ar) "القائمة الرئيسية" else "MAIN MENU"
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { stopGame(); showMainMenu() }
-        }
-        overlay.addView(menu, LinearLayout.LayoutParams(dp(260), dp(46)).apply { topMargin = dp(10) })
+        val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
+        lateinit var overlay: View
+        overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
+            { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { stopGame(); showMainMenu() })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
@@ -286,34 +319,41 @@ class MainActivity : Activity() {
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(205, 3, 6, 14))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
-        overlay.addView(text(if (ar) "ترقية المستوى $level" else "LEVEL UP  •  LV $level", 22f, cyan, true), LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(if (ar) "اختر ترقية" else "Choose an upgrade", 12f, Color.LTGRAY), LinearLayout.LayoutParams(-1, dp(30)))
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        for (i in 0 until choices.size / 2) {
-            val info = UpgradeStrings.list.getOrNull(choices[i * 2]) ?: continue
-            val lvl = choices[i * 2 + 1]
+        overlay.addView(text(MenuStrings.t(selectedLanguage, "levelup"), 30f, cyan, true).apply { setShadowLayer(dp(10).toFloat(), 0f, 0f, 0x8852F7FF.toInt()) }, LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(if (ar) "اختر تطويرًا واحدًا" else "Choose one upgrade", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        val rarNames = if (ar) arrayOf("عادي", "نادر", "ملحمي", "أسطوري") else arrayOf("COMMON", "RARE", "EPIC", "LEGENDARY")
+        val rarCols = intArrayOf(Color.rgb(174, 185, 213), Color.rgb(82, 247, 255), Color.rgb(167, 139, 250), Color.rgb(255, 209, 102))
+        for (i in 0 until choices.size / 3) {
+            val info = UpgradeStrings.list.getOrNull(choices[i * 3]) ?: continue
+            val lvl = choices[i * 3 + 1]
+            val rar = choices[i * 3 + 2].coerceIn(0, 3)
+            val rc = rarCols[rar]
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = panelBackground(cyan, Color.rgb(10, 18, 36))
-                setPadding(dp(10), dp(12), dp(10), dp(12))
-                setOnClickListener {
-                    view.pick(i)
-                    root?.removeView(overlay)
-                    levelUpOverlay = null
+                gravity = if (ar) Gravity.END else Gravity.START
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32))
+                    setStroke(dp(1) + 1, (rc and 0xFFFFFF) or (if (rar == 0) 0x33000000 else 0x88000000.toInt()))
                 }
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                setOnClickListener { view.pick(i); root?.removeView(overlay); levelUpOverlay = null }
             }
-            card.addView(text(info.icon, 34f, Color.WHITE))
-            card.addView(text(info.name, 14f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-            card.addView(text(if (ar) info.ar else info.en, 11f, Color.LTGRAY), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            card.addView(text("${lvl} → ${lvl + 1} / ${info.max}", 11f, purple, true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-            row.addView(card, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
+            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+            head.addView(text(info.icon, 20f, Color.WHITE))
+            head.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, Color.rgb(232, 244, 255), true).apply { setPadding(dp(8), 0, dp(8), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(text(rarNames[rar], 10f, Color.rgb(5, 8, 15), true).apply {
+                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(rc) }
+                setPadding(dp(8), dp(3), dp(8), dp(3))
+            })
+            card.addView(head, LinearLayout.LayoutParams(-1, -2))
+            card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            card.addView(text("Lv $lvl → ${lvl + 1} / ${info.max}", 10f, Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
-        overlay.addView(row, LinearLayout.LayoutParams(-1, -2))
         levelUpOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
@@ -324,6 +364,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause")
+        audio?.pause()
         gameView?.onPause()
         super.onPause()
     }
@@ -331,13 +373,15 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         gameView?.onResume()
+        audio?.resume()
         applyImmersiveMode()
+        if (resumeInGame) { resumeInGame = false; showPause() }
     }
 
     override fun onBackPressed() {
+        if (gameView == null && screen != "menu" && screen != "loading") { showMainMenu(); return }
         if (gameView != null) {
-            stopGame()
-            showMainMenu()
+            if (pauseOverlay != null) resumeGame() else showPause()
         } else {
             super.onBackPressed()
         }

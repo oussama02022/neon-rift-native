@@ -1,0 +1,14 @@
+# never commit signing material or service credentials
+*.jks
+*.keystore
+keystore*
+*keystore*.txt
+*.p12
+client_secret*.json
+*service-account*.json
+neonrift-*.json
+google-services.json
+local.properties
+build/
+.gradle/
+.cxx/

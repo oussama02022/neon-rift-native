@@ -1,0 +1,75 @@
+package com.oussama.neonrift
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
+import android.view.MotionEvent
+import android.view.View
+
+/** Game-over screen matching the original #gameover panel: red title, stat tiles, total shards, Try Again / Menu. */
+class GameOverView(
+    context: Context, private val language: String,
+    private val kills: Int, private val waves: Int, private val level: Int,
+    private val runShards: Int, private val totalShards: Int,
+    private val onRetry: () -> Unit, private val onMenu: () -> Unit
+) : View(context) {
+    private val d = resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ar = language == "ar"
+    private var scale = 1f; private var offY = 0f
+    private val retryR = RectF(); private val menuR = RectF()
+    private var down = 0
+    private fun t(en: String, a: String) = if (ar) a else en
+    init { isClickable = true }
+
+    override fun onDraw(c: Canvas) {
+        val h = height / d; val w = width / d
+        scale = minOf(1f, h / 700f)
+        c.save(); c.scale(d, d)
+        p.reset(); p.color = Color.argb(235, 4, 6, 14); c.drawRect(0f, 0f, w, h, p)
+        c.save(); c.scale(scale, scale)
+        val ww = w / scale; val hh = h / scale
+        val top = (hh - 640f) / 2f
+        NeonUi.label(c, t("RIFT COLLAPSED", "انهار الصدع"), ww / 2f, top + 36f, 26f, Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
+        val tiles = listOf(
+            Triple("bolt", Color.rgb(82, 247, 255), t("KILLS", "القتلى") to "$kills"),
+            Triple("chart", Color.rgb(77, 255, 184), t("WAVES", "الموجات") to "$waves"),
+            Triple("star", Color.rgb(255, 209, 102), t("LEVEL", "المستوى") to "$level"),
+            Triple("shard", Color.rgb(255, 209, 102), t("THIS RUN", "هذه الجولة") to "+$runShards"))
+        val tw = (ww - 40f - 10f) / 2f
+        for ((i, tl) in tiles.withIndex()) {
+            val x = 20f + (i % 2) * (tw + 10f); val y = top + 60f + (i / 2) * 106f
+            val r = RectF(x, y, x + tw, y + 96f)
+            val gold = i == 3
+            NeonUi.round(c, r, 14f, Color.rgb(8, 14, 28), if (gold) Color.argb(120, 255, 209, 102) else Color.rgb(28, 40, 62), 1f, p)
+            NeonIcons.draw(c, tl.first, r.centerX(), y + 24f, 22f, tl.second, p)
+            NeonUi.label(c, tl.third.second, r.centerX(), y + 62f, 20f, if (gold) Color.rgb(255, 209, 102) else Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.CENTER, 0f, p)
+            NeonUi.label(c, tl.third.first, r.centerX(), y + 82f, 10f, Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, .08f, p)
+        }
+        val tr = RectF(20f, top + 284f, ww - 20f, top + 340f)
+        NeonUi.round(c, tr, 14f, Color.rgb(8, 14, 28), Color.argb(120, 255, 209, 102), 1f, p)
+        NeonIcons.draw(c, "trophy", tr.left + 56f, tr.centerY(), 20f, Color.rgb(255, 209, 102), p)
+        NeonUi.label(c, t("TOTAL SHARDS", "إجمالي الشظايا"), tr.left + 80f, tr.centerY() + 4f, 11f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.LEFT, .06f, p)
+        NeonUi.label(c, "$totalShards", tr.right - 40f, tr.centerY() + 7f, 20f, Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.RIGHT, 0f, p)
+        retryR.set(20f, top + 372f, ww - 20f, top + 426f)
+        menuR.set(20f, top + 440f, ww - 20f, top + 494f)
+        p.reset(); p.isAntiAlias = true
+        p.shader = android.graphics.LinearGradient(retryR.left, 0f, retryR.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
+        c.drawRoundRect(retryR, 14f, 14f, p); p.shader = null
+        NeonIcons.draw(c, "refresh", ww / 2f - 50f, retryR.centerY(), 20f, Color.rgb(8, 12, 24), p)
+        NeonUi.label(c, t("Try Again", "حاول مجدداً"), ww / 2f + 4f, retryR.centerY() + 6f, 16f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.round(c, menuR, 14f, Color.rgb(8, 14, 28), Color.rgb(28, 40, 62), 1f, p)
+        NeonUi.label(c, t("Menu", "القائمة"), menuR.centerX(), menuR.centerY() + 6f, 16f, Color.rgb(150, 165, 190), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        c.restore(); c.restore()
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val x = e.x / d / scale; val y = e.y / d / scale
+        val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else 0
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) down = hit
+        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) { if (hit == 1) onRetry() else onMenu() }; down = 0 }
+        return true
+    }
+}

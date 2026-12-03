@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <mutex>
+#include <vector>
 
 #include "game/Fx.h"
 #include "game/Game.h"
@@ -31,7 +32,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeResize(JNIEnv*, jobject, jint w, jint h, jfloat density) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.resize(w, h, density);
-    glViewport(0, 0, g_game.width, g_game.height);
+    glViewport(0, 0, w, h);  // real pixels (the game itself works in dp)
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*, jobject, jfloat x, jfloat y, jint action) {
@@ -49,24 +50,25 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_renderer.render(g_game, g_fx);
 }
 
-// [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills]
+// [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStats(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    const float v[9] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
-                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills};
-    jfloatArray out = env->NewFloatArray(9);
-    env->SetFloatArrayRegion(out, 0, 9, v);
+    const float v[12] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
+                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills,
+                         (float)g_game.storyLevel, g_game.storyWon ? 1.0f : 0.0f, (float)g_game.storyStars};
+    jfloatArray out = env->NewFloatArray(12);
+    env->SetFloatArrayRegion(out, 0, 12, v);
     return out;
 }
 
-// Pairs of (upgradeId, currentLevel) for each offered card; empty when no level-up is pending.
+// Triples of (upgradeId, currentLevel, rarity 0..3) for each offered card; empty when no level-up is pending.
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoices(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     const int n = g_game.levelUpPending ? g_game.choiceCount : 0;
-    jintArray out = env->NewIntArray(n * 2);
+    jintArray out = env->NewIntArray(n * 3);
     for (int i = 0; i < n; i++) {
-        const jint pair[2] = {g_game.choices[i], g_game.upLevel[g_game.choices[i]]};
-        env->SetIntArrayRegion(out, i * 2, 2, pair);
+        const jint pair[3] = {g_game.choices[i], g_game.upLevel[g_game.choices[i]], g_game.choiceRarity[i]};
+        env->SetIntArrayRegion(out, i * 3, 3, pair);
     }
     return out;
 }
@@ -78,6 +80,79 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRestart(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
+    g_game.restart();
+    g_fx.reset(g_game);
+}
+
+// Sound-effect bits accumulated since the last call (see Fx::sfx); also reports whether a boss is alive.
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSfx(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const unsigned b = g_fx.sfx;
+    g_fx.sfx = 0;
+    return (jint)(b | (g_game.boss.active ? 256u : 0u));
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAtlas(JNIEnv*, jobject, jint tex, jint cells) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.setAtlas((GLuint)tex, cells);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.dash() ? JNI_TRUE : JNI_FALSE;
+}
+
+// Seconds until the dash is ready again (0 = ready).
+extern "C" JNIEXPORT jfloat JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDashCooldown(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.dashCd;
+}
+
+// Equip relics by index into kRelics (see Data.h). Call before or during a run; bonuses persist across restarts.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetRelics(JNIEnv* env, jobject, jintArray ids) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jsize n = env->GetArrayLength(ids);
+    std::vector<jint> v(n > 0 ? n : 1);
+    if (n > 0) env->GetIntArrayRegion(ids, 0, n, v.data());
+    g_game.equipRelics(v.data(), (int)n);
+}
+
+// Start story level 1..200 (chapter = (level+9)/10). Restart then replays the same level; nativeStartEndless returns to endless.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level, jint ng) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startStory(level, ng);
+    g_fx.reset(g_game);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartEndless(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
     g_game.start();
     g_fx.reset(g_game);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNuke(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.nuke() ? JNI_TRUE : JNI_FALSE;
+}
+
+// [unlocked 0/1, ready 0..3, charge 0..100]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNukeState(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const float v[3] = {g_game.nukeUnlocked() ? 1.0f : 0.0f, (float)g_game.nukeReady, g_game.nukeCharge};
+    jfloatArray out = env->NewFloatArray(3);
+    env->SetFloatArrayRegion(out, 0, 3, v);
+    return out;
+}
+
+// Daily challenge: pass e.g. the day number (yyyymmdd) as the seed; the same seed gives the same mutator.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartDaily(JNIEnv*, jobject, jint seed) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startDaily((unsigned)seed);
+    g_fx.reset(g_game);
+}
+
+// Current random wave event index (-1 none) for the UI banner; names/subtitles come from the UI strings (we_<id>)
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWaveEvent(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.waveEvent;
 }

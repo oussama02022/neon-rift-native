@@ -18,6 +18,10 @@ struct Enemy {
     int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
     int burst = 0;               // lancer shots left in the burst
     int owner = 0;               // uid of the hive that spawned this drone
+    float bladeT = 0;            // blade hit cooldown
+    float burn = 0;              // seconds of burning left (flame weapon)
+    float frozen = 0;            // seconds frozen solid (freeze pickup)
+    float slow = 0;              // seconds of frost slow left
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -31,9 +35,14 @@ struct Bullet {
     int pierce = 0, lastUid = -1;
     bool mine = false;           // stationary enemy mine
     float arm = 0;               // seconds before a mine becomes dangerous
+    bool seek = false;           // sorcerer bolt: steers towards the player
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
+// Ground power-ups dropped by enemies (original extras.js): timed (overdrive/shield/magnet), instant (nova/heal/freeze/bolt/coins), temp upgrades
+enum PickupKind { PK_OVERDRIVE, PK_SHIELD, PK_MAGNET, PK_NOVA, PK_HEAL, PK_FREEZE, PK_BOLT, PK_COINS,
+                  PK_PIERCE, PK_LIFESTEAL, PK_EXPLOSIVE, PK_HOMING, PK_REGEN, PK_XPMULT, kPickupKinds };
+struct Pickup { int kind; float x, y, life, t; };
 
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
 enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath };
@@ -48,6 +57,9 @@ struct Boss {
     bool active = false;
     float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
     int phase = 1, id = 0;
+    int burstLeft = 0;
+    float frozen = 0;
+    float burstT = 0;
 };
 
 struct JoystickGeometry {
@@ -62,6 +74,13 @@ public:
     void resize(int width, int height, float density);
     void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
     void update(float dt);
+    bool dash();  // short invulnerable burst along the move direction (original: 10 s cooldown)
+    // perks (ported from the original perks.js)
+    int streakN = 0; float streakT = 0, bladeAngle = 0;
+    int bladeCount() const { return upLevel[UP_BLADES] > 0 ? std::min(3, upLevel[UP_BLADES]) : 0; }
+    void bladePos(int i, float& x, float& y) const;
+    float dashCd = 0, dashT = 0, invuln = 0;
+    float dashDx = 0, dashDy = 1, moveDx = 0, moveDy = 1;
 
     JoystickGeometry joystick() const;
 
@@ -72,16 +91,66 @@ public:
     float magnetRadius() const;  // px
     float critChance() const;
     float critMul() const;
-    int multiShot() const { return upLevel[UP_MULTISHOT]; }
-    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * upLevel[UP_GIANT]; }
-    float streakMul() const;       // kill-streak damage multiplier on player bullets (perk "streak")
-    float damageTakenMul() const;  // incoming damage multiplier: aegis shield x plating perk
+    int multiShot() const { return upLevel[UP_MULTISHOT] + (int)rb[RB_MULTI]; }
+    float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
+    void bossAttack();
+    void updateBlades(float dt);
+    std::vector<Pickup> pickups;
+    float tOverdrive = 0, tShield = 0, tMagnet = 0;
+    int sinceDrop = 0;
+    float shards = 0;  // coins pickup total (meta currency, read by the shop)
+    void maybeDrop(const Enemy& e);
+    void updatePickups(float dt);
+    void applyPickup(int kind);
+    // Nuke (original: unlocks at level 10, +6 charge per kill, 100 charge = 1 ready, max 3 ready)
+    float nukeCharge = 0; int nukeReady = 0;
+    bool nukeUnlocked() const { return level >= 10; }
+    int nukeMaxReady() const { return 3 + upLevel[UP_NUKE_CHARGES]; }
+    bool nuke();
+    // Story mode (js/modes/story.js + core/storyConfig.js): 200 levels, 20 chapters, boss every 10th, elite every 10th-1.
+    int storyLevel = 0;            // 0 = endless
+    bool storyWon = false;
+    int storyStars = 0;            // 1..3 from remaining HP (>=0 / .5 / .85)
+    float storyHpMul = 1, storyDmgMul = 1, storySpeedMul = 1, storyEliteMul = 1;
+    void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (+50% enemy stats per cycle)
+    int ngPlus = 0;
+    // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
+    // Random wave events (waveEvents.js): -1 none, else index into kWaveEvents; multipliers apply to enemies spawned this wave
+    int waveEvent = -1, lastEventWave = 0;
+    float evHp = 1, evSpeed = 1, evDmg = 1, evVal = 1, evGap = 1;
+    int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
+    float spawnRateMul = 1;
+    void startDaily(unsigned seed);
+    void finishStory();
+    void restart() { if (storyLevel > 0) startStory(storyLevel, ngPlus); else start(); }
+    // Relics: indices into kRelics. Bonuses persist across restarts until changed.
+    float rb[kRelicStatCount] = {};
+    bool relicOn[kRelicCount] = {};
+    bool evolved(int weapon) const {  // true when the matching relic for this weapon's evolution is equipped
+        for (const EvoDef& e : kEvos) if (e.weapon == weapon) return relicOn[e.relic];
+        return false;
+    }
+    void equipRelics(const int* idx, int n) {
+        for (float& v : rb) v = 0;
+        for (bool& b : relicOn) b = false;
+        for (int i = 0; i < n; i++) if (idx[i] >= 0 && idx[i] < kRelicCount) {
+            relicOn[idx[i]] = true;
+            const RelicDef& r = kRelics[idx[i]];
+            if (r.k1 >= 0) rb[r.k1] += r.v1;
+            if (r.k2 >= 0) rb[r.k2] += r.v2;
+        }
+    }
+    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = kWeapons[secondaryIndex_].charges; secondaryTimer_ = 0; }
+    void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
+    void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
+    void rollWaveEvent();
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
     // --- state (read by the renderer / tests) ---
     int width = 1, height = 1;
-    float density = 1.0f;
+    float density = 1.0f;   // always 1: sizes are already in dp
+    float pxPerDp = 1.0f;   // real pixels per dp (set by resize)
     int wave = 1, spawnLeft = 0;
     float touchX = .5f, touchY = .5f;
     bool touchActive = false;
@@ -100,11 +169,12 @@ public:
     int level = 1;
     float xp = 0, xpNext = base::XP_BASE;
     int upLevel[kUpgradeCount] = {};
+    float upBonus[kUpgradeCount] = {};  // extra effective levels from card rarity
+    int choiceRarity[3] = {0, 0, 0};    // 0 common .. 3 legendary
+    float eff(int id) const { return (float)upLevel[id] + upBonus[id]; }
     bool levelUpPending = false;
     int choices[3] = {0, 0, 0};
     int choiceCount = 0;
-    int streakCount = 0;     // current kill-streak stacks (0..perk::STREAK_MAX)
-    float streakTimer = 0;   // seconds until the streak fades
 
 private:
     float rnd(float a, float b);

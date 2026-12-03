@@ -23,8 +23,12 @@ void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })
 const char* kFragmentSrc = R"(#version 300 es
 precision mediump float;
 in vec3 v_uvk; in vec4 v_col; out vec4 o;
+uniform sampler2D u_tex; uniform float u_n;
 void main(){
-  float k=v_uvk.z; vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
+  float k=v_uvk.z;
+  if(k>4.5){ float cell=floor(k-4.5); float cx=mod(cell,u_n); float cy=floor(cell/u_n);
+    vec2 l=clamp(v_uvk.xy*0.5+0.5,0.004,0.996); vec4 t=texture(u_tex,(vec2(cx,cy)+l)/u_n);
+    o=vec4(t.rgb/max(t.a,0.001)*v_col.rgb, t.a*v_col.a); return; } vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
   if(k<0.5){ a=1.0-smoothstep(0.84,1.0,d); }
   else if(k<1.5){ float t=clamp(1.0-d,0.0,1.0); a=t*t*t*(t*(t*6.0-15.0)+10.0); a=pow(t,2.0)*0.9+a*0.1; }
   else if(k<2.5){ a=smoothstep(0.66,0.84,d)*(1.0-smoothstep(0.92,1.0,d)); }
@@ -80,15 +84,19 @@ bool Renderer::init() {
     glGetProgramiv(program_, GL_LINK_STATUS, &ok);
     if (!ok) { program_ = 0; __android_log_print(ANDROID_LOG_ERROR, TAG, "program link failed"); return false; }
     offsetU_ = glGetUniformLocation(program_, "u_off");
+    texU_ = glGetUniformLocation(program_, "u_tex");
+    nU_ = glGetUniformLocation(program_, "u_n");
     glGenBuffers(1, &vbo_);
     verts_.reserve(kStride * 6 * 4096);
-    textures_.init();  // rebuild atlas/PNG textures after a context (re)creation
     return true;
 }
 
 // ------------------------------------------------------------------ batching
 void Renderer::flush() {
     if (verts_.empty() || !program_) { verts_.clear(); return; }
+    if (atlas_) { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atlas_); }
+    glUniform1i(texU_, 0);
+    glUniform1f(nU_, (float)(atlasN_ > 0 ? atlasN_ : 1));
     if (additive_) glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
@@ -130,15 +138,19 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
     }
 }
 
+void Renderer::sprite(int cell, float cx, float cy, float half, Col c, float ang) {
+    quad(cx, cy, half, half, ang, 5.0f + (float)cell, c, false);
+}
+
 void Renderer::rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive) {
     setMode(additive);
     push(x0, y0, 0, 0, 4, c00); push(x1, y0, 0, 0, 4, c10); push(x1, y1, 0, 0, 4, c11);
     push(x0, y0, 0, 0, 4, c00); push(x1, y1, 0, 0, 4, c11); push(x0, y1, 0, 0, 4, c01);
 }
 
-void Renderer::toPx(const Game& /*g*/, float wx, float wy, float& px, float& py) const {
-    px = vw_ * .5f + wx * vh_ * .5f;
-    py = vh_ * .5f - wy * vh_ * .5f;
+void Renderer::toPx(const Game& g, float wx, float wy, float& px, float& py) const {
+    px = vw_ * .5f + (wx - g.playerX) * vh_ * .5f;  // camera = player
+    py = vh_ * .5f - (wy - g.playerY) * vh_ * .5f;
 }
 
 // ------------------------------------------------------------------ background / biome
@@ -233,9 +245,13 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const float pulse = 1.0f + .06f * std::sin(t * (3.0f + p * 2.0f));
     const Rgb col{1.0f, .12f, .42f};
     glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
+    if (atlas_) {
+        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), t * .0f);
+    } else {
     disc(bx, by, r, C(col, 1));
     disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
     disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
+    }
     ringShape(bx, by, r * 1.18f, C(lighten(col, .3f), .5f));
     const int n = 3 + g.boss.phase;
     for (int k = 0; k < n; k++) {  // orbiting satellites speed up with each phase
@@ -252,27 +268,37 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
     for (const Enemy& e : g.enemies) {
         const EnemyDef& d = kEnemyDefs[e.type];
+        const int bt = behaviorOf(e.type);
         float px, py;
         toPx(g, e.x, e.y, px, py);
         Rgb c{d.cr, d.cg, d.cb};
         if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
         float gl = 2.4f;
-        if (e.type == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
-        const float alpha = e.type == GHOST ? .7f : 1.0f;  // ghosts are translucent
+        if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
+        const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
         glow(px, py, e.r * gl, C(c, .28f * alpha));
+        if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
+        if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
+        const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        if (atlas_) {
+            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 5, 8, 6, 13, 12, 10};
+            const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
+            sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
+        } else {
         disc(px, py, e.r, C(scale(c, .5f), alpha));
         disc(px, py, e.r * .74f, C(c, alpha));
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
+        }
         if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
-        if (e.type == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
+        if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
         if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
-        if (e.type == HEALER) {  // green cross
+        if (bt == HEALER) {  // green cross
             rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
             rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
         }
-        if (e.type == DASHER && e.state == 1)  // wind-up warning
+        if (bt == DASHER && e.state == 1)  // wind-up warning
             ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
-        if (e.type == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
+        if (bt == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
         if (e.type == VORTEX) {  // spinning arcs + faint field radius
             ringShape(px, py, 330.0f, C(c, .07f));
             for (int i = 0; i < 3; i++) {
@@ -286,10 +312,10 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
         }
         if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
-        if (e.type == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
+        if (bt == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
         // "eye" looks at the player
-        const float a = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
-        disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
+        const float a = face;
+        if (!atlas_) disc(px + std::cos(a) * e.r * .42f, py + std::sin(a) * e.r * .42f, e.r * .2f, C({1, 1, 1}, .92f));
     }
 
     // companion + orbit guide
@@ -306,13 +332,30 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     if (comp.behavior == 4)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
 
+    for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
+        float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);
+        glow(bx, by, 26, C({.49f, .98f, 1}, .35f));
+        disc(bx, by, 11, C({.9f, 1, 1}, .9f));
+        for (int k = 0; k < 6; k++) { const float a = t * 7 + k * kPi / 3; disc(bx + std::cos(a) * 12, by + std::sin(a) * 12, 2.6f, C({1, 1, 1}, .95f), true); }
+        ringShape(bx, by, 13, C({.49f, .98f, 1}, .8f));
+    }
+
     // player
     const bool hit = g.hitTimer > 0;
     const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{.08f, .88f, 1.0f};
     glow(ppx, ppy, 46, C(pc, hit ? .55f : .35f));
+    if (atlas_) {
+        float best = 1e9f, aim = -kPi / 2;
+        for (const Enemy& e : g.enemies) {
+            const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
+            if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
+        }
+        sprite(14, ppx, ppy, 52, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+    } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
     disc(ppx, ppy, 12, C(pc, 1));
     disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
+    }
     ringShape(ppx, ppy, 22, C(pc, .35f + .15f * std::sin(t * 4)));
 }
 
@@ -360,6 +403,25 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
 }
 
 void Renderer::drawOrbs(const Game& g, const Fx& fx) {
+    static const Rgb kPk[kPickupKinds] = {{1, .85f, .24f}, {.32f, .97f, 1}, {1, .36f, .84f}, {1, .54f, .24f}, {.3f, 1, .72f}, {.61f, .91f, 1}, {1, .95f, .42f},
+                                          {1, .82f, .4f}, {.48f, .66f, 1}, {1, .35f, .43f}, {1, .48f, .24f}, {.78f, .49f, 1}, {.36f, 1, .6f}, {1, .88f, .4f}};
+    for (const Pickup& c : g.pickups) {  // power-up drops: pulsing diamond with a halo, blinking when about to vanish
+        float px, py;
+        toPx(g, c.x, c.y, px, py);
+        const float blink = c.life < 3.0f ? (.4f + .6f * std::fabs(std::sin(c.life * 9))) : 1.0f;
+        const float pulse = 1.0f + .15f * std::sin(fx.time * 6 + c.t);
+        const Rgb col = kPk[c.kind % kPickupKinds];
+        glow(px, py, 26 * pulse, C(col, .5f * blink));
+        quad(px, py, 10 * pulse, 10 * pulse, kPi / 4, 0, C(col, blink), true);
+        disc(px, py, 3.5f, C({1, 1, 1}, blink), true);
+        ringShape(px, py, 15 * pulse, C(col, .8f * blink));
+    }
+    if (g.tShield > 0) {  // shield bubble around the player
+        float sx, sy; toPx(g, g.playerX, g.playerY, sx, sy);
+        const float a = g.tShield < 1.5f ? (.3f + .5f * std::fabs(std::sin(g.tShield * 12))) : .75f;
+        glow(sx, sy, 40, C({.32f, .97f, 1}, .25f * a));
+        ringShape(sx, sy, 24, C({.32f, .97f, 1}, a));
+    }
     for (const Orb& o : g.orbs) {
         float px, py;
         toPx(g, o.x, o.y, px, py);
@@ -487,8 +549,3 @@ void Renderer::render(const Game& g, const Fx& fx) {
 }
 
 }  // namespace neon
-
-// Render-side units (part B), built as part of this translation unit so CMake/CI/test commands stay valid.
-// Do not also list them there while these includes exist (see CONVERSION_PLAN section 6, request 3).
-#include "render/Image.cpp"
-#include "render/Texture.cpp"

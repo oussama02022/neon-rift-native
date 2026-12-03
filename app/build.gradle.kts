@@ -12,8 +12,8 @@ android {
         applicationId = "com.oussama.neonrift"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 100  // must stay above the last upload of the original game (code 26)
+        versionName = "4.0.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
@@ -33,6 +33,26 @@ android {
         }
     }
 
+    // Release signing is read from environment variables (set as GitHub secrets); without them the release build stays unsigned.
+    val ksPath = System.getenv("NEON_KEYSTORE_PATH")
+    signingConfigs {
+        // Fixed debug key (committed on purpose) so every CI build installs over the previous one instead of failing with a signature mismatch.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        if (ksPath != null) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("NEON_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NEON_KEY_ALIAS")
+                keyPassword = System.getenv("NEON_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -40,8 +60,11 @@ android {
         }
         release {
             isMinifyEnabled = false
+            if (ksPath != null) signingConfig = signingConfigs.getByName("release")
         }
     }
+
+    testOptions { unitTests { isIncludeAndroidResources = true } }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -50,4 +73,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }

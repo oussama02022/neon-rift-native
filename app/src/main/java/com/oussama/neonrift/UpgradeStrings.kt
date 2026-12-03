@@ -21,12 +21,20 @@ object UpgradeStrings {
         Info("homing", "🎯", "SEEKER AI", "مؤقت — الرصاص يتبع الأعداء", "Temp — homing bullets", 5),
         Info("regen", "💚", "NANO REGEN", "مؤقت — استعادة HP تلقائيًا", "Temp — auto regen", 5),
         Info("xpboost", "📚", "DATA SIPHON", "مؤقت — XP مضاعف", "Temp — bonus XP", 5),
-        // Perks (js/systems/perks.js) — same order as the native enum
-        Info("streak", "🔥", "KILL STREAK", "كل قتل متتالٍ يرفع ضررك +1.2% لكل مستوى (حتى 10 طبقات)، وتتلاشى بعد 3ث بلا قتل", "Each consecutive kill adds +1.2% damage per level (up to 10 stacks); fades after 3s without a kill", 5),
-        Info("brainchip", "🧠", "BRAIN CHIP", "خبرة +8% لكل مستوى", "XP gain +8% per level", 5),
-        Info("plating", "🛡️", "DAMAGE PLATING", "ضرر مُستلَم −4% لكل مستوى (حتى −20%)", "Damage taken −4% per level (up to −20%)", 5),
-        Info("adrenaline", "💉", "ADRENALINE", "تحت 40% صحة: إطلاق أسرع 8% لكل مستوى", "Below 40% HP: fire rate +8% per level", 5),
-        Info("surge", "✨", "LEVEL SURGE", "عند رفع المستوى تُشفى 10% من صحتك لكل مستوى", "Heal 10% max HP on level-up per level", 5),
-        Info("orbmagnet", "🌠", "PERMANENT ORB MAGNET", "مدى جذب الأوربات +25% لكل مستوى فوق مداك الحالي (دون تجاوز الحد الأقصى)", "Orb pull range +25% per level on top of your current range (never above the hard cap)", 5)
+        Info("streak", "🔥", "KILL STREAK", "ضرر يتراكم مع القتل المتتالي (حتى 10 طبقات)", "Damage stacks with chained kills (up to 10)", 5),
+        Info("brainchip", "🧠", "BRAIN CHIP", "الخبرة المكتسبة +8%", "XP gain +8%", 5),
+        Info("plating", "🛡️", "PLATING", "تقليل الضرر المستلم 4% (حد 28%)", "Damage taken -4% (cap 28%)", 5),
+        Info("adrenaline", "💉", "ADRENALINE", "إطلاق أسرع عند HP أقل من 40%", "Faster fire below 40% HP", 5),
+        Info("surge", "✨", "LEVEL SURGE", "شفاء 10% من الصحة عند كل مستوى", "Heal 10% max HP on level-up", 5),
+        Info("orbmagnet", "🌠", "ORB MAGNET", "مدى جذب الأوربات +25%", "Orb pickup range +25%", 5),
+        Info("luck", "🍀", "LUCK", "فرصة أعلى لبطاقات نادرة", "Better chance of rare cards", 4),
+        Info("blades", "⚔️", "ORBIT BLADES", "شفرات تدور حولك 40 ثانية (حتى 3)", "Spinning blades for 40s (up to 3)", 3),
+        Info("nukedmg", "☢️", "NUKE POWER", "ضرر النووي +40 (من المستوى 10)", "Nuke damage +40 (from level 10)", 8),
+        Info("nukeradius", "💥", "NUKE RANGE", "نصف قطر النووي أكبر", "Larger nuke radius", 6),
+        Info("nukerate", "⚡", "NUKE CHARGER", "شحن النووي أسرع +25%", "Nuke charges 25% faster", 6),
+        Info("nukecharges", "🔋", "NUKE CELLS", "شحنة نووي إضافية جاهزة", "One more stored nuke charge", 2),
+        Info("thorns", "🌵", "THORNS", "أذى للأعداء الملاصقين لك", "Damages enemies touching you", 5),
+        Info("doublepick", "✦", "DOUBLE PICK", "اختر ترقيتين الآن! (مرة واحدة فقط)", "Choose 2 upgrades now! (one-time only)", 1),
+        Info("scavenger", "📦", "SCAVENGER", "فرصة سقوط التعزيزات +25% لكل مستوى", "Power-up drop chance +25% per level", 3)
     )
 }

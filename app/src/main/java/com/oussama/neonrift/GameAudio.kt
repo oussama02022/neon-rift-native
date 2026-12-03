@@ -1,0 +1,92 @@
+package com.oussama.neonrift
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.SoundPool
+import android.os.SystemClock
+
+/** Music and effects taken from the original game. All calls must come from the UI thread. */
+class GameAudio(private val context: Context) {
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+    private val pool = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attributes).build()
+
+    // Order matches the bits of nr::Event.
+    private val names = listOf("shoot", "hit", "enemy_die", "xp", "level", "player_hurt", "boss_spawn", "boss_die", "click", "weapon_swap")
+    private val minGapMs = longArrayOf(70, 60, 50, 40, 200, 150, 500, 500, 50, 100)
+    private val lastPlayed = LongArray(names.size)
+    private val sounds = names.map { name ->
+        context.assets.openFd("sfx/$name.ogg").use { pool.load(it, 1) }
+    }
+    private var player: MediaPlayer? = null
+    private var soundOn = true
+    private var musicOn = true
+    private var sfxVol = .9f
+    private var musicVol = .35f
+    private var track = ""
+    private var resumed = true
+
+    private fun play(index: Int) {
+        val now = SystemClock.uptimeMillis()
+        if (!resumed || !soundOn || now - lastPlayed[index] < minGapMs[index]) return
+        lastPlayed[index] = now
+        pool.play(sounds[index], sfxVol, sfxVol, 1, 0, 1f)
+    }
+
+    fun events(bits: Int) {
+        for (i in 0 until 8) if (bits and (1 shl i) != 0) play(i)
+    }
+    fun click() = play(8)
+    fun weaponSwap() = play(9)
+
+    /** "menu_a", "game_a" or "boss_a"; keeps playing if that track is already active. */
+    fun music(name: String) {
+        if (name == track) return
+        track = name
+        player?.release()
+        player = MediaPlayer().apply {
+            setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build())
+            context.assets.openFd("music/$name.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            isLooping = true
+            setVolume(musicVol, musicVol)
+            prepare()
+            if (resumed && musicOn) start()
+        }
+    }
+
+    /** Applies the settings-panel values (SettingsStore) immediately. */
+    fun applySettings() {
+        soundOn = SettingsStore.bool(context, "sound")
+        musicOn = SettingsStore.bool(context, "music")
+        sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
+        musicVol = SettingsStore.int(context, "musicVolume") / 100f
+        player?.let {
+            it.setVolume(musicVol, musicVol)
+            if (!musicOn && it.isPlaying) it.pause() else if (musicOn && resumed && !it.isPlaying) it.start()
+        }
+    }
+
+    fun pause() {
+        resumed = false
+        player?.pause()
+        pool.autoPause()
+    }
+
+    fun resume() {
+        resumed = true
+        if (musicOn) player?.start()
+        pool.autoResume()
+    }
+
+    fun release() {
+        player?.release()
+        player = null
+        pool.release()
+    }
+}

@@ -1,6 +1,7 @@
 // Static game data tables ported from js/core/config.js.
 // Pure data: no GL, no Android. Safe to compile on the host for tests.
 #pragma once
+#include <vector>
 
 namespace neon {
 
@@ -20,7 +21,22 @@ struct CompanionDef {
     float cr, cg, cb;
 };
 
-enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE, kEnemyTypeCount };
+enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE,
+                 GRUNT, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2,  // story-only (storyConfig.js)
+                 kEnemyTypeCount };
+// Logic family an enemy type behaves as (story types reuse the handlers of the base types)
+inline constexpr int behaviorOf(int t) {
+    switch (t) {
+        case GRUNT: case GUARDIAN: case COMMANDER: return CHASER;
+        case RANGER: case SORCERER: return SHOOTER;
+        case WRAITH: return GHOST;
+        case BOMBER2: return BOMBER;
+        case SHIFTER: return SPLITTER;
+        case ASSASSIN: return DASHER;
+        case HEALER2: return HEALER;
+        default: return t;
+    }
+}
 
 struct EnemyDef {
     float r, hp, hpW, speed, spW, touch, bullet;
@@ -75,7 +91,17 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {15, 60, 6, 58, .8f, 3, 18, 9, 1, 1.0f, .70f, 0, true, 20},       // minelayer
     {17, 90, 10, 50, .8f, 3, 0, 13, 1, .48f, .36f, 1.0f, false, 24},  // vortex
     {15, 70, 7, 55, .8f, 4, 14, 17, 1, 1.0f, .18f, .39f, true, 24},   // lancer
-    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32}};// hive
+    {24, 170, 18, 36, .5f, 5, 0, 21, 1, .24f, 1.0f, .64f, false, 32},  // hive
+    {14, 60, 6, 85, 1.8f, 5, 0, 99999, 0, .49f, .83f, .63f, false, 8},      // grunt
+    {15, 80, 8, 65, 1.2f, 6, 14, 99999, 0, .37f, .66f, 1.0f, true, 12},     // ranger
+    {24, 260, 22, 45, .8f, 9, 0, 99999, 0, .66f, .42f, 1.0f, false, 20},    // guardian
+    {13, 75, 7, 75, 1.5f, 7, 0, 99999, 0, .88f, .88f, 1.0f, false, 14},     // wraith
+    {15, 65, 6, 110, 2, 12, 0, 99999, 0, 1.0f, .36f, .20f, false, 15},      // bomber2
+    {16, 95, 9, 60, 1.2f, 5, 18, 99999, 0, 1.0f, .82f, .40f, true, 18},     // sorcerer
+    {16, 100, 10, 80, 1.5f, 5, 0, 99999, 0, .30f, 1.0f, .72f, false, 16},  // shifter
+    {14, 85, 8, 80, 1.2f, 8, 0, 99999, 0, .30f, .30f, .62f, false, 22},     // assassin
+    {20, 300, 25, 95, 1.8f, 10, 0, 99999, 0, 1.0f, .62f, .26f, false, 35},  // commander
+    {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25}};    // healer2
 
 
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----
@@ -89,20 +115,10 @@ inline constexpr int XP_LINEAR_AFTER = 30;
 inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
 }  // namespace base
 
-// Permanent "perk" upgrades (js/systems/perks.js). Per-level values and limits.
-namespace perk {
-inline constexpr float STREAK_DMG = .012f, STREAK_WINDOW = 3.0f;       // +1.2% damage per stack per level, fades after 3s
-inline constexpr int STREAK_MAX = 10;
-inline constexpr float BRAINCHIP_XP = .08f;                            // +8% XP per level
-inline constexpr float PLATING_STEP = .04f, DMG_REDUCTION_CAP = .35f;  // -4% damage taken per level (GAME_LIMITS.DMG_REDUCTION)
-inline constexpr float ADRENALINE_HP = .4f, ADRENALINE_RATE = .08f;    // below 40% HP: fire interval -8% per level
-inline constexpr float MIN_FIRE_INTERVAL = .07f;                       // GAME_LIMITS.MIN_FIRE_INTERVAL
-inline constexpr float SURGE_HEAL = .10f;                              // heal 10% max HP per level-up per level
-inline constexpr float ORBMAGNET_STEP = .25f;                          // +25% pickup range per level
-}  // namespace perk
-
 enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST,
-                 UP_STREAK, UP_BRAINCHIP, UP_PLATING, UP_ADRENALINE, UP_SURGE, UP_ORBMAGNET, kUpgradeCount };
+               UP_STREAK, UP_BRAINCHIP, UP_PLATING, UP_ADRENALINE, UP_SURGE, UP_ORBMAGNET, UP_LUCK, UP_BLADES,
+               UP_NUKE_DMG, UP_NUKE_RADIUS, UP_NUKE_RATE, UP_NUKE_CHARGES,
+               UP_THORNS, UP_DOUBLEPICK, UP_SCAVENGER, kUpgradeCount };
 struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
 inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
@@ -110,7 +126,83 @@ inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"pierce", 5, true},     {"lifesteal", 3, true}, {"explosive", 5, true}, {"homing", 5, true},
     {"regen", 5, true},      {"xpboost", 5, true},
     {"streak", 5, false},    {"brainchip", 5, false}, {"plating", 5, false}, {"adrenaline", 5, false},
-    {"surge", 5, false},     {"orbmagnet", 5, false}};
+    {"surge", 5, false},     {"orbmagnet", 5, false}, {"luck", 4, false},    {"blades", 3, false},
+    {"nukedmg", 8, false},   {"nukeradius", 6, false}, {"nukerate", 6, false}, {"nukecharges", 2, false},
+    {"thorns", 5, false},    {"doublepick", 1, false}, {"scavenger", 3, false}};
+inline constexpr float kBladeSeconds = 40.0f;
 inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
+}  // namespace neon
+
+namespace neon { inline constexpr float kRarityMult[4] = {1.0f, 1.45f, 2.0f, 2.8f}; }
+
+// ---- Relics (js/core/config.js RELICS): permanent bonuses the player equips from the meta shop ----
+namespace neon {
+enum RelicStat { RB_MAXHP, RB_DAMAGE, RB_SPEED, RB_RATE, RB_MAGNET, RB_CRIT, RB_CRITDMG, RB_DR, RB_REGEN, RB_XP, RB_MULTI, RB_PIERCE,
+                 RB_EXPLOSIVE, RB_FREEZE, RB_LIFESTEAL, RB_HOMING, RB_BSPEED, RB_BERSERK, RB_REFLECT, RB_CHAIN, RB_SHARD,
+                 RB_CHARGE, RB_MAXCHARGE, RB_NUKEDMG, RB_NUKERATE, kRelicStatCount };
+struct RelicDef { const char* id; int rarity; int k1; float v1; int k2; float v2; };  // rarity 0 common..3 legendary
+inline constexpr int kRelicCount = 30;
+inline constexpr RelicDef kRelics[kRelicCount] = {
+    {"r_shard_finder", 0, RB_SHARD, .15f, -1, 0},   {"r_vitality", 0, RB_MAXHP, 20, -1, 0},
+    {"r_charge_cell", 0, RB_CHARGE, .10f, -1, 0},   {"r_scope", 0, RB_CRIT, .05f, -1, 0},
+    {"r_thrusters", 0, RB_SPEED, .08f, -1, 0},      {"r_nano_shield", 0, RB_DR, 1, -1, 0},
+    {"r_battery", 0, RB_MAXCHARGE, 1, -1, 0},       {"r_magnet", 0, RB_MAGNET, .25f, -1, 0},
+    {"r_data_chip", 0, RB_XP, .10f, -1, 0},         {"r_lucky_coin", 0, RB_CRITDMG, .15f, -1, 0},
+    {"r_regen_module", 1, RB_REGEN, .3f, -1, 0},   {"r_quick_hands", 1, RB_RATE, .08f, -1, 0},
+    {"r_damage_amp", 1, RB_DAMAGE, .15f, -1, 0},    {"r_explosive_rounds", 1, RB_EXPLOSIVE, .25f, -1, 0},
+    {"r_freeze_shot", 1, RB_FREEZE, .08f, -1, 0},   {"r_vampiric", 1, RB_LIFESTEAL, .05f, -1, 0},
+    {"r_homing", 1, RB_HOMING, .25f, -1, 0},        {"r_overcharge", 1, RB_RATE, .20f, -1, 0},
+    {"r_lucky_charm", 1, RB_SHARD, .20f, RB_XP, .15f}, {"r_fusion_core", 1, RB_MULTI, 1, -1, 0},
+    {"r_piercing", 2, RB_PIERCE, 1, -1, 0},         {"r_killer_instinct", 2, RB_CRITDMG, .30f, -1, 0},
+    {"r_aegis", 2, RB_DR, 3, -1, 0},                {"r_speed_loader", 2, RB_RATE, .25f, -1, 0},
+    {"r_nuke_core", 2, RB_NUKEDMG, .40f, RB_NUKERATE, .30f}, {"r_sniper_eye", 3, RB_CRITDMG, .50f, -1, 0},
+    {"r_eagle_eye", 3, RB_BSPEED, .20f, RB_CRIT, .05f}, {"r_mirror_shield", 3, RB_REFLECT, .08f, -1, 0},
+    {"r_chain_master", 3, RB_CHAIN, .10f, -1, 0},   {"r_berserker", 3, RB_BERSERK, .5f, -1, 0}};
+}  // namespace neon
+
+// ---- Weapon evolutions (config.js WEAPON_EVOLUTIONS): secondary weapon + equipped relic = empowered weapon ----
+namespace neon {
+struct EvoDef { int weapon; int relic; const char* id; };  // indices into kWeapons / kRelics
+inline constexpr int kEvoCount = 12;
+inline constexpr EvoDef kEvos[kEvoCount] = {
+    {0, 13, "meteor_shot"}, {3, 20, "infinity_beam"}, {7, 28, "storm_caller"}, {10, 25, "headhunter"},
+    {5, 24, "supernova"},   {9, 7, "black_hole"},     {1, 17, "minigun_madness"}, {2, 13, "inferno_breath"},
+    {6, 28, "returning_storm"}, {4, 14, "absolute_zero"}, {8, 19, "apocalypse"}, {11, 16, "singularity"}};
+}  // namespace neon
+
+// Story chapter enemy rosters (original storyConfig.js ids mapped onto the native enemy types)
+namespace neon {
+inline const std::vector<int> kChapterEnemies[20] = {
+    {GRUNT, CHASER, SPEEDER, SWARM},  // chapter 1
+    {GRUNT, CHASER, RANGER, SPEEDER, SWARM},  // chapter 2
+    {GRUNT, RANGER, GUARDIAN, CHASER, SPEEDER, SHOOTER},  // chapter 3
+    {RANGER, GUARDIAN, WRAITH, CHASER, SHOOTER, SPEEDER},  // chapter 4
+    {GRUNT, GUARDIAN, WRAITH, BOMBER2, BOMBER, SWARM},  // chapter 5
+    {RANGER, GUARDIAN, WRAITH, BOMBER2, SHOOTER, SPLITTER},  // chapter 6
+    {GUARDIAN, WRAITH, BOMBER2, SORCERER, GHOST, CHASER},  // chapter 7
+    {RANGER, BOMBER2, SORCERER, SHIFTER, BOMBER, TANK},  // chapter 8
+    {GUARDIAN, SORCERER, SHIFTER, ASSASSIN, TANK, ELITE, SNIPER},  // chapter 9
+    {GUARDIAN, WRAITH, SHIFTER, ASSASSIN, TANK, CHASER, ORBITER},  // chapter 10
+    {WRAITH, SORCERER, ASSASSIN, COMMANDER, GHOST, ELITE, DASHER},  // chapter 11
+    {GUARDIAN, SORCERER, SHIFTER, COMMANDER, TANK, SNIPER, ORBITER},  // chapter 12
+    {WRAITH, SORCERER, ASSASSIN, COMMANDER, ORBITER, ELITE, HEALER},  // chapter 13
+    {WRAITH, ASSASSIN, COMMANDER, HEALER2, SHOOTER, SNIPER, DASHER, ELITE},  // chapter 14
+    {SORCERER, ASSASSIN, COMMANDER, HEALER2, GHOST, ORBITER, WRAITH, SPLITTER},  // chapter 15
+    {WRAITH, SHIFTER, COMMANDER, HEALER2, SNIPER, DASHER, GHOST, TANK},  // chapter 16
+    {SORCERER, ASSASSIN, COMMANDER, HEALER2, SPLITTER, ELITE, DASHER, SHOOTER},  // chapter 17
+    {BOMBER2, SHIFTER, COMMANDER, HEALER2, TANK, DASHER, BOMBER, ORBITER, SNIPER},  // chapter 18
+    {WRAITH, ASSASSIN, COMMANDER, HEALER2, GHOST, ELITE, DASHER, ORBITER, SPLITTER},  // chapter 19
+    {GRUNT, CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2},  // chapter 20
+};
+}  // namespace neon
+
+// Random endless-mode wave events (js/systems/waveEvents.js)
+namespace neon {
+struct WaveEventDef { const char* id; float count, hp, speed, dmg, val, gap; int ring; bool supply; float cr, cg, cb; };
+inline constexpr int kWaveEventCount = 6;
+inline constexpr WaveEventDef kWaveEvents[kWaveEventCount] = {
+    {"rush", 1.3f, .8f, 1.25f, 1, 1, .7f, 0, false, .32f, .97f, 1},       {"elite", .5f, 1.8f, 1, 1.2f, 2.2f, 1.2f, 0, false, 1, .82f, .40f},
+    {"horde", 1.8f, .55f, .95f, .9f, .7f, .6f, 0, false, 1, .48f, .35f}, {"surround", 1, 1, 1, 1, 1, 1, 8, false, 1, .30f, .43f},
+    {"bounty", .8f, 1.15f, 1, 1, 3, 1, 0, false, 1, .88f, .40f},         {"supply", .9f, .9f, 1, 1, 1, 1.1f, 0, true, .49f, 1, .69f}};
 }  // namespace neon

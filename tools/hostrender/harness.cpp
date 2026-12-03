@@ -1,0 +1,77 @@
+// Host render harness: runs the real Game + Fx + Renderer on Mesa software GLES and writes screenshots (PPM).
+// Usage: hostrender <scene> <out.ppm> [width height density] ; scenes: start, mid, boss, late
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "Fx.h"
+#include "Game.h"
+#include "Renderer.h"
+
+extern "C" {
+typedef void* EGLDisplay; typedef void* EGLConfig; typedef void* EGLContext; typedef void* EGLSurface; typedef int EGLint; typedef unsigned EGLBoolean; typedef unsigned EGLenum;
+EGLDisplay eglGetDisplay(void*); EGLBoolean eglInitialize(EGLDisplay, EGLint*, EGLint*); EGLBoolean eglBindAPI(EGLenum);
+EGLBoolean eglChooseConfig(EGLDisplay, const EGLint*, EGLConfig*, EGLint, EGLint*);
+EGLSurface eglCreatePbufferSurface(EGLDisplay, EGLConfig, const EGLint*); EGLContext eglCreateContext(EGLDisplay, EGLConfig, EGLContext, const EGLint*);
+EGLBoolean eglMakeCurrent(EGLDisplay, EGLSurface, EGLSurface, EGLContext);
+}
+
+int main(int argc, char** argv) {
+    if (argc < 3) { std::fprintf(stderr, "usage: hostrender <scene> <out.ppm> [w h density] [atlas.rgba]\n"); return 2; }
+    const std::string scene = argv[1];
+    const int W = argc > 3 ? std::atoi(argv[3]) : 2400, H = argc > 4 ? std::atoi(argv[4]) : 1080;
+    const float density = argc > 5 ? (float)std::atof(argv[5]) : 2.75f;
+    const char* atlasPath = argc > 6 ? argv[6] : nullptr;
+
+    EGLDisplay dpy = eglGetDisplay(nullptr); eglInitialize(dpy, nullptr, nullptr); eglBindAPI(0x30A0 /*OPENGL_ES_API*/);
+    const EGLint ca[] = {0x3033, 1 /*PBUFFER_BIT*/, 0x3040, 0x40 /*ES3*/, 0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3021, 8, 0x3038};
+    EGLConfig cfg; EGLint n = 0;
+    if (!eglChooseConfig(dpy, ca, &cfg, 1, &n) || n < 1) { std::fprintf(stderr, "no EGL config\n"); return 1; }
+    const EGLint pa[] = {0x3057, W, 0x3056, H, 0x3038};
+    EGLSurface surf = eglCreatePbufferSurface(dpy, cfg, pa);
+    const EGLint cx[] = {0x3098, 3, 0x3038};
+    EGLContext ctx = eglCreateContext(dpy, cfg, nullptr, cx);
+    if (!eglMakeCurrent(dpy, surf, surf, ctx)) { std::fprintf(stderr, "make current failed\n"); return 1; }
+
+    neon::Renderer r;
+    if (!r.init()) { std::fprintf(stderr, "renderer init failed\n"); return 1; }
+    if (atlasPath) {
+        std::vector<unsigned char> px(768 * 768 * 4);
+        if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
+        GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 768, 768, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        r.setAtlas(tex, 6);
+    }
+    neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
+    neon::Fx fx; g.start(); fx.reset(g);
+
+    float seconds = 8;
+    if (scene == "mid") { g.wave = 12; g.upLevel[neon::UP_MULTISHOT] = 2; g.upLevel[neon::UP_OVERCLOCK] = 3; g.upLevel[neon::UP_PIERCE] = 1; seconds = 14; }
+    else if (scene == "boss") { g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; seconds = 6; }
+    else if (scene == "late") { g.wave = 34; g.upLevel[neon::UP_MULTISHOT] = 3; g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_BLADES] = 3; seconds = 16; }
+    const neon::JoystickGeometry js = g.joystick();  // static stick: drive it around its own centre (dp -> px)
+    const float k = density, cxp = js.cx * k, cyp = js.cy * k, travel = js.maxTravel * .55f;
+    g.touch(cxp, cyp, 0);
+    const float dt = 1.0f / 60;
+    for (int i = 0; i < (int)(seconds * 60); i++) {
+        const float a = i * dt * 1.1f;  // wander in a circle
+        g.touch(cxp + std::cos(a) * travel * k, cyp + std::sin(a) * travel * k, 1);
+        g.update(dt); fx.update(dt, g);
+        if (g.gameOver) { g.restart(); fx.reset(g); }
+        g.playerHp = std::max(g.playerHp, g.playerMaxHp * .6f);
+    }
+    glViewport(0, 0, W, H);
+    r.render(g, fx); glFinish();
+    std::vector<unsigned char> buf((size_t)W * H * 4);
+    glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
+    FILE* o = std::fopen(argv[2], "wb"); std::fprintf(o, "P6\n%d %d\n255\n", W, H);
+    for (int y = H - 1; y >= 0; y--) for (int x = 0; x < W; x++) std::fwrite(&buf[((size_t)y * W + x) * 4], 1, 3, o);
+    std::fclose(o);
+    std::fprintf(stderr, "scene=%s wave=%d enemies=%zu hp=%.0f\n", scene.c_str(), g.wave, g.enemies.size(), g.playerHp);
+    return 0;
+}

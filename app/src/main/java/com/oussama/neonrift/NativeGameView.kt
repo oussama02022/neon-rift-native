@@ -1,7 +1,14 @@
 package com.oussama.neonrift
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.opengl.GLES30
 import android.opengl.GLSurfaceView
+import android.opengl.GLUtils
 import android.view.MotionEvent
 import android.view.View
 
@@ -91,12 +98,34 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     fun restart() = nativeRestart()
-    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills] */
+    fun nuke(): Boolean = nativeNuke()
+    /** [unlocked 0/1, ready 0..3, charge 0..100] */
+    fun nukeState(): FloatArray = nativeNukeState()
+    fun startStory(level: Int, ngPlus: Int = 0) = nativeStartStory(level, ngPlus)
+    /** seed e.g. yyyymmdd; mutator = seed % 5 (0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail+regen) */
+    fun startDaily(seed: Int) = nativeStartDaily(seed)
+    fun startEndless() = nativeStartEndless()
+    /** Indices into the native relic table (kRelics in Data.h). */
+    fun setRelics(ids: IntArray) = nativeSetRelics(ids)
+    fun dash(): Boolean = nativeDash()
+    fun dashCooldown(): Float = nativeDashCooldown()
+    /** Sound bits since last call; bit 8 set while a boss is alive. */
+    fun sfx(): Int = nativeSfx()
+    /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)
 
+    private external fun nativeDash(): Boolean
+    private external fun nativeDashCooldown(): Float
+    private external fun nativeSetRelics(ids: IntArray)
+    private external fun nativeStartDaily(seed: Int)
+    private external fun nativeStartStory(level: Int, ngPlus: Int)
+    private external fun nativeStartEndless()
+    private external fun nativeNuke(): Boolean
+    private external fun nativeNukeState(): FloatArray
+    private external fun nativeSfx(): Int
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
     private external fun nativeChoices(): IntArray
@@ -106,6 +135,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private inner class GameRenderer : Renderer {
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeInit()
+            buildAtlas()
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
@@ -117,6 +147,40 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
+    /** Packs enemy_0..13, player, boss_0..19 into one 6x6 texture (128px cells) so sprites batch with the shapes. */
+    private fun buildAtlas() {
+        try {
+            val cell = 128
+            val n = 6
+            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+            val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(sheet)
+            val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            names.forEachIndexed { i, name ->
+                context.assets.open("sprites/$name.png").use { stream ->
+                    val bmp = BitmapFactory.decodeStream(stream) ?: return@use
+                    val x = (i % n) * cell
+                    val y = (i / n) * cell
+                    canvas.drawBitmap(bmp, null, Rect(x, y, x + cell, y + cell), paint)
+                    bmp.recycle()
+                }
+            }
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[0])
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, sheet, 0)
+            sheet.recycle()
+            nativeSetAtlas(ids[0], n)
+        } catch (e: Exception) {
+            nativeSetAtlas(0, 1)  // fall back to vector shapes
+        }
+    }
+
+    private external fun nativeSetAtlas(tex: Int, cells: Int)
     private external fun nativeInit()
     private external fun nativeResize(width: Int, height: Int, density: Float)
     private external fun nativeRender()
