@@ -74,6 +74,8 @@ public:
     float critMul() const;
     int multiShot() const { return upLevel[UP_MULTISHOT]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * upLevel[UP_GIANT]; }
+    float streakMul() const;       // kill-streak damage multiplier on player bullets (perk "streak")
+    float damageTakenMul() const;  // incoming damage multiplier: aegis shield x plating perk
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
@@ -101,6 +103,8 @@ public:
     bool levelUpPending = false;
     int choices[3] = {0, 0, 0};
     int choiceCount = 0;
+    int streakCount = 0;     // current kill-streak stacks (0..perk::STREAK_MAX)
+    float streakTimer = 0;   // seconds until the streak fades
 
 private:
     float rnd(float a, float b);
