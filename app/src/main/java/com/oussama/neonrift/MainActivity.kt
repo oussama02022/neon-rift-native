@@ -47,6 +47,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SaveManager.onStart(this)  // D7: restore from backup if the stores are empty (before anything reads them)
         applyImmersiveMode()
         PlayGamesBridge.init(this)
         AdsBridge.init(this)
@@ -369,6 +370,7 @@ class MainActivity : Activity() {
         resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause")
         audio?.pause()
         gameView?.onPause()
+        SaveManager.backup(this)  // D7
         super.onPause()
     }
 

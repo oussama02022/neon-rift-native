@@ -116,7 +116,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **D4** الـ Relics (`relics`). *(D2)*
 - [ ] **D5** المرافقون الـ12 ومهاراتهم (`companions`, `companionSkills`). *(A1, B4 للرسم)*
 - [ ] **D6** الأوضاع: لانهائي (`endless`, `waveEvents`, `waveThemes`, `difficulty`, `rebalance`) ثم القصة (`story`, `storyConfig`). *(D1, C4)*
-- [ ] **D7** الحفظ (`save`, `meta`, `ngplus`) في ملفات التطبيق + ترحيل الإصدارات + نسخة احتياطية. *(A7)*
+- [ ] **D7** الحفظ (`save`, `meta`, `ngplus`) في ملفات التطبيق + ترحيل الإصدارات + نسخة احتياطية. *(A7)* — جزئي (G نفّذ طبقة الحفظ: `SaveManager.kt` = نسخة احتياطية دوّارة + استرجاع تلقائي + رقم مخطط؛ المتاجر `Meta/Ach/Comp/Relic/...Store` من F موجودة). متبقٍ لـ D: `ngplus` وحفظ حالة الجولة، وإضافة أي ملف prefs جديد إلى قائمة `FILES` في `SaveManager`
 - [ ] **D8** الإنجازات والتحديات اليومية (`achievements`, `dailyChallenge`, `challenges`). *(D7)*
 - [ ] **D9** `dash, skinAbilities, expansion, extras, flow, runSummary`. *(D3)*
 
