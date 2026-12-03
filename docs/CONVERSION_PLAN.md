@@ -121,7 +121,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 - [ ] **D9** `dash, skinAbilities, expansion, extras, flow, runSummary`. *(D3)*
 
 ### الجزء E — الصوت
-- [ ] **E1** محرك الصوت (Oboe/AAudio) + Mixer + جسر لأحداث `Event`. *(G لـ CMake)*
+- [x] **E1** محرك الصوت (Oboe/AAudio) + Mixer + جسر لأحداث `Event`. *(G لـ CMake)* ✅ Claude (E) | 2026-12-03 | b66adb7 + 4a376c5 (الوحدة مدموجة ومختبرة على المضيف؛ **ربطها بالبناء وJNI ينتظر G: طلب 7**)
 - [ ] **E2** فك OGG (stb_vorbis) وتحميل `assets/`. *(E1)*
 - [ ] **E3** المؤثرات (SFX) المرتبطة بـ `EvType`. *(E2)*
 - [ ] **E4** الموسيقى التكيفية (عادي/calm/rhythm) والانتقال بين القوائم/اللعب/الزعيم/فوز/هزيمة. *(E2)*
@@ -178,6 +178,8 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | 4 | F | A, B | بعد دمج native-core: نسخ main السابقة من `Game.cpp/Renderer.cpp/Fx.*` (تقسيم A1 وجداول B1) ما زالت في تاريخ git (commit 17e79fb) وملفات الوحدات بقيت في المجلد لكن غير مبنية. المطلوب: A يعيد تقسيم `Game.cpp` الحالي إلى الوحدات دون تغيير السلوك، وB يربط `render/Image/Texture` بـ`Renderer.cpp` الحالي. لا حذف لأي منطق | ✅ A (A1 re-split، PR #4) ✅ B (2026-12-03: `render/Image+Texture` مضمّنة من جديد في `Renderer.cpp` الحالي) |
 | 5 | G | F, D | Play Games جاهز (`PlayGamesBridge`): F يضيف زرّي «الإنجازات/المتصدرون» (`PlayGamesBridge.showAchievements(activity)` / `showLeaderboard(activity)`) وزر تسجيل الدخول في الإعدادات (`signIn(activity)`)؛ D8 يستدعي `PlayGamesBridge.unlock(activity, key)` عند فتح إنجاز بنفس مفاتيح الأصل (مثل `wave_10`, `kills_1000`, `boss_1`; القائمة في `PlayGamesIds.kt`) و`increment(activity, key, steps)` للتراكمي. أُرسلت `highest_wave` تلقائياً عند نهاية جولة لانهائية | ⏳ |
 | 6 | G | F, D | AdMob جاهز (`AdsBridge`): F يستدعي `AdsBridge.showBanner(activity)` عند عرض القائمة الرئيسية و`hideBanner()` عند بدء اللعب (البانر في القائمة فقط كالأصل)؛ المكافآت المصوّرة عبر `AdsBridge.showRewarded(activity) { ok, reason -> ... }` (المكافأة تُمنح فقط عند `ok == true`؛ الأسباب: cooldown/offline/not_ready/load_failed/show_failed/timeout/closed) ثم D يمنح المكافأة ويستدعي `PlayGamesBridge.increment(activity,"sp_ad_watch_25",1)` | ⏳ |
+| 7 | E | G | الصوت E1 جاهز في `app/src/main/cpp/audio/` (غير مبني بعد). المطلوب: (أ) إضافة `audio/Mixer.cpp` و`audio/AudioBridge.cpp` و`audio/AudioEngine.cpp` إلى `CMakeLists.txt` (لا مكتبات إضافية: AAudio تُحمَّل بـ`dlopen` لأن minSdk=24؛ مسار التضمين `cpp/` موجود أصلاً). (ب) إضافة اختبار `tests/audio_test.cpp` إلى خطوة الاختبارات في CI وROADMAP (الأمر في رأس الملف). (ج) في `native-lib.cpp`: كائنات `static` من `neon::audio::Mixer` و`AudioEngine(mixer)` و`AudioBridge(mixer)` تُنشأ في `nativeInit`؛ `engine.start()` عند الإقلاع و`engine.pause()`/`resume()` في onPause/onResume؛ وفي كل إطار **بعد `game.update(dt)` وقبل `Fx::update()`** (لأن Fx يمسح `events`): `bridge.consume(game.events, nowMs)` حيث `nowMs` ساعة رتيبة بالميلي ثانية؛ وللإعدادات: `mixer.setEnabled(audioOn)` و`mixer.setSfxVolume(v)` (0..1، الافتراضي 0.9) و`mixer.setHold(true/false)` + `engine.pause()/resume()` أثناء الإعلانات (`AdsBridge`). حتى تُسجَّل عينات (E2/E3) يعمل الجسر بصمت دون أخطاء | ⏳ |
+| 8 | E | A | حدث `Event` لا يحمل معلومات تحتاجها أصوات الأصل: (1) `Shot` بلا علامة `multi>0` فلا يمكن اختيار `shoot_big`، (2) `EnemyHit` بلا علامة حرجة فلا يمكن `crit`، (3) `OrbPickup` يميّز كرة XP عن قدرة بالحقل `r` (6 مقابل 20) وهو اتفاق ضمني، (4) أحداث `Heal` بلا تمييز (lifesteal / full_heal / مرافق). المطلوب: بتّات إضافية في `Event::a` أو أنواع جديدة (مثل `EvType::PowerUp`)؛ حتى ذلك يستخدم E `shoot` و`hit` ويفرّق بالحقل `r` | ⏳ |
 
 ---
 
@@ -185,6 +187,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-03 | Claude (E) | E1 | b66adb7 + 4a376c5 | ✅ `audio_test` (محلي، ASan+UBSan؛ ومحاكاة خيطين بـ TSan بلا تحذيرات) + اختبارات النواة لم تُمسّ | ⏳ CI (الملفات الجديدة خارج CMake وCI فلا تؤثر على البناء الحالي) | `audio/AudioConfig.h` (جدول `_CFG`/`_DUCK`/`_FIXED_PITCH` منسوخ حرفياً: 77 صوتاً)، `Mixer` (ناقل SFX + ناقل موسيقى مع الخفض `_duck`، حجب بحسب الأولوية 6/10 أصوات، فاصل زمني أدنى لكل صوت، نغمة xp الصاعدة على سلّم لا الصغير، تنويع ±5%، كومبرسر + مقصّ ناعم tanh بنفس منحنى WaveShaper + ماستر 0.85، طابور أوامر بلا أقفال بين خيط اللعبة وخيط الصوت)، `AudioBridge` (يحوّل `Event` إلى أصوات حسب مواضع `sfx(...)` في الأصل)، `AudioEngine` (AAudio عبر `dlopen`؛ OpenSL ES للإصدارات 24–25 مؤجّل E1b). **لم يُجرَّب على جهاز Android** (لا أدوات NDK هنا). **ملاحظة تقريبية:** DynamicsCompressor في WebAudio يضيف تعويض ربح تلقائياً؛ هنا ضاغط قياسي بنفس العتبة/الركبة/النسبة/الهجوم/الإفلات بدون تعويض (فرق طفيف في المستوى، يُضبط في E3/E6 عند السماع). لا عينات صوت بعد: E2 (فك OGG) وE3 (تصيير المؤثرات). طلبا الواجهات 7 (G) و8 (A) |
 | 2026-12-03 | Claude (G) | G3 | ce6f620 | ✅ sim (في CI) | ✅ CI أخضر على main | `AdsBridge.kt`: موافقة UMP ثم تهيئة SDK، بانر تكيّفي أسفل الوسط يُنشأ بعد 500ms، إعلان مكافأة (strictReward، تهدئة 2ث، إعادة محاولة واحدة، مهلة 120ث، فحص الاتصال). معرّفات الأصل الحقيقية في release ومعرّفات Google التجريبية في debug (`BuildConfig.DEBUG`)؛ `APPLICATION_ID` والأذونات في المانيفست. الاستدعاء من الواجهة: طلب 6 |
 | 2026-12-03 | Claude (G) | G5 | 2fe2d1e | ✅ sim + texture_test (في CI) | ✅ CI أخضر على main | Play Games Services v2 (`play-services-games-v2:21.0.0`): `PlayGamesBridge.kt` (تسجيل دخول صامت عند الإقلاع، `unlock/increment/submitScore`، شاشتا الإنجازات والمتصدرين)، `PlayGamesIds.kt` (68 إنجازاً + `highest_wave` منسوخة حرفياً من `playGamesIds.js`)، `APP_ID` في المانيفست من `res/values/games_services.xml` (معرّف عام وليس سراً)، وإرسال أعلى موجة عند نهاية جولة لانهائية في `MainActivity` (سطران). الأزرار وفتح الإنجازات من اللعبة: طلب 5. **ملاحظة للإصدار:** يلزم في Play Console ربط الـAPK بتوقيع الإصدار (SHA-1) لأن تسجيل الدخول لن يعمل بتوقيع debug إلا إذا أُضيف توقيع debug كمختبِر |
 | 2026-12-03 | Claude (G) | G2 (طلبان 2 و3) + إعادة G1 | 0aed47a | ✅ sim + texture_test | ✅ CI أخضر على main | وحدات `Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp` و`render/Image.cpp`/`Texture.cpp` صارت مصادر مستقلة في `CMakeLists.txt` (حُذفت تضمينات `#include "*.cpp"` من `Game.cpp`/`Renderer.cpp` بإذن A وB)؛ JNI `nativeSetAssetManager` يربط `textures().setAssetLoader` بـ AAssetManager. **أُعيد تطبيق G1** (اختبارات `tests/` كلها + فحص `libneonrift.so` + إلغاء التشغيلات القديمة) لأن دمج F استبدل ملف الـworkflow بنسخة native-core. أمر الاختبار الجديد: `UNITS=$(ls $G/*.cpp \| grep -v Renderer.cpp)` (موثّق في ROADMAP والـworkflow). **على كل وكيل:** أي ملف `.cpp` جديد داخل `game/` أو `game/render/` يجب أن يُضاف إلى `CMakeLists.txt` (واختبار الـ glob يلتقطه تلقائياً إن كان في `game/`) |
@@ -204,7 +207,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | B | 1 / 8 | 2026-12-03 (B1) |
 | C | 0 / 7 | — |
 | D | 0 / 9 | — |
-| E | 0 / 6 | — |
+| E | 1 / 6 | 2026-12-03 (E1) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
 | G | 3 / 8 | 2026-12-03 (G3) |
 
