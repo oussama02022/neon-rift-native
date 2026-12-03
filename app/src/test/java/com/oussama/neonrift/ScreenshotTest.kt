@@ -54,6 +54,7 @@ class ScreenshotTest {
         for (l in listOf("ar", "en")) shot("05_shop_upgrades_$l", NativeShopView(ctx, l) {})
         shot("05_shop_upgrades_scrolled", NativeShopView(ctx, "ar") {}) { scrollBy(it, 300f) }
         shot("05_shop_relics", NativeShopView(ctx, "ar") {}) { tap(it, 300f, 110f); }
+        shot("05_shop_weapons_en", NativeShopView(ctx, "en") {}) { tap(it, 130f, 110f) }
     }
     @Test fun story() = shot("06_story", NativeStoryView(ctx, "ar", {}, {}))
     @Test fun achievements() { shot("07_achievements_ar", NativeAchievementsView(ctx, "ar") {}); shot("07_achievements_en", NativeAchievementsView(ctx, "en") {}) }

@@ -151,6 +151,54 @@ class NativeShopView(
                 y += 100f
             }
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        } else if (tab == 1) {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            for (w0 in WeaponData.list) {
+                val ch = 52f + w0.ups.size * 58f
+                val r = RectF(cl, y, cr, y + ch)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    val acc = w0.color
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), acc and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    val ix = if (rtl) r.right - 14f - 34f else r.left + 14f
+                    val tile = RectF(ix, r.top + 10f, ix + 34f, r.top + 44f)
+                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), acc and 0x00FFFFFF or 0x66000000, 1f, p)
+                    EmojiIcons.draw(c, w0.icon, tile.centerX(), tile.centerY(), 22f, p)
+                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
+                    txt(c, WeaponData.t(language, w0.nameKey), tx, r.top + 24f, 14.5f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, WeaponData.t(language, w0.tagKey), tx, r.top + 40f, 10f, acc, NeonUi.bold, al(true))
+                    txt(c, "${WeaponStore.total(ctx, w0)}/${WeaponData.MAX * 3}", if (rtl) r.left + 14f else r.right - 14f, r.top + 28f, 11f, NeonUi.cyan, NeonUi.mono, al(false))
+                    var uy = r.top + 52f
+                    for (u in w0.ups) {
+                        val lvl = WeaponStore.level(ctx, w0.id, u.key); val cost = WeaponStore.cost(lvl)
+                        val row = RectF(r.left + 8f, uy, r.right - 8f, uy + 52f)
+                        NeonUi.round(c, row, 12f, Color.rgb(8, 14, 28), Color.rgb(24, 38, 58), 1f, p)
+                        EmojiIcons.draw(c, u.icon, if (rtl) row.right - 22f else row.left + 22f, row.top + 18f, 18f, p)
+                        val ux = if (rtl) row.right - 42f else row.left + 42f
+                        txt(c, WeaponData.t(language, "wup_" + u.key), ux, row.top + 22f, 12.5f, NeonUi.text, NeonUi.black, al(true))
+                        val cur = if (lvl > 0) u.fmt[lvl - 1] else "—"
+                        val vt = if (lvl >= WeaponData.MAX) cur else cur + (if (rtl) " → " else " → ") + u.fmt[lvl]
+                        txt(c, vt, ux, row.top + 40f, 10.5f, acc, NeonUi.mono, al(true))
+
+                        txt(c, "$lvl/${WeaponData.MAX}", if (rtl) row.left + 10f else row.right - 10f, row.top + 16f, 10f, dim, NeonUi.mono, al(false))
+                        val bw = 64f; val bx = if (rtl) row.left + 10f else row.right - 10f - bw
+                        val buy = RectF(bx, row.top + 24f, bx + bw, row.top + 46f)
+                        if (cost < 0) {
+                            NeonUi.round(c, buy, 10f, Color.rgb(20, 60, 40), Color.rgb(77, 255, 184) and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                            txt(c, "✓ MAX", buy.centerX(), buy.centerY() + 4f, 11f, Color.rgb(77, 255, 184), NeonUi.black, Paint.Align.CENTER)
+                        } else {
+                            val can = MetaStore.shards(ctx) >= cost
+                            NeonUi.round(c, buy, 10f, if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40), Color.argb(150, 255, 200, 100), 1f, p)
+                            val fg = if (can) Color.rgb(40, 20, 0) else dim
+                            NeonIcons.draw(c, "shard", buy.left + 16f, buy.centerY(), 11f, fg, p)
+                            txt(c, "$cost", buy.left + 28f, buy.centerY() + 4f, 12f, fg, NeonUi.black, Paint.Align.LEFT)
+                            hits.add(Hit(buy, 6, w0 to u))
+                        }
+                        uy += 58f
+                    }
+                }
+                y += ch + 10f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab != 0) {
             txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
             maxScroll = 0f
@@ -259,6 +307,10 @@ class NativeShopView(
                         val rl = h.ref as RelicData.Relic
                         if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
                         else if (!RelicStore.toggle(context, rl)) say(if (language == "ar") "الخانات ممتلئة (3)" else "All 3 slots in use")
+                    }
+                    6 -> {
+                        @Suppress("UNCHECKED_CAST") val pr = h.ref as Pair<WeaponData.Weapon, WeaponData.Up>
+                        if (WeaponStore.buy(context, pr.first, pr.second)) say("+1 " + WeaponData.t(language, "wup_" + pr.second.key)) else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
                     }
                     2 -> {
                         val u = h.ref as MetaData.Upgrade
