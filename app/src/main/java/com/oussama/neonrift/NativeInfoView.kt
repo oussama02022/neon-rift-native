@@ -59,7 +59,8 @@ class NativeInfoView(context: Context, private val language: String, private val
         c.save(); c.clipRect(0f, top, 360f, lh)
         var y = top + 4f - scroll
         val list = if (tab == 0) InfoData.enemies else InfoData.bosses
-        NeonUi.label(c, (if (tab == 0) "🌌 " + s("info_endlessEnemies") else "🌌 " + s("info_endlessBosses")) + "  (${list.size})", if (rtl) 344f else 16f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
+        EmojiIcons.draw(c, "🌌", if (rtl) 334f else 26f, y + 9f, 16f, p)
+        NeonUi.label(c, (if (tab == 0) s("info_endlessEnemies") else s("info_endlessBosses")) + "  (${list.size})", if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
         y += 26f
         for (e in list) {
             val name = pick(e.names); val desc = pick(e.descs)
