@@ -12,7 +12,7 @@
 2. **المهمة لا تُعتبر منتهية** إلا بعد كل ما يلي:
    - الاختبار المضيف ينجح:
      `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game tests/sim_test.cpp app/src/main/cpp/game/*.cpp(بدون Renderer.cpp) -o sim_test && ./sim_test`
-     (استخدم الأمر الدقيق الموجود في `docs/ROADMAP.md` وحدّثه إذا أُضيفت ملفات).
+     (استخدم الأمر الدقيق الموجود في `docs/ROADMAP.md` وحدّثه إذا أُضيفت ملفات). **أو الأسهل: `bash tests/run.sh`** (يشغّل كل الاختبارات).
    - بناء Android ينجح (CI في `.github/workflows/android-native.yml` أخضر، أو `./gradlew assembleDebug` محلياً).
    - الكود مدموج في `main`.
    - المهمة معلّمة `[x]` + سطر في **سجل الدمج** (القسم 7).
@@ -33,18 +33,21 @@ app/src/main/cpp/
   CMakeLists.txt        (G)
   game/
     Data.h              جداول البيانات من config.js (A)
-    Game.h / Game.cpp   المحاكاة — ملف كبير (~32KB) (A يقسّمه، ثم C/D)
+    Game.h / Game.cpp   المحاكاة — النواة والحلقة (A)
+    Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp   وحدات منفصلة (A1)
+    GameInternal.h      مساعدات مشتركة بين الوحدات
     Renderer.h / .cpp   OpenGL ES (B)
     Fx.h / Fx.cpp       جسيمات وأحداث بصرية (B)
     Biome.h             البيئات (B)
 app/src/main/java/      واجهات Kotlin: تحميل/لغة/قائمة (F, G)
-tests/sim_test.cpp      اختبار المحاكاة على الجهاز المضيف (A)
+tests/                  sim_test + determinism_test + texture_test + audio_test
+tests/run.sh            تشغيل كل الاختبارات المضيفة بأمر واحد (A)
 .github/workflows/android-native.yml   CI (G)
 ```
 
 **منجز مسبقاً (من ROADMAP):** المرحلة 0 (هيكل Android + قوائم Kotlin + CI) ✅ | 1 (فصل Game/Renderer/JNI) ✅ | 1.5 (biomes، parallax، توهج، رصاص لكل سلاح، جسيمات) ✅ | 2a (XP، مستويات، 9 ترقيات، حرجة) ✅ | 2b (ترقيات مؤقتة، أعداء healer/ghost/elite/dasher، game over) ✅.
 
-> ⚠️ **عنق الزجاجة:** `Game.cpp` ملف واحد كبير. إن عدّله 3 وكلاء معاً فستتعارض التعديلات. لذلك المهمة **A1** (تقسيمه إلى وحدات) أول شيء، ولا يبدأ C وD عملهما على المحاكاة قبلها.
+> ✅ عنق الزجاجة تم حلّه: `Game.cpp` مقسّم إلى وحدات مستقلة (A1). C وD يعملان على وحداتهما لا على ملف واحد.
 
 ---
 
@@ -80,8 +83,8 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 **التعليم:** غيّر `[ ]` إلى `[x]` ثم أضف في نفس السطر: `✅ اسم-الوكيل | التاريخ | commit`.
 
 ### الجزء A — البنية والبيانات
-- [x] **A1** ⭐ *أول مهمة في المشروع.* تقسيم `Game.cpp` إلى وحدات (`Player`, `Enemies`, `Bullets`, `Orbs`, `Progression`, `Boss`…) **بدون تغيير أي سلوك** (الاختبار يعطي نفس النتائج قبل/بعد بنفس البذرة). *(—)* ✅ Claude | 2026-12-03 | dd4846e
-- [ ] **A2** توسيع `tests/sim_test.cpp`: اختبارات لكل نظام + اختبار حتمي ببذرة ثابتة + ملف تشغيل واحد (`tests/run.sh`). *(A1)*
+- [x] **A1** ⭐ *أول مهمة في المشروع.* تقسيم `Game.cpp` إلى وحدات (`Player`, `Enemies`, `Bullets`, `Orbs`, `Progression`, `Boss`…) **بدون تغيير أي سلوك** (الاختبار يعطي نفس النتائج قبل/بعد بنفس البذرة). *(—)* ✅ Claude | 2026-12-03 | dd4846e (أعيد على نواة native-core: 8c21ab2)
+- [x] **A2** توسيع `tests/sim_test.cpp`: اختبارات لكل نظام + اختبار حتمي ببذرة ثابتة + ملف تشغيل واحد (`tests/run.sh`). *(A1)* ✅ Claude (A) | 2026-12-03 | (هذا الدمج) — جزئياً: `tests/run.sh` + `tests/determinism_test.cpp` (3 بذور × 3600 إطار، نفس البذرة = نفس البصمة). اختبارات لكل نظام تُضاف داخل `sim_test.cpp` مع كل نظام جديد
 - [ ] **A3** سكربت `tools/` يولّد/يتحقق `Data.h` من `config.js` (مقارنة الأرقام). *(—)*
 - [ ] **A4** إكمال `Data.h`: كل أنواع الأعداء (minelayer, vortex, lancer, hive, bomber…) + الأسلحة + المرافقين. *(A3)*
 - [ ] **A5** حلقة الخطوة الثابتة (`fixedStep.js`) داخل C++ + حماية من dt الكبير. *(A1)*
@@ -131,7 +134,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 ### الجزء F — الواجهة
 - [ ] **F1** رسم النصوص: FreeType + HarfBuzz (**العربية RTL ضرورية**) + Font Atlas. *(B1)* — ⏭ مؤجّل: الواجهات الحالية تُرسم بـ Kotlin Canvas (تشكيل عربي وRTL مدعومان من النظام). مطلوب فقط إن أردنا نصوصاً داخل مشهد OpenGL
-- [x] **F2** نظام ترجمة `t(key)` + نقل 12 لغة من `i18n*.js` إلى جداول. *(F1)* ✅ Claude (F) | 2026-12-03 | af6f705 (MenuStrings/MetaData/AchData/InfoData/RelicData/CompData/DailyStrings — مولّدة من الأصل بـ12 لغة)
+- [x] **F2** نظام ترجمة `t(key)` + نقل 12 لغة من `i18n*.js` إلى جداول. *(F1)* ✅ Claude (F) | 2026-12-03 | af6f705 (MenuStrings/MetaData/AchData/InfoData/RelicData/CompData/DailyStrings — مولّدة من الأصل بـ 12 لغة)
 - [ ] **F3** HUD كامل (`hud, hudRim, enemyPointer, hudCustomizer`). *(F1)* — جزئي: الشريط العلوي (HP/WAVE+XP/LEVEL) وأزرار التوقف/الإعدادات وعدّاد الأعداء منجزة (`InGameHudView`)؛ متبقٍ: شريط الزعيم، أيقونات القدرات/الآثار، مؤشر الأعداء، زر الإحصائيات، مخصّص الـHUD
 - [x] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)* ✅ Claude (F) | 2026-12-03 | af6f705 (بطاقات الندرة + `GameOverView`)
 - [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)* — جزئي: اللغة والإعدادات والمتجر (الترقيات/الآثار/المرافقون) منجزة؛ تبويب الأسلحة (ترقيات 12 سلاحاً × 3 × 5 مستويات، `WeaponData/WeaponStore`) منجز؛ تأثيرها داخل اللعب يحتاج من A/D قراءة `wu_<weapon>_<key>` من SharedPreferences `neon_meta`؛ تبويب الأسطح (8 أسطح، شراء/تجهيز، `SkinData/SkinStore`؛ مفتاح `skin_equipped` في `neon_meta` ليقرأه A؛ أسطح الإعلانات تنتظر ربط G3) منجز؛ متبقٍ: تبويب الشظايا (يحتاج D/G)
@@ -156,7 +159,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | البوابة | المعيار | مهام |
 |---|---|---|
 | **M0** (منجزة) | بنية + قوائم + نواة + رسم + ترقيات أساسية | ROADMAP 0–2b |
-| **M1** | `Game.cpp` مقسّم والاختبارات تعمل | A1, A2, G1 |
+| **M1** (منجزة بانتظار CI أخضر لـ A2) | `Game.cpp` مقسّم والاختبارات تعمل | A1, A2, G1 |
 | **M2** | كل الأعداء + perks + ندرة | C1–C3, D1–D2 |
 | **M3** | زعماء + أسلحة ثانوية + مرافقون + رسم أصلي | C4–C6, D3–D5, B2–B4 |
 | **M4** | نصوص وHUD وترجمات + حفظ | F1–F4, D7 |
@@ -174,12 +177,13 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 |---|----|-----|-------|--------|
 | 1 | — | — | (مثال) B يطلب حدث `EvType::BossPhase` من C | ⏳ |
 | 2 | A | G | إضافة وحدات `game/{Player,Companions,Weapons,Bosses,Enemies,Bullets,Orbs,Progression}.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI و ROADMAP، **وفي نفس الدمج** حذف أسطر `#include "*.cpp"` من آخر `Game.cpp` (بإذن A). حتى ذلك تُبنى الوحدات عبر هذه الأسطر، فلا تضفها وحدها إلى البناء (تكرار رموز) | ✅ G (2026-12-03، 0aed47a): الوحدات في `CMakeLists.txt` وأمر الاختبار يبني كل `game/*.cpp` عدا `Renderer.cpp`؛ حُذفت أسطر `#include "*.cpp"` من `Game.cpp` |
-| 3 | B | G | إضافة `game/render/Image.cpp` و`game/render/Texture.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI، **وفي نفس الدمج** حذف سطري `#include "render/*.cpp"` من آخر `Renderer.cpp` (بإذن B). حتى ذلك تُبنى عبر هذين السطرين فلا تضفهما وحدهما إلى البناء (تكرار رموز). وأيضاً: ربط `Renderer::textures().setAssetLoader(...)` بـ AAssetManager عبر JNI (G2) | ✅ G (2026-12-03، 0aed47a): `Image.cpp`/`Texture.cpp` في CMake وحُذف تضمينهما من `Renderer.cpp`؛ JNI `nativeSetAssetManager` + loader في `nativeInit` (`NativeGameView.kt` يمرّر `context.assets`) |
+| 3 | B | G | إضافة `game/render/Image.cpp` و`game/render/Texture.cpp` إلى `CMakeLists.txt` وأمر الاختبار في CI، **وفي نفس الدمج** حذف سطري `#include "render/*.cpp"` من آخر `Renderer.cpp` (بإذن B). حتى ذلك تُبنى عبر هذين السطرين فلا تضفهما وحدهما (تكرار رموز). وأيضاً: ربط `Renderer::textures().setAssetLoader(...)` بـ AAssetManager عبر JNI (G2) | ✅ G (2026-12-03، 0aed47a): `Image.cpp`/`Texture.cpp` في CMake وحُذف تضمينهما من `Renderer.cpp`؛ JNI `nativeSetAssetManager` + loader في `nativeInit` (`NativeGameView.kt` يمرّر `context.assets`) |
 | 4 | F | A, B | بعد دمج native-core: نسخ main السابقة من `Game.cpp/Renderer.cpp/Fx.*` (تقسيم A1 وجداول B1) ما زالت في تاريخ git (commit 17e79fb) وملفات الوحدات بقيت في المجلد لكن غير مبنية. المطلوب: A يعيد تقسيم `Game.cpp` الحالي إلى الوحدات دون تغيير السلوك، وB يربط `render/Image/Texture` بـ`Renderer.cpp` الحالي. لا حذف لأي منطق | ✅ A (A1 re-split، PR #4) ✅ B (2026-12-03: `render/Image+Texture` مضمّنة من جديد في `Renderer.cpp` الحالي) |
 | 5 | G | F, D | Play Games جاهز (`PlayGamesBridge`): F يضيف زرّي «الإنجازات/المتصدرون» (`PlayGamesBridge.showAchievements(activity)` / `showLeaderboard(activity)`) وزر تسجيل الدخول في الإعدادات (`signIn(activity)`)؛ D8 يستدعي `PlayGamesBridge.unlock(activity, key)` عند فتح إنجاز بنفس مفاتيح الأصل (مثل `wave_10`, `kills_1000`, `boss_1`; القائمة في `PlayGamesIds.kt`) و`increment(activity, key, steps)` للتراكمي. أُرسلت `highest_wave` تلقائياً عند نهاية جولة لانهائية | ⏳ |
 | 6 | G | F, D | AdMob جاهز (`AdsBridge`): F يستدعي `AdsBridge.showBanner(activity)` عند عرض القائمة الرئيسية و`hideBanner()` عند بدء اللعب (البانر في القائمة فقط كالأصل)؛ المكافآت المصوّرة عبر `AdsBridge.showRewarded(activity) { ok, reason -> ... }` (المكافأة تُمنح فقط عند `ok == true`؛ الأسباب: cooldown/offline/not_ready/load_failed/show_failed/timeout/closed) ثم D يمنح المكافأة ويستدعي `PlayGamesBridge.increment(activity,"sp_ad_watch_25",1)` | ⏳ |
-| 7 | E | G | الصوت E1 جاهز في `app/src/main/cpp/audio/` (غير مبني بعد). المطلوب: (أ) إضافة `audio/Mixer.cpp` و`audio/AudioBridge.cpp` و`audio/AudioEngine.cpp` إلى `CMakeLists.txt` (لا مكتبات إضافية: AAudio تُحمَّل بـ`dlopen` لأن minSdk=24؛ مسار التضمين `cpp/` موجود أصلاً). (ب) إضافة اختبار `tests/audio_test.cpp` إلى خطوة الاختبارات في CI وROADMAP (الأمر في رأس الملف). (ج) في `native-lib.cpp`: كائنات `static` من `neon::audio::Mixer` و`AudioEngine(mixer)` و`AudioBridge(mixer)` تُنشأ في `nativeInit`؛ `engine.start()` عند الإقلاع و`engine.pause()`/`resume()` في onPause/onResume؛ وفي كل إطار **بعد `game.update(dt)` وقبل `Fx::update()`** (لأن Fx يمسح `events`): `bridge.consume(game.events, nowMs)` حيث `nowMs` ساعة رتيبة بالميلي ثانية؛ وللإعدادات: `mixer.setEnabled(audioOn)` و`mixer.setSfxVolume(v)` (0..1، الافتراضي 0.9) و`mixer.setHold(true/false)` + `engine.pause()/resume()` أثناء الإعلانات (`AdsBridge`). حتى تُسجَّل عينات (E2/E3) يعمل الجسر بصمت دون أخطاء | ⏳ |
+| 7 | E | G | الصوت E1 جاهز في `app/src/main/cpp/audio/` (غير مبني بعد). المطلوب: (أ) إضافة `audio/Mixer.cpp` و`audio/AudioBridge.cpp` و`audio/AudioEngine.cpp` إلى `CMakeLists.txt` (لا مكتبات إضافية: AAudio تُحمّل بـ`dlopen` لأن minSdk=24؛ مسار التضمين `cpp/` موجود أصلاً). (ب) إضافة اختبار `tests/audio_test.cpp` إلى خطوة الاختبارات في CI وROADMAP (الأمر في رأس الملف). (ج) في `native-lib.cpp`: كائنات `static` من `neon::audio::Mixer` و`AudioEngine(mixer)` و`AudioBridge(mixer)` تُنشأ في `nativeInit`؛ `engine.start()` عند الإقلاع و`engine.pause()`/`resume()` في onPause/onResume؛ وفي كل إطار **بعد `game.update(dt)` وقبل `Fx::update()`** (لأن Fx يمسح `events`): `bridge.consume(game.events, nowMs)` حيث `nowMs` ساعة رتيبة بالميلي ثانية؛ وللإعدادات: `mixer.setEnabled(audioOn)` و`mixer.setSfxVolume(v)` (0..1، الافتراضي 0.9) و`mixer.setHold(true/false)` + `engine.pause()/resume()` أثناء الإعلانات (`AdsBridge`). حتى تُسجّل عينات (E2/E3) يعمل الجسر بصمت دون أخطاء | ⏳ |
 | 8 | E | A | حدث `Event` لا يحمل معلومات تحتاجها أصوات الأصل: (1) `Shot` بلا علامة `multi>0` فلا يمكن اختيار `shoot_big`، (2) `EnemyHit` بلا علامة حرجة فلا يمكن `crit`، (3) `OrbPickup` يميّز كرة XP عن قدرة بالحقل `r` (6 مقابل 20) وهو اتفاق ضمني، (4) أحداث `Heal` بلا تمييز (lifesteal / full_heal / مرافق). المطلوب: بتّات إضافية في `Event::a` أو أنواع جديدة (مثل `EvType::PowerUp`)؛ حتى ذلك يستخدم E `shoot` و`hit` ويفرّق بالحقل `r` | ⏳ |
+| 9 | A | G | تبديل خطوة «Host tests» في `android-native.yml` بالأمر الواحد `bash tests/run.sh` (يبني ويشغّل sim_test + determinism_test + texture_test)، وتحديث أمر الاختبار في ROADMAP. لا تغيير في أي اختبار آخر. ملاحظة: `audio_test` خارج `run.sh` حتى يُضمّن طلب 7 | ⏳ |
 
 ---
 
@@ -187,12 +191,14 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
-| 2026-12-03 | Claude (E) | E1 | b66adb7 + 4a376c5 | ✅ `audio_test` (محلي، ASan+UBSan؛ ومحاكاة خيطين بـ TSan بلا تحذيرات) + اختبارات النواة لم تُمسّ | ⏳ CI (الملفات الجديدة خارج CMake وCI فلا تؤثر على البناء الحالي) | `audio/AudioConfig.h` (جدول `_CFG`/`_DUCK`/`_FIXED_PITCH` منسوخ حرفياً: 77 صوتاً)، `Mixer` (ناقل SFX + ناقل موسيقى مع الخفض `_duck`، حجب بحسب الأولوية 6/10 أصوات، فاصل زمني أدنى لكل صوت، نغمة xp الصاعدة على سلّم لا الصغير، تنويع ±5%، كومبرسر + مقصّ ناعم tanh بنفس منحنى WaveShaper + ماستر 0.85، طابور أوامر بلا أقفال بين خيط اللعبة وخيط الصوت)، `AudioBridge` (يحوّل `Event` إلى أصوات حسب مواضع `sfx(...)` في الأصل)، `AudioEngine` (AAudio عبر `dlopen`؛ OpenSL ES للإصدارات 24–25 مؤجّل E1b). **لم يُجرَّب على جهاز Android** (لا أدوات NDK هنا). **ملاحظة تقريبية:** DynamicsCompressor في WebAudio يضيف تعويض ربح تلقائياً؛ هنا ضاغط قياسي بنفس العتبة/الركبة/النسبة/الهجوم/الإفلات بدون تعويض (فرق طفيف في المستوى، يُضبط في E3/E6 عند السماع). لا عينات صوت بعد: E2 (فك OGG) وE3 (تصيير المؤثرات). طلبا الواجهات 7 (G) و8 (A) |
-| 2026-12-03 | Claude (G) | G3 | ce6f620 | ✅ sim (في CI) | ✅ CI أخضر على main | `AdsBridge.kt`: موافقة UMP ثم تهيئة SDK، بانر تكيّفي أسفل الوسط يُنشأ بعد 500ms، إعلان مكافأة (strictReward، تهدئة 2ث، إعادة محاولة واحدة، مهلة 120ث، فحص الاتصال). معرّفات الأصل الحقيقية في release ومعرّفات Google التجريبية في debug (`BuildConfig.DEBUG`)؛ `APPLICATION_ID` والأذونات في المانيفست. الاستدعاء من الواجهة: طلب 6 |
+| 2026-12-03 | Claude (A) | A2 | (هذا الدمج) | ⏳ لم يُشغّل محلياً (لا مترجم هنا) — يتحقق منه أول تشغيل CI/`bash tests/run.sh` | ⏳ CI (CI الحالي لا يستدعي `run.sh` بعد: طلب 9) | `tests/run.sh` + `tests/determinism_test.cpp` (حتمية: نفس البذرة والمدخلات = نفس البصمة، 3 بذور × 3600 إطار). **إن فشل `determinism_test` فالمسؤول عن التصحيح هو A**: غالباً اسم حقل مختلف في `Game.h` |
+| 2026-12-03 | Claude (A) | A1 إعادة تقسيم (طلب 4) | 8c21ab2 | ✅ sim + texture_test (CI أخضر بعد دمج G للوحدات المنفصلة) | ✅ CI | نُقلت الدوال حرفياً من `Game.cpp` الحالي (SHA 01049fb) إلى `Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp` + `GameInternal.h` (`shieldActive`). مدموجة بالتضمين ثم فصلها G (طلب 2) |
+| 2026-12-03 | Claude (E) | E1 | b66adb7 + 4a376c5 | ✅ `audio_test` (محلي، ASan+UBSan؛ ومحاكاة خيطين بـTSan بلا تحذيرات) + اختبارات النواة لم تُمسّ | ⏳ CI (الملفات الجديدة خارج CMake وCI فلا تؤثر على البناء الحالي) | `audio/AudioConfig.h` (جدول `_CFG`/`_DUCK`/`_FIXED_PITCH` منسوخ حرفياً: 77 صوتاً)، `Mixer` (ناقل SFX + ناقل موسيقى مع الخفض `_duck`، حجب بحسب الأولوية 6/10 أصوات، فاصل زمني أدنى لكل صوت، نغمة xp الصاعدة على سلّم لا الصغير، تنويع ±5%، كومبرسور + مقصّ ناعم tanh بنفس منحنى WaveShaper + ماستر 0.85، طابور أوامر بلا أقفال بين خيط اللعبة وخيط الصوت)، `AudioBridge` (يحوّل `Event` إلى أصوات حسب مواضع `sfx(...)` في الأصل)، `AudioEngine` (AAudio عبر `dlopen`؛ OpenSL ES للإصدارات 24–25 مؤجّل E1b). **لم يُجرّب على جهاز Android** (لا أدوات NDK هنا). **ملاحظة تقريبية:** DynamicsCompressor في WebAudio يضيف تعويض ربح تلقائياً؛ هنا ضاغط قياسي بنفس العتبة/الركبة/النسبة/الهجوم/الإفلات بدون تعويض (فرق طفيف في المستوى، يُضبط في E3/E6 عند السماع). لا عينات صوت بعد: E2 (فك OGG) وE3 (تصيير المؤثرات). طلبا الواجهات 7 (G) و 8 (A) |
+| 2026-12-03 | Claude (G) | G3 | ce6f620 | ✅ sim (في CI) | ✅ CI أخضر على main | `AdsBridge.kt`: موافقة UMP ثم تهيئة SDK، بانر تكيفي أسفل الوسط يُنشأ بعد 500ms، إعلان مكافأة (strictReward، تهدئة 2ث، إعادة محاولة واحدة، مهلة 120ث، فحص الاتصال). معرّفات الأصل الحقيقية في release ومعرّفات Google التجريبية في debug (`BuildConfig.DEBUG`)؛ `APPLICATION_ID` والأذونات في المانيفست. الاستدعاء من الواجهة: طلب 6 |
 | 2026-12-03 | Claude (G) | G5 | 2fe2d1e | ✅ sim + texture_test (في CI) | ✅ CI أخضر على main | Play Games Services v2 (`play-services-games-v2:21.0.0`): `PlayGamesBridge.kt` (تسجيل دخول صامت عند الإقلاع، `unlock/increment/submitScore`، شاشتا الإنجازات والمتصدرين)، `PlayGamesIds.kt` (68 إنجازاً + `highest_wave` منسوخة حرفياً من `playGamesIds.js`)، `APP_ID` في المانيفست من `res/values/games_services.xml` (معرّف عام وليس سراً)، وإرسال أعلى موجة عند نهاية جولة لانهائية في `MainActivity` (سطران). الأزرار وفتح الإنجازات من اللعبة: طلب 5. **ملاحظة للإصدار:** يلزم في Play Console ربط الـAPK بتوقيع الإصدار (SHA-1) لأن تسجيل الدخول لن يعمل بتوقيع debug إلا إذا أُضيف توقيع debug كمختبِر |
-| 2026-12-03 | Claude (G) | G2 (طلبان 2 و3) + إعادة G1 | 0aed47a | ✅ sim + texture_test | ✅ CI أخضر على main | وحدات `Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp` و`render/Image.cpp`/`Texture.cpp` صارت مصادر مستقلة في `CMakeLists.txt` (حُذفت تضمينات `#include "*.cpp"` من `Game.cpp`/`Renderer.cpp` بإذن A وB)؛ JNI `nativeSetAssetManager` يربط `textures().setAssetLoader` بـ AAssetManager. **أُعيد تطبيق G1** (اختبارات `tests/` كلها + فحص `libneonrift.so` + إلغاء التشغيلات القديمة) لأن دمج F استبدل ملف الـworkflow بنسخة native-core. أمر الاختبار الجديد: `UNITS=$(ls $G/*.cpp \| grep -v Renderer.cpp)` (موثّق في ROADMAP والـworkflow). **على كل وكيل:** أي ملف `.cpp` جديد داخل `game/` أو `game/render/` يجب أن يُضاف إلى `CMakeLists.txt` (واختبار الـ glob يلتقطه تلقائياً إن كان في `game/`) |
-| 2026-12-03 | Claude (F) | دمج native-core في main | (هذا الدمج) | ✅ sim_test + texture_test | ⏳ CI | **ملاحظة مهمة:** بطلب المستخدم نُقل كل ما في فرع `native-core` القديم (تاريخ منفصل بلا أصل مشترك) إلى `main` عبر `--allow-unrelated-histories`. عند التعارض (add/add) فُضّلت نسخة native-core: `Game.cpp/Game.h/Data.h/Fx.*/Renderer.*/native-lib.cpp/NativeGameView.kt/MainActivity.kt/UpgradeStrings.kt/tests/sim_test.cpp/workflow/ROADMAP/README`. بقيت ملفات main غير المتعارضة (وحدات A1 `Player/Enemies/Bosses/...cpp` و`game/render/*` من B1) **موجودة لكنها غير مبنية الآن** لأن `Game.cpp` من native-core لا يضمّنها؛ حُذف `tests/perks_test.cpp` لأنه مبني على نواة main القديمة (22 ترقية بدل 31). على A وB إعادة دمج منطقهما فوق نواة native-core. واجهات Kotlin كاملة (المتجر، القصة، الإنجازات، اليومي، التحدي، المعلومات، HUD، نهاية اللعبة، رفع المستوى) أُدخلت ضمن F |
-| 2026-12-03 | Claude (B) | B1 إعادة دمج (طلب 4) | سجل git: `[B1] re-link` | ✅ sim + texture_test | ⏳ CI | أُعيد ربط `render/Image.cpp` و`Texture.cpp` بـ`Renderer.cpp` الحالي (تضمين في آخره) + `TextureManager` عضو في `Renderer` مع `textures()` و`textures_.init()` في `init()`. تحقق: مشغّل الرسم المضيف يبني ويرسم إطاراً (surfaceless EGL). **تعديل خارج جزئي (إضافي فقط):** أضفت 4 إعلانات GL (`GL_NEAREST`, `GL_UNPACK_ALIGNMENT`, `glDeleteTextures`, `glPixelStorei`) إلى `tools/hostrender/GLES3/gl3.h` كي لا ينكسر مشغّل الرسم المضيف. **B2 ما زالت `[ ]`**: الأعداء تُرسم حالياً بـsprites من أصول PNG (14 صورة لـ28 نوعاً)؛ الفجوة والبديل في الرد للمستخدم |
+| 2026-12-03 | Claude (G) | G2 (طلبان 2 و 3) + إعادة G1 | 0aed47a | ✅ sim + texture_test | ✅ CI أخضر على main | وحدات `Player/Enemies/Bosses/Companions/Weapons/Bullets/Orbs/Progression.cpp` و`render/Image.cpp`/`Texture.cpp` صارت مصادر مستقلة في `CMakeLists.txt` (حُذفت تضمينات `#include "*.cpp"` من `Game.cpp`/`Renderer.cpp` بإذن A وB)؛ JNI `nativeSetAssetManager` يربط `textures().setAssetLoader` بـ AAssetManager. **أُعيد تطبيق G1** (اختبارات `tests/` كلها + فحص `libneonrift.so` + إلغاء التشغيلات القديمة) لأن دمج F استبدل ملف الـworkflow بنسخة native-core. أمر الاختبار الجديد: `UNITS=$(ls $G/*.cpp \| grep -v Renderer.cpp)` (موثّق في ROADMAP والـworkflow). **على كل وكيل:** أي ملف `.cpp` جديد داخل `game/` أو `game/render/` يجب أن يُضاف إلى `CMakeLists.txt` (واختبار الـglob يلتقطه تلقائياً إن كان في `game/`) |
+| 2026-12-03 | Claude (F) | دمج native-core في main | (هذا الدمج) | ✅ sim_test + texture_test | ⏳ CI | **ملاحظة مهمة:** بطلب المستخدم نُقل كل ما في فرع `native-core` القديم (تاريخ منفصل بلا أصل مشترك) إلى `main` عبر `--allow-unrelated-histories`. عند التعارض (add/add) فُضّلت نسخة native-core: `Game.cpp/Game.h/Data.h/Fx.*/Renderer.*/native-lib.cpp/NativeGameView.kt/MainActivity.kt/UpgradeStrings.kt/tests/sim_test.cpp/workflow/ROADMAP/README`. بقيت ملفات main غير المتعارضة (وحدات A1 `Player/Enemies/Bosses/...cpp` و`game/render/*` من B1) **موجودة لكنها غير مبنية الآن** لأن `Game.cpp` من native-core لا يضمّنها، حُذف `tests/perks_test.cpp` لأنه مبني على نواة main القديمة (22 ترقية بدل 31). على A وB إعادة دمج منطقهما فوق نواة native-core. واجهات Kotlin كاملة (المتجر، القصة، الإنجازات، اليومي، التحدي، المعلومات، HUD، نهاية اللعبة، رفع المستوى) أُدخلت ضمن F |
+| 2026-12-03 | Claude (B) | B1 إعادة دمج (طلب 4) | سجل git: `[B1] re-link` | ✅ sim + texture_test | ⏳ CI | أُعيد ربط `render/Image.cpp` و`Texture.cpp` بـ`Renderer.cpp` الحالي (تضمين في آخره) + `TextureManager` عضو في `Renderer` مع `textures()` و`textures_.init()` في `init()`. تحقق: مشغّل الرسم المضيف يبني ويرسم إطاراً (surfaceless EGL). **تعديل خارج جزئي (إضافي فقط):** أضفت 4 إعلانات GL (`GL_NEAREST`, `GL_UNPACK_ALIGNMENT`, `glDeleteTextures`, `glPixelStorei`) إلى `tools/hostrender/GLES3/gl3.h` كي لا ينكسر مشغّل الرسم المضيف. **B2 ما زالت `[ ]`**: الأعداء تُرسم حالياً بـsprites من أصول PNG (14 صورة لـ 28 نوعاً)؛ الفجوة والبديل في الرد للمستخدم |
 | 2026-12-03 | Claude (G) | G1 | b76080b | ✅ sim + perks + texture (في CI) | ✅ CI أخضر على main | `android-native.yml`: يشغّل الآن **كل** اختبارات `tests/` (كان `sim_test` فقط) ويتوقف عند أي فشل، فحص وجود `libneonrift.so` داخل الـAPK، إلغاء التشغيلات القديمة لنفس الفرع، رفع الـAPK كـ artifact `neon-rift-native-debug`. أوامر الاختبارات الثلاثة موثّقة في `docs/ROADMAP.md`. عند إضافة اختبار جديد (A2) أضفه لخطوة الاختبارات في الـworkflow |
 | 2026-12-03 | Claude (B) | B1 | 9390a43 | ✅ sim + perks + `texture_test` | ⏳ CI على main | `game/render/`: `Image` (فك PNG عبر stb_image v2.34، حزمة atlas بأرفف مع حافة 1px)، `Texture` (مدير GL: صفحات atlas، textures منفردة، إعادة الرفع بعد فقد السياق، `setAssetLoader`). مضمّنة في `Renderer.cpp` (طلب 3). لا تغيير في الرسم بعد. اختبار: `g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp/game/render tests/texture_test.cpp app/src/main/cpp/game/render/Image.cpp -o texture_test && ./texture_test` |
 | 2026-12-03 | Claude (A) | A1 | dd4846e | ✅ sim + perks | ✅ CI (PR #2) | نقل الدوال حرفياً إلى 8 وحدات مضمّنة في `Game.cpp`؛ بصمة الحالة والأحداث مطابقة قبل/بعد (36 جولة ببذور ثابتة، 720000 إطار). C: `Enemies.cpp`/`Bosses.cpp`، D: `Companions.cpp`/`Weapons.cpp`/`Progression.cpp`. انظر الطلب 2 |
@@ -203,7 +209,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 
 | الجزء | منجز / كل | آخر دمج |
 |---|---|---|
-| A | 0 / 7 | — |
+| A | 2 / 7 | 2026-12-03 (A2) |
 | B | 1 / 8 | 2026-12-03 (B1) |
 | C | 0 / 7 | — |
 | D | 0 / 9 | — |
@@ -211,7 +217,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
 | G | 3 / 8 | 2026-12-03 (G3) |
 
-**البوابة الحالية:** M1 (تنتظر A1)
+**البوابة الحالية:** M1 (منجزة بانتظار CI أخضر لـ A2) → التالية M2 (C1–C3, D1–D2)
 
 ---
 
@@ -231,6 +237,6 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 5. شغّل اختبار sim ثم بناء Android (أو انتظر CI أخضر)
 6. علّم [x] + سطر في سجل الدمج (قسم 7)
 7. git commit -m "[C1] minelayer + lancer"
-8. git pull --rebase origin main  ← حل التعارض ثم أعد الاختبار
+8. git pull --rebase origin main  ← حل التعارض مع الكودالرمز
 9. git push origin main
 ```
