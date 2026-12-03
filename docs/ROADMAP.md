@@ -98,3 +98,4 @@
 - Track A: **host render harness** `tools/hostrender/run.sh` (real Game+Fx+Renderer on Mesa software GLES -> PNG frames of start/mid/boss/late scenes) plus side-by-side checks against the original JS game in headless Chromium. Findings fixed: ship/enemy sprites were ~0.55x of the original (player half-size 25->52, enemies r*1.75->r*3.0); bosses spawned at 1.1*max(W,H) instead of the original 0.55*max(W,H) (twice as far, long dead time).
 
 - HUD داخل اللعبة: إعادة بناء على الأصل (ثلاث خانات HP / WAVE+XP / LEVEL بأشرطة رفيعة، صف أزرار توقف↔تشغيل وإعدادات بشفافية .72، حبّة عدّاد الأعداء). التوقف السريع بلا نافذة مثل الأصل.
+- شاشة نهاية اللعبة: GameOverView (Canvas) على نمط الأصل: عنوان أحمر، بلاطات قتلى/موجات/مستوى/هذه الجولة، إجمالي الشظايا، حاول مجدداً/القائمة.

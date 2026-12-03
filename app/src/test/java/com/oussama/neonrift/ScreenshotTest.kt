@@ -61,4 +61,6 @@ class ScreenshotTest {
     @Test fun challenge() = shot("09_challenge", NativeChallengeView(ctx, "ar", {}, {}))
     @Test fun info() { shot("10_info_enemies", NativeInfoView(ctx, "ar") {}); shot("10_info_bosses", NativeInfoView(ctx, "ar") {}) { tap(it, 260f, 108f) } }
     @Test fun hud() = shot("11_hud", InGameHudView(ctx, "ar").also { it.update(floatArrayOf(7f, 40f, 100f, 12f, 63f, 100f, 0f, 0f, 143f, 0f, 0f, 0f)) })
+    @Test fun gameover() = shot("12_gameover", GameOverView(ctx, "ar", 143, 12, 7, 9, 250, {}, {}))
+    @Test fun gameoverEn() = shot("12_gameover_en", GameOverView(ctx, "en", 143, 12, 7, 9, 250, {}, {}))
 }

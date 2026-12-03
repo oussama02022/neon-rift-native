@@ -305,37 +305,11 @@ class MainActivity : Activity() {
     }
 
     private fun showGameOver(view: NativeGameView, s: FloatArray) {
-        val ar = selectedLanguage == "ar"
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 12, 3, 8))
-            isClickable = true
-        }
-        overlay.addView(text(MenuStrings.t(selectedLanguage, "gameover"), 28f, Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
-        val stats = "${MenuStrings.t(selectedLanguage, "wave").trim()} ${s[3].toInt()}   •   LV ${s[0].toInt()}   •   ${MenuStrings.t(selectedLanguage, "kills").trim()} ${s[8].toInt()}"
-        overlay.addView(text(stats, 15f, Color.WHITE, true), LinearLayout.LayoutParams(-1, dp(56)))
-        val retry = Button(this).apply {
-            text = MenuStrings.t(selectedLanguage, "retry")
-            isAllCaps = false
-            textSize = 16f
-            setTextColor(Color.rgb(4, 14, 25))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(cyan, purple)).apply { cornerRadius = dp(14).toFloat() }
-            setOnClickListener {
-                view.restart()
-                root?.removeView(overlay)
-                gameOverOverlay = null
-            }
-        }
-        overlay.addView(retry, LinearLayout.LayoutParams(dp(260), dp(52)))
-        val menu = Button(this).apply {
-            text = MenuStrings.t(selectedLanguage, "backToMenu")
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            background = panelBackground()
-            setOnClickListener { stopGame(); showMainMenu() }
-        }
-        overlay.addView(menu, LinearLayout.LayoutParams(dp(260), dp(46)).apply { topMargin = dp(10) })
+        val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
+        lateinit var overlay: View
+        overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
+            { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { stopGame(); showMainMenu() })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
