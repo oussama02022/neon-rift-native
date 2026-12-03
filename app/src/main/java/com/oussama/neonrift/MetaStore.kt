@@ -22,6 +22,17 @@ object MetaStore {
         return true
     }
 
-    /** Shards earned from a run: wave and kills based, as a simple stand-in until the core reports loot shards. */
-    fun runReward(wave: Int, kills: Int): Int = (wave * 2 + kills / 10).coerceAtLeast(1)
+    /** Original economy (endless.js / extras.js): 0.5 per wave started after wave 1, plus 4 + 0.25*wave for every boss wave (w % 5 == 0) cleared, times the lootShard multiplier (+5%/level). */
+    fun runReward(c: Context, wave: Int): Int {
+        var sum = 0.0
+        for (w in 2..wave) sum += 0.5
+        var w = 5; while (w < wave) { sum += 4 + w * 0.25; w += 5 }
+        return (sum * (1 + 0.05 * level(c, "lootShard"))).toInt()
+    }
+
+    /** Story level won (story.js): floor((5 + chapter) / 2) shards, times the lootShard multiplier. */
+    fun storyReward(c: Context, level: Int): Int {
+        val chapter = (level - 1) / 10 + 1
+        return (((5 + chapter) / 2) * (1 + 0.05 * level(c, "lootShard"))).toInt()
+    }
 }
