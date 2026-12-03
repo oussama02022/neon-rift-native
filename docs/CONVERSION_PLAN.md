@@ -130,13 +130,13 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 > لا تنقل `musicData.js` (7MB): استخدم ملفات `.ogg` مباشرة.
 
 ### الجزء F — الواجهة
-- [ ] **F1** رسم النصوص: FreeType + HarfBuzz (**العربية RTL ضرورية**) + Font Atlas. *(B1)*
-- [ ] **F2** نظام ترجمة `t(key)` + نقل 12 لغة من `i18n*.js` إلى جداول. *(F1)*
-- [ ] **F3** HUD كامل (`hud, hudRim, enemyPointer, hudCustomizer`). *(F1)*
-- [ ] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)*
-- [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)*
-- [ ] **F6** معلومات/إنجازات/ريليكس/مرافقون/إحصائيات (`info, achievementsUI, relicsUI, companionsUI, stats`). *(F2)*
-- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)*
+- [ ] **F1** رسم النصوص: FreeType + HarfBuzz (**العربية RTL ضرورية**) + Font Atlas. *(B1)* — ⏭ مؤجّل: الواجهات الحالية تُرسم بـ Kotlin Canvas (تشكيل عربي وRTL مدعومان من النظام). مطلوب فقط إن أردنا نصوصاً داخل مشهد OpenGL
+- [x] **F2** نظام ترجمة `t(key)` + نقل 12 لغة من `i18n*.js` إلى جداول. *(F1)* ✅ Claude (F) | 2026-12-03 | af6f705 (MenuStrings/MetaData/AchData/InfoData/RelicData/CompData/DailyStrings — مولّدة من الأصل بـ12 لغة)
+- [ ] **F3** HUD كامل (`hud, hudRim, enemyPointer, hudCustomizer`). *(F1)* — جزئي: الشريط العلوي (HP/WAVE+XP/LEVEL) وأزرار التوقف/الإعدادات وعدّاد الأعداء منجزة (`InGameHudView`)؛ متبقٍ: شريط الزعيم، أيقونات القدرات/الآثار، مؤشر الأعداء، زر الإحصائيات، مخصّص الـHUD
+- [x] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)* ✅ Claude (F) | 2026-12-03 | af6f705 (بطاقات الندرة + `GameOverView`)
+- [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)* — جزئي: اللغة والإعدادات والمتجر (الترقيات/الآثار/المرافقون) منجزة؛ متبقٍ: تبويبات الأسلحة/الأسطح/الشظايا (تحتاج D)
+- [ ] **F6** معلومات/إنجازات/ريليكس/مرافقون/إحصائيات (`info, achievementsUI, relicsUI, companionsUI, stats`). *(F2)* — جزئي: المعلومات والإنجازات والآثار والمرافقون منجزة؛ متبقٍ: شاشة الإحصائيات
+- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)* — جزئي: لوحة القصة والمكافآت اليومية والتحدي اليومي منجزة؛ متبقٍ: weaponSelect, storyLoadout, storyResult
 - [ ] **F8** تحكّم اللمس المتقدم (`input, controls`) + شاشة المساعدة. *(—)*
 
 ### الجزء G — المنصة والدمج
@@ -198,7 +198,7 @@ tests/sim_test.cpp      اختبار المحاكاة على الجهاز الم
 | C | 0 / 7 | — |
 | D | 0 / 9 | — |
 | E | 0 / 6 | — |
-| F | 0 / 8 | — |
+| F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
 | G | 1 / 8 | 2026-12-03 (G1) |
 
 **البوابة الحالية:** M1 (تنتظر A1)
