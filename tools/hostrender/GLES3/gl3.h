@@ -28,6 +28,8 @@ typedef unsigned char GLboolean; typedef ptrdiff_t GLsizeiptr; typedef unsigned 
 #define GL_TEXTURE_WRAP_S 0x2802
 #define GL_TEXTURE_WRAP_T 0x2803
 #define GL_LINEAR 0x2601
+#define GL_NEAREST 0x2600
+#define GL_UNPACK_ALIGNMENT 0x0CF5
 #define GL_CLAMP_TO_EDGE 0x812F
 extern "C" {
 void glDisable(GLenum); void glEnable(GLenum); void glClearColor(float, float, float, float); GLuint glCreateShader(GLenum);
@@ -38,6 +40,6 @@ void glBufferData(GLenum, GLsizeiptr, const void*, GLenum); GLint glGetUniformLo
 void glUniform1i(GLint, GLint); void glUniform1f(GLint, float); void glEnableVertexAttribArray(GLuint); void glDisableVertexAttribArray(GLuint);
 void glVertexAttribPointer(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*); void glDrawArrays(GLenum, GLint, GLsizei); void glClear(GLbitfield);
 void glUseProgram(GLuint); void glViewport(int, int, int, int); void glBlendFunc(GLenum, GLenum); void glBindTexture(GLenum, GLuint); void glActiveTexture(GLenum);
-void glGenTextures(GLsizei, GLuint*); void glTexParameteri(GLenum, GLenum, GLint); void glTexImage2D(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
+void glGenTextures(GLsizei, GLuint*); void glDeleteTextures(GLsizei, const GLuint*); void glPixelStorei(GLenum, GLint); void glTexParameteri(GLenum, GLenum, GLint); void glTexImage2D(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
 void glReadPixels(GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*); void glFinish();
 }

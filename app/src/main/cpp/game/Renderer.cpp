@@ -88,6 +88,7 @@ bool Renderer::init() {
     nU_ = glGetUniformLocation(program_, "u_n");
     glGenBuffers(1, &vbo_);
     verts_.reserve(kStride * 6 * 4096);
+    textures_.init();  // rebuild atlas/PNG textures after a context (re)creation
     return true;
 }
 
@@ -549,3 +550,8 @@ void Renderer::render(const Game& g, const Fx& fx) {
 }
 
 }  // namespace neon
+
+// Render-side units (part B), built as part of this translation unit so CMake/CI/test commands stay valid.
+// Do not also list them there while these includes exist (see CONVERSION_PLAN section 6, request 3).
+#include "render/Image.cpp"
+#include "render/Texture.cpp"
