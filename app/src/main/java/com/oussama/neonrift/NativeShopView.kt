@@ -59,7 +59,8 @@ class NativeShopView(
         c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
         hits.add(Hit(closeR, 0, null))
-        NeonUi.gradientTitle(c, s("shop"), 180f, 56f, 26f, .1f, p)
+        p.reset(); p.isAntiAlias = true; p.textSize = 24f; p.typeface = NeonUi.black; p.letterSpacing = .1f; p.textAlign = Paint.Align.CENTER; p.color = NeonUi.cyan
+        p.setShadowLayer(14f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x88000000); c.drawText(s("shop"), 180f, 56f, p)
         val shards = MetaStore.shards(ctx)
         val pillW = 82f
         val pill = RectF(if (rtl) 24f else 254f, 28f, (if (rtl) 24f else 254f) + pillW, 68f)
@@ -163,6 +164,9 @@ class NativeShopView(
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val accent = u.color ?: NeonUi.cyan
                     NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), accent and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    // coloured accent bar on the leading edge of the card
+                    p.reset(); p.isAntiAlias = true; p.color = accent
+                    c.drawRoundRect(if (rtl) RectF(r.right - 4f, r.top + 12f, r.right, r.bottom - 12f) else RectF(r.left, r.top + 12f, r.left + 4f, r.bottom - 12f), 2f, 2f, p)
                     // icon tile
                     val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
                     val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
