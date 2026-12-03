@@ -24,7 +24,8 @@ class NativeSettingsView(
     private var language: String,
     private val onChanged: (String) -> Unit,
     private val onLanguage: () -> Unit,
-    private val onClose: () -> Unit
+    private val onClose: () -> Unit,
+    private val onControls: () -> Unit = {}
 ) : View(context) {
 
     private sealed class Item
@@ -51,7 +52,7 @@ class NativeSettingsView(
             Slider("directSensitivity", "directSensitivity", 50, 500, 10),
             Slider("buttonsOpacity", "buttonsOpacity", 20, 100, 5), Slider("buttonsSize", "buttonsSize", 60, 150, 5)),
         "general" to listOf(
-            Action("language", "language"),
+            Action("language", "language"), Action("controls", "ctl_title"),
             Seg("difficulty", "difficulty", listOf("normal" to "diff_normal", "hard" to "diff_hard", "nightmare" to "diff_nightmare")), Hint("diffHint"),
             Toggle("vibration", "vibration"), Toggle("dashAuto", "dash_title"),
             Toggle("autoPause", "autoPause_title"), Hint("autoPause_sub"),
@@ -170,8 +171,9 @@ class NativeSettingsView(
                         NeonUi.round(c, r, 14f, Color.rgb(9, 16, 32), Color.rgb(30, 52, 72), 1.4f, p)
                         txt(c, s(it.label), r.centerX(), r.centerY() + 5f, 14.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
                     } else {
-                        txt(c, s(it.label), if (rtl) cr - 16f else cl + 16f, y + 33f, 15.5f, NeonUi.text, NeonUi.bold, al(true))
-                        val name = languageNames[language] ?: language
+                        val isCtl = it.id == "controls"
+                        txt(c, if (isCtl) ControlsStrings.t(language, "ctl_title") else s(it.label), if (rtl) cr - 16f else cl + 16f, y + 33f, 15.5f, NeonUi.text, NeonUi.bold, al(true))
+                        val name = if (isCtl) "" else (languageNames[language] ?: language)
                         txt(c, "$name  ›", if (rtl) cl + 16f else cr - 16f, y + 33f, 14f, NeonUi.cyan, NeonUi.bold, al(false))
                     }
                     y += 54f
@@ -221,7 +223,7 @@ class NativeSettingsView(
                         1 -> { tab = h.ref as Int; scroll = 0f; invalidate() }
                         2 -> { val it = h.ref as Toggle; SettingsStore.setBool(context, it.key, !SettingsStore.bool(context, it.key)); onChanged(it.key); invalidate() }
                         3 -> { val it = h.ref as Seg; SettingsStore.setStr(context, it.key, h.extra); onChanged(it.key); invalidate() }
-                        5 -> { val it = h.ref as Action; if (it.id == "language") onLanguage() else onClose() }
+                        5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); else -> onClose() } }
                     }
                 }
             }
