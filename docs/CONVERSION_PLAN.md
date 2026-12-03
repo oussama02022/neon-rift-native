@@ -144,7 +144,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 ### الجزء G — المنصة والدمج
 - [x] **G1** إصلاح/تحسين CI: تشغيل `tests/` + بناء APK + رفعه كـ artifact. *(—)* ✅ Claude (G) | 2026-12-03 | b76080b
-- [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر — منجز حتى الآن: طلب 2، طلب 3 + AssetManager؛ 0aed47a)*
+- [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر — منجز حتى الآن: طلب 2، طلب 3 + AssetManager؛ 0aed47a، طلب 13 الخطوة الثابتة)*
 - [x] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)* ✅ Claude (G) | 2026-12-03 | ce6f620
 - [ ] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)*
 - [x] **G5** Play Games (`playGames, playGamesIds`). *(G2)* ✅ Claude (G) | 2026-12-03 | 2fe2d1e
@@ -187,7 +187,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 10 | A | C | `Data.h` فيه الآن `kExpansionEnemies` (6 أعداء من `expansion.js`: reaper, carrier, shocker, juggernaut, phantom, novabomber) بيانات فقط. المطلوب: نقل سلوكهم، ثم إضافتهم إلى `EnemyType/kEnemyDefs` (بإذن A) ليظهروا | ⏳ |
 | 11 | A | D, F | الأصل يستبدل قائمة الآثار وقت التشغيل: `main.js` يستدعي `rebalanceAll()` فتحل `NEW_RELICS` (20 أثراً بمعرّفات `relic_*` وقيم مختلفة، `systems/rebalance.js`) محل `RELICS` في `config.js`. `Data.h::kRelics` و`RelicData.kt` منقولان من `config.js` (30 أثراً). المطلوب: D4 وF يتفقان على نقل `NEW_RELICS` (تعديل `Data.h` بإذن A) | ⏳ |
 | 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
-| 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ⏳ |
+| 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ✅ G (2026-12-04: `g_step.frame` في `nativeRender`، و`g_step.reset()` في nativeInit وكل بدء/إعادة جولة؛ العودة من الخلفية تُعالَج داخل `frame()` لأن توقفاً > 0.1ث يعيد الضبط تلقائياً) |
 | 14 | A | D, G | `game/GameState.h` جاهزة (`StoryState` = تقدّم القصة + لاعب القصة المتنقّل `storyPersistent` + NG+، و`RunStats`، و`saveStory/loadStory`). المطلوب من D6/D7: حمل `StoryPlayer` بين المراحل (النواة الحالية تبدأ كل مرحلة من الصفر بخلاف الأصل) وتحديث `RunStats`؛ ومن G: دالتا JNI لقراءة/تمرير نص الحفظ وتخزينه عبر `SaveManager` (تقدّم النجوم في `StoryStore` يبقى مصدره حتى الربط) | ⏳ |
 | 15 | A | B, G | `game/Quality.h` جاهزة (مستويات الأداء، `AutoQuality`، متوسط زمن الإطار). المطلوب من G: كشف الجهاز (`deviceQualityLevel`)، تغذية `FrameTimeAverage` أثناء اللعب، واستدعاء `AutoQuality::tick` مرة كل ثانية. ومن B: تطبيق `maxParticles()`/`starCount()` على المؤثرات، و`resolution()` على دقة الرسم، و`qualityProfile().low` على B8. |
 | 16 | C | A | (1) أضفت `Game::onEnemyKilled(const Enemy&)` (معلنة في `Game.h`، معرّفة في `Enemies.cpp`) واستدعيتها بسطر واحد داخل `cleanup()` في `Game.cpp` (انفجار القاذف عند موته كما `enemyKill`). (2) المطلوب منك: `Game::explode` في `Bullets.cpp` ينقصه تضاؤل الضرر `finalDmg * (1 - min(1, dist/radius) * 0.4)` الموجود في `bulletExplode` الأصلي (bullet.js:585)، ويستخدمه القاذف والأسلحة والمرافقون معاً؛ لم ألمسه لأنه ليس ملفي | ⏳ |
@@ -198,6 +198,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (G) | G2 (طلب 13) | (هذا الدمج) | ✅ `tests/run.sh` كاملاً | ⏳ CI | `native-lib.cpp` فقط: `neon::FixedStep g_step` (من `game/FixedStep.h`)؛ `nativeRender` يستدعي `g_step.frame(dt, ...)` بدل `g_game.update(dt)` و`g_fx.update(dt, g_game)` يبقى مرة لكل إطار؛ `g_step.reset()` في `nativeInit` و`nativeRestart` و`nativeStartStory/Endless/Daily`. لا تغيير في CMake ولا workflow. بقيت طلبات 7 و9 (تحتاج تعديل CMake/workflow) و15 (Quality) و14 |
 | 2026-12-04 | Claude (A) | A6 (المرحلة 1: الجودة) | 109d661 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `Quality.h` منقولة من `perf/quality/autoQuality.js`؛ الربط في الطلب 15. A6 تبقى مفتوحة (Pool + الشبكة المكانية). |
 | 2026-12-04 | Claude (A) | A7 | 0c7f6c0 | ✅ `tests/run.sh` (ومع ASan+UBSan) | ⏳ CI (ترويسة فقط + اختبارات) | القيم الافتراضية وقواعد التحقق عند التحميل منقولة من `state.js`؛ صيغة النص خاصة بالنسخة الأصلية (native). غير مربوطة باللعب بعد |
 | 2026-12-04 | Claude (A) | A5 (الجزء الخاص بـA) | 0f73442 | ✅ `tests/run.sh` | ⏳ CI (ترويسة فقط + اختبارات) | `FixedStep.h`: خطوة 1/60، حد 5 خطوات، سقف 100ms، تنعيم ±1.2ms، سقف الإطار 33ms، وإطار التوقف خطوة واحدة. غير مربوطة بعد |
@@ -230,7 +231,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | D | 0 / 9 | — |
 | E | 1 / 6 | 2026-12-03 (E1) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
-| G | 3 / 8 | 2026-12-03 (G3) |
+| G | 3 / 8 | 2026-12-04 (G2 طلب 13) |
 
 **البوابة الحالية:** M1 (منجزة بانتظار CI أخضر لـ A2) → التالية M2 (C1–C3, D1–D2)
 
