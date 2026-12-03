@@ -89,13 +89,28 @@ inline constexpr int XP_LINEAR_AFTER = 30;
 inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, MAGNET_MUL_CAP = 12, CRIT_CAP = .75f, CRITDMG_CAP = 4.5f;
 }  // namespace base
 
-enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST, kUpgradeCount };
+// Permanent "perk" upgrades (js/systems/perks.js). Per-level values and limits.
+namespace perk {
+inline constexpr float STREAK_DMG = .012f, STREAK_WINDOW = 3.0f;       // +1.2% damage per stack per level, fades after 3s
+inline constexpr int STREAK_MAX = 10;
+inline constexpr float BRAINCHIP_XP = .08f;                            // +8% XP per level
+inline constexpr float PLATING_STEP = .04f, DMG_REDUCTION_CAP = .35f;  // -4% damage taken per level (GAME_LIMITS.DMG_REDUCTION)
+inline constexpr float ADRENALINE_HP = .4f, ADRENALINE_RATE = .08f;    // below 40% HP: fire interval -8% per level
+inline constexpr float MIN_FIRE_INTERVAL = .07f;                       // GAME_LIMITS.MIN_FIRE_INTERVAL
+inline constexpr float SURGE_HEAL = .10f;                              // heal 10% max HP per level-up per level
+inline constexpr float ORBMAGNET_STEP = .25f;                          // +25% pickup range per level
+}  // namespace perk
+
+enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST,
+                 UP_STREAK, UP_BRAINCHIP, UP_PLATING, UP_ADRENALINE, UP_SURGE, UP_ORBMAGNET, kUpgradeCount };
 struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
 inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
     {"magnet", 18, false},   {"crit", 7, false},    {"critdmg", 10, false}, {"giant", 3, false}, {"duration", 6, false},
     {"pierce", 5, true},     {"lifesteal", 3, true}, {"explosive", 5, true}, {"homing", 5, true},
-    {"regen", 5, true},      {"xpboost", 5, true}};
+    {"regen", 5, true},      {"xpboost", 5, true},
+    {"streak", 5, false},    {"brainchip", 5, false}, {"plating", 5, false}, {"adrenaline", 5, false},
+    {"surge", 5, false},     {"orbmagnet", 5, false}};
 inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
 }  // namespace neon
