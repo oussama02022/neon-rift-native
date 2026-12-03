@@ -169,6 +169,7 @@ void Game::cleanup() {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
             maybeDrop(*it);
+            onEnemyKilled(*it);
             kills++;
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE] + .25f * upLevel[UP_NUKE_RATE]);

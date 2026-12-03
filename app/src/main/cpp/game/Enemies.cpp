@@ -79,10 +79,26 @@ void Game::updateEnemies(float dt) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const int bt = behaviorOf(e.type);
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
-        e.slow = std::max(0.0f, e.slow - dt); e.frozen = std::max(0.0f, e.frozen - dt);
+        e.slow = std::max(0.0f, e.slow - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
-        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f) * (e.frozen > 0 ? 0.0f : 1.0f);
         e.touchCd = std::max(0.0f, e.touchCd - dt);
+        if (e.frozen > 0) { e.frozen = std::max(0.0f, e.frozen - dt); continue; }  // frozen solid: no move, no shot, no touch
+        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
+        if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
+            if (e.touchCd <= 0) {
+                playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
+                e.touchCd = .5f;
+                hitTimer = .12f;
+                emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+            }
+            e.x -= c * 180.0f * k * dt;
+            e.y -= s * 180.0f * k * dt;
+            if (bt == BOMBER) {  // detonates on contact (story bomber2: explodeRadius/explodeDmg from storyConfig)
+                if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
+                e.hp = 0;
+            }
+            continue;
+        }
         if (bt == SHOOTER || bt == SNIPER || bt == ORBITER) {
             const float desired = e.type == RANGER ? 300 : (e.type == SORCERER ? 260 : (bt == SHOOTER ? 270 : (bt == SNIPER ? 490 : 180)));
             if (dpx > desired + 35) { e.x += c * sp * dt; e.y += s * sp * dt; }
@@ -214,18 +230,13 @@ void Game::updateEnemies(float dt) {
             e.x += c * sp * dt;
             e.y += s * sp * dt;
         }
-        if (d < (e.r + 16) * k && e.touchCd <= 0) {
-            playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
-            e.touchCd = .5f;
-            hitTimer = .12f;
-            emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
-            if (bt == BOMBER) {  // detonates on contact
-                if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
-                e.hp = 0;
-            }
-        }
     }
     enemies.insert(enemies.end(), spawned.begin(), spawned.end());
+}
+
+// Called by Game::cleanup() for every enemy that just died (enemyKill in enemy.js: a shot-down bomber still blows up).
+void Game::onEnemyKilled(const Enemy& e) {
+    if (e.type == BOMBER) explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
 }
 
 }  // namespace neon

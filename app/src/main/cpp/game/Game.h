@@ -103,6 +103,7 @@ public:
     int sinceDrop = 0;
     float shards = 0;  // coins pickup total (meta currency, read by the shop)
     void maybeDrop(const Enemy& e);
+    void onEnemyKilled(const Enemy& e);  // C: per-type death effects (Enemies.cpp)
     void updatePickups(float dt);
     void applyPickup(int kind);
     // Nuke (original: unlocks at level 10, +6 charge per kill, 100 charge = 1 ready, max 3 ready)
