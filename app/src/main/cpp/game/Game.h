@@ -20,6 +20,7 @@ struct Enemy {
     int owner = 0;               // uid of the hive that spawned this drone
     float bladeT = 0;            // blade hit cooldown
     float burn = 0;              // seconds of burning left (flame weapon)
+    float frozen = 0;            // seconds frozen solid (freeze pickup)
     float slow = 0;              // seconds of frost slow left
 };
 
@@ -37,6 +38,10 @@ struct Bullet {
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
+// Ground power-ups dropped by enemies (original extras.js): timed (overdrive/shield/magnet), instant (nova/heal/freeze/bolt/coins), temp upgrades
+enum PickupKind { PK_OVERDRIVE, PK_SHIELD, PK_MAGNET, PK_NOVA, PK_HEAL, PK_FREEZE, PK_BOLT, PK_COINS,
+                  PK_PIERCE, PK_LIFESTEAL, PK_EXPLOSIVE, PK_HOMING, PK_REGEN, PK_XPMULT, kPickupKinds };
+struct Pickup { int kind; float x, y, life, t; };
 
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
 enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath };
@@ -52,6 +57,7 @@ struct Boss {
     float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
     int phase = 1, id = 0;
     int burstLeft = 0;
+    float frozen = 0;
     float burstT = 0;
 };
 
@@ -88,6 +94,13 @@ public:
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
     void bossAttack();
     void updateBlades(float dt);
+    std::vector<Pickup> pickups;
+    float tOverdrive = 0, tShield = 0, tMagnet = 0;
+    int sinceDrop = 0;
+    float shards = 0;  // coins pickup total (meta currency, read by the shop)
+    void maybeDrop(const Enemy& e);
+    void updatePickups(float dt);
+    void applyPickup(int kind);
     // Nuke (original: unlocks at level 10, +6 charge per kill, 100 charge = 1 ready, max 3 ready)
     float nukeCharge = 0; int nukeReady = 0;
     bool nukeUnlocked() const { return level >= 10; }

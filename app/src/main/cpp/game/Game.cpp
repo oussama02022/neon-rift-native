@@ -187,7 +187,7 @@ void Game::start() {
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
     for (float& t : tempTimer) t = 0;
-    orbs.clear();
+    orbs.clear(); pickups.clear(); tOverdrive = tShield = tMagnet = 0; sinceDrop = 0; shards = 0;
     playerX = playerY = 0;
     playerHp = 100;
     hitTimer = 0;
@@ -333,6 +333,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
 void Game::updateBoss(float dt) {
     if (!boss.active) return;
+    if (boss.frozen > 0) { boss.frozen -= dt; return; }
     const float k = 2.0f / height;  // px -> world
     const float dx = playerX - boss.x, dy = playerY - boss.y;
     const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
@@ -451,9 +452,9 @@ void Game::updateEnemies(float dt) {
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
-        e.slow = std::max(0.0f, e.slow - dt);
+        e.slow = std::max(0.0f, e.slow - dt); e.frozen = std::max(0.0f, e.frozen - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
-        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
+        const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f) * (e.frozen > 0 ? 0.0f : 1.0f);
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.type == SHOOTER || e.type == SNIPER || e.type == ORBITER) {
             const float desired = e.type == SHOOTER ? 270 : (e.type == SNIPER ? 490 : 180);
@@ -735,12 +736,92 @@ void Game::updateBullets(float dt) {
     }
 }
 
+namespace {
+constexpr float kPkWeight[kPickupKinds] = {3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2};
+constexpr int kPkTempUp[kPickupKinds] = {-1, -1, -1, -1, -1, -1, -1, -1, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST};
+}  // namespace
+
+void Game::maybeDrop(const Enemy& e) {
+    sinceDrop++;
+    float chance = .04f + sinceDrop * .0012f;  // pity timer, as in the original
+    if (e.type == ELITE) chance = .28f;
+    else if (e.type == TANK || e.type == HIVE) chance = std::max(chance, .14f);
+    chance = std::min(1.0f, chance * (1.0f + .25f * upLevel[UP_SCAVENGER]));
+    if (rnd(0, 1) >= chance) return;
+    const float hpR = playerHp / std::max(1.0f, playerMaxHp);
+    float w[kPickupKinds], total = 0;
+    for (int i = 0; i < kPickupKinds; i++) {
+        w[i] = kPkWeight[i];
+        if (i == PK_HEAL) w[i] = hpR < .4f ? w[i] * 3 : (hpR > .9f ? 0 : w[i]);
+        total += w[i];
+    }
+    float n = rnd(0, total);
+    int kind = PK_SHIELD;
+    for (int i = 0; i < kPickupKinds; i++) { n -= w[i]; if (n <= 0) { kind = i; break; } }
+    if (pickups.size() >= 5) pickups.erase(pickups.begin());
+    pickups.push_back({kind, e.x, e.y, 14.0f, rnd(0, 6)});
+    sinceDrop = 0;
+}
+
+void Game::applyPickup(int kind) {
+    const float k = 2.0f / height;
+    emit(EvType::OrbPickup, playerX, playerY, 20, 1, 1, 1, kind);
+    if (kPkTempUp[kind] >= 0) {  // temp upgrade: +1 level (up to max), timer reset to 10 s
+        const int id = kPkTempUp[kind];
+        upLevel[id] = std::min(kUpgrades[id].maxLevel, upLevel[id] + 1);
+        tempTimer[id] = 10.0f;
+        return;
+    }
+    switch (kind) {
+        case PK_OVERDRIVE: tOverdrive = 10; break;
+        case PK_SHIELD: tShield = 10; break;
+        case PK_MAGNET: tMagnet = 10; break;
+        case PK_HEAL: playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .3f); emit(EvType::Heal, playerX, playerY, 24, .3f, 1, .7f); break;
+        case PK_NOVA: explode(playerX, playerY, 330, 140.0f + wave * 7.0f);
+            for (auto& b : bullets) if (b.enemy && std::hypot(b.x - playerX, b.y - playerY) < 330 * k) b.life = 0;
+            break;
+        case PK_FREEZE:
+            for (auto& e : enemies) e.frozen = 4.0f;
+            if (boss.active) boss.frozen = 1.5f;
+            emit(EvType::Explosion, playerX, playerY, 420, .6f, .9f, 1);
+            break;
+        case PK_BOLT: {
+            const float dmg = 90.0f + wave * 6.0f;
+            std::vector<int> idx;
+            for (int i = 0; i < (int)enemies.size(); i++) if (enemies[i].hp > 0) idx.push_back(i);
+            std::sort(idx.begin(), idx.end(), [&](int a, int b) {
+                return std::hypot(enemies[a].x - playerX, enemies[a].y - playerY) < std::hypot(enemies[b].x - playerX, enemies[b].y - playerY); });
+            for (int i = 0; i < (int)idx.size() && i < 7; i++) {
+                enemies[idx[i]].hp -= dmg;
+                emit(EvType::EnemyHit, enemies[idx[i]].x, enemies[idx[i]].y, 10, 1, .95f, .4f);
+            }
+            break;
+        }
+        case PK_COINS: shards += 1.0f + wave * .1f; break;
+        default: break;
+    }
+}
+
+void Game::updatePickups(float dt) {
+    tOverdrive = std::max(0.0f, tOverdrive - dt); tShield = std::max(0.0f, tShield - dt); tMagnet = std::max(0.0f, tMagnet - dt);
+    const float k = 2.0f / height;
+    for (size_t i = pickups.size(); i-- > 0;) {
+        Pickup& c = pickups[i];
+        c.life -= dt; c.t += dt;
+        const float dx = playerX - c.x, dy = playerY - c.y, d = std::hypot(dx, dy);
+        if (d < 130 * k && d > .001f) { const float sp = 220 * k * dt; c.x += dx / d * std::min(sp, d); c.y += dy / d * std::min(sp, d); }
+        if (d < 26 * k) { applyPickup(c.kind); pickups.erase(pickups.begin() + i); continue; }
+        if (c.life <= 0) pickups.erase(pickups.begin() + i);
+    }
+}
+
 void Game::cleanup() {
     std::vector<Enemy> splitChildren;
     for (auto it = enemies.begin(); it != enemies.end();) {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             dropOrbs(*it);
+            maybeDrop(*it);
             kills++;
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE] + .25f * upLevel[UP_NUKE_RATE]);
@@ -775,6 +856,8 @@ void Game::cleanup() {
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
+        pickups.push_back({PK_HEAL, boss.x - 24 * 2.0f / height, boss.y, 14.0f, 0});
+        pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
         for (int i = 0; i < 15 && orbs.size() < 600; i++)
             orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, 50.0f, 0});
         boss.active = false;
@@ -849,7 +932,7 @@ void Game::update(float dt) {
         bullets.swap(kept);
     }
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
-        const float red = invuln > 0 ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING) + rb[RB_DR] / 100.0f);
+        const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING) + rb[RB_DR] / 100.0f);
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
     }
     streakT -= dt; if (streakT <= 0) streakN = 0;
@@ -867,6 +950,7 @@ void Game::update(float dt) {
         if (boss.active) recycle(boss.x, boss.y);
     }
     updateBlades(dt);
+    updatePickups(dt);
     cleanup();
     updateOrbs(dt);
     for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire
@@ -888,10 +972,12 @@ float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base:
 float Game::fireInterval() const {
     const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * eff(UP_OVERCLOCK));
     float iv = 1.0f / (sps * (1.0f + rb[RB_RATE]));
+    if (tOverdrive > 0) iv = std::max(.09f, iv / 1.6f);  // overdrive pickup
     if (upLevel[UP_ADRENALINE] > 0 && playerHp / playerMaxHp < .4f) iv *= 1.0f - .08f * eff(UP_ADRENALINE);  // adrenaline
     return std::max(base::RATE_MIN, iv);
 }
 float Game::magnetRadius() const {
+    if (tMagnet > 0) return 6000.0f;  // magnet pickup: everything flies to the player
     const float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET));
     return std::min(base::MAGNET * base::MAGNET_MUL_CAP, r * (1.0f + .25f * eff(UP_ORBMAGNET) + rb[RB_MAGNET]));
 }
@@ -959,7 +1045,7 @@ void Game::gainXp(float v) {
 void Game::openLevelUp() {
     pendingLevels_--;
     int pool[kUpgradeCount], n = 0;
-    for (int i = 0; i < kUpgradeCount; i++) if (upLevel[i] < kUpgrades[i].maxLevel && (i < UP_NUKE_DMG || nukeUnlocked())) pool[n++] = i;
+    for (int i = 0; i < kUpgradeCount; i++) if (!kUpgrades[i].temp && upLevel[i] < kUpgrades[i].maxLevel && (i < UP_NUKE_DMG || i >= UP_THORNS || nukeUnlocked())) pool[n++] = i;  // temp powers only drop from enemies
     if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
     choiceCount = std::min(3, n);
     for (int k = 0; k < choiceCount; k++) {

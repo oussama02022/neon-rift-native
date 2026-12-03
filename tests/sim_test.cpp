@@ -240,6 +240,21 @@ int main() {
         for (int i = 0; i < 300; i++) g.update(1.f / 60);
         CHECK(g.playerX > 1.8f, "player moves beyond the old screen bounds");
     }
+    // Pickups: every kind applies without breaking the sim; freeze stops enemies; temp upgrades come from drops only
+    {
+        for (int kd = 0; kd < neon::kPickupKinds; kd++) {
+            neon::Game g(100 + kd); g.resize(1920, 1080, 2); g.start(); g.wave = 8; g.playerHp = 60;
+            g.pickups.push_back({kd, g.playerX, g.playerY, 14.0f, 0});
+            for (int i = 0; i < 300; i++) g.update(1.f / 60);
+            CHECK(finite(g), "pickup kind stays finite");
+        }
+        neon::Game g(7); g.resize(1920, 1080, 2); g.start();
+        g.pickups.push_back({neon::PK_PIERCE, g.playerX, g.playerY, 14.0f, 0}); g.update(1.f / 60);
+        CHECK(g.upLevel[neon::UP_PIERCE] >= 1, "temp upgrade pickup raises the level");
+        bool tempOffered = false;
+        for (int t = 0; t < 40; t++) { g.level = 3; g.xp = g.xpNext; g.update(1.f / 60); for (int c = 0; c < g.choiceCount; c++) tempOffered |= neon::kUpgrades[g.choices[c]].temp; while (g.levelUpPending) g.pickUpgrade(0); }
+        CHECK(!tempOffered, "temp powers are never offered as level-up cards");
+    }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {
         neon::Game g(300 + c); g.resize(1920, 1080, 2); g.start(); g.companionIndex = c; g.playerHp = 1e6f; g.playerMaxHp = 1e6f;

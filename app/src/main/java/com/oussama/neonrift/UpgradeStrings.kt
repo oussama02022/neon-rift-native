@@ -34,6 +34,7 @@ object UpgradeStrings {
         Info("nukerate", "⚡", "NUKE CHARGER", "شحن النووي أسرع +25%", "Nuke charges 25% faster", 6),
         Info("nukecharges", "🔋", "NUKE CELLS", "شحنة نووي إضافية جاهزة", "One more stored nuke charge", 2),
         Info("thorns", "🌵", "THORNS", "أذى للأعداء الملاصقين لك", "Damages enemies touching you", 5),
-        Info("doublepick", "✦", "DOUBLE PICK", "اختر ترقيتين الآن! (مرة واحدة فقط)", "Choose 2 upgrades now! (one-time only)", 1)
+        Info("doublepick", "✦", "DOUBLE PICK", "اختر ترقيتين الآن! (مرة واحدة فقط)", "Choose 2 upgrades now! (one-time only)", 1),
+        Info("scavenger", "📦", "SCAVENGER", "فرصة سقوط التعزيزات +25% لكل مستوى", "Power-up drop chance +25% per level", 3)
     )
 }

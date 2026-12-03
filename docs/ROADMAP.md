@@ -83,3 +83,5 @@
 - 2026-12-01 — A: ترقيات مؤقتة، أعداء healer/ghost/elite/dasher/minelayer/vortex/lancer/hive، game over، إصلاح وحدات الحركة.
 - 2026-11-30 — A: ترقيات دائمة ومنحنى XP والمستويات، biomes، رصاص لكل سلاح، جسيمات واهتزاز.
 - سابقاً: هيكل Android + شاشة التحميل/اللغة/القائمة + CI.
+
+- Track A: ground power-up drops (14 kinds, weights/effects as original extras.js), temp powers no longer level-up cards, scavenger perk, pickup/shield rendering, frozen enemies/boss, tests.

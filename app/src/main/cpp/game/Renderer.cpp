@@ -402,6 +402,25 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
 }
 
 void Renderer::drawOrbs(const Game& g, const Fx& fx) {
+    static const Rgb kPk[kPickupKinds] = {{1, .85f, .24f}, {.32f, .97f, 1}, {1, .36f, .84f}, {1, .54f, .24f}, {.3f, 1, .72f}, {.61f, .91f, 1}, {1, .95f, .42f},
+                                          {1, .82f, .4f}, {.48f, .66f, 1}, {1, .35f, .43f}, {1, .48f, .24f}, {.78f, .49f, 1}, {.36f, 1, .6f}, {1, .88f, .4f}};
+    for (const Pickup& c : g.pickups) {  // power-up drops: pulsing diamond with a halo, blinking when about to vanish
+        float px, py;
+        toPx(g, c.x, c.y, px, py);
+        const float blink = c.life < 3.0f ? (.4f + .6f * std::fabs(std::sin(c.life * 9))) : 1.0f;
+        const float pulse = 1.0f + .15f * std::sin(fx.time * 6 + c.t);
+        const Rgb col = kPk[c.kind % kPickupKinds];
+        glow(px, py, 26 * pulse, C(col, .5f * blink));
+        quad(px, py, 10 * pulse, 10 * pulse, kPi / 4, 0, C(col, blink), true);
+        disc(px, py, 3.5f, C({1, 1, 1}, blink), true);
+        ringShape(px, py, 15 * pulse, C(col, .8f * blink));
+    }
+    if (g.tShield > 0) {  // shield bubble around the player
+        float sx, sy; toPx(g, g.playerX, g.playerY, sx, sy);
+        const float a = g.tShield < 1.5f ? (.3f + .5f * std::fabs(std::sin(g.tShield * 12))) : .75f;
+        glow(sx, sy, 40, C({.32f, .97f, 1}, .25f * a));
+        ringShape(sx, sy, 24, C({.32f, .97f, 1}, a));
+    }
     for (const Orb& o : g.orbs) {
         float px, py;
         toPx(g, o.x, o.y, px, py);

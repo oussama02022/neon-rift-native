@@ -93,7 +93,7 @@ inline constexpr float HP_CAP = 500, DMG_MUL_CAP = 3.8f, SPEED_MUL_CAP = 2.5f, M
 enum UpgradeId { UP_OVERCLOCK, UP_CALIBER, UP_REACTOR, UP_ARMOR, UP_MULTISHOT, UP_MAGNET, UP_CRIT, UP_CRITDMG, UP_GIANT, UP_DURATION, UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST,
                UP_STREAK, UP_BRAINCHIP, UP_PLATING, UP_ADRENALINE, UP_SURGE, UP_ORBMAGNET, UP_LUCK, UP_BLADES,
                UP_NUKE_DMG, UP_NUKE_RADIUS, UP_NUKE_RATE, UP_NUKE_CHARGES,
-               UP_THORNS, UP_DOUBLEPICK, kUpgradeCount };
+               UP_THORNS, UP_DOUBLEPICK, UP_SCAVENGER, kUpgradeCount };
 struct UpgradeDef { const char* id; int maxLevel; bool temp; };  // temp: expires after a duration
 inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"overclock", 6, false}, {"caliber", 9, false}, {"reactor", 11, false}, {"armor", 18, false}, {"multishot", 3, false},
@@ -103,7 +103,7 @@ inline constexpr UpgradeDef kUpgrades[kUpgradeCount] = {
     {"streak", 5, false},    {"brainchip", 5, false}, {"plating", 5, false}, {"adrenaline", 5, false},
     {"surge", 5, false},     {"orbmagnet", 5, false}, {"luck", 4, false},    {"blades", 3, false},
     {"nukedmg", 8, false},   {"nukeradius", 6, false}, {"nukerate", 6, false}, {"nukecharges", 2, false},
-    {"thorns", 5, false},    {"doublepick", 1, false}};
+    {"thorns", 5, false},    {"doublepick", 1, false}, {"scavenger", 3, false}};
 inline constexpr float kBladeSeconds = 40.0f;
 inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  // POWER_BASE_DURATION / STEP
 
