@@ -243,13 +243,20 @@ class MainActivity : Activity() {
         }
         frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(70), dp(70), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(130); rightMargin = dp(32) })
         nukeButton = nukeBtn
-        frame.addView(HudButtonsView(this) { which -> if (which == 0) showPause() else showPause(openSettings = true) },
-            FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(10); leftMargin = dp(10) })
+        var hb: HudButtonsView? = null
+        hb = HudButtonsView(this) { which ->
+            if (which == 0) {
+                if (pauseOverlay == null && !quickPaused) { quickPaused = true; gameView?.onPause(); audio?.pause(); hb?.paused = true }
+                else { quickPaused = false; gameView?.onResume(); audio?.resume(); hb?.paused = false }
+            } else showPause(openSettings = true)
+        }
+        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
         root = frame
         setContentView(frame)
         handler.post(hudTick)
     }
 
+    private var quickPaused = false
     private var pauseOverlay: View? = null
     private var resumeInGame = false
 
@@ -279,7 +286,7 @@ class MainActivity : Activity() {
 
     private fun resumeGame() {
         pauseOverlay?.let { root?.removeView(it) }
-        pauseOverlay = null
+        pauseOverlay = null; quickPaused = false
         gameView?.onResume(); audio?.resume()
     }
 

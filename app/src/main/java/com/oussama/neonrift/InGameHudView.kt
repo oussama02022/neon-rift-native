@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.view.View
 
 /** Non-interactive in-game HUD: XP bar across the top, HP bar, level / wave / kills chips (stats() layout: level,xp,xpNext,wave,hp,maxHp,...,kills). */
@@ -18,36 +19,42 @@ class InGameHudView(context: Context, private val language: String) : View(conte
 
     fun update(stats: FloatArray) { if (stats.size >= 9) { s = stats; invalidate() } }
 
-    private fun chip(c: Canvas, t: String, r: RectF, col: Int) {
-        NeonUi.round(c, r, 9f, Color.argb(190, 8, 14, 30), col and 0x00FFFFFF or 0x88000000.toInt(), 1f, p)
-        NeonUi.label(c, t, r.centerX(), r.centerY() + 4.5f, 12f, col, NeonUi.black, Paint.Align.CENTER, .04f, p)
+    private fun bar(c: Canvas, x: Float, y: Float, w: Float, f: Float, col: Int, rtlFill: Boolean = false) {
+        p.reset(); p.isAntiAlias = true; p.color = Color.argb(31, 255, 255, 255)
+        c.drawRoundRect(RectF(x, y, x + w, y + 3f), 2f, 2f, p)
+        p.color = col
+        val fw = w * f.coerceIn(0f, 1f)
+        if (fw > 0) c.drawRoundRect(if (rtlFill) RectF(x + w - fw, y, x + w, y + 3f) else RectF(x, y, x + fw, y + 3f), 2f, 2f, p)
     }
 
     override fun onDraw(c: Canvas) {
         val w = width / d
         c.save(); c.scale(d, d)
-        // XP bar (very top)
-        val xp = if (s[2] > 0) (s[1] / s[2]).coerceIn(0f, 1f) else 0f
-        p.reset(); p.color = Color.argb(150, 10, 20, 40); c.drawRect(0f, 0f, w, 5f, p)
-        p.reset(); p.color = NeonUi.cyan
-        if (rtl) c.drawRect(w * (1 - xp), 0f, w, 5f, p) else c.drawRect(0f, 0f, w * xp, 5f, p)
-        // HP bar (centered)
-        val hp = if (s[5] > 0) (s[4] / s[5]).coerceIn(0f, 1f) else 0f
-        val bw = 150f; val bl = (w - bw) / 2f
-        val bar = RectF(bl, 14f, bl + bw, 24f)
-        NeonUi.round(c, bar, 5f, Color.argb(190, 8, 14, 30), Color.rgb(60, 30, 45), 1f, p)
-        val col = if (hp > .5f) Color.rgb(77, 255, 184) else if (hp > .25f) NeonUi.gold else Color.rgb(255, 80, 100)
-        p.reset(); p.isAntiAlias = true; p.color = col
-        val fr = RectF(bar.left + 1.5f, bar.top + 1.5f, bar.left + 1.5f + (bw - 3f) * hp, bar.bottom - 1.5f)
-        if (rtl) { fr.left = bar.right - 1.5f - (bw - 3f) * hp; fr.right = bar.right - 1.5f }
-        c.drawRoundRect(fr, 3f, 3f, p)
-        NeonUi.label(c, "${s[4].toInt()}/${s[5].toInt()}", w / 2f, 40f, 10.5f, NeonUi.text, NeonUi.mono, Paint.Align.CENTER, 0f, p)
-        // chips at the right (left holds the pause buttons)
+        p.reset(); p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 44f, Color.argb(168, 3, 7, 18), Color.argb(0, 3, 7, 18), Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w, 44f, p); p.shader = null
         val ar = language == "ar"
-        val cw = 74f; val x = w - 12f - cw
-        chip(c, (if (ar) "م " else "LV ") + s[0].toInt(), RectF(x, 14f, x + cw, 34f), NeonUi.cyan)
-        chip(c, (if (ar) "موجة " else "WAVE ") + s[3].toInt(), RectF(x, 38f, x + cw, 58f), NeonUi.gold)
-        chip(c, "☠ " + s[8].toInt(), RectF(x, 62f, x + cw, 82f), NeonUi.pink)
+        val hp = if (s[5] > 0) (s[4] / s[5]).coerceIn(0f, 1f) else 0f
+        val xp = if (s[2] > 0) (s[1] / s[2]).coerceIn(0f, 1f) else 0f
+        val colW = 104f
+        val red = if (hp > .5f) Color.rgb(255, 107, 107) else Color.rgb(255, 60, 80)
+        // HP (left)
+        val x0 = 10f
+        NeonUi.label(c, "HP", x0, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.LEFT, .06f, p)
+        NeonUi.label(c, "${s[4].toInt()}/${s[5].toInt()}", x0 + colW, 20f, 11f, Color.WHITE, NeonUi.black, Paint.Align.RIGHT, 0f, p)
+        bar(c, x0, 25f, colW, hp, red)
+        // WAVE + XP (center)
+        val wave = (if (ar) "موجة " else "WAVE ") + s[3].toInt()
+        NeonUi.label(c, wave, w / 2f - 6f, 22f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.RIGHT, .08f, p)
+        NeonUi.label(c, "${s[1].toInt()} XP", w / 2f + 1f, 22f, 10f, NeonUi.gold, NeonUi.black, Paint.Align.LEFT, 0f, p)
+        // LEVEL (right)
+        val x1 = w - 10f - colW
+        NeonUi.label(c, (if (ar) "المستوى" else "LEVEL"), x1 + colW, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.RIGHT, .06f, p)
+        NeonUi.label(c, "${s[0].toInt()}", x1 + colW - 46f, 20f, 12f, Color.WHITE, NeonUi.black, Paint.Align.RIGHT, 0f, p)
+        bar(c, x1, 25f, colW, xp, NeonUi.cyan)
+        // enemy-count pill (right, under bar)
+        val r = RectF(w - 10f - 56f, 62f, w - 10f, 80f)
+        NeonUi.round(c, r, 9f, Color.argb(128, 5, 8, 20), Color.argb(150, 255, 107, 134), 1f, p)
+        NeonUi.label(c, "☠ " + s[8].toInt(), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
         c.restore()
     }
 }

@@ -17,17 +17,19 @@ class HudButtonsView(context: Context, private val onTap: (Int) -> Unit) : View(
     private val density = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var down = -1
-    private val size = 44f; private val gap = 10f
+    var paused = false
+        set(v) { field = v; invalidate() }
+    private val size = 34f; private val gap = 8f
     private fun rect(i: Int) = RectF(2f + i * (size + gap), 2f, 2f + i * (size + gap) + size, 2f + size)
     override fun onMeasure(w: Int, h: Int) {
         setMeasuredDimension(((2 * size + gap + 4f) * density).toInt(), ((size + 4f) * density).toInt())
     }
     override fun onDraw(c: Canvas) {
-        c.save(); c.scale(density, density)
+        c.save(); c.scale(density, density); alpha = .72f
         for (i in 0..1) {
             val r = rect(i); val d = if (down == i) 1f else 0f
-            NeonUi.round(c, RectF(r.left + d, r.top + d, r.right - d, r.bottom - d), 22f, Color.argb(190, 8, 14, 30), Color.argb(170, 82, 247, 255), 1.4f, p)
-            NeonIcons.draw(c, if (i == 0) "pause" else "gear", r.centerX(), r.centerY(), 22f, NeonUi.cyan, p)
+            NeonUi.round(c, RectF(r.left + d, r.top + d, r.right - d, r.bottom - d), 12f, Color.argb(204, 5, 10, 20), Color.argb(85, 82, 247, 255), 1f, p)
+            NeonIcons.draw(c, if (i == 0) (if (paused) "play" else "pause") else "gear", r.centerX(), r.centerY(), 18f, NeonUi.cyan, p)
         }
         c.restore()
     }
