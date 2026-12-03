@@ -61,3 +61,39 @@ jobs:
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest neon-rift-native-debug.apk --prerelease --title "Latest build" \
             --notes "Auto-built from native-core @ ${GITHUB_SHA::7}. Install the APK on an Android phone." --target "$GITHUB_SHA"
+
+      # ---- Signed release (AAB for Google Play + APK) with the original game's upload key ----
+      # Needs repository secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD (same names as the original repo).
+      - name: Check signing secrets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/native-core'
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.KEYSTORE_PASSWORD }}
+          KP: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KSP" ] && [ -n "$KP" ]; then echo "HAVE_KEYS=true" >> "$GITHUB_ENV"; else echo "::notice::Signing secrets not set; skipping signed release build"; fi
+
+      - name: Build signed release AAB + APK
+        if: env.HAVE_KEYS == 'true'
+        env:
+          NEON_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          NEON_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          NEON_KEY_ALIAS: neonrift
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export NEON_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          gradle --no-daemon bundleRelease assembleRelease
+          mkdir -p out
+          cp app/build/outputs/bundle/release/*.aab out/neon-rift-native-release.aab
+          cp app/build/outputs/apk/release/*.apk out/neon-rift-native-release.apk
+          keytool -printcert -jarfile out/neon-rift-native-release.apk | grep -E "SHA1|SHA256|Owner" || true
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      # Private draft release: visible only to people with write access to the repository
+      - name: Publish signed release as private draft
+        if: env.HAVE_KEYS == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v4.0-code100-build${{ github.run_number }}" out/neon-rift-native-release.aab out/neon-rift-native-release.apk \
+            --draft --title "Neon Rift native 4.0 (code 100) - build ${{ github.run_number }}" --notes "Private draft: signed AAB + APK" --target "$GITHUB_SHA"
