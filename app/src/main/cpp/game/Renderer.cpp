@@ -148,9 +148,9 @@ void Renderer::rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Co
     push(x0, y0, 0, 0, 4, c00); push(x1, y1, 0, 0, 4, c11); push(x0, y1, 0, 0, 4, c01);
 }
 
-void Renderer::toPx(const Game& /*g*/, float wx, float wy, float& px, float& py) const {
-    px = vw_ * .5f + wx * vh_ * .5f;
-    py = vh_ * .5f - wy * vh_ * .5f;
+void Renderer::toPx(const Game& g, float wx, float wy, float& px, float& py) const {
+    px = vw_ * .5f + (wx - g.playerX) * vh_ * .5f;  // camera = player
+    py = vh_ * .5f - (wy - g.playerY) * vh_ * .5f;
 }
 
 // ------------------------------------------------------------------ background / biome

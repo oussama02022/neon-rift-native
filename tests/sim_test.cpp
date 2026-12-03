@@ -33,7 +33,7 @@ int main() {
         size_t maxEnemies = 0;
         for (int i = 0; i < 60 * 600; i++) {  // 10 simulated minutes @60fps
             const auto j = g.joystick();
-            g.touch(j.cx + std::cos(i * .01f) * j.maxTravel, j.cy + std::sin(i * .013f) * j.maxTravel, i ? 1 : 0);
+            g.touch((j.cx + std::cos(i * .01f) * j.maxTravel) * g.pxPerDp, (j.cy + std::sin(i * .013f) * j.maxTravel) * g.pxPerDp, i ? 1 : 0);
             if (g.levelUpPending) g.pickUpgrade(i % 3 % g.choiceCount);
             if (g.gameOver) { deaths++; g.start(); fx.reset(g); }
             g.update(1.0f / 60);
@@ -51,7 +51,7 @@ int main() {
         }
         CHECK((int)maxEnemies <= neon::kMaxEnemies, "enemy cap respected");
         CHECK(maxParticles > 0 && maxParticles <= 700, "particles active and capped");
-        CHECK(maxDist < 6.0f, "enemies and boss stay near the player (no runaway units)");
+        CHECK(maxDist < 3.1f * std::max(1.0f, (float)g.width / g.height) + .5f, "enemies and boss stay near the player (no runaway units)");
         CHECK(maxLevel > 1, "player levels up from orbs");
         std::printf("lvl=%d deaths=%d maxDist=%.2f ", maxLevel, deaths, maxDist);
         std::printf("%dx%d: maxWave=%d maxEnemies=%zu bullets=%zu\n", s[0], s[1], maxWave, maxEnemies, g.bullets.size());
@@ -231,6 +231,14 @@ int main() {
         g.enemies.back().maxHp = 1000;
         for (int i = 0; i < 30; i++) g.update(1.f / 60);
         CHECK(g.enemies.empty() || g.enemies[0].hp < 1000, "thorns damage adjacent enemies");
+    }
+    // Unbounded world: the player can walk past the old screen bounds
+    {
+        neon::Game g(91); g.resize(1920, 1080, 2); g.start(); g.playerHp = g.playerMaxHp = 1e6f;
+        g.touch(g.joystick().cx * g.pxPerDp, g.joystick().cy * g.pxPerDp, 0);
+        g.touch((g.joystick().cx + g.joystick().maxTravel) * g.pxPerDp, g.joystick().cy * g.pxPerDp, 1);
+        for (int i = 0; i < 300; i++) g.update(1.f / 60);
+        CHECK(g.playerX > 1.8f, "player moves beyond the old screen bounds");
     }
     // Every companion fights for 20 s without breaking the sim
     for (int c = 0; c < neon::kCompanionCount; c++) {

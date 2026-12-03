@@ -223,8 +223,7 @@ void Game::updatePlayer(float dt, float aspect) {
         playerY += dashDy * (210.0f / .36f) * step * 2.0f / height;
         dashT -= step;
     }
-    playerX = std::clamp(playerX, -aspect + .04f, aspect - .04f);
-    playerY = std::clamp(playerY, -.94f, .94f);
+    (void)aspect;  // unbounded world: the camera follows the player (as in the original)
 }
 
 void Game::updateCompanion(float dt) {
@@ -772,7 +771,7 @@ void Game::cleanup() {
     }
     enemies.insert(enemies.end(), splitChildren.begin(), splitChildren.end());
     bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
-                                 [](const Bullet& b) { return b.life <= 0 || std::abs(b.x) > 2.5f || std::abs(b.y) > 2; }),
+                                 [this](const Bullet& b) { return b.life <= 0 || std::abs(b.x - playerX) > 2.5f || std::abs(b.y - playerY) > 2; }),
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
@@ -859,6 +858,14 @@ void Game::update(float dt) {
         for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp -= dmg;
     }
     if (rb[RB_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + rb[RB_REGEN] * dt);
+    {   // keep the fight with the player: units left far behind are recycled onto the spawn ring (unbounded world)
+        const float far = std::max(width, height) * 1.5f * 2.0f / height, ring = (std::max(width, height) * .62f + 80) * 2.0f / height;
+        auto recycle = [&](float& x, float& y) {
+            if (std::hypot(x - playerX, y - playerY) > far) { const float a = rnd(0, 2 * kPi); x = playerX + std::cos(a) * ring; y = playerY + std::sin(a) * ring; }
+        };
+        for (auto& e : enemies) recycle(e.x, e.y);
+        if (boss.active) recycle(boss.x, boss.y);
+    }
     updateBlades(dt);
     cleanup();
     updateOrbs(dt);
