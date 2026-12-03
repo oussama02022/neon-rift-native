@@ -1,0 +1,45 @@
+#include "AudioBridge.h"
+
+#include "game/Data.h"
+
+namespace neon::audio {
+
+static_assert(kWeaponSfxCount == kWeaponCount, "Weapon* sounds must stay in the same order/count as kWeapons[]");
+
+bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
+    variant = -1;
+    switch (e.type) {
+        case EvType::Shot:
+            if (e.a >= KIND_WEAPON && e.a - KIND_WEAPON < kWeaponCount) sfx = (Sfx)((int)Sfx::WeaponShotgun + (e.a - KIND_WEAPON));
+            else sfx = Sfx::Shoot;
+            return true;
+        case EvType::EnemyHit: sfx = Sfx::Hit; return true;
+        case EvType::BossHit: sfx = Sfx::BossHit; return true;
+        case EvType::EnemyKill: sfx = Sfx::EnemyDie; variant = e.a; return true;  // a = enemy type
+        case EvType::PlayerHit: sfx = Sfx::PlayerHurt; return true;
+        case EvType::BossKill: sfx = Sfx::BossDie; return true;
+        case EvType::Explosion: sfx = Sfx::Explode; return true;
+        case EvType::LevelUp: sfx = Sfx::Level; return true;
+        case EvType::PlayerDeath: sfx = Sfx::Gameover; return true;
+        case EvType::WaveStart: sfx = (e.a > 0 && e.a % 10 == 0) ? Sfx::BossSpawn : Sfx::WaveComplete; return true;
+        case EvType::OrbPickup:
+            // Game emits r == 6 for XP orbs and r == 20 (+ pickup kind in a) for power-ups
+            if (e.r < 10) { sfx = Sfx::Xp; return true; }
+            if (e.a == PK_NOVA) sfx = Sfx::Explode;
+            else if (e.a == PK_HEAL) sfx = Sfx::Heal;
+            else sfx = Sfx::ExtraPickup;
+            variant = e.a;
+            return true;
+        case EvType::Heal: case EvType::Teleport: return false;  // no dedicated sound in the original for these
+    }
+    return false;
+}
+
+void AudioBridge::consume(const std::vector<Event>& events, double nowMs) {
+    for (const Event& e : events) {
+        Sfx s; int variant;
+        if (map(e, s, variant)) mixer_.trigger(s, nowMs, variant);
+    }
+}
+
+}  // namespace neon::audio
