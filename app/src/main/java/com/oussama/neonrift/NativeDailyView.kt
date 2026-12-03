@@ -83,7 +83,7 @@ class NativeDailyView(context: Context, private val language: String, private va
             val claimed = d < day; val today = d == day
             val accent = DailyStore.color(d)
             NeonUi.round(c, r, 10f, if (claimed) Color.rgb(14, 40, 34) else Color.rgb(10, 20, 36), if (today) accent else accent and 0x00FFFFFF or 0x55000000, if (today) 1.8f else 1f, p, if (today && avail) (accent and 0x00FFFFFF or 0x77000000) else 0)
-            NeonUi.label(c, if (claimed) "✓" else if (d == 28) "👑" else DailyStore.reward(d).toString(), r.centerX(), r.top + 20f, if (claimed || d == 28) 15f else 12.5f, if (claimed) Color.rgb(77, 255, 184) else NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
+            if (d == 28 && !claimed) EmojiIcons.draw(c, "👑", r.centerX(), r.top + 15f, 20f, p) else NeonUi.label(c, if (claimed) "✓" else DailyStore.reward(d).toString(), r.centerX(), r.top + 20f, if (claimed) 15f else 12.5f, if (claimed) Color.rgb(77, 255, 184) else NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
             NeonUi.label(c, s("daily_day_short") + " " + d, r.centerX(), r.bottom - 5f, 7.5f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, 0f, p)
         }
         // claim button

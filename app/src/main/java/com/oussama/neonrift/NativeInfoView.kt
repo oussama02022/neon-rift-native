@@ -73,7 +73,7 @@ class NativeInfoView(context: Context, private val language: String, private val
                 val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
                 NeonUi.round(c, tile, 12f, Color.rgb(14, 24, 40), e.color and 0x00FFFFFF or 0x66000000, 1f, p, e.color and 0x00FFFFFF or 0x44000000)
-                NeonUi.label(c, e.icon, tile.centerX(), tile.centerY() + 9f, 24f, e.color, NeonUi.black, Paint.Align.CENTER, 0f, p)
+                EmojiIcons.draw(c, e.icon, tile.centerX(), tile.centerY(), 28f, p, e.color)
                 val tx = if (rtl) tile.left - 12f else tile.right + 12f
                 NeonUi.label(c, name, tx, r.top + 28f, 15f, NeonUi.text, NeonUi.black, al(true), 0f, p)
                 var ly = r.top + 46f

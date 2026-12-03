@@ -62,7 +62,7 @@ class NativeStoryView(
                         val locked = lvl > unlocked; val boss = lvl % 10 == 0; val stars = StoryStore.stars(context, lvl)
                         val accent = if (locked) Color.rgb(51, 65, 85) else if (boss) NeonUi.pink else if (stars > 0) NeonUi.gold else NeonUi.cyan
                         NeonUi.round(c, r, 12f, Color.rgb(10, 20, 36), accent, if (locked) 1f else 1.6f, p, if (!locked && lvl == unlocked) (accent and 0x00FFFFFF or 0x66000000) else 0)
-                        NeonUi.label(c, if (locked) "🔒" else lvl.toString(), r.centerX(), r.centerY() + (if (locked) 6f else 2f), if (locked) 16f else 16f, if (locked) Color.rgb(100, 116, 139) else NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
+                        if (locked) EmojiIcons.draw(c, "🔒", r.centerX(), r.centerY(), 18f, p, Color.rgb(100, 116, 139)) else NeonUi.label(c, lvl.toString(), r.centerX(), r.centerY() + 2f, 16f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
                         if (!locked) NeonUi.label(c, "★".repeat(stars).padEnd(3, '·'), r.centerX(), r.bottom - 6f, 9f, if (stars > 0) NeonUi.gold else Color.rgb(71, 85, 105), NeonUi.bold, Paint.Align.CENTER, 0f, p)
                         if (!locked) hits.add(Hit(RectF(r.left, maxOf(r.top, top), r.right, r.bottom), lvl))
                     }

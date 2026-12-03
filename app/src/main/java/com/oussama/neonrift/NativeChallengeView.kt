@@ -74,7 +74,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         val card = RectF(24f, 100f, 336f, 330f)
         NeonUi.round(c, card, 22f, Color.rgb(10, 20, 36), NeonUi.pink and 0x00FFFFFF or 0xAA000000.toInt(), 1.6f, p, NeonUi.pink and 0x00FFFFFF or 0x33000000)
         NeonUi.label(c, "%04d-%02d-%02d".format(seed / 10000, seed / 100 % 100, seed % 100), 180f, 124f, 12f, NeonUi.slate, NeonUi.mono, Paint.Align.CENTER, .1f, p)
-        NeonUi.label(c, icons[m], 180f, 176f, 44f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+        EmojiIcons.draw(c, icons[m], 180f, 170f, 52f, p)
         NeonUi.label(c, if (ar) names[m].second else names[m].first, 180f, 212f, 20f, NeonUi.pink, NeonUi.black, Paint.Align.CENTER, .04f, p)
         var y = 238f
         for (ln in wrap(if (ar) descs[m].second else descs[m].first, 260f, 12.5f)) { NeonUi.label(c, ln, 180f, y, 12.5f, NeonUi.slate, NeonUi.bold, Paint.Align.CENTER, 0f, p); y += 17f }

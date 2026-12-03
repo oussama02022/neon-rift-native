@@ -16,10 +16,10 @@ object NeonIcons {
     private class Shape(val path: Path, val fill: Boolean, val stroke: Boolean, val fillAlpha: Float, val strokeAlpha: Float)
     private val cache = HashMap<String, Pair<Float, List<Shape>>>()
     private val attrRe = Regex("""([\w-]+)="([^"]*)"""")
-    private val elRe = Regex("""<(path|circle|ellipse|rect|line|polyline)\s([^>]*?)/?>""")
+    private val elRe = Regex("""<(path|circle|ellipse|rect|line|polyline|polygon)\s([^>]*?)/?>""")
 
     fun draw(c: Canvas, name: String, cx: Float, cy: Float, size: Float, color: Int, p: Paint) {
-        val (sw, shapes) = cache.getOrPut(name) { parse(NeonIconData.svg[name] ?: return) }
+        val (sw, shapes) = cache.getOrPut(name) { parse(NeonIconData.svg[name] ?: NeonIconAll.svg[name] ?: return) }
         val s = size / 24f
         val save = c.save()
         c.translate(cx - size / 2f, cy - size / 2f); c.scale(s, s)
@@ -56,9 +56,10 @@ object NeonIcons {
                 "ellipse" -> path.addOval(RectF(n("cx") - n("rx"), n("cy") - n("ry"), n("cx") + n("rx"), n("cy") + n("ry")), Path.Direction.CW)
                 "rect" -> path.addRoundRect(RectF(n("x"), n("y"), n("x") + n("width"), n("y") + n("height")), n("rx"), n("rx"), Path.Direction.CW)
                 "line" -> { path.moveTo(n("x1"), n("y1")); path.lineTo(n("x2"), n("y2")) }
-                "polyline" -> {
+                "polyline", "polygon" -> {
                     val pts = (a["points"] ?: "").trim().split(Regex("[\\s,]+")).mapNotNull { it.toFloatOrNull() }
                     for (i in 0 until pts.size / 2) if (i == 0) path.moveTo(pts[0], pts[1]) else path.lineTo(pts[i * 2], pts[i * 2 + 1])
+                    if (tag == "polygon") path.close()
                 }
             }
             shapes.add(Shape(path, fill, stroke, a["fill-opacity"]?.toFloatOrNull() ?: 1f, a["stroke-opacity"]?.toFloatOrNull() ?: 1f))

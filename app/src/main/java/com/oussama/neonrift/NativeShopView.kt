@@ -101,7 +101,7 @@ class NativeShopView(
                     val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
                     val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
                     NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), r0.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                    txt(c, r0.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    EmojiIcons.draw(c, r0.icon, tile.centerX(), tile.centerY(), 24f, p)
                     val tx = if (rtl) tile.left - 10f else tile.right + 10f
                     txt(c, RelicData.t(language, relicName(r0.id)), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
                     txt(c, RelicData.t(language, relicDesc(r0.id)), tx, r.top + 46f, 10.5f, rarCol[r0.rarity], NeonUi.bold, al(true))
@@ -131,7 +131,7 @@ class NativeShopView(
                     val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
                     val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
                     NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), k0.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                    txt(c, k0.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    EmojiIcons.draw(c, k0.icon, tile.centerX(), tile.centerY(), 24f, p)
                     val tx = if (rtl) tile.left - 10f else tile.right + 10f
                     txt(c, CompData.t(language, "comp_" + k0.id + "_name"), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
                     txt(c, CompData.t(language, "comp_" + k0.id + "_desc"), tx, r.top + 46f, 10.5f, rarCol[k0.rarity], NeonUi.bold, al(true))
@@ -167,7 +167,7 @@ class NativeShopView(
                     val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
                     val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
                     NeonUi.round(c, tile, 10f, Color.rgb(16, 40, 50), accent and 0x00FFFFFF or 0x66000000, 1f, p)
-                    txt(c, u.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER)
+                    EmojiIcons.draw(c, u.icon, tile.centerX(), tile.centerY(), 24f, p)
                     val tx = if (rtl) tile.left - 10f else tile.right + 10f
                     txt(c, s("meta_${u.id}_name"), tx, r.top + 28f, 15.5f, NeonUi.text, NeonUi.black, al(true))
                     // level pill

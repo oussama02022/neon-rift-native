@@ -51,7 +51,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
                 val ix = if (rtl) r.right - 12f - 38f else r.left + 12f
                 val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
                 NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), a.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                NeonUi.label(c, a.icon, tile.centerX(), tile.centerY() + 7f, 19f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+                EmojiIcons.draw(c, a.icon, tile.centerX(), tile.centerY(), 24f, p)
                 val tx = if (rtl) tile.left - 10f else tile.right + 10f
                 NeonUi.label(c, s("ach_${a.id}_name".let { "ach_" + a.id + "_name" }), tx, r.top + 26f, 14f, if (claimed) NeonUi.slate else NeonUi.text, NeonUi.black, al(true), 0f, p)
                 NeonUi.label(c, s("ach_" + a.id + "_desc"), tx, r.top + 42f, 10.5f, Color.rgb(100, 116, 139), NeonUi.bold, al(true), 0f, p)
