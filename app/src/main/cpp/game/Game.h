@@ -24,6 +24,9 @@ struct Enemy {
     float burn = 0;              // seconds of burning left (flame weapon)
     float frozen = 0;            // seconds frozen solid (freeze pickup)
     float slow = 0;              // seconds of frost slow left
+    // boss elite guard (boss.js bossSpawnEliteGuards / bossGuardUpdate): orbits the boss, melee only
+    bool guard = false, orbitActive = false;
+    float orbitAngle = 0, orbitRadius = 0, orbitSpeed = 0;
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -38,6 +41,7 @@ struct Bullet {
     bool mine = false;           // stationary enemy mine
     float arm = 0;               // seconds before a mine becomes dangerous
     bool seek = false;           // sorcerer bolt: steers towards the player
+    float homing = 0;            // boss homing shot (boss.js): turn rate factor, 0 = straight
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -64,6 +68,14 @@ struct Boss {
     int burstLeft = 0;
     float frozen = 0;
     float burstT = 0;
+    // --- part C: boss.js state machine (Bosses.cpp). All times in seconds, positions in world units.
+    bool ready = false, chargeActive = false;
+    int pat = 0, strafeDir = 1, rank = 1;
+    float entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
+    float strafeT = 0, postTeleport = 0, attackMotion = 0, aggression = 1, angle = 0, clock = 0;
+    float touchDmg = 7, bulletDmg = 12, prevPX = 0, prevPY = 0, pvx = 0, pvy = 0;  // pv: player velocity (world/s)
+    struct Delayed { float t = 0; int kind = 0; float a = 0, b = 0; int n = 0; };   // JS setTimeout replacement
+    std::vector<Delayed> delayed;
 };
 
 struct JoystickGeometry {
@@ -100,7 +112,7 @@ public:
     float critMul() const;
     int multiShot() const { return upLevel[UP_MULTISHOT] + (int)rb[RB_MULTI]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
-    void bossAttack();
+    void bossAttack();        // boss.js bossExecuteAttack
     void updateBlades(float dt);
     std::vector<Pickup> pickups;
     float tOverdrive = 0, tShield = 0, tMagnet = 0;
@@ -169,7 +181,16 @@ public:
     bool hurtPlayer(float damage);
     void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
-    void bossAimedVolley();
+    void bossAimedVolley();   // boss.js bossPredictiveAimed (count/spread from the argument-less default)
+    void spawnBoss(int forcedIdx = -1);  // boss.js bossSpawn
+    void bossSpecial();
+    void bossShoot(float angle, float speedPx);
+    void bossRadial(int count);
+    void bossPredictive(int count, float spread);
+    void bossHoming(int count);
+    void bossRunDelayed(const Boss::Delayed& d);
+    void bossSpawnGuards();
+    void updateGuard(Enemy& g, float dt);
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     // levelup.js getRarityWeights(): weights of common/rare/epic/legendary (55/28/13/4) after the luck perk moves
     // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)

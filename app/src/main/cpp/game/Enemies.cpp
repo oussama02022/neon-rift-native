@@ -83,6 +83,7 @@ void Game::updateEnemies(float dt) {
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.frozen > 0) { e.frozen = std::max(0.0f, e.frozen - dt); continue; }  // frozen solid: no move, no shot, no touch
+        if (e.guard) { updateGuard(e, dt); continue; }  // boss elite guard: own orbit/melee logic (Bosses.cpp)
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {

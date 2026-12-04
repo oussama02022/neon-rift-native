@@ -234,14 +234,17 @@ static void testBoss() {
     neon::Game g = quiet(); g.wave = 9; g.enemies.clear();
     g.update(kDt);
     CHECK(g.wave == 10 && g.boss.active && g.spawnLeft == 0, "wave 10 is a boss wave");
-    CHECK(near(g.boss.maxHp, (600 + 10 * 90) * 1.25f) && g.boss.id == 0 && g.boss.r == 53, "first boss stats");
+    CHECK(near(g.boss.maxHp, (600 + 10 * 90) * 1.25f) && g.boss.id == 0 && g.boss.r == 51, "first boss stats");  // boss.js bossSpawn: r = 50 + min(20, bossNum)
     const float hpAt[3] = {1.0f, .5f, .2f};
     const int bulletsAt[3] = {8, 12, 16};  // boss 0 fires pattern 0 (radial)
     for (int p = 0; p < 3; p++) {
         g.bullets.clear(); g.boss.x = 1.5f; g.boss.y = 0; g.boss.hp = g.boss.maxHp * hpAt[p]; g.boss.shot = 0;
-        g.companionIndex = 0; g.boss.burstLeft = 0;
-        run(g, 1);
-        int n = 0; for (auto& b : g.bullets) if (b.kind == neon::KIND_BOSS) n++;
+        g.companionIndex = 0; g.boss.burstLeft = 0; g.boss.entrance = 0; g.boss.telegraph = 0; g.boss.specialT = 1e9f;
+        int n = 0;
+        for (int f = 0; f < 60 && n == 0; f++) {  // 0.35s wind-up (telegraph), then the attack
+            run(g, 1);
+            for (auto& b : g.bullets) if (b.kind == neon::KIND_BOSS) n++;
+        }
         CHECK(g.boss.phase == p + 1 && n == bulletsAt[p], "boss phase and volley size");
     }
     g.enemies.push_back(dummy(neon::CHASER, 5.0f, 0));
