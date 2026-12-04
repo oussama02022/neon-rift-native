@@ -71,6 +71,20 @@ void Game::gainXp(float v) {
     if (pendingLevels_ > 0 && !levelUpPending) openLevelUp();
 }
 
+// levelup.js getRarityWeights(): RARITY weights common 55 / rare 28 / epic 13 / legendary 4. The luck perk moves
+// LUCK_SHIFT_PER_LEVEL (4%) of the total per luck power out of common (never below weight 1), spread over the others by weight.
+void Game::rarityWeights(float luckPower, float out[4]) {
+    static const float w0[4] = {55, 28, 13, 4};
+    for (int i = 0; i < 4; i++) out[i] = w0[i];
+    if (luckPower <= 0) return;
+    const float total = w0[0] + w0[1] + w0[2] + w0[3], hiTotal = total - w0[0];
+    const float moved = std::min(total * .04f * luckPower, w0[0] - 1.0f);
+    if (hiTotal > 0 && moved > 0) {
+        out[0] -= moved;
+        for (int i = 1; i < 4; i++) out[i] += moved * w0[i] / hiTotal;
+    }
+}
+
 void Game::openLevelUp() {
     pendingLevels_--;
     int pool[kUpgradeCount], n = 0;
@@ -82,10 +96,14 @@ void Game::openLevelUp() {
         std::swap(pool[k], pool[j]);
         choices[k] = pool[k];
     }
-    for (int k = 0; k < choiceCount; k++) {  // rarity roll: common 55 / rare 28 / epic 13 / legendary 4
-        const float luck = std::min(35.0f, 6.0f * eff(UP_LUCK));  // luck moves weight from common to higher rarities
-        const float r = rnd(0, 100) + luck * .8f;
-        choiceRarity[k] = choices[k] == UP_DOUBLEPICK ? 3 : kUpgrades[choices[k]].temp ? 0 : (r < 55 ? 0 : r < 83 ? 1 : r < 96 ? 2 : 3);
+    float rw[4];
+    rarityWeights(eff(UP_LUCK), rw);  // rollRarity(): weighted pick, luck already applied
+    const float rwTotal = rw[0] + rw[1] + rw[2] + rw[3];
+    for (int k = 0; k < choiceCount; k++) {
+        float t = rnd(0, rwTotal);
+        int rolled = 0;
+        for (int i = 0; i < 4; i++) { t -= rw[i]; if (t <= 0) { rolled = i; break; } }
+        choiceRarity[k] = choices[k] == UP_DOUBLEPICK ? 3 : kUpgrades[choices[k]].temp ? 0 : rolled;
     }
     if (level % 5 == 0 && choiceCount > 0 && choiceRarity[0] == 0 && !kUpgrades[choices[0]].temp) choiceRarity[0] = 1;  // every 5th level guarantees a rare card
     levelUpPending = true;
