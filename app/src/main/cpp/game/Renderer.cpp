@@ -345,29 +345,41 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
 
 // ------------------------------------------------------------------ world
 void Renderer::drawBoss(const Game& g, const Fx& fx) {
+    // enemyVisuals.js postBoss(): aura + sway body + pulsing core + orbiting orbs + phase dots
     if (!g.boss.active) return;
     const float t = fx.time;
     float bx, by;
     toPx(g, g.boss.x, g.boss.y, bx, by);
-    const float r = g.boss.r, p = (float)g.boss.phase;
-    const float pulse = 1.0f + .06f * std::sin(t * (3.0f + p * 2.0f));
+    const float r = g.boss.r;
+    const int phase = std::max(1, g.boss.phase);
+    const float ph = (float)g.boss.id * 1.7f;                       // e._nvPh (random per boss in the original)
     const Rgb col{1.0f, .12f, .42f};
-    glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
+    const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : col;  // '#ff2040' from phase 3
+    const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
+    glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
     if (atlas_) {
-        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), t * .0f);
+        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
-    disc(bx, by, r, C(col, 1));
-    disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
-    disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
+        disc(bx, by, r, C(col, 1));
+        disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
+        disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
     }
-    ringShape(bx, by, r * 1.18f, C(lighten(col, .3f), .5f));
-    const int n = 3 + g.boss.phase;
-    for (int k = 0; k < n; k++) {  // orbiting satellites speed up with each phase
-        const float a = t * (.8f + .4f * p) + k * 2 * kPi / n;
-        const float sx = bx + std::cos(a) * r * 1.38f, sy = by + std::sin(a) * r * 1.38f;
-        glow(sx, sy, r * .35f, C(col, .6f));
-        disc(sx, sy, r * .1f, C({1, .8f, .9f}, 1), true);
+    const float pulse = .5f + .5f * std::sin(t * (2.2f + phase * 1.1f) + ph);  // pulsing core
+    glow(bx, by, r * .7f * (1 + .2f * pulse) * 2.2f, C(auraCol, .18f + .22f * pulse));
+    const int n = 2 + phase;  // orbs circle the boss, neighbours in opposite directions
+    for (int i = 0; i < n; i++) {
+        const float a = t * (.9f + .2f * phase) * (i % 2 ? -1.0f : 1.0f) + (float)i / n * 2 * kPi + ph;
+        const float rr = r * (1.62f + .08f * std::sin(t * 2 + i));
+        const float s2 = (.8f + .3f * std::sin(t * 3 + i * 1.7f));
+        const float sx = bx + std::cos(a) * rr, sy = by + std::sin(a) * rr;
+        glow(sx, sy, r * .30f * s2, C(auraCol, .55f));
+        disc(sx, sy, r * .075f * s2, C({1, .85f, .92f}, .9f), true);
     }
+    if (phase >= 2)  // phase dots, drawn over the body
+        for (int k = 0; k < phase; k++) {
+            const float aa = -kPi / 2 + k * (2 * kPi / 3) + t * .5f;
+            disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, r * .035f, C({1, 1, 1}, 1), true);
+        }
 }
 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
