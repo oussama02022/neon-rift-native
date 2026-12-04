@@ -70,7 +70,8 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         if (secondaryCharges_ <= 0) {
             secondaryIndex_ = (secondaryIndex_ + 1) % kWeaponCount;
             secondaryCharges_ = maxCharges(secondaryIndex_);
-            secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime;
+            secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime /
+                              (1 + .20f * (secondaryIndex_ == 3 || secondaryIndex_ == 10 ? weaponUp[secondaryIndex_][2] : 0));  // railgun_capacitor / sniper_reload (player.js chargeSpeedBonus)
         }
     }
 }
