@@ -32,6 +32,10 @@ private:
     void ringShape(float cx, float cy, float radius, Col c, bool additive = true) { quad(cx, cy, radius, radius, 0, 2, c, additive); }
     void sprite(int cell, float cx, float cy, float half, Col c, float ang);
     void rect(float x0, float y0, float x1, float y1, Col c00, Col c10, Col c11, Col c01, bool additive);
+    // thin strokes built from flat quads (the original draws Graphics lineStyle circles/arcs)
+    void line(float x0, float y0, float x1, float y1, float w, Col c, bool additive = false);
+    void arc(float cx, float cy, float r, float w, float a0, float sweep, Col c, bool additive = false);
+    void strokeCircle(float cx, float cy, float r, float w, Col c, bool additive = false) { arc(cx, cy, r, w, 0, 6.2831853f, c, additive); }
     // Convex/star-shaped polygon fan around (cx,cy): pts are n (x,y) pairs scaled by s and rotated by ang (B2).
     void fillPoly(float cx, float cy, const float* pts, int n, float s, float ang, Col c, bool additive = false);
     // Procedural bodies for the four enemy types that have no sprite of their own (js/entities/enemyVisuals.js ED.*).
@@ -42,6 +46,8 @@ private:
     void drawBackground(const Game& g, const Fx& fx);
     void drawLandmark(const Game& g, const Fx& fx, int biome, float alpha);
     void drawWorld(const Game& g, const Fx& fx);
+    void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
+    void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
     void drawBoss(const Game& g, const Fx& fx);
     void drawOrbs(const Game& g, const Fx& fx);
     void drawBullets(const Game& g, const Fx& fx);

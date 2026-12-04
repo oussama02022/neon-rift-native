@@ -642,6 +642,104 @@ void Renderer::drawHud(const Game& g, const Fx& fx) {
 }
 
 // ------------------------------------------------------------------ frame
+// ------------------------------------------------------------------ strokes
+void Renderer::line(float x0, float y0, float x1, float y1, float w, Col c, bool additive) {
+    const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
+    if (len < .01f) return;
+    quad((x0 + x1) * .5f, (y0 + y1) * .5f, len * .5f, w * .5f, std::atan2(dy, dx), 4, c, additive);
+}
+
+void Renderer::arc(float cx, float cy, float r, float w, float a0, float sweep, Col c, bool additive) {
+    if (r < .6f || c.a <= .003f) return;
+    const int n = std::clamp((int)(r * .6f), 16, 72);
+    const float da = sweep / n;
+    for (int i = 0; i < n; i++) {
+        const float a = a0 + da * i, b = a + da;
+        // tiny overlap so neighbouring segments leave no gaps; translucent joints stay invisible at this size
+        const float mx = cx + std::cos((a + b) * .5f) * r, my = cy + std::sin((a + b) * .5f) * r;
+        quad(mx, my, r * std::sin(da * .5f) + .35f, w * .5f, (a + b) * .5f + 1.5707963f, 4, c, additive);
+    }
+}
+
+// ------------------------------------------------------------------ hazards + area effects (requests 22, 23)
+// Numbers and colours follow hazards.js (hazardsDraw) and bullet.js (drawFirePatches / drawBlackHoles).
+void Renderer::drawGroundEffects(const Game& g, const Fx& fx) {
+    const float t = fx.time;
+    auto onScreen = [&](float px, float py, float r) { return px > -r && px < vw_ + r && py > -r && py < vh_ + r; };
+
+    for (const Game::FirePatch& f : g.firePatches) {  // fire_patch_v1 sprite: orange glow with a yellow core
+        float px, py;
+        toPx(g, f.x, f.y, px, py);
+        const float pulse = .85f + std::sin(t * 10.0f + f.x) * .15f;
+        const float R = f.r * pulse;
+        if (!onScreen(px, py, R + 30)) continue;
+        const float a = std::clamp(f.life / std::max(f.max, .001f), 0.0f, 1.0f) * .65f;
+        quad(px, py, R, R, 0, 1, C(hexRgb(0xff5c33), a * .85f), false);
+        quad(px, py, R * .62f, R * .62f, 0, 1, C(hexRgb(0xff9f43), a), false);
+        quad(px, py, R * .31f, R * .31f, 0, 1, C(hexRgb(0xffd166), a * .93f), false);
+    }
+
+    for (const Game::BlackHole& bh : g.blackHoles) {  // bh_core_v1: black centre fading through deep violet
+        float px, py;
+        toPx(g, bh.x, bh.y, px, py);
+        if (!onScreen(px, py, bh.r + 30)) continue;
+        const float a = std::clamp(bh.life / std::max(bh.max, .001f), 0.0f, 1.0f);
+        quad(px, py, bh.r, bh.r, 0, 1, C(hexRgb(0x1a0a3a), a * .9f), false);
+        quad(px, py, bh.r * .5f, bh.r * .5f, 0, 1, C({0, 0, 0}, a * .9f), false);
+        arc(px, py, bh.r * .5f, 3.0f, bh.rot, .75f * 6.2831853f, C(hexRgb(0x9b6cff), a * .8f), false);  // engineRing(..., frac .75), spinning
+        disc(px, py, 12, C({0, 0, 0}, a));
+    }
+
+    constexpr float kWarn = 1.3f;
+    for (const Game::Meteor& m : g.meteors) {  // warning circle / crater (ringG)
+        float px, py;
+        toPx(g, m.x, m.y, px, py);
+        if (!onScreen(px, py, m.r + 20)) continue;
+        if (!m.hit) {
+            const float prog = std::min(1.0f, m.t / kWarn), pulse = .55f + .45f * std::sin(m.t * 16.0f);
+            disc(px, py, m.r, C(hexRgb(0xff3b2e), .07f + prog * .13f));
+            strokeCircle(px, py, m.r, 2.5f, C(hexRgb(0xff6a3d), .45f + .4f * pulse));
+            strokeCircle(px, py, m.r * (1 - prog * .85f), 2.0f, C(hexRgb(0xffd166), .6f));
+            const Col cross = C(hexRgb(0xff6a3d), .55f);  // aiming mark
+            line(px - 10, py, px + 10, py, 2.0f, cross);
+            line(px, py - 10, px, py + 10, 2.0f, cross);
+        } else {
+            const float k = std::min(1.0f, (m.t - kWarn) / .45f), a = 1 - k;
+            disc(px, py, m.r * .6f, C(hexRgb(0x1a0d08), .35f * a));  // scorched pit fading out
+        }
+    }
+}
+
+void Renderer::drawMeteorsAir(const Game& g, const Fx&) {
+    constexpr float kWarn = 1.3f, kFall = .5f, kImpact = .45f;
+    for (const Game::Meteor& m : g.meteors) {
+        float px, py;
+        toPx(g, m.x, m.y, px, py);
+        if (!m.hit) {
+            const float fs = kWarn - kFall;
+            if (m.t <= fs) continue;
+            const float f = (m.t - fs) / kFall, dist = (1 - f) * 640.0f;
+            const float hx = px + m.dirX * dist, hy = py + m.dirY * dist;
+            const float len = std::max(.001f, std::hypot(m.dirX, m.dirY)), ux = m.dirX / len, uy = m.dirY / len;  // tail points back up the path
+            if (hx < -200 || hx > vw_ + 200 || hy < -200 || hy > vh_ + 200) continue;
+            line(hx, hy, hx + ux * 150, hy + uy * 150, 14, C(hexRgb(0xff5a1f), .28f));
+            line(hx, hy, hx + ux * 105, hy + uy * 105, 8, C(hexRgb(0xff9f43), .45f));
+            line(hx, hy, hx + ux * 60, hy + uy * 60, 3, C(hexRgb(0xffe9a8), .8f));
+            disc(hx, hy, 15, C(hexRgb(0x3a2a22), 1));
+            disc(hx - ux * 3, hy - uy * 3, 12, C(hexRgb(0xff7a2e), .95f));
+            disc(hx, hy, 7, C(hexRgb(0xffe9a8), .95f));
+            disc(hx, hy, 40, C(hexRgb(0xff7a2e), .28f), true);  // glow (additive)
+            disc(hx, hy, 22, C(hexRgb(0xffd166), .22f), true);
+        } else {
+            const float k = std::min(1.0f, (m.t - kWarn) / kImpact), a = 1 - k, rr = m.r * (.35f + k * .95f);
+            disc(px, py, m.r * (.55f + k * .4f), C(hexRgb(0xffb347), .5f * a * a), true);
+            disc(px, py, m.r * .35f * (1 - k), C({1, 1, 1}, .45f * a * a * a), true);
+            strokeCircle(px, py, rr, 5 * a + 1, C(hexRgb(0xff6a3d), .9f * a));
+            strokeCircle(px, py, rr * .7f, 2.0f, C(hexRgb(0xffe9a8), .8f * a));
+        }
+    }
+}
+
 void Renderer::render(const Game& g, const Fx& fx) {
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
@@ -657,9 +755,11 @@ void Renderer::render(const Game& g, const Fx& fx) {
     flush();
 
     glUniform2f(offsetU_, fx.shakeX, fx.shakeY);  // screen shake affects the world layer only
+    drawGroundEffects(g, fx);
     drawOrbs(g, fx);
     drawWorld(g, fx);
     drawBullets(g, fx);
+    drawMeteorsAir(g, fx);
     drawParticles(g, fx);
     flush();
 
