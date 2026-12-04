@@ -135,7 +135,7 @@ class NativeDailyView(context: Context, private val language: String, private va
                 NeonUi.round(c, r, 14f, bg, stroke, if (isCur || big) 1.6f else 1f, p, if (isCur) dim(purple, .3f) else 0)
                 val a = if (past) .5f else 1f
                 NeonUi.label(c, s("daily_day_short").uppercase() + " " + day, r.centerX(), r.top + 20f, 10.5f, dim(Color.rgb(148, 163, 184), a), NeonUi.black, Paint.Align.CENTER, 0f, p)
-                NeonIcons.draw(c, if (big) "trophy" else "diamond", r.centerX(), r.top + 42f, if (big) 26f else 24f, dim(if (big) gold else NeonUi.cyan, a), p)
+                NeonIcons.draw(c, if (big) "trophy" else "gem", r.centerX(), r.top + 42f, if (big) 26f else 24f, dim(if (big) gold else NeonUi.cyan, a), p)
                 NeonUi.label(c, "+" + DailyStore.reward(day), r.centerX(), r.top + 70f, 13f, dim(gold, a), NeonUi.mono, Paint.Align.CENTER, 0f, p)
                 if (past) NeonUi.label(c, "✓", r.right - 12f, r.top + 16f, 12f, Color.rgb(77, 255, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 else if (isCur) NeonUi.label(c, if (avail) "★" else "\uD83D\uDD12", r.right - 12f, r.top + 16f, 11f, if (avail) gold else Color.rgb(148, 163, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
@@ -151,8 +151,8 @@ class NativeDailyView(context: Context, private val language: String, private va
             p.reset(); p.isAntiAlias = true
             p.shader = android.graphics.LinearGradient(claimHit.left, 0f, claimHit.right, 0f, Color.rgb(255, 209, 102), Color.rgb(255, 159, 67), android.graphics.Shader.TileMode.CLAMP)
             c.drawRoundRect(claimHit, 18f, 18f, p); p.shader = null
-            NeonIcons.draw(c, "diamond", claimHit.centerX() - 66f, claimHit.centerY(), 18f, NeonUi.cyan, p)
-            NeonUi.label(c, s("daily_claim") + " (+" + DailyStore.reward(cur).let { (it * (1 + DailyStore.bonusPct(DailyStore.nextStreak(ctx)))).let { v -> Math.round(v).toInt() } } + ")", claimHit.centerX() + 8f, claimHit.centerY() + 6f, 17f, Color.rgb(20, 12, 0), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            NeonIcons.draw(c, "gem", claimHit.centerX() - 66f, claimHit.centerY(), 18f, NeonUi.cyan, p)
+            NeonUi.label(c, s("daily_claim") + " \u202A(+" + DailyStore.reward(cur).let { (it * (1 + DailyStore.bonusPct(DailyStore.nextStreak(ctx)))).let { v -> Math.round(v).toInt() } } + ")\u202C", claimHit.centerX() + 8f, claimHit.centerY() + 6f, 17f, Color.rgb(20, 12, 0), NeonUi.black, Paint.Align.CENTER, 0f, p)
         } else {
             NeonUi.round(c, claimHit, 18f, Color.rgb(20, 26, 44), Color.rgb(40, 52, 78), 1.2f, p)
             NeonUi.label(c, "⏱ " + x("daily_wait_short"), claimHit.centerX(), claimHit.centerY() + 6f, 16f, Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, 0f, p)
