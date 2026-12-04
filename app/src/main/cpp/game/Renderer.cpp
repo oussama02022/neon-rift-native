@@ -491,6 +491,56 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
     }
     ringShape(ppx, ppy, 22, C(pc, .35f + .15f * std::sin(t * 4)));
+    drawPlayerSignature(g, fx, ppx, ppy);
+}
+
+// js/systems/playerSignature.js `common()` (the per-ship rotating signatures were removed from the original by the user's request).
+// JS pixels -> sprite pixels: the skin sprite is 128 JS px drawn at half-size 52, so k = 52/64.
+void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float py) {
+    static const float kSkin[8][6] = {{.322f, .969f, 1, 1, 1, 1}, {1, .302f, .427f, 1, .82f, .4f}, {.627f, .847f, 1, 1, 1, 1}, {.302f, 1, .722f, .878f, 1, .8f},
+                                      {1, .82f, .4f, 1, .973f, .878f}, {.608f, .424f, 1, .878f, .784f, 1}, {1, .624f, .263f, 1, .878f, .4f}, {.878f, .878f, 1, 1, 1, 1}};
+    const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+    const Rgb col{kSkin[si][0], kSkin[si][1], kSkin[si][2]}, col2{kSkin[si][3], kSkin[si][4], kSkin[si][5]};
+    const float k = 52.0f / 64.0f, t = fx.time;
+    float aim = -kPi / 2, best = 1e9f;
+    for (const Enemy& e : g.enemies) {
+        const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
+        if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
+    }
+    const float cs = std::cos(aim), sn = std::sin(aim);
+    if (g.playerHp <= 0) return;
+    const bool dashing = g.dashT > 0;
+    if (dashing && !dashPrev_) {
+        for (int i = 0; i < 3; i++) if (t - shockT_[i] >= .45f) { shockT_[i] = t; shockX_[i] = px; shockY_[i] = py; break; }
+    }
+    dashPrev_ = dashing;
+    // breathing halo
+    ringShape(px, py, (33 + 3 * std::sin(t * 2.2f)) * k, C(col, .09f + .05f * std::sin(t * 2.2f)));
+    // alternating navigation lights at the wing tips
+    for (int side = -1; side <= 1; side += 2) {
+        const bool on = std::fmod(t * 1.4f + (side > 0 ? .5f : 0.0f), 1.0f) < .2f;
+        if (on) glow(px + cs * -11 * k - sn * side * 25 * k, py + sn * -11 * k + cs * side * 25 * k, 11 * k, C(col2, .9f));
+    }
+    // periodic nose glint
+    const float u = std::fmod(t, 3.4f) / .38f;
+    if (u < 1) {
+        const float a = std::sin(kPi * u), sz = (.14f + .5f * a) * 28 * k, nx = px + cs * 28 * k, ny = py + sn * 28 * k, rot = t * 3;
+        glow(nx, ny, sz * .6f, C({1, 1, 1}, .9f * a));
+        line(nx - std::cos(rot) * sz, ny - std::sin(rot) * sz, nx + std::cos(rot) * sz, ny + std::sin(rot) * sz, 1.6f, C({1, 1, 1}, .9f * a), true);
+        line(nx + std::sin(rot) * sz, ny - std::cos(rot) * sz, nx - std::sin(rot) * sz, ny + std::cos(rot) * sz, 1.6f, C({1, 1, 1}, .9f * a), true);
+    }
+    // dash shock rings
+    for (int i = 0; i < 3; i++) {
+        const float q = (t - shockT_[i]) / .45f;
+        if (q < 0 || q >= 1) continue;
+        ringShape(shockX_[i], shockY_[i], (.3f + 2.3f * (1 - (1 - q) * (1 - q))) * 56 * k, C(col, .6f * (1 - q) * (1 - q)));
+    }
+    // low-health alarm pulse (< 30%)
+    const float hp = g.playerMaxHp > 0 ? g.playerHp / g.playerMaxHp : 1.0f;
+    if (hp > 0 && hp < .3f) {
+        const float s = std::max(0.0f, std::sin(t * 7)), pulse = std::pow(s, 6.0f);
+        ringShape(px, py, (30 + 18 * pulse) * k, C({1, .2f, .333f}, .12f + .4f * pulse));
+    }
 }
 
 void Renderer::drawBullets(const Game& g, const Fx& fx) {

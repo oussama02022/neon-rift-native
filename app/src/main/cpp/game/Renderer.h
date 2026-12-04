@@ -50,6 +50,7 @@ private:
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
     void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
     void drawBoss(const Game& g, const Fx& fx);
+    void drawPlayerSignature(const Game& g, const Fx& fx, float px, float py);
     void drawOrbs(const Game& g, const Fx& fx);
     void drawBullets(const Game& g, const Fx& fx);
     void drawParticles(const Game& g, const Fx& fx);
@@ -62,6 +63,8 @@ private:
     GLint offsetU_ = -1, texU_ = -1, nU_ = -1;
     GLuint atlas_ = 0;
     int atlasN_ = 0;
+    float shockT_[3] = {-9, -9, -9}, shockX_[3] = {0, 0, 0}, shockY_[3] = {0, 0, 0};  // playerSignature.js dash shock rings
+    bool dashPrev_ = false;
     int skinIdx_ = 0;  // equipped skin; player sprite = cell 47+idx in the 8x8 atlas (cell 14 when the atlas is older)
     std::vector<float> verts_;
     bool additive_ = false;
