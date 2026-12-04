@@ -141,7 +141,7 @@ void Game::start() {
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
-    streakN = 0; streakT = 0; bladeAngle = 0;
+    streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
     for (float& t : tempTimer) t = 0;
@@ -278,11 +278,14 @@ void Game::update(float dt) {
         if (boss.active) recycle(boss.x, boss.y);
     }
     updateBlades(dt);
+    updateOrbMagnetPulse(dt);
     updatePickups(dt);
     cleanup();
     updateOrbs(dt);
     for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire
         if ((kUpgrades[i].temp || i == UP_BLADES) && upLevel[i] > 0) {
+            // blades last 3 waves in endless and 40 s in the other modes (perks.js BLADE_WAVES / BLADE_SECS)
+            if (i == UP_BLADES && storyLevel == 0 && dailyMutator < 0) { if (wave >= bladeStartWave + 3) upLevel[i] = 0; continue; }
             tempTimer[i] -= dt;
             if (tempTimer[i] <= 0) upLevel[i] = 0;
         }
