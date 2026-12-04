@@ -23,6 +23,7 @@ struct CompanionDef {
 
 enum EnemyType { CHASER, SPEEDER, SWARM, SHOOTER, TANK, BOMBER, SPLITTER, BERSERKER, SNIPER, ORBITER, HEALER, GHOST, ELITE, DASHER, MINELAYER, VORTEX, LANCER, HIVE,
                  GRUNT, RANGER, GUARDIAN, WRAITH, BOMBER2, SORCERER, SHIFTER, ASSASSIN, COMMANDER, HEALER2,  // story-only (storyConfig.js)
+                 REAPER, CARRIER, SHOCKER, JUGGERNAUT, PHANTOM, NOVABOMBER,  // endless, from expansion.js NEW_EN
                  kEnemyTypeCount };
 // Logic family an enemy type behaves as (story types reuse the handlers of the base types)
 inline constexpr int behaviorOf(int t) {
@@ -101,20 +102,13 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {16, 100, 10, 80, 1.5f, 5, 0, 99999, 0, .30f, 1.0f, .72f, false, 16},  // shifter
     {14, 85, 8, 80, 1.2f, 8, 0, 99999, 0, .102f, .102f, .180f, false, 22},     // assassin (#1a1a2e)
     {20, 300, 25, 95, 1.8f, 10, 0, 99999, 0, 1.0f, .62f, .26f, false, 35},  // commander
-    {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25}};    // healer2
-
-
-// ---- Expansion endless enemies (NEW_EN in js/systems/expansion.js) ----
-// Data only: not in EnemyType yet, so they do not spawn until part C ports their behaviour.
-struct ExpansionEnemyDef { const char* id; EnemyDef def; };
-inline constexpr int kExpansionEnemyCount = 6;
-inline constexpr ExpansionEnemyDef kExpansionEnemies[kExpansionEnemyCount] = {
-    {"reaper",     {15, 90, 9, 95, 1.4f, 8, 0, 55, 1, .85f, .08f, .29f, false, 30}},
-    {"carrier",    {24, 260, 26, 34, .4f, 6, 10, 70, 1, .18f, .83f, 1.0f, true, 45}},
-    {"shocker",    {16, 120, 12, 60, .8f, 5, 12, 90, 1, 1.0f, .95f, .24f, true, 36}},
-    {"juggernaut", {34, 520, 48, 30, .35f, 14, 0, 110, 1, .69f, .72f, .78f, false, 70}},
-    {"phantom",    {15, 110, 11, 70, 1, 6, 14, 140, 1, .65f, .55f, .98f, true, 42}},
-    {"novabomber", {18, 130, 13, 80, 1.1f, 7, 0, 180, 1, 1.0f, .54f, .12f, false, 48}}};
+    {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25},    // healer2
+    {15, 90, 9, 95, 1.4f, 8, 0, 55, 1, .85f, .08f, .29f, false, 30},  // reaper
+    {24, 260, 26, 34, .4f, 6, 10, 70, 1, .18f, .83f, 1.0f, true, 45},  // carrier
+    {16, 120, 12, 60, .8f, 5, 12, 90, 1, 1.0f, .95f, .24f, true, 36},  // shocker
+    {34, 520, 48, 30, .35f, 14, 0, 110, 1, .69f, .72f, .78f, false, 70},  // juggernaut
+    {15, 110, 11, 70, 1, 6, 14, 140, 1, .65f, .55f, .98f, true, 42},  // phantom
+    {18, 130, 13, 80, 1.1f, 7, 0, 180, 1, 1.0f, .54f, .12f, false, 48}};  // novabomber
 
 
 // ---- Player base stats and upgrades (BASE / UPGRADES in js/core/config.js) ----

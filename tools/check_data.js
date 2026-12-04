@@ -129,7 +129,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
   };
   const keys = Object.keys(S.STORY_ENEMY_TYPES);
-  chk('story enemy count', names.length - 1 - 18, keys.length);
+  chk('story enemy count', names.length - 1 - 18 - 6, keys.length);
   keys.forEach((k) => {
     const idx = names.findIndex((n) => n.toLowerCase() === k);
     if (idx < 0) { fail(`story enemy ${k}: missing from enum EnemyType`); return; }
@@ -143,12 +143,11 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   const lit = /var NEW_EN = (\{[\s\S]*?\n {2}\});/.exec(src)[1];
   const X = vm.runInContext('(' + lit + ')', ctx);
   const ranged = /\[([^\]]*)\]\.forEach\(function \(k\) \{ RANGED_TYPES\.push/.exec(src)[1];
-  const E = rows(braceBody(after(/kExpansionEnemies\[kExpansionEnemyCount\]\s*=\s*/)));
-  chk('expansion enemy count', E.length, Object.keys(X).length);
+  chk('expansion enemy count', 6, Object.keys(X).length);
   Object.keys(X).forEach((k) => {
-    const row = E.find((r) => r[0] === `"${k}"`);
-    if (!row) { fail(`expansion enemy ${k}: missing from kExpansionEnemies`); return; }
-    const r = rows(row.slice(1).join(','))[0];
+    const idx = names.findIndex((n) => n.toLowerCase() === k);
+    if (idx < 0) { fail(`expansion enemy ${k}: missing from enum EnemyType`); return; }
+    const r = R[idx];
     stats(k, r, X[k]);
     chk(`${k}.unlock`, num(r[7]), X[k].unlock);
     chk(`${k}.ranged`, num(r[12]), ranged.includes(`'${k}'`) ? 1 : 0);

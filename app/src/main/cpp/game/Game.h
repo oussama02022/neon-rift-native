@@ -126,6 +126,7 @@ public:
     int sinceDrop = 0;
     float shards = 0;  // coins pickup total (meta currency, read by the shop)
     void maybeDrop(const Enemy& e);
+    void updateExpansionEnemy(Enemy& e, float dt, float distPx, float angle);  // expansion.js enemies
     void onEnemyKilled(const Enemy& e);  // C: per-type death effects (Enemies.cpp)
     void updatePickups(float dt);
     void applyPickup(int kind);

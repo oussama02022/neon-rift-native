@@ -20,6 +20,10 @@ Enemy Game::makeEnemy(int type, float x, float y) {
     e.uid = nextUid_++;
     e.maxHp = hp;
     e.timer = type == HEALER ? 3.0f : (type == HEALER2 ? 2.5f : (type == GHOST ? 3.5f : (type == WRAITH ? 3.0f : 0.0f)));
+    if (type == REAPER) e.timer = 1.5f;
+    if (type == JUGGERNAUT) e.timer = 2.5f;
+    if (type == NOVABOMBER) e.timer = 6.0f;
+    if (type == PHANTOM) e.timer = rnd(2.5f, 5.0f);  // teleTimer
     return e;
 }
 
@@ -326,12 +330,88 @@ void Game::updateEnemies(float dt) {
                     }
                 emit(EvType::Heal, e.x, e.y, 60, .24f, 1.0f, .64f);
             }
+        } else if (bt >= REAPER && bt <= NOVABOMBER) {
+            updateExpansionEnemy(e, dt, dpx, a);
         } else {
             e.x += c * sp * dt;
             e.y += s * sp * dt;
         }
     }
     enemies.insert(enemies.end(), spawned.begin(), spawned.end());
+}
+
+// _enemyUpdateExtra in expansion.js. e.state / e.timer / e.phase hold the original rS/rT/rA and jS/jT/jA.
+void Game::updateExpansionEnemy(Enemy& e, float dt, float dpx, float a) {
+    const float k = 2.0f / height, c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
+    auto move = [&](float dx, float dy, float mul) { e.x += dx * sp * mul * dt; e.y += dy * sp * mul * dt; };
+    auto shoot = [&](float ang, float speedPx, float life = 3.0f) {
+        bullets.push_back({e.x, e.y, std::cos(ang) * speedPx * k, std::sin(ang) * speedPx * k, life, 5, e.bullet > 0 ? e.bullet : 12.0f, true, KIND_ENEMY});
+    };
+    switch (e.type) {
+        case REAPER:  // chase, wind up, lunge, back off
+            e.timer -= dt;
+            if (e.state == 0) {
+                move(c, s, .7f);
+                if (dpx < 300 && e.timer <= 0) { e.state = 1; e.timer = .35f; e.phase = a; }
+            } else if (e.state == 1) {
+                if (e.timer <= 0) { e.state = 2; e.timer = .28f; }
+            } else if (e.state == 2) {
+                move(std::cos(e.phase), std::sin(e.phase), 4.2f);
+                if (e.timer <= 0) { e.state = 3; e.timer = .7f; }
+            } else {
+                move(-c, -s, .9f);
+                if (e.timer <= 0) { e.state = 0; e.timer = 1.4f; }
+            }
+            break;
+        case CARRIER:  // slow three-way volleys from range
+            if (dpx > 430) move(c, s, 1); else if (dpx < 320) move(-c, -s, 1);
+            e.shot -= dt;
+            if (e.shot <= 0) { e.shot = 3.2f; for (int i = -1; i <= 1; i++) shoot(a + i * .28f, 230); }
+            break;
+        case SHOCKER:  // ring of bolts
+            if (dpx > 360) move(c, s, 1); else if (dpx < 250) move(-c, -s, 1);
+            e.shot -= dt;
+            if (e.shot <= 0) { e.shot = 3.6f; const float off = rnd(0, 2 * kPi); for (int j = 0; j < 10; j++) shoot(off + j * 2 * kPi / 10, 210, 2.6f); }
+            break;
+        case JUGGERNAUT:  // walk, wind up, charge
+            e.timer -= dt;
+            if (e.state == 2) {
+                move(std::cos(e.phase), std::sin(e.phase), 4.5f);
+                if (e.timer <= 0) { e.state = 0; e.timer = 3.2f; }
+            } else if (e.state == 1) {
+                if (e.timer <= 0) { e.state = 2; e.timer = .7f; }
+            } else {
+                move(c, s, 1);
+                if (e.timer <= 0 && dpx < 420) { e.state = 1; e.timer = .6f; e.phase = a; }
+            }
+            break;
+        case PHANTOM:  // blink next to the player and fire twin shots
+            e.timer -= dt;
+            if (e.timer <= 0) {
+                e.timer = 3.2f;
+                const float ta = rnd(0, 2 * kPi), tr = rnd(220, 340) * k;
+                emit(EvType::Teleport, e.x, e.y, e.r, .65f, .55f, .98f);
+                e.x = playerX + std::cos(ta) * tr; e.y = playerY + std::sin(ta) * tr;
+                emit(EvType::Teleport, e.x, e.y, e.r, .65f, .55f, .98f);
+                const float aim = std::atan2(playerY - e.y, playerX - e.x);
+                shoot(aim - .08f, 330); shoot(aim + .08f, 330);
+            } else if (dpx > 260) {
+                move(c, s, 1);
+            }
+            break;
+        case NOVABOMBER: {  // rush in, then blow up into a ring of shrapnel (also after 6 s)
+            if (dpx > 70) move(c, s, 1);
+            bool blow = dpx < 100;
+            if (!blow) { e.timer -= dt; blow = e.timer <= 0; }
+            if (blow) {
+                explode(e.x, e.y, 110, 25 + wave * .4f);
+                for (int i = 0; i < 8; i++) shoot(i * 2 * kPi / 8, 260, 1.6f);
+                e.hp = 0;
+            }
+            break;
+        }
+        default: break;
+    }
 }
 
 // Called by Game::cleanup() for every enemy that just died (enemyKill in enemy.js: a shot-down bomber still blows up).

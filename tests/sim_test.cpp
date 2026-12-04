@@ -582,7 +582,38 @@ static void testRelicEffects() {
           "chain master: four jumps with 25% falloff");
 }
 
+static void testExpansionEnemies() {
+    auto one = [&](int type, float distPx) {
+        neon::Game g = quiet(); g.enemies.clear(); g.wave = 200;
+        neon::Enemy e = dummy(type, g.playerX + distPx * kPx, g.playerY, 1e6f);
+        e.r = neon::kEnemyDefs[type].r; e.speed = neon::kEnemyDefs[type].speed; e.shot = 0; e.timer = 5; e.uid = 7000 + type;
+        g.enemies.push_back(e);
+        return g;
+    };
+    auto hostile = [](const neon::Game& g) { int n = 0; for (auto& b : g.bullets) n += b.enemy; return n; };
+    neon::Game c = one(neon::CARRIER, 380); run(c, 1);
+    CHECK(hostile(c) == 3, "carrier fires a three-way volley");
+    neon::Game s = one(neon::SHOCKER, 300); run(s, 1);
+    CHECK(hostile(s) == 10, "shocker fires a ring of ten");
+    neon::Game p = one(neon::PHANTOM, 600); p.enemies[0].timer = 0; run(p, 1);
+    const float pd = std::hypot(p.enemies[0].x - p.playerX, p.enemies[0].y - p.playerY) / kPx;
+    CHECK(hostile(p) == 2 && pd > 215 && pd < 345, "phantom blinks near the player and fires twice");
+    neon::Game n = one(neon::NOVABOMBER, 90); run(n, 1);
+    CHECK(hostile(n) == 8, "nova bomber bursts into eight shards");
+    for (auto& e : n.enemies) CHECK(e.type != neon::NOVABOMBER, "nova bomber dies in its own blast");
+    neon::Game r = one(neon::REAPER, 250); r.enemies[0].timer = 0; run(r, 1);
+    CHECK(r.enemies[0].state == 1, "reaper winds up");
+    run(r, 30);
+    CHECK(r.enemies[0].state >= 2, "reaper lunges");
+    neon::Game j = one(neon::JUGGERNAUT, 400); j.enemies[0].timer = 0; run(j, 1);
+    const float x0 = j.enemies[0].x; CHECK(j.enemies[0].state == 1, "juggernaut winds up");
+    run(j, 60);  // 0.6 s wind-up, then ~0.4 s of charging at 4.5 x 30 px/s = about 54 px
+    CHECK(j.enemies[0].state == 2 && j.enemies[0].x < x0 - 45 * kPx && j.enemies[0].x > x0 - 65 * kPx, "juggernaut charges");
+    for (int t = neon::REAPER; t <= neon::NOVABOMBER; t++) { neon::Game g = one(t, 500); run(g, 600); for (auto& e : g.enemies) CHECK(std::isfinite(e.x + e.y), "expansion enemy stays finite"); }
+}
+
 int main() {
+    testExpansionEnemies();
     testRelicEffects();
     testWeaponUpgrades();
     testSpatialGrid();

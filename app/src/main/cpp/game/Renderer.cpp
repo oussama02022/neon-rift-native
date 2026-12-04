@@ -239,6 +239,49 @@ void Renderer::drawEnemyShape(const Game& g, const Fx& fx, const Enemy& e, float
         spot(-.1f, 0, .26f, acc, .6f);
         break;
     }
+    case REAPER: {  // expansion.js designs (ED)
+        static const float P[8] = {1.0f, 0, -.3f, .9f, -.6f, 0, -.3f, -.9f};
+        body(P, 4, .75f);
+        float x, y; at(.5f, .12f, x, y); quad(x, y, R * .43f, R * .05f, face, 4, C(lighten(c, .6f), alpha), false);
+        socket(.09f, 0, .12f);
+        break;
+    }
+    case CARRIER: {
+        body(hexp, 6, .66f);
+        for (int k = 0; k < 3; k++) { const float a = k * 2.0944f + 1.5708f; float x, y; at(std::cos(a) * .3f, std::sin(a) * .3f, x, y); disc(x, y, R * .08f, C(acc, alpha)); }
+        socket(0, 0, .13f);
+        break;
+    }
+    case SHOCKER: {
+        disc(px, py, R * .54f, C(scale(c, .42f), alpha));
+        disc(px, py, R * .47f, C(c, alpha));
+        static const float Z[8] = {.09f, -.34f, -.15f, 0, .12f, .03f, -.09f, .34f};
+        for (int k = 0; k < 3; k++) {
+            float x0, y0, x1, y1; at(Z[k * 2], Z[k * 2 + 1], x0, y0); at(Z[k * 2 + 2], Z[k * 2 + 3], x1, y1);
+            quad((x0 + x1) * .5f, (y0 + y1) * .5f, std::hypot(x1 - x0, y1 - y0) * .5f, R * .04f, std::atan2(y1 - y0, x1 - x0), 4, C({1, 1, 1}, alpha), false);
+        }
+        break;
+    }
+    case JUGGERNAUT: {
+        static const float Q[8] = {.707f, .707f, -.707f, .707f, -.707f, -.707f, .707f, -.707f};
+        body(Q, 4, .64f);
+        for (int k = 0; k < 4; k++) { float x, y; at(Q[k * 2] * .52f, Q[k * 2 + 1] * .52f, x, y); disc(x, y, R * .05f, C(acc, alpha)); }
+        socket(0, 0, .1f);
+        break;
+    }
+    case PHANTOM: {
+        static const float T[6] = {1.0f, 0, -.5f, .866f, -.5f, -.866f};
+        body(T, 3, .62f);
+        socket(0, 0, .15f);
+        break;
+    }
+    case NOVABOMBER: {
+        float S[32];
+        for (int i = 0; i < 16; i++) { const float a = i * 3.14159265f / 8, rr = i % 2 ? .65f : 1.0f; S[i * 2] = std::cos(a) * rr; S[i * 2 + 1] = std::sin(a) * rr; }
+        body(S, 16, .62f);
+        socket(0, 0, .18f);
+        break;
+    }
     case HIVE: {
         body(hexp, 6, 1.0f);
         for (int k = 0; k < 6; k++) {  // six honeycomb cells
@@ -412,9 +455,10 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
-            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10}  /* STORY_EN_MAP */;
+            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
+                                                      13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
-            if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
+            if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
             else
                 sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
@@ -465,6 +509,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         if (bt == DASHER && e.state == 1)  // wind-up warning
             ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));
+        if ((e.type == REAPER || e.type == JUGGERNAUT) && e.state == 1) ringShape(px, py, e.r * (1.5f + .5f * std::sin(t * 40)), C({1, .9f, .9f}, .9f));  // wind-up
         if (bt == DASHER && e.state == 2) glow(px, py, e.r * 4.0f, C(c, .5f));
         if (e.type == VORTEX) {  // spinning arcs + faint field radius
             ringShape(px, py, 330.0f, C(c, .07f));
