@@ -55,6 +55,8 @@ object AchStore {
         for (a in AchData.list) {
             if (!done(act, a) || p(act).getBoolean("pg_${a.id}", false)) continue
             PlayGamesBridge.unlock(act, a.id)
+            val ar = act.resources.configuration.locales[0].language == "ar"
+            act.runOnUiThread { android.widget.Toast.makeText(act, (if (ar) "🏆 إنجاز مكتمل: " else "🏆 Achievement complete: ") + a.id.replace('_', ' '), android.widget.Toast.LENGTH_SHORT).show() }
             p(act).edit().putBoolean("pg_${a.id}", true).apply()
         }
     }
