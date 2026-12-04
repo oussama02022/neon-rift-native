@@ -115,7 +115,9 @@ class NativeSettingsView(
         val cl = 20f; val cr = 340f; var y = top + 10f - scroll
         val cardTop = y
         // section header
-        txt(c, s("stgTab_${tabs[tab]}").uppercase(), if (rtl) cr - 16f else cl + 16f, y + 30f, 12.5f, NeonUi.cyan, NeonUi.black, al(true), .2f)
+        val hIcon = when (tabs[tab]) { "sound" -> "speaker"; "graphics" -> "sliders"; "controls" -> "gamepad"; else -> "gear" }
+        NeonIcons.draw(c, hIcon, if (rtl) cr - 26f else cl + 26f, y + 26f, 16f, NeonUi.cyan, p)
+        txt(c, s("stgTab_${tabs[tab]}").uppercase(), if (rtl) cr - 44f else cl + 44f, y + 30f, 12.5f, NeonUi.cyan, NeonUi.black, al(true), .2f)
         p.reset(); p.color = Color.rgb(24, 38, 56); c.drawRect(cl + 12f, y + 44f, cr - 12f, y + 45f, p)
         y += 52f
         for (it in items) {
@@ -124,7 +126,7 @@ class NativeSettingsView(
                     val on = SettingsStore.bool(context, it.key)
                     val ind = if (it.indent) 14f else 0f
                     txt(c, s(it.label), if (rtl) cr - 16f - ind else cl + 16f + ind, y + 33f, if (it.indent) 14f else 15.5f, if (it.indent) Color.rgb(203, 213, 225) else NeonUi.text, NeonUi.bold, al(true))
-                    val tr = RectF(mx(cl + 262f, 52f, cl, cr), y + 12f, mx(cl + 262f, 52f, cl, cr) + 52f, y + 41f); hits.add(Hit(tr, 2, it))
+                    val tr = RectF(mx(cl + 252f, 52f, cl, cr), y + 12f, mx(cl + 252f, 52f, cl, cr) + 52f, y + 41f); hits.add(Hit(tr, 2, it))
                     NeonUi.round(c, tr, 14.5f, if (on) Color.rgb(24, 84, 96) else Color.rgb(24, 32, 48), if (on) Color.rgb(38, 110, 120) else Color.rgb(40, 52, 72), 1.2f, p)
                     val kx = if (on) tr.right - 15f else tr.left + 15f
                     p.reset(); p.isAntiAlias = true; p.color = if (on) NeonUi.cyan else Color.rgb(100, 116, 139)
