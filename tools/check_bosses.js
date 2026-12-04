@@ -2,8 +2,9 @@
 /* A3: verifies the boss tables of game/Bosses.cpp (kBossDefs, kEndlessOrder) against the original
  * BOSSES (js/core/config.js) and ENDLESS_BOSS_ORDER (js/entities/boss.js).
  *   node tools/check_bosses.js [path/to/config.js] [path/to/Bosses.cpp]
- * Default config path: $NEON_CONFIG, else neon-rift/js/core/config.js (entities/boss.js is looked up next to it).
- * Or simply:  bash tools/check_bosses.sh   (reads both files from neon-rift.zip). Exit code 1 on any mismatch. */
+ * Default config path: $NEON_CONFIG, else neon-rift/js/core/config.js (entities/boss.js and core/storyConfig.js are looked up next to it).
+ * Also checks the 20 chapter bosses of StoryBosses.cpp (kStoryBosses, next to Bosses.cpp) against STORY_BOSSES in js/core/storyConfig.js.
+ * Or simply:  bash tools/check_bosses.sh   (reads the original files from neon-rift.zip). Exit code 1 on any mismatch. */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const cfgPath = process.argv[2] || process.env.NEON_CONFIG || 'neon-rift/js/core/config.js';
@@ -41,5 +42,30 @@ const order = body(/kEndlessOrder\[20\]\s*=\s*/).split(',').map((t) => parseInt(
 chk('endless order length', order.length, C.ENDLESS_BOSS_ORDER.length);
 order.forEach((v, i) => chk(`endlessOrder[${i}]`, v, C.ENDLESS_BOSS_ORDER[i]));
 
+// ---- story chapter bosses: StoryBosses.cpp kStoryBosses vs STORY_BOSSES (js/core/storyConfig.js) ----
+{
+  const storyCpp = path.join(path.dirname(srcPath), 'StoryBosses.cpp');
+  const storyJs = path.join(path.dirname(cfgPath), 'storyConfig.js');
+  if (fs.existsSync(storyCpp) && fs.existsSync(storyJs)) {
+    vm.runInContext(fs.readFileSync(storyJs, 'utf8'), ctx);
+    const SB = vm.runInContext('STORY_BOSSES', ctx);
+    const T = fs.readFileSync(storyCpp, 'utf8').replace(/\/\/[^\n]*/g, '');
+    const m = /kStoryBosses\[20\]\s*=\s*\{([\s\S]*?)\};/.exec(T);
+    if (!m) throw new Error('kStoryBosses not found in StoryBosses.cpp');
+    const re = /\{\s*"([a-z0-9_]+)"\s*,\s*0x([0-9a-fA-F]{6})\s*,\s*"([a-z0-9_]+)"\s*,\s*P_([A-Z0-9_]+)\s*,\s*([0-9.]+)f?\s*,\s*([0-9.]+)f?\s*,\s*([0-9.]+)f?\s*\}/g;
+    const R = [...m[1].matchAll(re)];
+    chk('story boss count (native)', R.length, SB.length);
+    R.forEach((r, i) => {
+      const b = SB[i];
+      chk(`story boss[${i}].id`, r[1], b.id);
+      chk(`story boss[${i}].color`, '#' + r[2].toLowerCase(), b.color.toLowerCase());
+      chk(`story boss[${i}].shape`, r[3], b.shape);
+      chk(`story boss[${i}].pattern`, r[4].toLowerCase(), b.pattern);
+      chk(`story boss[${i}].hpMult`, parseFloat(r[5]), b.hpMult);
+      chk(`story boss[${i}].speed`, parseFloat(r[6]), b.speed);
+      chk(`story boss[${i}].bulletDmg`, parseFloat(r[7]), b.bulletDmg);
+    });
+  }
+}
 console.log(`${checked} boss values checked, ${bad} mismatch(es)`);
 process.exit(bad ? 1 : 0);
