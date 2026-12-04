@@ -24,11 +24,9 @@
 - إن احتاج مسار شيئاً من الآخر: يكتبه في «طلبات بين المسارين» ولا يعدّل الملف بنفسه.
 - التحقق قبل كل دفع (من جذر المستودع؛ نفس أوامر CI):
   ```
-  G=app/src/main/cpp/game; UNITS=$(ls $G/*.cpp | grep -v Renderer.cpp)   # كل وحدات المحاكاة بدون الرسم
-  g++ -std=c++17 -O1 -Wall -Wextra -I$G tests/sim_test.cpp $UNITS -o sim_test && ./sim_test
-  g++ -std=c++17 -O1 -Wall -Wextra -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o texture_test && ./texture_test
+  bash tests/run.sh   # يبني ويشغّل كل اختبارات tests/ (sim, determinism, enemies, texture, audio, ogg)
   ```
-  ثم نجاح CI. أي اختبار جديد في `tests/` يُضاف إلى خطوة «Host tests» في `.github/workflows/android-native.yml`.
+  ثم نجاح CI. أي اختبار جديد في `tests/` يُضاف إلى `tests/run.sh` فقط (CI يستدعيه).
 
 ## قاعدة الدمج (إلزامية لكلا المسارين — بعد كل خطوة منجزة)
 هدفها: أن يخرج بعد كل خطوة **APK واحد** فيه عمل المسارين معاً ليجرّبه صاحب المشروع.

@@ -24,18 +24,9 @@ jobs:
         uses: actions/checkout@v4
 
       # Host tests (no GL, no Android). Every file in tests/ runs; any failure stops the build.
-      # Keep these commands in sync with docs/ROADMAP.md (and add new test files here).
-      - name: Host tests (simulation, textures)
-        run: |
-          set -euo pipefail
-          FLAGS="-std=c++17 -O1 -Wall -Wextra"
-          G=app/src/main/cpp/game
-          # all simulation units (everything in game/ except the GL renderer)
-          UNITS=$(ls $G/*.cpp | grep -v Renderer.cpp)
-          g++ $FLAGS -I$G tests/sim_test.cpp $UNITS -o sim_test
-          ./sim_test
-          g++ $FLAGS -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o texture_test
-          ./texture_test
+      # New test files are added to tests/run.sh only (CI just calls it).
+      - name: Host tests (all of tests/ via tests/run.sh)
+        run: bash tests/run.sh
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
