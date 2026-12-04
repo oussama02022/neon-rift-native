@@ -316,3 +316,5 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 8. git pull --rebase origin main  ← حل التعارض ثم أعد الاختبار
 9. git push origin main
 ```
+
+> **D8 – التحديات اليومية (تحليل G، لم يبدأ التنفيذ):** النظام الأصلي محرك مستقل (~1800 سطر: `core/challenges.js` 525 + `systems/dailyChallenge.js` 1292 + `ui/dailyChallengeUI.js`)، وليس مجرد seed يومي كما في `ChallengeStore` الحالي. تقسيم مقترح: (a) مولّد التحديات (3 صعوبات، 6 أنواع، modifiers، double 12%، `seededRandom`) في Kotlin أو C++ مع اختبار مقارنة بمخرجات JS لنفس الـ seed؛ (b) محرك الجولات/spawn/chaos/الأهداف في C++ (`Challenge.cpp`)؛ (c) شاشة التحديات والمكافآت (30 شظية عند 3/3)؛ (d) الإحياء بإعلان. لم يُنقل بعد أي منها.
