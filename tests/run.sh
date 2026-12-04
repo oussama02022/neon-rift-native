@@ -27,4 +27,13 @@ echo "== texture_test =="
 g++ $FLAGS -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o "$OUT/texture_test"
 "$OUT/texture_test"
 
+AU=app/src/main/cpp/audio
+echo "== audio_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/audio_test.cpp $AU/*.cpp $UNITS -o "$OUT/audio_test"
+"$OUT/audio_test"
+
+echo "== ogg_test =="
+g++ $FLAGS -Iapp/src/main/cpp tests/ogg_test.cpp $AU/OggDecoder.cpp $AU/Mixer.cpp -o "$OUT/ogg_test"
+"$OUT/ogg_test"
+
 echo "ALL HOST TESTS PASSED"
