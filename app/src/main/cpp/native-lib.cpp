@@ -10,6 +10,9 @@
 #include <mutex>
 #include <vector>
 
+#include "audio/AudioBridge.h"
+#include "audio/AudioEngine.h"
+#include "audio/Mixer.h"
 #include "game/Fx.h"
 #include "game/FixedStep.h"
 #include "game/Game.h"
@@ -26,6 +29,9 @@ int g_qualityLevel = 1;
 neon::AutoQuality g_autoQ{neon::qualityProfile(1)};
 neon::FrameTimeAverage g_frameAvg;
 double g_qualityAccum = 0;  // seconds since the last AutoQuality::tick
+neon::audio::Mixer g_mixer;
+neon::audio::AudioEngine g_engine{g_mixer};
+neon::audio::AudioBridge g_bridge{g_mixer};
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
@@ -65,6 +71,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_frameAvg = neon::FrameTimeAverage();
     g_qualityAccum = 0;
     g_last = std::chrono::steady_clock::now();
+    if (!g_engine.running() && !g_engine.start()) __android_log_print(ANDROID_LOG_WARN, TAG, "audio engine unavailable, running silent");
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
 
@@ -85,6 +92,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     const float dt = std::chrono::duration<float>(now - g_last).count();
     g_last = now;
     g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
+    // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
+    g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
     g_fx.update(dt, g_game);
     g_renderer.render(g_game, g_fx);
     // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
@@ -218,4 +227,20 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWaveEvent(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.waveEvent;
+}
+
+// ---- audio control (track E engine; settings come from the UI) ----
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioPause(JNIEnv*, jobject) { g_engine.pause(); }
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioResume(JNIEnv*, jobject) { g_engine.resume(); }
+
+// state.audioOn + sfx volume 0..1 (original default 0.9)
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioSettings(JNIEnv*, jobject, jboolean on, jfloat sfxVolume) {
+    g_mixer.setEnabled(on == JNI_TRUE);
+    g_mixer.setSfxVolume(sfxVolume);
+}
+
+// Ads (AdsBridge): hold = true silences new sounds and pauses the stream; false resumes.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioHold(JNIEnv*, jobject, jboolean hold) {
+    g_mixer.setHold(hold == JNI_TRUE);
+    if (hold == JNI_TRUE) g_engine.pause(); else g_engine.resume();
 }

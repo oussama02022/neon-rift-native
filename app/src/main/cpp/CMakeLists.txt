@@ -15,7 +15,10 @@ add_library(neonrift SHARED
     game/Fx.cpp
     game/Renderer.cpp
     game/render/Image.cpp
-    game/render/Texture.cpp)
+    game/render/Texture.cpp
+    audio/Mixer.cpp
+    audio/AudioBridge.cpp
+    audio/AudioEngine.cpp)
 target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(neonrift PRIVATE cxx_std_17)
 
@@ -29,4 +32,5 @@ target_link_libraries(neonrift
     ${log-lib}
     ${gles-lib}
     ${egl-lib}
+    ${CMAKE_DL_LIBS}  # AAudio is loaded with dlopen() (audio/AudioEngine.cpp)
 )
