@@ -13,6 +13,7 @@ add_library(neonrift SHARED
     game/Orbs.cpp
     game/Progression.cpp
     game/Hazards.cpp
+    game/Areas.cpp
     game/Fx.cpp
     game/Renderer.cpp
     game/render/Image.cpp

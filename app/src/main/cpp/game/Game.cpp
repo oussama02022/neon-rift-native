@@ -160,7 +160,7 @@ void Game::start() {
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
-    hazardsReset();
+    hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
     beginWave();
 }
@@ -252,6 +252,7 @@ void Game::update(float dt) {
     updateEnemies(dt);
     updateBullets(dt);
     updateHazards(dt);
+    updateAreas(dt);
     if (bullets.size() > 1400) {  // hard cap: drop the oldest hostile bullets first (keeps frame time bounded in bullet hells)
         size_t drop = bullets.size() - 1400;
         std::vector<Bullet> kept; kept.reserve(1400);

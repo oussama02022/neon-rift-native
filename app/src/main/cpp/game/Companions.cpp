@@ -91,7 +91,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
     }
     for (size_t i = compStrikes_.size(); i-- > 0;) {  // mortar shells
         compStrikes_[i].t -= dt;
-        if (compStrikes_[i].t <= 0) { const CompStrike s = compStrikes_[i]; compStrikes_.erase(compStrikes_.begin() + i); explode(s.x, s.y, s.r, s.dmg); }
+        if (compStrikes_[i].t <= 0) { const CompStrike s = compStrikes_[i]; compStrikes_.erase(compStrikes_.begin() + i); explode(s.x, s.y, s.r, s.dmg); spawnFirePatch(s.x, s.y, 55, 2, 6); }
     }
 
     // --- charge
@@ -202,6 +202,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
         case 11:
             for (int i : near(cx, cy, 280)) enemies[i].hp -= baseDmg * pw * 3.0f;
             if (bossIn(cx, cy, 280)) boss.hp -= baseDmg * pw * 3.0f;
+            spawnFirePatch(cx, cy, 200, 4, 10 * 1.5f);  // fireDamage 10 (config default) x1.5
             playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .2f * pw);
             break;
     }

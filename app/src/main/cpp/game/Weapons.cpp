@@ -42,19 +42,22 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         const WeaponDef& w = kWeapons[secondaryIndex_];
         const float tx = best >= 0 ? enemies[best].x : boss.x, ty = best >= 0 ? enemies[best].y : boss.y;
         const float aim = std::atan2(ty - playerY, tx - playerX);
-        const int count = w.pellets;
+        const bool evoNow = evolved(secondaryIndex_);
+        const int count = evoNow && secondaryIndex_ == 1 ? 2 : evoNow && secondaryIndex_ == 8 ? 10 : w.pellets;  // minigun_madness 2, apocalypse 10
+        static const float kEvoDmg[kWeaponCount] = {1, 1.4f, 1, 1.5f, 1, 1, 1.8f, 1, 1.5f, 1, 1, 1};   // damageMul of each evolution
+        const float spreadUse = evoNow && secondaryIndex_ == 1 ? .15f : w.spread;
         for (int k = 0; k < count; k++) {
-            const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * w.spread / (count - 1));
+            const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * spreadUse / (count - 1));
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evolved(secondaryIndex_) ? 1.5f : 1.0f),
+                               w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evoNow ? kEvoDmg[secondaryIndex_] : 1.0f),
                                false, KIND_WEAPON + secondaryIndex_, crit,
                                upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});
         }
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
-        secondaryTimer_ = w.interval;
+        secondaryTimer_ = w.interval * (evoNow && secondaryIndex_ == 1 ? .5f : 1.0f);  // minigun_madness fireRateMul 0.5
         if (secondaryCharges_ <= 0) {
             secondaryIndex_ = (secondaryIndex_ + 1) % kWeaponCount;
             secondaryCharges_ = kWeapons[secondaryIndex_].charges;
@@ -101,21 +104,18 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         return best;
     };
     const bool evo = evolved(w);
-    if (evo) {  // evolution extras on top of the base effect
+    if (evo) {  // evolutions (config.js WEAPON_EVOLUTIONS + bullet.js): exact numbers; weapons listed here skip their base on-hit effect
         switch (w) {
-            case 0: explode(x, y, 90, b.damage * .9f); break;                                  // meteor shot
-            case 2: explode(x, y, 90, b.damage * .6f); break;                                  // inferno breath
-            case 5: explode(x, y, 260, b.damage * 1.6f); break;                                // supernova
-            case 8: explode(x, y, 150, b.damage * .8f); break;                                 // apocalypse
-            case 10: for (auto& e : enemies) if (e.uid == uid && e.hp < e.maxHp * .3f) e.hp = 0; break;  // headhunter execute
-            case 9: case 11: {                                                                 // black hole / singularity: pull
-                const float R = (w == 11 ? 500 : 220) * k, pull = (w == 11 ? 90 : 60) * k;
-                for (auto& e : enemies) {
-                    const float dx = x - e.x, dy = y - e.y, d = std::hypot(dx, dy);
-                    if (d < R && d > .001f) { e.x += dx / d * std::min(pull, d); e.y += dy / d * std::min(pull, d); }
-                }
-                break;
-            }
+            case 0: explode(x, y, 90, 45); spawnFirePatch(x, y, 50, 2.0f, 8); return;                               // meteor_shot (leaveFire + explodeOnHit)
+            case 2: spawnFirePatch(x, y, 90, 3.5f, 15); for (auto& e : enemies) if (e.uid == uid) e.burn = 3.5f; return;  // inferno_breath
+            case 4:                                                                                                   // absolute_zero: always freezes, AoE r150
+                for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - x, e.y - y) < (150 + e.r) * k) { e.frozen = std::max(e.frozen, 3.0f); e.slow = std::max(e.slow, 3.0f); }
+                return;
+            case 5: explode(x, y, 260, 220); shocks.push_back({x, y, .6f, 40}); return;                               // supernova
+            case 8: explode(x, y, 150, 80); return;                                                                   // apocalypse (homing not modelled)
+            case 9: spawnBlackHole(x, y, 220, 400, 3.0f, 20); return;                                                 // black_hole
+            case 10: for (auto& e : enemies) if (e.uid == uid && e.hp < e.maxHp * .3f) e.hp = 0; break;              // headhunter: execute <30%
+            case 11: explode(x, y, 600, 800); shocks.push_back({x, y, .5f, 80}); spawnBlackHole(x, y, 500, 800, 5.0f, 100); return;  // singularity
             default: break;
         }
     }
