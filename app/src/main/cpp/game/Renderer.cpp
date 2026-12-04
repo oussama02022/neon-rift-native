@@ -516,7 +516,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                     spot(0, 0, .28f, halo, .6f + .3f * std::sin(t * 5 + ph)); break;
                 case HEALER: spot(0, 0, .55f, halo, .22f + .12f * std::sin(t * 2.4f + ph)); break;
                 case GHOST: spot(0, 0, .9f, Rgb{.667f, .69f, 1}, .2f + .1f * std::sin(t * 3 + ph)); break;
-                case ELITE: spot(0, 0, .3f, Rgb{1, .82f, .4f}, .55f + .4f * std::sin(t * 5 + ph)); break;
+                case ELITE:  // ED.elite.over: 8 spinning blades (r..1.38r, tapering) counter-clockwise at 1.3 rad/s
+                    for (int k = 0; k < 8; k++) {
+                        const float a = k * .785398f - t * 1.3f + ph, ca = std::cos(a), sa = std::sin(a);
+                        line(px + ca * r * 1.0f, py + sa * r * 1.0f, px + ca * r * 1.38f, py + sa * r * 1.38f, r * .14f, C(halo, .9f * alpha));
+                        line(px + ca * r * 1.2f, py + sa * r * 1.2f, px + ca * r * 1.38f, py + sa * r * 1.38f, r * .06f, C({1, 1, 1}, .5f * alpha));
+                    }
+                    spot(0, 0, .3f, Rgb{1, .82f, .4f}, .55f + .4f * std::sin(t * 5 + ph)); break;
                 case DASHER:
                     if (e.state == 2) flame(-.9f, 0, 2.2f, .7f, Rgb{1, .165f, .478f}); else flame(-.85f, 0, .7f, .35f, halo);
                     spot(.35f, 0, e.state == 1 ? .45f : .26f, halo, .6f); break;
