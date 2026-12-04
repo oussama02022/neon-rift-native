@@ -6,6 +6,7 @@
 #include <random>
 #include <vector>
 
+#include "Challenges.h"
 #include "Data.h"
 #include "EnemyAI.h"
 #include "SpatialGrid.h"
@@ -158,6 +159,20 @@ public:
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
     float spawnRateMul = 1;
     void startDaily(unsigned seed);
+    // Daily challenge run (systems/dailyChallenge.js): own spawner + goals; ChallengeRun.cpp
+    struct ChallengeRun {
+        bool active = false, done = false, failed = false;
+        Challenge c;
+        std::string failReason;
+        float timeSurvived = 0, spawnTimer = .4f, bossTimer = 2.5f, roundDelay = 0, shardsEarned = 0, chaosTimer = 10, xpAdded = 0, shardAdded = 0;
+        int kills = 0, bossKills = 0, bossSpawned = 0, currentRound = 1, roundsCompleted = 0, noDamageRounds = 0, enemiesThisRound = 0, maxEnemiesThisRound = 0;
+        bool roundActive = false;
+    } chal;
+    void startChallenge(const Challenge& c, unsigned seed);
+    void updateChallenge(float dt);
+    void challengeOnKill(int enemyType, bool isBoss);
+    void challengeEnd();                       // undoes the relic-bonus changes of the modifiers
+    double challengeProgress(const ChallengeGoal& g) const;
     void finishStory();
     void restart() { if (storyLevel > 0) startStory(storyLevel, ngPlus); else start(); }
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
