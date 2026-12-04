@@ -140,6 +140,7 @@ object AdsBridge {
         fun finish(ok: Boolean, reason: String?) {
             if (!finished.compareAndSet(false, true)) return
             handler.removeCallbacks(timeout)
+            NativeAudio.hold(false)
             onDone(ok, reason)
         }
         handler.postDelayed(timeout, TIMEOUT_MS)
@@ -149,6 +150,7 @@ object AdsBridge {
                 override fun onAdLoaded(ad: RewardedAd) {
                     if (finished.get()) return
                     ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                        override fun onAdShowedFullScreenContent() { NativeAudio.hold(true) }
                         override fun onAdDismissedFullScreenContent() { if (earned) AchStore.adWatched(activity); finish(earned, if (earned) null else "closed") }
                         override fun onAdFailedToShowFullScreenContent(e: AdError) { finish(false, "show_failed") }
                     }

@@ -16,6 +16,7 @@ object NativeAudio {
     @JvmStatic external fun nativeSettings(on: Boolean, sfxVolume: Float)
     @JvmStatic external fun nativePause()
     @JvmStatic external fun nativeResume()
+    @JvmStatic external fun nativeHold(hold: Boolean)
 
     /** True when the native mixer has its sound bank and the output stream is running (it then plays the game effects). */
     fun active(): Boolean = loaded && try { nativeActive() } catch (e: UnsatisfiedLinkError) { false }
@@ -31,5 +32,10 @@ object NativeAudio {
 
     fun resume() {
         if (loaded) try { nativeResume() } catch (e: UnsatisfiedLinkError) { }
+    }
+
+    /** Ads (AdsBridge): true silences new sounds and pauses the stream while a full-screen ad is shown; false restores. */
+    fun hold(hold: Boolean) {
+        if (loaded) try { nativeHold(hold) } catch (e: UnsatisfiedLinkError) { }
     }
 }

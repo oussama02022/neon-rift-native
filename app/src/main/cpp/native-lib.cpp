@@ -376,6 +376,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     if (hold == JNI_TRUE) g_engine.pause(); else g_engine.resume();
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeHold(JNIEnv*, jclass, jboolean hold) {
+    g_mixer.setHold(hold == JNI_TRUE);
+    if (hold == JNI_TRUE) g_engine.pause(); else g_engine.resume();
+}
+
 // ---- story save text (request 14): native line-based text from GameState.h; Kotlin stores it (StoryStateStore) ----
 extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStorySave(JNIEnv* env, jclass) {
     std::lock_guard<std::mutex> lock(g_mu);
