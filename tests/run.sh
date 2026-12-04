@@ -35,6 +35,10 @@ echo "== areas_test =="
 g++ $FLAGS -I$G tests/areas_test.cpp $UNITS -o "$OUT/areas_test"
 "$OUT/areas_test"
 
+echo "== perks_test =="
+g++ $FLAGS -I$G tests/perks_test.cpp $UNITS -o "$OUT/perks_test"
+"$OUT/perks_test"
+
 echo "== texture_test =="
 g++ $FLAGS -I$G/render tests/texture_test.cpp $G/render/Image.cpp -o "$OUT/texture_test"
 "$OUT/texture_test"
