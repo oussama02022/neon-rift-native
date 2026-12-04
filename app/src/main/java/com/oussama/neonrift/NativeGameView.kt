@@ -113,6 +113,12 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
+    /** [active 0/1, hp, maxHp, phase]; null until the core exposes nativeBoss (plan request 25). */
+    fun boss(): FloatArray? = try { nativeBoss() } catch (e: UnsatisfiedLinkError) { null }
+    /** [damage, fireRate, speed, magnet, multi, crit, critDmg, bulletSize, thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus, enemiesLeft]; null until nativePlayerStats exists (request 25). */
+    fun playerStats(): FloatArray? = try { nativePlayerStats() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeBoss(): FloatArray
+    private external fun nativePlayerStats(): FloatArray
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()
     fun pick(slot: Int) = nativePick(slot)

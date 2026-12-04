@@ -17,7 +17,8 @@ class InGameHudView(context: Context, private val language: String) : View(conte
 
     init { isClickable = false; isFocusable = false }
 
-    fun update(stats: FloatArray) { if (stats.size >= 9) { s = stats; invalidate() } }
+    private var boss: FloatArray? = null
+    fun update(stats: FloatArray, bossInfo: FloatArray? = null) { if (stats.size >= 9) { s = stats; boss = bossInfo; invalidate() } }
 
     private fun bar(c: Canvas, x: Float, y: Float, w: Float, f: Float, col: Int, rtlFill: Boolean = false) {
         p.reset(); p.isAntiAlias = true; p.color = Color.argb(31, 255, 255, 255)
@@ -55,6 +56,15 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         val r = RectF(w - 10f - 56f, 62f, w - 10f, 80f)
         NeonUi.round(c, r, 9f, Color.argb(128, 5, 8, 20), Color.argb(150, 255, 107, 134), 1f, p)
         NeonUi.label(c, "☠ " + s[8].toInt(), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        val b = boss
+        if (b != null && b.size >= 3 && b[0] > 0.5f && b[2] > 0f) {
+            val bw = w - 80f; val bx = 40f; val by = 50f
+            p.reset(); p.isAntiAlias = true; p.color = Color.argb(150, 20, 4, 10)
+            c.drawRoundRect(RectF(bx - 1f, by - 1f, bx + bw + 1f, by + 9f), 5f, 5f, p)
+            p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
+            c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
+            NeonUi.label(c, "👑 BOSS", w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+        }
         c.restore()
     }
 }

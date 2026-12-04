@@ -198,7 +198,7 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudView?.update(s)
+                hudView?.update(s, view.boss())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); if (storyLevel == 0) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); showGameOver(view, s) }
@@ -271,6 +271,15 @@ class MainActivity : Activity() {
         val st = gameView?.stats()
         val vals = HashMap<String, String>()
         if (st != null && st.size > 5) { vals["statLvl"] = "${st[0].toInt()}"; vals["statHp"] = "\u202A${Math.ceil(st[4].toDouble()).toInt()} / ${st[5].toInt()}\u202C" }
+        gameView?.playerStats()?.let { a ->
+            if (a.size >= 17) {
+                fun f1(x: Float) = if (x == x.toInt().toFloat()) x.toInt().toString() else String.format(java.util.Locale.US, "%.1f", x)
+                vals["statDmg"] = f1(a[0]); vals["statRate"] = f1(a[1]); vals["statSpeed"] = f1(a[2]); vals["statMagnet"] = f1(a[3])
+                vals["statMulti"] = f1(a[4]); vals["statCrit"] = f1(a[5] * 100f) + "%"; vals["statCritDmg"] = "×" + f1(a[6]); vals["statBullet"] = f1(a[7])
+                vals["statThorns"] = f1(a[8]); vals["statDuration"] = f1(a[9])
+                vals["statPierce"] = f1(a[10]); vals["statLife"] = f1(a[11]); vals["statExplosive"] = f1(a[12]); vals["statHoming"] = f1(a[13]); vals["statRegen"] = f1(a[14]); vals["statXp"] = f1(a[15])
+            }
+        }
         val v = NativeStatsView(this, selectedLanguage, vals) {
             statsOverlay?.let { fr.removeView(it) }; statsOverlay = null
             if (!wasPaused) gameView?.onResume()
