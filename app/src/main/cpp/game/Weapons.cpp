@@ -97,6 +97,14 @@ void Game::weaponUpgradesPostFire(size_t start, float aim) {
             for (size_t i = start; i < start + count; i++)
                 if (!bullets[i].crit && rnd(0, 1) < .08f * up[0]) { bullets[i].crit = true; bullets[i].damage *= critMul(); }
         if (up[1] && rnd(0, 1) < .12f * up[1]) extra(0, .10f);
+    } else if (w == 3) {  // railgun_ricochet: infinity beam (pierce 999, range 320) + bounces [1,2,2,3,3]
+        if (up[1])
+            for (size_t i = start; i < start + count; i++) {
+                Bullet& b = bullets[i];
+                const bool fresh = b.bounce == 0;
+                b.bounce += weaponUpStep(kWeaponUpPellets, up[1]);
+                if (fresh) { b.pierce = 999; b.bounceRange = 320; b.bounceCount = 0; b.bounceHit.clear(); }
+            }
     } else if (w == 4) {  // cryo_shards
         for (size_t i = start; i < start + count; i++) bullets[i].pierce += weaponUpStep(kWeaponUpSteps, up[2]);
     } else if (w == 6) {  // disc_bounces
