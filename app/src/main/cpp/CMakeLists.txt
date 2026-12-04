@@ -18,7 +18,8 @@ add_library(neonrift SHARED
     game/render/Texture.cpp
     audio/Mixer.cpp
     audio/AudioBridge.cpp
-    audio/AudioEngine.cpp)
+    audio/AudioEngine.cpp
+    audio/OggDecoder.cpp)
 target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(neonrift PRIVATE cxx_std_17)
 
