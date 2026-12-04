@@ -44,6 +44,9 @@ public:
     // Same rules as sfx(name, who): min-gap throttle, voice-count gating by priority, music ducking,
     // ±5% pitch jitter (unless fixed pitch) and the rising "xp chain" pitch. Returns true when it was played.
     bool trigger(Sfx id, double nowMs, int variant = -1);
+    // Fills every sound that has no sample yet with the one fallbackFor() names (AudioConfig.h). Call after the bank is
+    // loaded; returns how many sounds were filled. Sounds that already have a sample are never touched.
+    int applyFallbacks();
     void setSfxVolume(float v);            // 0..1, original default 0.9
     void setEnabled(bool on) { enabled_ = on; }  // state.audioOn
     void setHold(bool hold) { hold_ = hold; }    // audioAdHold (ads): no new sounds
