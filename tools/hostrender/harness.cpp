@@ -53,6 +53,10 @@ int main(int argc, char** argv) {
     float seconds = 8;
     if (scene == "mid") { g.wave = 12; g.upLevel[neon::UP_MULTISHOT] = 2; g.upLevel[neon::UP_OVERCLOCK] = 3; g.upLevel[neon::UP_PIERCE] = 1; seconds = 14; }
     else if (scene == "boss") { g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; seconds = 6; }
+    else if (scene.rfind("boss", 0) == 0 && scene.size() > 4) {  // bossN: force boss id N (B3), phase 3
+        g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; g.spawnBoss(std::atoi(scene.c_str() + 4)); seconds = 0.5f;
+        g.boss.phase = 3; g.boss.x = g.playerX + .55f; g.boss.y = g.playerY + .1f;
+    }
     else if (scene == "shapes") {  // B2: one of each procedural enemy around the player
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.2f;
         const int ts[4] = {neon::MINELAYER, neon::VORTEX, neon::LANCER, neon::HIVE};
@@ -100,6 +104,7 @@ int main(int argc, char** argv) {
     FILE* o = std::fopen(argv[2], "wb"); std::fprintf(o, "P6\n%d %d\n255\n", W, H);
     for (int y = H - 1; y >= 0; y--) for (int x = 0; x < W; x++) std::fwrite(&buf[((size_t)y * W + x) * 4], 1, 3, o);
     std::fclose(o);
+    std::fprintf(stderr, "boss active=%d id=%d x=%.2f\n", g.boss.active, g.boss.id, g.boss.x);
     std::fprintf(stderr, "scene=%s wave=%d enemies=%zu hp=%.0f\n", scene.c_str(), g.wave, g.enemies.size(), g.playerHp);
     return 0;
 }
