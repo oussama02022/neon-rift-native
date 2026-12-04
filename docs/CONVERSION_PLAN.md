@@ -93,7 +93,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 ### الجزء B — الرسم والمؤثرات
 - [x] **B1** نظام Textures + Atlas + تحميل PNG (stb_image). *(—)* ✅ Claude (B) | 2026-12-03 | 9390a43
-- [ ] **B2** رسم الأعداء بأشكالها الأصلية (`enemyVisuals`, `enemyHD`, `enemyRealistic`) بدل الدوائر. *(B1)* — جزئي (B 2026-12-04): minelayer/vortex/lancer/hive لها أجسام إجرائية (`Renderer::drawEnemyShape`) لأن لا خلية sprite لها؛ متبقٍ: بقية الأنواع تُرسم بصور PNG المشتركة (14 صورة لـ28 نوعاً) وتحتاج أجساماً مميزة
+- [x] **B2** رسم الأعداء بأشكالها الأصلية (`enemyVisuals`, `enemyHD`, `enemyRealistic`) بدل الدوائر. *(B1)* ✅ Claude (B) | 2026-12-04 | الأنواع الـ14 الأساسية بصورها الأصلية، minelayer/vortex/lancer/hive إجرائية، والقصصية العشرة بتخطيط `STORY_EN_MAP` الأصلي؛ تظليل `enemyRealistic` مبسّط
 - [ ] **B3** رسم الزعماء (`bossArt`, `bossRealistic`) — 18 زعيماً. *(B1)*
 - [ ] **B4** رسم المرافقين (12) (`companionArt`) + سكنات اللاعب (`skinRenderers`, `playerSignature`). *(B1)*
 - [ ] **B5** مؤثرات الأعداء الجديدة: mines, vortex, lancer beam, hive, bomber (أحداث من C). *(C حسب الحاجة)*
@@ -186,7 +186,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 9 | A | G | تبديل خطوة «Host tests» في `android-native.yml` بالأمر الواحد `bash tests/run.sh` (يبني ويشغّل sim_test + determinism_test + texture_test)، وتحديث أمر الاختبار في ROADMAP. لا تغيير في أي اختبار آخر. ملاحظة: `audio_test` خارج `run.sh` حتى يُضمّن طلب 7 | ✅ G (2026-12-04): CI يستدعي `bash tests/run.sh` (يشمل الآن sim, determinism, enemies, texture, audio, ogg)، وROADMAP محدّث |
 | 10 | A | C | `Data.h` فيه الآن `kExpansionEnemies` (6 أعداء من `expansion.js`: reaper, carrier, shocker, juggernaut, phantom, novabomber) بيانات فقط. المطلوب: نقل سلوكهم، ثم إضافتهم إلى `EnemyType/kEnemyDefs` (بإذن A) ليظهروا | ⏳ |
 | 11 | A | D, F | الأصل يستبدل قائمة الآثار وقت التشغيل: `main.js` يستدعي `rebalanceAll()` فتحل `NEW_RELICS` (20 أثراً بمعرّفات `relic_*` وقيم مختلفة، `systems/rebalance.js`) محل `RELICS` في `config.js`. `Data.h::kRelics` و`RelicData.kt` منقولان من `config.js` (30 أثراً). المطلوب: D4 وF يتفقان على نقل `NEW_RELICS` (تعديل `Data.h` بإذن A) | ✅ A (2026-12-04، 036d72e، بإذن المستخدم): نُقلت `NEW_RELICS` (عددها 22) وتأثيراتها و`RelicData.kt`؛ المشتريات بالمعرّفات القديمة `r_x` تبقى محسوبة للأثر المماثل |
-| 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ⏳ |
+| 12 | A | B, C | لون العدو `assassin` في `Data.h` (.30,.30,.62) أفتح من الأصل `#1a1a2e` (شكله `triangle_black`). عند رسم شكله الأصلي (B2) يُعاد اللون الأصلي. `check_data.js` يطبعه كاستثناء معروف | ✅ B (2026-12-04): أُعيد `#1a1a2e` في `Data.h` وأُزيل الاستثناء من `check_data.js` (942 قيمة بلا فروق)؛ يُرسم بحافة بنفسجية `#9d7bff` كما في `accent()` الأصلي |
 | 13 | A | G | ربط الخطوة الثابتة في `native-lib.cpp`: كائن `static neon::FixedStep` (من `game/FixedStep.h`، لا يحتاج CMake)؛ في `nativeRender` يُستبدل `g_game.update(dt)` بـ`g_step.frame(dt, [](float d){ g_game.update(d); })`، ويبقى `g_fx.update(dt, g_game)` مرة لكل إطار؛ و`g_step.reset()` في `nativeInit` وعند بدء/إعادة جولة وعند العودة من الخلفية | ✅ G (2026-12-04: `g_step.frame` في `nativeRender`، و`g_step.reset()` في nativeInit وكل بدء/إعادة جولة؛ العودة من الخلفية تُعالَج داخل `frame()` لأن توقفاً > 0.1ث يعيد الضبط تلقائياً) |
 | 14 | A | D, G | `game/GameState.h` جاهزة (`StoryState` = تقدّم القصة + لاعب القصة المتنقّل `storyPersistent` + NG+، و`RunStats`، و`saveStory/loadStory`). المطلوب من D6/D7: حمل `StoryPlayer` بين المراحل (النواة الحالية تبدأ كل مرحلة من الصفر بخلاف الأصل) وتحديث `RunStats`؛ ومن G: دالتا JNI لقراءة/تمرير نص الحفظ وتخزينه عبر `SaveManager` (تقدّم النجوم في `StoryStore` يبقى مصدره حتى الربط) | 🟨 G (2026-12-04): JNI `NativePlatform.nativeStorySave()/nativeStoryLoad(text)` على `StoryState` ثابتة في `native-lib.cpp` + `StoryStateStore.kt` (SharedPreferences `neon_storystate`) يستعيدها `NeonRiftApp` عند الإقلاع ويحفظها عند كل `onPause`. **المتبقي على D6/D7:** ربط `StoryState` بـ`Game` وحمل `StoryPlayer` (طلب 18) |
 | 15 | A | B, G | `game/Quality.h` جاهزة (مستويات الأداء، `AutoQuality`، متوسط زمن الإطار). المطلوب من G: كشف الجهاز (`deviceQualityLevel`)، تغذية `FrameTimeAverage` أثناء اللعب، واستدعاء `AutoQuality::tick` مرة كل ثانية. ومن B: تطبيق `maxParticles()`/`starCount()` على المؤثرات، و`resolution()` على دقة الرسم، و`qualityProfile().low` على B8. | ✅ G (2026-12-04): `native-lib.cpp` يكشف الجهاز (RAM/أنوية) ويغذّي `FrameTimeAverage` ويستدعي `AutoQuality::tick` كل ثانية؛ **للجزء B:** `NativeGameView.nativeQuality()` يرجع `[deviceLevel, autoTier, maxParticles, starCount, resolutionCap, frameMsEma]` (لم يُصرَّح بعد في Kotlin: يضيف B `private external fun nativeQuality(): FloatArray`) |
@@ -210,6 +210,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (B) | B2 + طلب 12 | سجل git: `[B2] enemy shapes` | ✅ `tests/run.sh` + `check_data.js` | ⏳ CI | تصحيح تخطيط الأعداء القصصيين إلى `STORY_EN_MAP` (bomber2/shifter→dasher، sorcerer→orbiter، assassin→speeder)، لون assassin الأصلي مع حافة بنفسجية للأجسام الداكنة، مشهد `story` في مشغّل الرسم المضيف. القائد `commander` يبقى على صورة elite لعدم وجود صورة له |
 | 2026-12-04 | Claude (B) | طلبات 22+23 رسم النيازك وبقع النار والثقوب السوداء | سجل git: `[B] hazard fx` | ✅ `tests/run.sh` كاملاً + رسم مضيف (مشهد `hazards`) | ⏳ CI | إضافة `Renderer::line/arc/strokeCircle` (شرائط من quads) و`drawGroundEffects` (تحت الأعداء) و`drawMeteorsAir` (فوقهم) بالأرقام والألوان من `hazards.js` و`bullet.js`. مشهد `hazards` جديد في مشغّل الرسم المضيف |
 | 2026-12-04 | Claude (C) | C3 (جزئي: tankCannon) | - | ✅ `tests/run.sh` (+5 اختبارات مدفع الدبابة) | ⏳ CI | `tankCannon.js`: تصويب 1.25s ثم قذيفة (340px/s، r12، ضرر10، انفجار82، ارتداد7px)، حد دبابتين، دبابات الحرس بلا ارتداد (5.5–8s)، لا مدفع في القصة. خطّافان صغيران في `Bullets.cpp` (أثر القذيفة) و`Renderer.cpp` (تحذير+قذيفة). المتبقي من C3: enemyAI |
 | 2026-12-04 | Claude (A، بإذن المستخدم) | D4 (جزئي) / طلب 11 | 036d72e | ✅ `tests/run.sh` + `check_data.sh` (939 قيمة، 0 اختلاف) | ⏳ CI | آثار `rebalance.js` تحل محل آثار `config.js` كما يفعل `rebalanceAll()`. |
@@ -261,7 +262,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | الجزء | منجز / كل | آخر دمج |
 |---|---|---|
 | A | 6 / 7 | 2026-12-04 (A5) |
-| B | 1 / 8 | 2026-12-03 (B1) |
+| B | 2 / 8 | 2026-12-04 (B2) |
 | C | 5 / 7 | 2026-12-04 (C4–C6) |
 | D | 0 / 9 | — |
 | E | 2 / 6 | 2026-12-04 (E2) |
