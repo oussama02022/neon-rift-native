@@ -11,7 +11,7 @@
 #include "Game.h"
 #include "GameState.h"
 #include "Quality.h"
-#include "SpatialGrid.h"
+#include "BulletGrid.h"
 
 #include <random>
 
@@ -509,7 +509,7 @@ static void testSpatialGrid() {
     struct C { float x, y, r; };
     std::mt19937 rng(99);
     auto f = [&](float lo, float hi) { return std::uniform_real_distribution<float>(lo, hi)(rng); };
-    neon::SpatialGrid grid;
+    neon::BulletGrid grid;
     int mismatches = 0, hits = 0;
     for (int round = 0; round < 200; round++) {
         std::vector<C> items(rng() % 81);

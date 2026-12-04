@@ -9,7 +9,7 @@
 #include "Challenges.h"
 #include "Data.h"
 #include "EnemyAI.h"
-#include "SpatialGrid.h"
+#include "BulletGrid.h"
 #include "WeaponUpgrades.h"
 
 namespace neon {
@@ -340,7 +340,7 @@ private:
     float orbMergeTimer_ = .5f;
     int pendingLevels_ = 0;
     int nextUid_ = 1;
-    SpatialGrid enemyGrid_;  // rebuilt by updateBullets
+    BulletGrid enemyGrid_;  // rebuilt by updateBullets
     void explode(float x, float y, float radiusPx, float damage);
 
     std::mt19937 rng_;
