@@ -115,7 +115,7 @@ class NativeSettingsView(
         val cl = 20f; val cr = 340f; var y = top + 10f - scroll
         val cardTop = y
         // section header
-        val hIcon = when (tabs[tab]) { "sound" -> "speaker"; "graphics" -> "sliders"; "controls" -> "gamepad"; else -> "gear" }
+        val hIcon = when (tabs[tab]) { "sound" -> "speaker"; "gfx" -> "sliders"; "controls" -> "gamepad"; else -> "gear" }
         NeonIcons.draw(c, hIcon, if (rtl) cr - 26f else cl + 26f, y + 26f, 16f, NeonUi.cyan, p)
         txt(c, s("stgTab_${tabs[tab]}").uppercase(), if (rtl) cr - 44f else cl + 44f, y + 30f, 12.5f, NeonUi.cyan, NeonUi.black, al(true), .2f)
         p.reset(); p.color = Color.rgb(24, 38, 56); c.drawRect(cl + 12f, y + 44f, cr - 12f, y + 45f, p)
