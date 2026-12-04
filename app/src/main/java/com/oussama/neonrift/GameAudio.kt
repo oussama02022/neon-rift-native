@@ -2,6 +2,8 @@ package com.oussama.neonrift
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
 import android.os.SystemClock
@@ -28,6 +30,43 @@ class GameAudio(private val context: Context) {
     private var musicVol = .35f
     private var track = ""
     private var resumed = true
+
+    // E6: audio focus. A call / another media app takes focus -> everything pauses; it returns -> resume (only while the app is in front).
+    private val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private var focusLost = false
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                focusLost = true
+                player?.pause(); pool.autoPause(); NativeAudio.pause()
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> if (focusLost) {
+                focusLost = false
+                if (resumed) { if (musicOn) player?.start(); pool.autoResume(); NativeAudio.resume() }
+            }
+        }
+    }
+    private val focusRequest: AudioFocusRequest? =
+        if (android.os.Build.VERSION.SDK_INT >= 26)
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setOnAudioFocusChangeListener(focusListener).build()
+        else null
+
+    @Suppress("DEPRECATION")
+    private fun requestFocus() {
+        try {
+            if (focusRequest != null) am.requestAudioFocus(focusRequest)
+            else am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        } catch (e: Exception) { }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun abandonFocus() {
+        try {
+            if (focusRequest != null) am.abandonAudioFocusRequest(focusRequest) else am.abandonAudioFocus(focusListener)
+        } catch (e: Exception) { }
+    }
 
     private fun play(index: Int) {
         val now = SystemClock.uptimeMillis()
@@ -78,6 +117,7 @@ class GameAudio(private val context: Context) {
 
     fun pause() {
         resumed = false
+        abandonFocus()
         player?.pause()
         pool.autoPause()
         NativeAudio.pause()
@@ -85,12 +125,15 @@ class GameAudio(private val context: Context) {
 
     fun resume() {
         resumed = true
+        focusLost = false
+        requestFocus()
         if (musicOn) player?.start()
         pool.autoResume()
         NativeAudio.resume()
     }
 
     fun release() {
+        abandonFocus()
         player?.release()
         player = null
         pool.release()
