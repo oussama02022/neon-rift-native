@@ -161,12 +161,12 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
-    /** Packs enemy_0..13, player, boss_0..19 into one 6x6 texture (128px cells) so sprites batch with the shapes. */
+    /** Packs enemy_0..13, player, boss_0..19, comp_0..11 into one 7x7 texture (128px cells) so sprites batch with the shapes. */
     private fun buildAtlas() {
         try {
             val cell = 128
-            val n = 6
-            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+            val n = 7
+            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" }
             val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(sheet)
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)

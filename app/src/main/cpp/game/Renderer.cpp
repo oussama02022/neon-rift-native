@@ -460,9 +460,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
     const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
     const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
-    glow(cx, cy, 24, C(cc, .5f));
-    disc(cx, cy, 9, C(cc, 1));
-    disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
+    if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
+        sprite(35 + g.companionIndex, cx, cy + 1.5f * std::sin(t * 3.0f), 46, C({1, 1, 1}, 1), 0);
+    } else {
+        glow(cx, cy, 24, C(cc, .5f));
+        disc(cx, cy, 9, C(cc, 1));
+        disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
+    }
     if (comp.behavior == 4)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
 
