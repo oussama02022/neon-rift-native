@@ -203,7 +203,7 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudView?.update(s, view.boss(), view.nearestEnemy())
+                hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers())
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, ar)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {

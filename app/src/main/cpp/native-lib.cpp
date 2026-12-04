@@ -218,6 +218,18 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// hud.js updatePowersHud: seconds left of the temporary upgrades [pierce, lifesteal, explosive, homing, regen, xpBoost] (0 = inactive)
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePowers(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    using namespace neon;
+    const int ids[6] = {UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST};
+    float v[6];
+    for (int i = 0; i < 6; i++) v[i] = (g_game.tempTimer[ids[i]] > 0 && g_game.upLevel[ids[i]] > 0) ? g_game.tempTimer[ids[i]] : 0.0f;
+    jfloatArray out = env->NewFloatArray(6);
+    env->SetFloatArrayRegion(out, 0, 6, v);
+    return out;
+}
+
 // enemyPointer.js: nearest living enemy as [found, distanceWorld, screenAngle]; Kotlin converts to dp and keeps the idle timer.
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNearestEnemy(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

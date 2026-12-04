@@ -20,11 +20,12 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     private var boss: FloatArray? = null
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
+    private var powers: FloatArray? = null
     private var idle = 0f
     private var lastT = 0L
-    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null) {
+    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null) {
         if (stats.size < 9) return
-        s = stats; boss = bossInfo; near = nearest
+        s = stats; boss = bossInfo; near = nearest; powers = powersLeft
         val now = android.os.SystemClock.uptimeMillis()
         val dt = if (lastT == 0L) 0f else ((now - lastT) / 1000f).coerceIn(0f, .1f)
         lastT = now
@@ -78,6 +79,19 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
             NeonUi.label(c, "👑 BOSS", w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+        }
+        // power badges (hud.js updatePowersHud, compact rim layout: icon + seconds, stacked under the kill pill)
+        powers?.let { pw ->
+            val icons = arrayOf("⋙", "♥", "✹", "◉", "✚", "✧")
+            var py = 86f
+            for (i in 0 until minOf(6, pw.size)) {
+                if (pw[i] <= 0f) continue
+                val br = RectF(w - 10f - 56f, py, w - 10f, py + 18f)
+                NeonUi.round(c, br, 8f, Color.argb(153, 6, 12, 26), Color.argb(85, 82, 247, 255), 1f, p)
+                NeonUi.label(c, icons[i], br.left + 14f, br.centerY() + 4f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.CENTER, 0f, p)
+                NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
+                py += 21f
+            }
         }
         val n = near
         if (n != null && n[0] > 0.5f && idle >= 1f) {
