@@ -64,6 +64,20 @@ void Game::updateBullets(float dt) {
                 b.vy = std::sin(cur + diff) * speed;
             }
         }
+        // meta upgrades rocket_guidance (+0.15) / swarm_homing (+0.1) add homing strength: na = cur + diff * strength * dt * 4 (bullet.js)
+        if (!b.enemy && b.life > 0 && (b.kind == KIND_WEAPON + 5 || swarm)) {
+            const float hs = b.kind == KIND_WEAPON + 5 ? .15f * weaponUp[5][2] : .1f * weaponUp[8][1];
+            int best = -1; float bd = 1e9f;
+            for (int i = 0; i < (int)enemies.size(); i++) {
+                const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
+                if (enemies[i].hp > 0 && dd < bd) { bd = dd; best = i; }
+            }
+            if (hs > 0 && best >= 0) {
+                const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
+                const float na = cur + std::remainder(std::atan2(enemies[best].y - b.y, enemies[best].x - b.x) - cur, 2 * kPi) * hs * dt * 4;
+                b.vx = std::cos(na) * speed; b.vy = std::sin(na) * speed;
+            }
+        }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     }
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
