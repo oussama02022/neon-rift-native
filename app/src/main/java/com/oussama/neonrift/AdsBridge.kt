@@ -149,7 +149,7 @@ object AdsBridge {
                 override fun onAdLoaded(ad: RewardedAd) {
                     if (finished.get()) return
                     ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdDismissedFullScreenContent() { finish(earned, if (earned) null else "closed") }
+                        override fun onAdDismissedFullScreenContent() { if (earned) AchStore.adWatched(activity); finish(earned, if (earned) null else "closed") }
                         override fun onAdFailedToShowFullScreenContent(e: AdError) { finish(false, "show_failed") }
                     }
                     ad.show(activity) { earned = true }

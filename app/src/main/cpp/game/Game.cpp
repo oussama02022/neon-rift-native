@@ -158,6 +158,7 @@ void Game::start() {
     secondaryCharges_ = maxCharges(0);
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
+    run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
@@ -173,6 +174,7 @@ void Game::cleanup() {
             maybeDrop(*it);
             onEnemyKilled(*it);
             kills++;
+            run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_;  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
@@ -205,6 +207,7 @@ void Game::cleanup() {
                                  [this](const Bullet& b) { return b.life <= 0 || std::abs(b.x - playerX) > 2.5f || std::abs(b.y - playerY) > 2; }),
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
+        run.bossKills++;
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
         pickups.push_back({PK_HEAL, boss.x - 24 * 2.0f / height, boss.y, 14.0f, 0});
         pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
@@ -225,6 +228,8 @@ void Game::cleanup() {
             for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
             waveEvent = -1;
         }
+        if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
+        waveHurt_ = false;
         wave++;
         beginWave();
     }
@@ -258,6 +263,7 @@ void Game::update(float dt) {
         for (auto& b : bullets) { if (drop > 0 && b.enemy) { drop--; continue; } kept.push_back(b); }
         bullets.swap(kept);
     }
+    if (playerHp < hpBefore) waveHurt_ = true;
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
         const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING));
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);

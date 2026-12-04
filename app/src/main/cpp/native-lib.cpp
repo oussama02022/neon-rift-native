@@ -133,6 +133,17 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// Lifetime-achievement counters of the current run (plan D8): [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRunStats(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    float v[5 + neon::kWeaponCount] = {(float)g_game.run.bossKills, (float)g_game.run.nukes, (float)g_game.run.noDamageWaves,
+                                       (float)g_game.run.weaponsUsed, (float)g_game.level};
+    for (int i = 0; i < neon::kWeaponCount; i++) v[5 + i] = (float)g_game.run.weaponKills[i];
+    jfloatArray out = env->NewFloatArray(5 + neon::kWeaponCount);
+    env->SetFloatArrayRegion(out, 0, 5 + neon::kWeaponCount, v);
+    return out;
+}
+
 // Meteor-shower banner flag (plan request 24): returns true once, then clears hazAlertPending
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeHazAlert(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

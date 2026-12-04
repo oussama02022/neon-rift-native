@@ -240,6 +240,10 @@ public:
     void spawnBlackHole(float x, float y, float rPx, float strengthPx, float duration, float dmg);
     bool hazAlertPending = false;  // set when the wave's "METEOR SHOWER!" banner is due; the UI clears it after showing
     int kills = 0;
+    // Run counters for the lifetime achievements (achievements.js achTrack): read at game over via nativeRunStats().
+    struct RunStats { int bossKills = 0, nukes = 0, noDamageWaves = 0; int weaponKills[kWeaponCount] = {}; unsigned weaponsUsed = 0; };
+    RunStats run;
+    bool waveHurt_ = false;  // damage taken during the current wave (currentRun.damageTaken)
     bool gameOver = false;
     float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
     float playerMaxHp = base::HP;

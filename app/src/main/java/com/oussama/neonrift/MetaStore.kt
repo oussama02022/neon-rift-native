@@ -19,6 +19,7 @@ object MetaStore {
         val cost = cost(c, u)
         if (cost < 0 || shards(c) < cost) return false
         p(c).edit().putInt("shards", shards(c) - cost).putInt("up_${u.id}", level(c, u.id) + 1).apply()
+        AchStore.purchase(c)
         return true
     }
 

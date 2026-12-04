@@ -27,7 +27,7 @@ void Game::updatePlayer(float dt, float aspect) {
 
 bool Game::nuke() {
     if (!nukeUnlocked() || nukeReady <= 0 || levelUpPending || gameOver || storyWon) return false;
-    nukeReady--;
+    nukeReady--; run.nukes++;
     const float k = 2.0f / height, radius = std::min(450.0f, 280.0f + 28.33f * upLevel[UP_NUKE_RADIUS]);
     const float dmg = std::min(550.0f, 230.0f + 40.0f * upLevel[UP_NUKE_DMG]) * (1.0f + rb[RB_NUKEDMG]);
     emit(EvType::Explosion, playerX, playerY, radius, 1, 1, 1);

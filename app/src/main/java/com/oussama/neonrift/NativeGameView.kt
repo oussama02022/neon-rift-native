@@ -116,6 +116,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
+    /** [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12] of the current run (lifetime achievements). */
+    fun runStats(): FloatArray? = try { nativeRunStats() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeRunStats(): FloatArray
     /** [active 0/1, hp, maxHp, phase]; null until the core exposes nativeBoss (plan request 25). */
     fun boss(): FloatArray? = try { nativeBoss() } catch (e: UnsatisfiedLinkError) { null }
     /** [damage, fireRate, speed, magnet, multi, crit, critDmg, bulletSize, thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus, enemiesLeft]; null until nativePlayerStats exists (request 25). */
