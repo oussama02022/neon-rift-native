@@ -20,3 +20,11 @@ Actions → **Release Build (AAB + APK)** → Run workflow. الناتج **مس�
 - أنشئ تطبيقاً بمعرّف `com.oussama.neonrift`، وارفع الـ`.aab` في مسار Internal testing أولاً.
 - المطلوب: أيقونة 512×512، صورة مميزة 1024×500، لقطتان على الأقل، وصف قصير وطويل، سياسة خصوصية (التطبيق لا يجمع بيانات حالياً)، استبيان تصنيف المحتوى، إقرار Data safety.
 - زد `versionCode` في `app/build.gradle.kts` عند كل رفع جديد.
+
+## 5) قبل أول إصدار (قائمة G8)
+1. **بصمة الشهادة:** احسب SHA-256 لشهادة مفتاح الإصدار: `keytool -list -v -keystore <ملف المفتاح> -alias neonrift` ثم انسخ قيمة `SHA256` بحروف صغيرة وبلا نقطتين رأسيتين إلى `SecurityGuard.EXPECTED_CERT_SHA256` في `app/src/main/java/com/oussama/neonrift/SecurityGuard.kt`. إن بقيت فارغة فحص توقيع الـAPK معطّل. (إن رُفع التطبيق إلى Play App Signing فالشهادة التي يراها الجهاز هي شهادة Google لا شهادتك: خذ البصمة من Play Console ← App integrity.)
+2. **منتجات الشراء:** فعّل في Play Console المنتجات الأربعة (استهلاكية) بالمعرّفات `shards_150` و`shards_300` و`shards_500` و`shards_1100`، وإلا يفشل `BillingBridge` بـ`not_ready`.
+3. **جرّب نسخة الإصدار قبل الرفع:** R8 مفعّل (`isMinifyEnabled`) ولا يُبنى إلا في `release.yml` اليدوي، فلا يغطّيه CI العادي. ثبّت الـAPK الموقّع من المسودة وتحقق: القائمة ← جولة 60 ثانية ← ترقية ← موت ← إعادة، ثم شراء تجريبي من حساب اختبار، ثم صوت وإعلان. أي انهيار يظهر هنا فقط يعني قاعدة ناقصة في `proguard-rules.pro`.
+4. **Smoke Test (من الخطة):** تشغيل ← قائمة ← جولة 60 ثانية بلا انهيار ← Home ثم عودة ← FPS ≥ 30.
+5. زد `versionCode` عند كل رفع.
+
