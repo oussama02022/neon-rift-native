@@ -609,13 +609,9 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
-<<<<<<< HEAD
-            if (atlasN_ >= 10 && bt == SWARM)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
+            if (atlasN_ >= 10 && bt == SWARM && e.type < MINELAYER)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
                 quad(px, py, 64 * (e.r / 20.0f), 64 * (e.r / 20.0f) * (.55f + .45f * std::fabs(std::sin(fx.time * 26 + e.phase))), face, 5.0f + 85, C({1, 1, 1}, .9f * alpha), false);
-            if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
-=======
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)
->>>>>>> origin/main
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
             else
                 sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
@@ -624,7 +620,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         disc(px, py, e.r * .74f, C(c, alpha));
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
         }
-        if (atlas_ && !(e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)) {
+        if (atlas_ && !(e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)) {
             // enemyVisuals.js ED[*].under/over: engine flames + pulsing glow spots in the enemy's local frame (units of r, +x = facing)
             const float cf = std::cos(face), sf = std::sin(face), r = e.r, ph = e.phase;
             auto W = [&](float lx, float ly, float& ox, float& oy) { ox = px + (lx * cf - ly * sf) * r; oy = py + (lx * sf + ly * cf) * r; };
