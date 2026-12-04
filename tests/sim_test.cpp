@@ -615,7 +615,8 @@ int main() {
         g.enemies.back().maxHp = 1000; g.enemies.back().uid = 5;
         for (int i = 0; i < 30; i++) g.update(1.f / 60);
         CHECK(g.enemies.empty() || g.enemies[0].hp < 1000, "blades damage enemies");
-        for (int i = 0; i < 90; i++) g.update(1.f / 60);
+        g.wave = g.bladeStartWave + 3;  // endless: blades fade after 3 waves (perks.js BLADE_WAVES)
+        g.update(1.f / 60);
         CHECK(g.upLevel[neon::UP_BLADES] == 0, "blades expire");
         g.streakN = 5; g.upLevel[neon::UP_STREAK] = 2;
         CHECK(g.damageMul() > 1.0f + 5 * .012f * 2 - .001f, "streak boosts damage");
