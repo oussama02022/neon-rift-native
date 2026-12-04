@@ -3,7 +3,7 @@
 import sys
 from PIL import Image
 src, out = sys.argv[1], sys.argv[2]
-names = [f"enemy_{i}" for i in range(14)] + ["player"] + [f"boss_{i}" for i in range(20)] + [f"comp_{i}" for i in range(12)] + [f"skin_{n}" for n in "default crimson frost emerald golden void inferno spectral".split()] + [f"bossorn_{i}" for i in range(20)] + [f"bul_{n}" for n in "smg flame disc cryo swarm rift rocket grenade railgun sniper".split()]
+names = [f"enemy_{i}" for i in range(14)] + ["player"] + [f"boss_{i}" for i in range(20)] + [f"comp_{i}" for i in range(12)] + [f"skin_{n}" for n in "default crimson frost emerald golden void inferno spectral".split()] + [f"bossorn_{i}" for i in range(20)] + [f"bul_{n}" for n in "smg flame disc cryo swarm rift rocket grenade railgun sniper".split()] + ["en_swarm_wings", "en_orbiter_ring", "en_elite_blades"]
 sheet = Image.new("RGBA", (1280, 1280), (0, 0, 0, 0))
 for i, n in enumerate(names):
     im = Image.open(f"{src}/{n}.png").convert("RGBA").resize((128, 128), Image.BILINEAR)

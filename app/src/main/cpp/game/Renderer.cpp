@@ -414,6 +414,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10}  /* STORY_EN_MAP */;
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
+            if (atlasN_ >= 10 && bt == SWARM)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
+                quad(px, py, 64 * (e.r / 20.0f), 64 * (e.r / 20.0f) * (.55f + .45f * std::fabs(std::sin(fx.time * 26 + e.phase))), face, 5.0f + 85, C({1, 1, 1}, .9f * alpha), false);
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
             else
@@ -434,6 +436,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                 float bx2, by2; W(lx, ly, bx2, by2);
                 quad(bx2 - cf * len * .5f, by2 - sf * len * .5f, len * .5f, wid, face, 1, C(col, (.35f + .55f * sp) * alpha), true);
             };
+            if (atlasN_ >= 10 && bt == ORBITER) {  // ED.orbiter.over: two counter-rotating rings
+                quad(px, py, 64 * (r / 20.0f), 32 * (r / 20.0f), t * 2.2f + ph, 5.0f + 86, C({1, 1, 1}, 1), false);
+                quad(px, py, 64 * (r / 20.0f) * .82f, 64 * (r / 20.0f) * .82f, -t * 1.6f + ph, 5.0f + 86, C({1, 1, 1}, .5f), false);
+            }
+            if (atlasN_ >= 10 && bt == ELITE) sprite(87, px, py, 64 * (r / 20.0f), C({1, 1, 1}, .9f), -t * 1.3f + ph);  // ED.elite.over: spinning blades
             switch (bt) {
                 case CHASER: flame(-.7f, 0, 1, .5f, halo); spot(.22f, 0, .3f, halo, .6f + .35f * std::sin(t * 7 + ph)); break;
                 case SPEEDER: flame(-.6f, 0, 1.3f, .42f, halo); spot(.3f, 0, .26f, halo, .7f + .3f * std::sin(t * 11 + ph)); break;
