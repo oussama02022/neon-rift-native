@@ -183,8 +183,9 @@ void Game::cleanup() {
             }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
-            if (behaviorOf(it->type) == SPLITTER) {
-                for (int n = 0, cnt = it->type == SHIFTER ? 4 : 3; n < cnt && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
+            if (it->type == SHIFTER && it->r > 8) storyEnemySplit(*it, splitChildren);  // storyEnemyDeath
+            else if (behaviorOf(it->type) == SPLITTER && it->type != SHIFTER) {
+                for (int n = 0, cnt = 3; n < cnt && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
                     child.type = SWARM;
                     child.r = 7;

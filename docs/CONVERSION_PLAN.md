@@ -109,7 +109,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **C4** الزعماء 1–6: مراحل وأنماط هجوم وصحة حسب `boss.js`. *(A1)* ✅ Claude (C) | 2026-12-04
 - [x] **C5** الزعماء 7–12. *(C4)* ✅ Claude (C) | 2026-12-04
 - [x] **C6** الزعماء 13–18 (`bossRealistic`). *(C5)* ✅ Claude (C) | 2026-12-04 — المنطق كاملاً لكل الـ20 زعيماً؛ `bossRealistic.js` رسم فقط (B3)
-- [ ] **C7** أعداء وزعماء وضع القصة (`storyEnemy`, `storyBoss`). *(C6, D6)*
+- [ ] **C7** أعداء وزعماء وضع القصة (`storyEnemy`, `storyBoss`). *(C6, D6)* — جزئي (2026-12-04، C): `storyEnemy.js` منقول كاملاً (`game/StoryEnemies.cpp`: 10 أعداء القصة بسلوكهم الأصلي، سرعة بلا سقف، انقسام shifter، انفجار bomber2 على اللاعب فقط). متبقٍ: `storyBoss.js` (20 زعيماً بأنماط خاصة) + `storySpawnBoss` (صحة/ضرر الزعيم من `storyConfig`)
 
 ### الجزء D — التقدّم والأنظمة
 *(تبدأ بعد A1)*
@@ -210,6 +210,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (C) | C7 (جزئي: storyEnemy) | - | ✅ `tests/run.sh` (+9 فحوص في `enemies_test`) | ⏳ CI | `StoryEnemies.cpp`: `storyEnemyUpdate` حرفياً (ranger 320px/s كل 1.8s، sorcerer موجّه 260px/s ×1.2 كل 2.2s، wraith ينتقل ثم هدوء 2s، bomber2 ينفجر على اللاعب فقط، assassin 0.5s تجهيز/0.4s اندفاع ×4، healer2 +60 كل 2.5s، shifter يتفتت إلى 4 أولاد نصف الحجم)، سرعة القصة `(speed+level*spW)*mult` بلا سقف 196. تعديلات خارجية صغيرة: `Orbs.cpp` (قيمة XP مخصصة `Enemy::val`)، `Game.cpp` (موت shifter)، CMake سطر `StoryEnemies.cpp` |
 | 2026-12-04 | Claude (A، بإذن المستخدم) | طلب 10 (أعداء التوسعة) | b86effb | ✅ `tests/run.sh` + `check_data.sh` (942 قيمة، 0 اختلاف) | ⏳ CI | reaper/carrier/shocker/juggernaut/phantom/novabomber صاروا يظهرون من موجاتهم 55–180. |
 | 2026-12-04 | Claude (F، مساعدة B بطلب المستخدم) | B6 (تصحيح التدقيق: نقشات رصاص الأسلحة) | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI (دُمج دون انتظاره) | تدقيق B6 السابق غطّى الجسيمات فقط؛ `bulletsDraw` في الأصل يرسم لكل سلاح نقشته (`_getRocketTexture`… إلخ). خُبزت 10 نقشات `bul_*.png` من `bullet.js` (smg, flame, disc, cryo, swarm, rift, rocket, grenade, railgun, sniper) وصار الأطلس 10×10 (خلايا 75–84) مع دوران/نبض الأصل؛ shotgun/chain يبقيان على الرصاصة العامة كما في الأصل. المقياس = b.r/نصف القطر المرجعي (الأصل يخبز نقشة لكل r). B6 يُعاد فتحه حتى يؤكد B. |
 | 2026-12-04 | Claude (B) | B6 + B8 (إغلاق بالتدقيق) | سجل git: `[B] close B6 B8` | — (توثيق فقط) | ⏳ | لا كود: B6 مغطى بأحداث Fx، B8 لا مقابل له في الأصل. المتبقي في B: B3/B4/B5/B7 جزئية عند وكلاء آخرين |

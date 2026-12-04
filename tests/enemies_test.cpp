@@ -305,6 +305,110 @@ static void testGuardTank() {
     CHECK(countShells(g) == 1 && find(g, 7000)->tk == 0 && find(g, 7000)->tkCd >= 5.4f, "guard tank fires and waits 5.5-8s");
 }
 
+static neon::Game storyQuiet() {
+    neon::Game g = quiet();
+    g.storyLevel = 12;  // story rules: no endless wave events, story speed formula
+    g.ai.enabled = false;  // these tests look at storyEnemy.js alone
+    return g;
+}
+
+static void testStoryEnemies() {
+    {   // ranger keeps 300px and shoots a 320px/s bolt every 1.8s
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::RANGER, 200, 0, 8000); e.bullet = 14; e.shot = 0.02f; e.speed = 65;
+        g.enemies.push_back(e);
+        run(g, 3);
+        int n = 0; const neon::Bullet* b = nullptr;
+        for (auto& bl : g.bullets) if (bl.enemy) { n++; b = &bl; }
+        CHECK(n == 1 && b && near(std::hypot(b->vx, b->vy), 320 * kPx, 1e-4f) && b->r == 6 && near(b->damage, 14) && b->homing == 0, "ranger: one 320px/s straight bolt");
+        CHECK(find(g, 8000)->x > 200 * kPx, "ranger backs off from 200px (keeps 300 +-30)");
+        CHECK(near(find(g, 8000)->shot, 1.8f, .1f), "ranger reloads for 1.8s");
+    }
+    {   // sorcerer: homing bolt, 260px/s, damage x1.2, 2.2s
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::SORCERER, 260, 0, 8000); e.bullet = 18; e.shot = 0.02f; e.speed = 60;
+        g.enemies.push_back(e);
+        run(g, 2);
+        const neon::Bullet* b = nullptr;
+        for (auto& bl : g.bullets) if (bl.enemy) b = &bl;
+        CHECK(b && near(b->damage, 21.6f, .01f) && b->r == 7 && b->homing > 0.39f && b->homing < 0.41f && b->life > 3.5f, "sorcerer: homing 0.4, r7, damage x1.2, 4s life");
+        CHECK(near(find(g, 8000)->shot, 2.2f, .1f), "sorcerer reloads for 2.2s");
+    }
+    {   // wraith teleports after its timer (>160px), then keeps calm for 2s
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::WRAITH, 400, 0, 8000); e.timer = 0.02f; e.speed = 75;
+        g.enemies.push_back(e);
+        run(g, 3);
+        const neon::Enemy* w = find(g, 8000);
+        const float d = std::hypot(w->x, w->y) / kPx;
+        CHECK(d >= 149 && d <= 251 && w->ptCd > 1.9f && near(w->timer, 3.0f, .1f), "wraith: blinks to 150-250px around the player, 2s calm, 3s timer");
+        const float x1 = w->x, y1 = w->y;
+        run(g, 30);
+        CHECK(std::hypot(find(g, 8000)->x - x1, find(g, 8000)->y - y1) / kPx < 40, "post-teleport: only backs off slowly (0.4x speed)");
+    }
+    {   // bomber2: contact = 35 blast on the player, dies, nobody else is hurt
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::BOMBER2, 20, 0, 8000); e.touch = 12; e.speed = 110;
+        neon::Enemy other = make(neon::CHASER, 60, 0, 8001);
+        g.enemies.push_back(e); g.enemies.push_back(other);
+        g.invuln = 0; const float hp0 = g.playerHp, ohp = other.hp;
+        g.update(kDt); g.update(kDt);
+        CHECK(g.playerHp < hp0 - 40.0f && g.playerHp > hp0 - 49.0f, "bomber2: touch 12 + blast 35");
+        CHECK(near(find(g, 8001)->hp, ohp, 1.0f) || find(g, 8001)->hp > ohp * .99f, "its blast does not hurt other enemies");
+        CHECK(find(g, 8000) == nullptr || find(g, 8000)->hp <= 0, "bomber2 is gone");
+    }
+    {   // assassin: chase at 0.5x, wind-up 0.5s, dash 0.4s at x4, then 1.2s of chase
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::ASSASSIN, 250, 0, 8000); e.speed = 80;
+        g.enemies.push_back(e);
+        run(g, 2);
+        CHECK(find(g, 8000)->state == 1 && near(find(g, 8000)->timer, .5f, .05f), "assassin winds up inside 260px");
+        run(g, 31);
+        CHECK(find(g, 8000)->state == 2, "then dashes");
+        run(g, 26);
+        CHECK(find(g, 8000)->state == 0 || find(g, 8000) == nullptr || std::hypot(find(g, 8000)->x, find(g, 8000)->y) / kPx < 40, "and returns to chasing (or already reached the player)");
+    }
+    {   // healer2: 60 hp every 2.5s to allies within 220px
+        neon::Game g = storyQuiet();
+        neon::Enemy h = make(neon::HEALER2, 300, 0, 8000); h.timer = 0.02f; h.speed = 60;
+        neon::Enemy ally = make(neon::CHASER, 400, 0, 8001); ally.maxHp = 1000; ally.hp = 100; ally.speed = 0;
+        neon::Enemy faraway = make(neon::CHASER, 900, 0, 8002); faraway.maxHp = 1000; faraway.hp = 100; faraway.speed = 0;
+        g.enemies.push_back(h); g.enemies.push_back(ally); g.enemies.push_back(faraway);
+        run(g, 3);
+        CHECK(near(find(g, 8001)->hp, 160, 1) && near(find(g, 8002)->hp, 100, 1), "healer2 heals +60 inside 220px only");
+        CHECK(near(find(g, 8000)->timer, 2.5f, .1f), "next heal in 2.5s");
+    }
+    {   // shifter: dies into 4 half-size chasers with 25% hp and 1.4x speed; the children do not split again
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::SHIFTER, 300, 0, 8000); e.maxHp = 400; e.hp = 0; e.speed = 80; e.touch = 5;
+        g.enemies.push_back(e);
+        run(g, 2);
+        int kids = 0; bool ok = true;
+        for (auto& c : g.enemies) if (c.uid != 8000 && c.noAi) { kids++; ok = ok && near(c.r, 8) && near(c.maxHp, 100) && near(c.speed, 112, .5f) && near(c.touch, 3, .01f); }
+        CHECK(kids == 4 && ok, "shifter splits into 4 mini chasers (r8, hp 100, speed 112, touch x0.6)");
+        for (auto& c : g.enemies) if (c.noAi) c.hp = 0;
+        run(g, 3);
+        int left = 0; for (auto& c : g.enemies) if (c.noAi) left++;
+        CHECK(left == 0, "mini chasers die without splitting again");
+    }
+    {   // frozen story enemies do nothing
+        neon::Game g = storyQuiet();
+        neon::Enemy e = make(neon::RANGER, 200, 0, 8000); e.bullet = 14; e.shot = 0.0f; e.frozen = 1.0f;
+        g.enemies.push_back(e);
+        run(g, 10);
+        int n = 0; for (auto& bl : g.bullets) if (bl.enemy) n++;
+        CHECK(n == 0 && find(g, 8000)->x == 200 * kPx, "frozen: no move, no shot");
+    }
+    {   // story speed has no endless cap (level 100, grunt): (85 + 100*1.8) * speedMult
+        neon::Game g = quiet();
+        g.startStory(100, 0);
+        g.spawnLeft = 0;
+        const neon::Enemy e = g.makeEnemy(neon::GRUNT, 0, 0);
+        const float expect = (85.0f + 100 * 1.8f) * g.storySpeedMul;
+        CHECK(near(e.speed, expect, .5f) && e.speed > 196, "story enemy speed: (speed + level*spW)*mult, no 196 cap");
+    }
+}
+
 int main() {
     testMinelayer();
     testMine();
@@ -319,6 +423,7 @@ int main() {
     testShellImpact();
     testTankLimits();
     testGuardTank();
+    testStoryEnemies();
     std::puts(fails ? "FAILED" : "enemies_test OK");
     return fails ? 1 : 0;
 }

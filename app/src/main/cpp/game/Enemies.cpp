@@ -15,7 +15,8 @@ int Game::maxRanged() const {
 Enemy Game::makeEnemy(int type, float x, float y) {
     const EnemyDef& d = kEnemyDefs[type];
     const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul * evHp;
-    const float speed = std::min(d.speed * 1.0f + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul * evSpeed;
+    // endless: capped at wave 40 / 196 px/s; story (storySpawnEnemy): (speed + level * spW) * speedMult, no cap
+    const float speed = storyLevel > 0 ? (d.speed + wave * d.spW) * storySpeedMul : std::min(d.speed * 1.0f + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul * evSpeed;
     Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul * evDmg, d.bullet * storyDmgMul * storyEliteMul * evDmg, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
     e.maxHp = hp;
@@ -24,6 +25,10 @@ Enemy Game::makeEnemy(int type, float x, float y) {
     if (type == JUGGERNAUT) e.timer = 2.5f;
     if (type == NOVABOMBER) e.timer = 6.0f;
     if (type == PHANTOM) e.timer = rnd(2.5f, 5.0f);  // teleTimer
+    if (storyLevel > 0 && isStoryType(type)) {  // storySpawnEnemy: random start timers
+        e.shot = rnd(0, 1) * 1.5f + 0.5f;
+        e.timer = type == HEALER2 ? 2 + rnd(0, 1) * 1.5f : (type == WRAITH ? rnd(0, 1) * 3 + 2 : 0.0f);
+    }
     return e;
 }
 
@@ -181,6 +186,7 @@ void Game::updateEnemies(float dt) {
         e.slow = std::max(0.0f, e.slow - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
+        if (storyLevel > 0 && !e.guard && isStoryType(e.type)) { updateStoryEnemy(e, dt, damageMul); continue; }  // storyEnemyUpdate replaces enemyUpdate
         if (e.frozen > 0) {  // frozen solid: no move, no shot, no touch
             e.frozen = std::max(0.0f, e.frozen - dt);
             if (e.type == TANK && e.tk != 0) { e.tk = 0; e.tkCd = 1.5f; e.tkAim = 0; }
@@ -188,12 +194,7 @@ void Game::updateEnemies(float dt) {
         }
         if (e.guard) { updateGuard(e, dt); continue; }
         if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
-        // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
-        struct AiScope {
-            Game& g; Enemy& e; float dt; AiEnemyCtx c;
-            AiScope(Game& g_, Enemy& e_, float dt_) : g(g_), e(e_), dt(dt_), c(g_.aiEnemyPre(e_, dt_)) {}
-            ~AiScope() { g.aiEnemyPost(e, c, dt); }
-        } aiScope(*this, e, dt);
+        AiEnemyScope aiScope(*this, e, dt);  // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {

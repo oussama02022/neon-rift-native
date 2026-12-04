@@ -26,7 +26,7 @@ bool isMelee(int bt) {
 bool isToken(int bt) {
     switch (bt) { case CHASER: case TANK: case ELITE: case BERSERKER: case SPLITTER: return true; default: return false; }
 }
-bool isRangedLead(int bt) { return bt == SHOOTER || bt == SNIPER || bt == ORBITER; }
+bool isRangedLead(int bt) { return bt == SHOOTER || bt == SNIPER || bt == ORBITER; }  // + story 'ranged'; the sorcerer ('homing_shooter') is excluded where used
 bool isDodger(int bt) {
     switch (bt) { case SHOOTER: case SNIPER: case ORBITER: case LANCER: case HEALER: case MINELAYER: return true; default: return false; }
 }
@@ -180,7 +180,7 @@ void Game::aiDirector() {
     std::vector<Enemy*> list;
     for (Enemy& e : enemies) {
         const int bt = behaviorOf(e.type);
-        if (e.hp <= 0 || e.guard) continue;
+        if (e.hp <= 0 || e.guard || e.noAi) continue;
         if (!(isMelee(bt) || bt == DASHER)) continue;
         if (!e.ai.init) {
             e.ai.init = true;
@@ -225,7 +225,7 @@ static Threat playerBulletThreat(const std::vector<Bullet>& bl, float ex, float 
 
 Game::AiEnemyCtx Game::aiEnemyPre(Enemy& e, float dt) {
     AiEnemyCtx c;
-    if (!ai.enabled || !(dt > 0) || e.hp <= 0 || e.guard) return c;
+    if (!ai.enabled || !(dt > 0) || e.hp <= 0 || e.guard || e.noAi || e.ptCd > 0) return c;
     c.on = true;
     c.kind = behaviorOf(e.type);
     if (!e.ai.init) {
@@ -239,7 +239,7 @@ Game::AiEnemyCtx Game::aiEnemyPre(Enemy& e, float dt) {
     const float inv = height / 2.0f;
     c.x0 = e.x * inv; c.y0 = e.y * inv; c.n0 = bullets.size();
     // fire coordination: no two ranged volleys at the same time (readable rhythm)
-    if (isRangedLead(c.kind) && e.shot - dt <= 0) {
+    if (isRangedLead(c.kind) && e.type != SORCERER && e.shot - dt <= 0) {
         const double gap = ai.now - ai.lastRangedFire;
         if (gap < 450) e.shot = dt + (float)((450 - gap) / 1000);
     }
@@ -254,7 +254,7 @@ void Game::aiEnemyPost(Enemy& e, const AiEnemyCtx& c, float dt) {
     const float ppx = playerX * inv, ppy = playerY * inv;
 
     if (bullets.size() > c.n0) {
-        if (isRangedLead(kind)) {  // leadShots: partial (50%) predictive aim
+        if (isRangedLead(kind) && e.type != SORCERER) {  // leadShots: partial (50%) predictive aim
             if (R.speedNorm >= 0.25f) {
                 for (size_t i = c.n0; i < bullets.size(); i++) {
                     Bullet& b = bullets[i];

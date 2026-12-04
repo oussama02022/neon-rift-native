@@ -85,7 +85,7 @@ void Game::updatePickups(float dt) {
 
 void Game::dropOrbs(const Enemy& e) {
     if (orbs.size() >= 600) return;
-    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, kEnemyDefs[e.type].val * evVal, 0});
+    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, (e.val >= 0 ? e.val : kEnemyDefs[e.type].val) * evVal, 0});
 }
 
 void Game::updateOrbs(float dt) {

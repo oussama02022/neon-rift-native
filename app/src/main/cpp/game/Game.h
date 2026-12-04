@@ -33,6 +33,9 @@ struct Enemy {
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
     int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
+    float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)
+    bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
+    float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -199,6 +202,12 @@ public:
     void aiDirector();
     struct AiEnemyCtx { bool on = false; int kind = 0; float x0 = 0, y0 = 0; size_t n0 = 0; };
     AiEnemyCtx aiEnemyPre(Enemy& e, float dt);
+    // wraps one enemy iteration: aiEnemyPre now, aiEnemyPost when the scope ends (also on `continue`)
+    struct AiEnemyScope {
+        Game& g; Enemy& e; float dt; AiEnemyCtx c;
+        AiEnemyScope(Game& g_, Enemy& e_, float dt_) : g(g_), e(e_), dt(dt_), c(g_.aiEnemyPre(e_, dt_)) {}
+        ~AiEnemyScope() { g.aiEnemyPost(e, c, dt); }
+    };
     void aiEnemyPost(Enemy& e, const AiEnemyCtx& c, float dt);
     struct AiBossCtx { bool on = false; float x0 = 0, y0 = 0; size_t n0 = 0; };
     AiBossCtx aiBossPre(float dt);
@@ -216,6 +225,10 @@ public:
     void updateGuard(Enemy& g, float dt);
     void guardMove(Enemy& g, float dt);
     void guardCannon(Enemy& g, float dt);
+    // storyEnemy.js (StoryEnemies.cpp): the ten story-only enemies (GRUNT..HEALER2) have their own update
+    void updateStoryEnemy(Enemy& e, float dt, float damageMul);
+    void storyEnemyShoot(const Enemy& e, float angle, bool homing);
+    void storyEnemySplit(const Enemy& e, std::vector<Enemy>& out);
     bool updateTankCannon(Enemy& e, float dt, float dpx);  // true while the tank stands still to aim/recover
     void tankFire(Enemy& e, float ang, bool recoil);
     void tankShellImpact(const Bullet& b, bool expired);
