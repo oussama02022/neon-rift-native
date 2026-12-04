@@ -210,6 +210,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-05 | Claude (F، مساعدة B بطلب المستخدم) | B5: حلقة نبض healer | (هذا الدمج) | ✅ ترجمة `Renderer.cpp` | ⏳ CI | `ED.healer.over`: حلقة تتوسع بعد كل علاج (من `e.timer`). متبقٍ في B5: شحنة shooter/sniper/bomber. |
 | 2026-12-04 | Claude (F، مساعدة B بطلب المستخدم) | B5 (جزئي: أجنحة swarm، حلقات orbiter، شفرات elite) | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI (دُمج دون انتظاره) | 3 نقشات `en_*.png` من `ED.swarm.wings/ED.orbiter.ring/ED.elite.blades` الأصلية (خلايا 85–87 في أطلس 10×10) مع رفرفة/دوران الأصل. متبقٍ: حلقات healer وشحنة shooter/sniper/bomber. |
 | 2026-12-04 | Claude (B) | B7 نقل biomebg.js | سجل git: `[B7] biomebg port` | ✅ `tests/run.sh` + رسم مضيف (مشاهد `biomeN`/`lvlN`) | ⏳ CI | استبدال `drawBackground`/`kLandmarks` القديمين؛ مولّد `tools/gen_biomebg.js` |
 | 2026-12-04 | Claude (B) | B7 تصحيح | سجل git: `Revert [B7] scenery` | ✅ `tests/run.sh` | ⏳ CI | سحب `drawScenery` (طبقات لا تظهر في الأصل لأن `biomebg.js` يستبدلها). المرجع الصحيح: `biomebg.js` |

@@ -672,7 +672,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                     arc(px, py, r * 1.5f, 2.0f, t * 2.2f + ph, 4.2f, C(halo, .5f * alpha));
                     arc(px, py, r * 1.23f, 2.0f, -t * 1.6f + ph, 4.2f, C(halo, .25f * alpha));
                     spot(0, 0, .28f, halo, .6f + .3f * std::sin(t * 5 + ph)); break;
-                case HEALER: spot(0, 0, .55f, halo, .22f + .12f * std::sin(t * 2.4f + ph)); break;
+                case HEALER: {
+                    spot(0, 0, .55f, halo, .22f + .12f * std::sin(t * 2.4f + ph));
+                    const float hp2 = (3.0f - e.timer) / .7f;  // pulse ring right after a heal (healTimer just reset to 3)
+                    if (hp2 >= 0 && hp2 < 1) ringShape(px, py, (1 + hp2 * 2.2f) * r, C(halo, (1 - hp2) * .9f * alpha));
+                    break;
+                }
                 case GHOST: spot(0, 0, .9f, Rgb{.667f, .69f, 1}, .2f + .1f * std::sin(t * 3 + ph)); break;
                 case ELITE:  // ED.elite.over: 8 spinning blades (r..1.38r, tapering) counter-clockwise at 1.3 rad/s
                     for (int k = 0; k < 8; k++) {
