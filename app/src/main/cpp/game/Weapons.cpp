@@ -187,7 +187,10 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
     }
     switch (w) {
-        case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = (evo ? 3.5f : 2.0f) * (1 + .20f * weaponUp[2][0]); break;                 // flame: ignite
+        case 2:                                                                                              // flame: ignite + leaveFire patch (weapon fireRadius 55 / fireDuration 1.8 / fireDamage 5)
+            for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f;
+            spawnFirePatch(x, y, 55 * (1 + .12f * weaponUp[2][1]), 1.8f * (1 + .20f * weaponUp[2][0]), 5 * (1 + .20f * weaponUp[2][2]));  // flame_wide / napalm / scorch
+            break;                 // flame: ignite
         case 4:                                                                                              // cryo: slow + freeze chance (bullet.js freezeOnHit)
             for (auto& e : enemies) if (e.uid == uid) {
                 e.slow = (evo ? 3.5f : 2.5f) + .3f * weaponUp[4][1];
