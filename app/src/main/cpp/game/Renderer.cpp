@@ -641,6 +641,29 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             disc(px, py, b.r * .5f, C({1, .85f, .85f}, .95f), true);
             continue;
         }
+        if (atlas_ && atlasN_ >= 10 && b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount) {
+            // bullet.js bulletsDraw: each weapon has its own baked bullet texture (cells 75..84); scale = b.r / reference radius
+            struct BulSpr { int w, cell; float ref; };
+            static const BulSpr kBul[10] = {{1, 75, 3}, {2, 76, 8}, {6, 77, 6}, {4, 78, 6}, {8, 79, 5}, {11, 80, 12}, {5, 81, 9}, {9, 82, 8}, {3, 83, 4}, {10, 84, 4}};
+            const int wi = b.kind - KIND_WEAPON;
+            const BulSpr* bs = nullptr;
+            for (const BulSpr& k : kBul) if (k.w == wi) bs = &k;
+            if (bs) {
+                const float ang = std::atan2(-b.vy, b.vx), now = fx.time * 1000.0f;
+                float rot = 0, sc = b.r / bs->ref;
+                switch (wi) {
+                    case 2: sc = (b.r / 8.0f) * (.85f + std::sin(now / 80 + px) * .15f); break;
+                    case 6: rot = now / 100; break;
+                    case 4: rot = std::fmod(now / 200, 2 * kPi); break;
+                    case 11: rot = now / 150; sc = (b.r / 12.0f) * (1 + std::sin(now / 150) * .1f); break;
+                    case 8: case 5: rot = ang; sc = 1; break;
+                    case 3: case 10: rot = ang; break;
+                    default: break;
+                }
+                sprite(bs->cell, px, py, 64 * sc, C({1, 1, 1}, 1), rot);
+                continue;
+            }
+        }
         Rgb c{.32f, .95f, 1.0f};
         float streak = .02f, glowK = 2.6f, widthK = 1.0f;
         if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount) {

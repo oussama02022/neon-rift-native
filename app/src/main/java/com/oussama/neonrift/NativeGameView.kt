@@ -168,10 +168,11 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private fun buildAtlas() {
         try {
             val cell = 128
-            val n = 9
+            val n = 10
             val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" } +
                 listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral").map { "skin_$it" } +
-                (0..19).map { "bossorn_$it" }
+                (0..19).map { "bossorn_$it" } +
+                listOf("smg", "flame", "disc", "cryo", "swarm", "rift", "rocket", "grenade", "railgun", "sniper").map { "bul_$it" }
             val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(sheet)
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)

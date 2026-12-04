@@ -3,9 +3,9 @@
 import sys
 from PIL import Image
 src, out = sys.argv[1], sys.argv[2]
-names = [f"enemy_{i}" for i in range(14)] + ["player"] + [f"boss_{i}" for i in range(20)] + [f"comp_{i}" for i in range(12)] + [f"skin_{n}" for n in "default crimson frost emerald golden void inferno spectral".split()] + [f"bossorn_{i}" for i in range(20)]
-sheet = Image.new("RGBA", (1152, 1152), (0, 0, 0, 0))
+names = [f"enemy_{i}" for i in range(14)] + ["player"] + [f"boss_{i}" for i in range(20)] + [f"comp_{i}" for i in range(12)] + [f"skin_{n}" for n in "default crimson frost emerald golden void inferno spectral".split()] + [f"bossorn_{i}" for i in range(20)] + [f"bul_{n}" for n in "smg flame disc cryo swarm rift rocket grenade railgun sniper".split()]
+sheet = Image.new("RGBA", (1280, 1280), (0, 0, 0, 0))
 for i, n in enumerate(names):
     im = Image.open(f"{src}/{n}.png").convert("RGBA").resize((128, 128), Image.BILINEAR)
-    sheet.paste(im, ((i % 9) * 128, (i // 9) * 128))
+    sheet.paste(im, ((i % 10) * 128, (i // 10) * 128))
 open(out, "wb").write(sheet.tobytes())
