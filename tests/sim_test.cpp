@@ -11,6 +11,9 @@
 #include "Game.h"
 #include "GameState.h"
 #include "Quality.h"
+#include "SpatialGrid.h"
+
+#include <random>
 
 static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
@@ -495,7 +498,35 @@ static void testQuality() {
     CHECK(avg.ms() < 33.4, "stalls are ignored by the average");
 }
 
+static void testSpatialGrid() {
+    struct C { float x, y, r; };
+    std::mt19937 rng(99);
+    auto f = [&](float lo, float hi) { return std::uniform_real_distribution<float>(lo, hi)(rng); };
+    neon::SpatialGrid grid;
+    int mismatches = 0, hits = 0;
+    for (int round = 0; round < 200; round++) {
+        std::vector<C> items(rng() % 81);
+        for (auto& c : items) c = {f(-3, 3), f(-2, 2), rng() % 10 ? f(5, 20) * .002f : f(40, 80) * .002f};
+        grid.build(items, .14f, 1.0f);
+        for (int q = 0; q < 100; q++) {
+            float x = f(-3.5f, 3.5f), y = f(-2.5f, 2.5f);
+            const float r = f(0, .03f);
+            if (q % 2 && !items.empty()) { const C& c = items[rng() % items.size()]; x = c.x + f(-.05f, .05f); y = c.y + f(-.05f, .05f); }  // near an item
+            auto overlaps = [&](int i) { return std::hypot(x - items[i].x, y - items[i].y) < r + items[i].r; };
+            int linear = -1;
+            for (int i = 0; i < (int)items.size(); i++) if (overlaps(i)) { linear = i; break; }
+            mismatches += grid.first(x, y, r, overlaps) != linear;
+            hits += linear >= 0;
+        }
+    }
+    CHECK(mismatches == 0 && hits > 1000, "spatial grid matches a linear scan");
+    neon::Game g(3);
+    g.resize(1920, 1080, 2); g.start();
+    CHECK(g.bullets.capacity() >= 1024, "bullet pool is preallocated");
+}
+
 int main() {
+    testSpatialGrid();
     testQuality();
     testGameState();
     testFixedStep();

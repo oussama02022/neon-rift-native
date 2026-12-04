@@ -153,6 +153,7 @@ void Game::start() {
     dashCd = dashT = invuln = 0;
     enemies.clear();
     bullets.clear();
+    bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
     boss = Boss{};
     fireTimer_ = 0;
     secondaryIndex_ = 0;
