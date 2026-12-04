@@ -35,6 +35,10 @@ echo "== companions_test =="
 g++ $FLAGS -I$G tests/companions_test.cpp $UNITS -o "$OUT/companions_test"
 "$OUT/companions_test"
 
+echo "== challenges_test =="
+g++ $FLAGS -I$G tests/challenges_test.cpp $G/Challenges.cpp -o "$OUT/challenges_test"
+"$OUT/challenges_test"
+
 echo "== hazards_test =="
 g++ $FLAGS -I$G tests/hazards_test.cpp $UNITS -o "$OUT/hazards_test"
 "$OUT/hazards_test"

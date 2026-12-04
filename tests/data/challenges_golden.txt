@@ -1,0 +1,1203 @@
+hash default_player 875790006
+hash a1b2c3d4-0000-4000-8000-123456789abc 1327764412
+hash zz 5864057
+seed 0 20261204000000
+boss_rush_easy_81841|boss_rush||0|easy|25|fast_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=5,speedMult=1.5,||11,
+no_damage_medium_35904|no_damage||0|medium|40|xp_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,xpBoost=1,|shooter,swarm,speeder,|
+kills_hard_63573|kills||0|hard|60|fast_enemies|kills:152,|count=152,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|sniper,ghost,shooter,dasher,bomber,elite,|
+seed 0 20261205007919
+double_no_damage_shards_easy_70507|no_damage|shards|1|easy|25||no_damage_rounds:3,shards:102,|amount=102,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=3,shardMult=10,spawnRate=0.15,|chaser,speeder,swarm,shooter,ghost,|
+boss_rush_medium_66535|boss_rush||0|medium|60|bonus_shards|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=15,||0,1,18,
+survival_hard_70208|survival||0|hard|45||time:202,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=202,|splitter,dasher,sniper,|
+seed 0 20261206015838
+boss_rush_easy_62320|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||13,
+no_damage_medium_68860|no_damage||0|medium|35|xp_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,xpBoost=1,|chaser,speeder,|
+shards_hard_74390|shards||0|hard|35||shards:246,|amount=246,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,speeder,bomber,tank,|
+seed 0 20261207023757
+no_damage_easy_6734|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|speeder,shooter,chaser,|
+rounds_medium_80151|rounds||0|medium|50|tank_enemies|rounds:8,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=8,speedCurve=0.05,|ghost,sniper,elite,swarm,chaser,bomber,healer,|
+kills_hard_10094|kills||0|hard|40|xp_boost|kills:122,|count=122,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|dasher,swarm,elite,speeder,sniper,|
+seed 0 20261208031676
+kills_easy_10816|kills||0|easy|15||kills:32,|count=32,hpMult=1,maxAlive=30,spawnRate=0.15,|speeder,shooter,ghost,sniper,elite,orbiter,|
+shards_medium_99251|shards||0|medium|30|fast_enemies|shards:164,|amount=164,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|dasher,healer,swarm,ghost,|
+rounds_hard_76323|rounds||0|hard|100|tank_enemies|rounds:14,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=14,speedCurve=0.05,|healer,chaser,dasher,speeder,ghost,elite,|
+seed 0 20261209039595
+rounds_easy_25343|rounds||0|easy|25|xp_boost|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,xpBoost=1,|bomber,ghost,elite,tank,splitter,orbiter,dasher,|
+boss_rush_medium_56396|boss_rush||0|medium|45|one_life|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,noRevive=1,rewardBonus=13,||16,19,
+double_kills_shards_hard_50208|kills|shards|1|hard|65||kills:131,shards:242,|amount=242,count=131,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,tank,ghost,swarm,chaser,elite,speeder,|
+seed 0 20261210047514
+survival_easy_31677|survival||0|easy|15||time:61,|hpMult=1,maxAlive=20,spawnRate=0.3,time=61,|swarm,chaser,elite,|
+boss_rush_medium_70818|boss_rush||0|medium|50|bonus_shards|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,rewardBonus=15,||9,0,
+shards_hard_56764|shards||0|hard|45|fast_enemies|shards:251,|amount=251,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|shooter,swarm,bomber,orbiter,speeder,|
+seed 0 20261211055433
+rounds_easy_32414|rounds||0|easy|25||rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,|chaser,speeder,sniper,bomber,healer,|
+boss_rush_medium_99646|boss_rush||0|medium|50|tank_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=2.6,rewardBonus=5,||7,5,
+survival_hard_23556|survival||0|hard|45|xp_boost|time:209,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=209,xpBoost=1,|swarm,shooter,elite,healer,bomber,|
+seed 0 20261212063352
+shards_easy_88125|shards||0|easy|20|xp_boost|shards:120,|amount=120,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,healer,elite,sniper,swarm,|
+rounds_medium_49007|rounds||0|medium|55|bonus_shards|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=10,speedCurve=0.05,|bomber,tank,chaser,healer,elite,dasher,splitter,|
+kills_hard_97496|kills||0|hard|55|bonus_shards|kills:141,|count=141,hpMult=1.2,maxAlive=30,rewardBonus=15,spawnRate=0.15,|orbiter,elite,speeder,shooter,|
+seed 0 20261213071271
+boss_rush_easy_29955|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||11,
+double_survival_kills_medium_23965|survival|kills|1|medium|45||time:147,kills:88,|count=88,hpMult=1,maxAlive=30,spawnRate=0.15,time=147,|chaser,healer,bomber,orbiter,sniper,splitter,elite,ghost,|
+rounds_hard_80137|rounds||0|hard|75|bonus_shards|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=15,rounds=12,speedCurve=0.05,|swarm,splitter,bomber,speeder,dasher,healer,|
+seed 0 20261214079190
+double_no_damage_shards_easy_76551|no_damage|shards|1|easy|30||no_damage_rounds:4,shards:115,|amount=115,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=4,shardMult=10,spawnRate=0.15,|chaser,speeder,shooter,ghost,swarm,|
+double_survival_kills_medium_47337|survival|kills|1|medium|45||time:134,kills:92,|count=92,hpMult=1,maxAlive=30,spawnRate=0.15,time=134,|dasher,chaser,orbiter,shooter,swarm,speeder,splitter,healer,|
+double_rounds_kills_hard_88191|rounds|kills|1|hard|100||rounds:13,kills:148,|count=148,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=13,spawnRate=0.15,speedCurve=0.05,|elite,dasher,sniper,speeder,splitter,orbiter,shooter,tank,bomber,swarm,|
+seed 0 20261215087109
+kills_easy_13710|kills||0|easy|20|tank_enemies|kills:48,|count=48,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|chaser,shooter,ghost,speeder,orbiter,splitter,tank,|
+no_damage_medium_31850|no_damage||0|medium|40|xp_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,xpBoost=1,|chaser,swarm,|
+survival_hard_2912|survival||0|hard|45|shard_boost|time:207,|hpMult=1.3,maxAlive=25,shardBoost=1,spawnRate=0.45,time=207,|ghost,bomber,swarm,|
+seed 0 20261216095028
+no_damage_easy_21576|no_damage||0|easy|30|fast_enemies|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=4,speedMult=1.5,|swarm,shooter,|
+double_rounds_kills_medium_39475|rounds|kills|1|medium|70||rounds:10,kills:99,|count=99,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=10,spawnRate=0.15,speedCurve=0.05,|sniper,chaser,healer,speeder,swarm,bomber,dasher,splitter,|
+survival_hard_45900|survival||0|hard|55|bonus_shards|time:198,|hpMult=1.3,maxAlive=25,rewardBonus=15,spawnRate=0.45,time=198,|speeder,sniper,shooter,bomber,|
+seed 0 20261217102947
+survival_easy_33711|survival||0|easy|20||time:84,|hpMult=1,maxAlive=20,spawnRate=0.3,time=84,|swarm,tank,healer,|
+double_kills_shards_medium_71934|kills|shards|1|medium|40||kills:79,shards:180,|amount=180,count=79,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,healer,ghost,splitter,chaser,speeder,shooter,|
+double_survival_kills_hard_13655|survival|kills|1|hard|80||time:198,kills:150,|count=150,hpMult=1.2,maxAlive=30,spawnRate=0.15,time=198,|sniper,chaser,bomber,speeder,swarm,tank,orbiter,elite,splitter,healer,|
+seed 0 20261218110866
+rounds_easy_43522|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|dasher,swarm,sniper,tank,shooter,speeder,|
+no_damage_medium_16910|no_damage||0|medium|40|fast_enemies|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=5,speedMult=1.5,|chaser,speeder,|
+kills_hard_57387|kills||0|hard|55|tank_enemies|kills:121,|count=121,hpMult=2.4,maxAlive=30,rewardBonus=5,spawnRate=0.15,|chaser,splitter,dasher,orbiter,speeder,ghost,elite,|
+seed 0 20261219118785
+survival_easy_86793|survival||0|easy|20|xp_boost|time:81,|hpMult=1,maxAlive=20,spawnRate=0.3,time=81,xpBoost=1,|orbiter,elite,chaser,speeder,|
+rounds_medium_89459|rounds||0|medium|50|tank_enemies|rounds:8,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=8,speedCurve=0.05,|ghost,bomber,tank,shooter,swarm,orbiter,sniper,|
+shards_hard_38890|shards||0|hard|35|rush|shards:224,|amount=224,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|ghost,shooter,swarm,healer,|
+seed 0 20261220126704
+boss_rush_easy_58487|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||0,
+shards_medium_92115|shards||0|medium|25||shards:168,|amount=168,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|ghost,shooter,chaser,dasher,sniper,swarm,|
+rounds_hard_1863|rounds||0|hard|65|shard_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,shardBoost=1,speedCurve=0.05,|healer,splitter,sniper,chaser,speeder,dasher,orbiter,|
+seed 0 20261221134623
+shards_easy_38656|shards||0|easy|20||shards:113,|amount=113,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|tank,splitter,sniper,dasher,|
+boss_rush_medium_93370|boss_rush||0|medium|45|fast_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,rewardBonus=5,speedMult=1.5,||12,7,
+rounds_hard_18780|rounds||0|hard|85|bonus_shards|rounds:15,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=15,rounds=15,speedCurve=0.05,|bomber,splitter,dasher,orbiter,swarm,elite,|
+seed 0 20261222142542
+kills_easy_36305|kills||0|easy|15||kills:42,|count=42,hpMult=1,maxAlive=30,spawnRate=0.15,|sniper,speeder,healer,splitter,|
+double_survival_shards_medium_15046|survival|shards|1|medium|40||time:127,shards:163,|amount=163,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=127,|sniper,chaser,elite,bomber,speeder,healer,shooter,|
+boss_rush_hard_901|boss_rush||0|hard|100|glass_cannon|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,playerHpMult=0.7,rewardBonus=10,||6,3,16,12,8,
+seed 0 20261223150461
+double_rounds_kills_easy_52498|rounds|kills|1|easy|40||rounds:6,kills:38,|count=38,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=6,spawnRate=0.15,speedCurve=0.05,|chaser,splitter,sniper,orbiter,speeder,tank,ghost,|
+survival_medium_51260|survival||0|medium|30|glass_cannon|time:132,|hpMult=1.1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=132,|splitter,bomber,elite,healer,|
+no_damage_hard_56900|no_damage||0|hard|70|fast_enemies|no_damage_rounds:8,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=8,speedMult=1.5,|chaser,speeder,|
+seed 0 20261224158380
+kills_easy_49830|kills||0|easy|25|bonus_shards|kills:40,|count=40,hpMult=1,maxAlive=30,rewardBonus=15,spawnRate=0.15,|bomber,tank,orbiter,chaser,healer,dasher,|
+boss_rush_medium_24164|boss_rush||0|medium|50|bonus_shards|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,rewardBonus=15,||10,0,
+rounds_hard_22195|rounds||0|hard|100|tank_enemies|rounds:15,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=15,speedCurve=0.05,|chaser,ghost,speeder,orbiter,sniper,|
+seed 0 20261225166299
+rounds_easy_59482|rounds||0|easy|30|rush|rounds:6,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=6,spawnRate=0.2,speedCurve=0.05,|swarm,healer,bomber,tank,orbiter,sniper,ghost,|
+no_damage_medium_6150|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|shooter,swarm,speeder,chaser,|
+kills_hard_32239|kills||0|hard|45|shard_boost|kills:135,|count=135,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|shooter,sniper,swarm,speeder,|
+seed 0 20261226174218
+survival_easy_59038|survival||0|easy|30|bonus_shards|time:73,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=73,|swarm,shooter,speeder,healer,chaser,|
+no_damage_medium_61850|no_damage||0|medium|45|fast_enemies|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=6,speedMult=1.5,|speeder,chaser,shooter,swarm,|
+rounds_hard_22163|rounds||0|hard|100|tank_enemies|rounds:15,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=15,speedCurve=0.05,|chaser,shooter,dasher,bomber,orbiter,|
+seed 0 20261227182137
+boss_rush_easy_28064|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||6,
+double_rounds_kills_medium_86202|rounds|kills|1|medium|60||rounds:8,kills:79,|count=79,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=8,spawnRate=0.15,speedCurve=0.05,|splitter,swarm,speeder,bomber,shooter,ghost,elite,sniper,orbiter,|
+no_damage_hard_71053|no_damage||0|hard|60||no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,|swarm,shooter,speeder,chaser,|
+seed 0 20261228190056
+shards_easy_89068|shards||0|easy|20||shards:107,|amount=107,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,healer,chaser,ghost,|
+kills_medium_48203|kills||0|medium|30|fast_enemies|kills:75,|count=75,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|swarm,elite,dasher,splitter,|
+survival_hard_22087|survival||0|hard|60|one_life|time:240,|hpMult=1.3,maxAlive=25,noRevive=1,rewardBonus=13,spawnRate=0.45,time=240,|shooter,healer,sniper,|
+seed 0 20261229197975
+boss_rush_easy_96197|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||14,
+rounds_medium_18434|rounds||0|medium|55|bonus_shards|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=9,speedCurve=0.05,|splitter,elite,sniper,healer,bomber,|
+kills_hard_40405|kills||0|hard|45||kills:133,|count=133,hpMult=1.2,maxAlive=30,spawnRate=0.15,|swarm,ghost,splitter,healer,speeder,dasher,bomber,|
+seed 0 20261230205894
+no_damage_easy_83397|no_damage||0|easy|20|xp_boost|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,xpBoost=1,|speeder,shooter,chaser,|
+double_survival_shards_medium_594|survival|shards|1|medium|40||time:139,shards:158,|amount=158,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=139,|chaser,speeder,swarm,elite,sniper,bomber,ghost,dasher,healer,|
+boss_rush_hard_64145|boss_rush||0|hard|100||bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,||13,6,7,0,3,
+seed 0 20261231213813
+kills_easy_39245|kills||0|easy|15|xp_boost|kills:34,|count=34,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|dasher,elite,speeder,sniper,chaser,orbiter,splitter,|
+boss_rush_medium_94637|boss_rush||0|medium|50||bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,||16,6,1,
+rounds_hard_40978|rounds||0|hard|85|fast_enemies|rounds:13,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=5,rounds=13,speedCurve=0.05,speedMult=1.5,|swarm,orbiter,ghost,healer,tank,shooter,|
+seed 0 20261232221732
+double_rounds_kills_easy_39626|rounds|kills|1|easy|35||rounds:5,kills:30,|count=30,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=5,spawnRate=0.15,speedCurve=0.05,|splitter,chaser,speeder,elite,healer,ghost,sniper,dasher,swarm,|
+double_survival_kills_medium_35174|survival|kills|1|medium|40||time:139,kills:72,|count=72,hpMult=1,maxAlive=30,spawnRate=0.15,time=139,|chaser,speeder,swarm,healer,splitter,orbiter,|
+no_damage_hard_7449|no_damage||0|hard|65|rush|no_damage_rounds:8,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=8,spawnRate=0.2,|shooter,swarm,|
+seed 0 20261233229651
+survival_easy_39363|survival||0|easy|15||time:64,|hpMult=1,maxAlive=20,spawnRate=0.3,time=64,|sniper,shooter,ghost,|
+no_damage_medium_57481|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|chaser,shooter,speeder,swarm,|
+kills_hard_71744|kills||0|hard|60|fast_enemies|kills:161,|count=161,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|ghost,shooter,bomber,orbiter,sniper,elite,dasher,|
+seed 0 20261234237570
+rounds_easy_35853|rounds||0|easy|25||rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,|shooter,elite,splitter,dasher,swarm,tank,|
+boss_rush_medium_5852|boss_rush||0|medium|40|rush|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||2,4,
+shards_hard_12230|shards||0|hard|45|fast_enemies|shards:258,|amount=258,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|bomber,dasher,tank,healer,|
+seed 0 20261235245489
+shards_easy_84364|shards||0|easy|30|bonus_shards|shards:101,|amount=101,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|tank,shooter,bomber,splitter,elite,|
+no_damage_medium_28265|no_damage||0|medium|35|shard_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,shardBoost=1,|swarm,chaser,speeder,|
+rounds_hard_17838|rounds||0|hard|75|shard_boost|rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,shardBoost=1,speedCurve=0.05,|dasher,chaser,sniper,ghost,speeder,swarm,|
+seed 0 20261236253408
+boss_rush_easy_49658|boss_rush||0|easy|25|one_life|bosses:1,|bossDelay=3.5,count=1,hpMult=1,noRevive=1,rewardBonus=13,||2,
+rounds_medium_55697|rounds||0|medium|50|bonus_shards|rounds:8,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=8,speedCurve=0.05,|chaser,ghost,elite,speeder,swarm,bomber,|
+kills_hard_1581|kills||0|hard|40||kills:126,|count=126,hpMult=1.2,maxAlive=30,spawnRate=0.15,|shooter,chaser,healer,dasher,swarm,|
+seed 0 20261237261327
+shards_easy_16687|shards||0|easy|20|fast_enemies|shards:100,|amount=100,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|chaser,speeder,swarm,shooter,tank,splitter,|
+no_damage_medium_80989|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|shooter,swarm,|
+boss_rush_hard_7773|boss_rush||0|hard|80|xp_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,xpBoost=1,||6,0,19,14,
+seed 0 20261238269246
+kills_easy_59473|kills||0|easy|20|xp_boost|kills:50,|count=50,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|chaser,speeder,sniper,ghost,|
+shards_medium_12635|shards||0|medium|25|xp_boost|shards:166,|amount=166,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|orbiter,bomber,splitter,dasher,|
+rounds_hard_64211|rounds||0|hard|85|one_life|rounds:13,|enemiesPerRound=10,hpCurve=0.18,noRevive=1,rewardBonus=13,rounds=13,speedCurve=0.05,|chaser,tank,ghost,splitter,bomber,|
+seed 0 20261239277165
+no_damage_easy_91591|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|speeder,swarm,|
+boss_rush_medium_6861|boss_rush||0|medium|50|shard_boost|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,shardBoost=1,||10,18,1,
+double_rounds_kills_hard_49764|rounds|kills|1|hard|100||rounds:15,kills:130,|count=130,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=15,spawnRate=0.15,speedCurve=0.05,|elite,healer,speeder,swarm,orbiter,tank,shooter,splitter,|
+seed 0 20261240285084
+survival_easy_75367|survival||0|easy|20|fast_enemies|time:87,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=87,|elite,splitter,speeder,swarm,|
+shards_medium_91164|shards||0|medium|25||shards:159,|amount=159,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,dasher,shooter,tank,|
+kills_hard_20510|kills||0|hard|55|one_life|kills:141,|count=141,hpMult=1.2,maxAlive=30,noRevive=1,rewardBonus=13,spawnRate=0.15,|bomber,healer,shooter,tank,|
+seed 0 20261241293003
+double_rounds_kills_easy_62781|rounds|kills|1|easy|40||rounds:7,kills:43,|count=43,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=7,spawnRate=0.15,speedCurve=0.05,|healer,tank,shooter,splitter,elite,sniper,ghost,speeder,chaser,|
+no_damage_medium_99498|no_damage||0|medium|50|tank_enemies|no_damage_rounds:6,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=6,|chaser,speeder,swarm,shooter,|
+survival_hard_8364|survival||0|hard|45||time:203,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=203,|speeder,chaser,swarm,|
+seed 0 20261242300922
+survival_easy_89894|survival||0|easy|20|rush|time:84,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=84,|chaser,orbiter,speeder,dasher,shooter,|
+rounds_medium_97957|rounds||0|medium|40|shard_boost|rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,shardBoost=1,speedCurve=0.05,|tank,healer,shooter,sniper,swarm,orbiter,|
+kills_hard_84121|kills||0|hard|50|xp_boost|kills:154,|count=154,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|speeder,dasher,chaser,swarm,sniper,|
+seed 0 20261243308841
+boss_rush_easy_59462|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||2,
+no_damage_medium_44287|no_damage||0|medium|45|bonus_shards|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=5,|chaser,speeder,|
+shards_hard_5311|shards||0|hard|35||shards:234,|amount=234,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,tank,shooter,swarm,|
+seed 0 20261244316760
+shards_easy_68560|shards||0|easy|20||shards:115,|amount=115,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,swarm,ghost,tank,|
+kills_medium_21660|kills||0|medium|25|xp_boost|kills:75,|count=75,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|shooter,bomber,speeder,elite,splitter,sniper,tank,|
+survival_hard_77732|survival||0|hard|65|tank_enemies|time:237,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=237,|healer,dasher,swarm,shooter,|
+seed 0 20261245324679
+boss_rush_easy_25642|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||12,
+survival_medium_92742|survival||0|medium|40|bonus_shards|time:148,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=148,|chaser,sniper,speeder,elite,|
+kills_hard_49058|kills||0|hard|55|rush|kills:151,|count=151,hpMult=1.2,maxAlive=45,rewardBonus=3,spawnRate=0.075,|healer,chaser,speeder,sniper,bomber,elite,|
+seed 0 20261246332598
+no_damage_easy_49771|no_damage||0|easy|25|shard_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,shardBoost=1,|shooter,chaser,speeder,|
+rounds_medium_75832|rounds||0|medium|55|fast_enemies|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=5,rounds=9,speedCurve=0.05,speedMult=1.5,|shooter,swarm,speeder,sniper,bomber,tank,|
+survival_hard_7103|survival||0|hard|45||time:206,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=206,|speeder,bomber,ghost,shooter,splitter,|
+seed 0 20261247340517
+kills_easy_40189|kills||0|easy|20|rush|kills:42,|count=42,hpMult=1,maxAlive=45,rewardBonus=3,spawnRate=0.075,|sniper,chaser,healer,tank,elite,dasher,shooter,|
+survival_medium_17545|survival||0|medium|30||time:149,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=149,|chaser,speeder,tank,bomber,shooter,|
+rounds_hard_20562|rounds||0|hard|70||rounds:13,|enemiesPerRound=10,hpCurve=0.18,rounds=13,speedCurve=0.05,|ghost,sniper,bomber,shooter,chaser,speeder,swarm,|
+seed 0 20261248348436
+rounds_easy_80950|rounds||0|easy|40|bonus_shards|rounds:6,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=6,speedCurve=0.05,|speeder,chaser,splitter,elite,healer,bomber,dasher,|
+double_kills_shards_medium_70718|kills|shards|1|medium|40||kills:98,shards:157,|amount=157,count=98,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|chaser,speeder,swarm,shooter,dasher,splitter,healer,|
+boss_rush_hard_61737|boss_rush||0|hard|100|fast_enemies|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,rewardBonus=5,speedMult=1.5,||0,1,4,7,9,
+seed 0 20261249356355
+survival_easy_40307|survival||0|easy|20|shard_boost|time:76,|hpMult=1,maxAlive=20,shardBoost=1,spawnRate=0.3,time=76,|orbiter,bomber,elite,|
+double_kills_shards_medium_21726|kills|shards|1|medium|40||kills:77,shards:157,|amount=157,count=77,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|dasher,splitter,shooter,tank,swarm,ghost,sniper,healer,|
+boss_rush_hard_60695|boss_rush||0|hard|70|rush|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,maxAlive=30,rewardBonus=3,spawnRate=0.2,||7,11,13,
+seed 0 20261250364274
+double_survival_shards_easy_40933|survival|shards|1|easy|25||time:75,shards:106,|amount=106,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=75,|healer,shooter,splitter,bomber,tank,elite,swarm,chaser,dasher,|
+rounds_medium_80148|rounds||0|medium|45|xp_boost|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,xpBoost=1,|chaser,dasher,sniper,orbiter,healer,bomber,shooter,|
+kills_hard_49294|kills||0|hard|45||kills:129,|count=129,hpMult=1.2,maxAlive=30,spawnRate=0.15,|shooter,swarm,elite,splitter,bomber,|
+seed 0 20261251372193
+shards_easy_40425|shards||0|easy|20|glass_cannon|shards:109,|amount=109,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|chaser,elite,tank,sniper,bomber,|
+rounds_medium_61667|rounds||0|medium|45|shard_boost|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,shardBoost=1,speedCurve=0.05,|sniper,chaser,elite,speeder,dasher,healer,|
+no_damage_hard_75134|no_damage||0|hard|55||no_damage_rounds:8,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=8,|swarm,speeder,chaser,|
+seed 0 20261252380112
+boss_rush_easy_57274|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||16,
+double_survival_kills_medium_16783|survival|kills|1|medium|45||time:128,kills:98,|count=98,hpMult=1,maxAlive=30,spawnRate=0.15,time=128,|healer,shooter,chaser,orbiter,tank,swarm,ghost,|
+shards_hard_93832|shards||0|hard|40|fast_enemies|shards:227,|amount=227,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|ghost,shooter,bomber,chaser,|
+seed 0 20261253388031
+no_damage_easy_34209|no_damage||0|easy|25|tank_enemies|no_damage_rounds:3,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=3,|speeder,shooter,swarm,chaser,|
+rounds_medium_65725|rounds||0|medium|55|bonus_shards|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=10,speedCurve=0.05,|speeder,splitter,ghost,chaser,healer,orbiter,sniper,|
+kills_hard_24220|kills||0|hard|55||kills:179,|count=179,hpMult=1.2,maxAlive=30,spawnRate=0.15,|chaser,sniper,elite,orbiter,speeder,swarm,|
+seed 0 20261254395950
+kills_easy_1266|kills||0|easy|15||kills:36,|count=36,hpMult=1,maxAlive=30,spawnRate=0.15,|tank,sniper,speeder,bomber,|
+survival_medium_93099|survival||0|medium|25|xp_boost|time:121,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=121,xpBoost=1,|ghost,chaser,shooter,splitter,speeder,|
+no_damage_hard_91844|no_damage||0|hard|70|rush|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=9,spawnRate=0.2,|chaser,speeder,|
+seed 0 20261255403869
+no_damage_easy_22602|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,speeder,|
+double_survival_shards_medium_58642|survival|shards|1|medium|40||time:147,shards:151,|amount=151,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=147,|dasher,chaser,speeder,ghost,swarm,splitter,elite,shooter,|
+double_rounds_kills_hard_34857|rounds|kills|1|hard|100||rounds:12,kills:165,|count=165,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=12,spawnRate=0.15,speedCurve=0.05,|bomber,tank,chaser,orbiter,ghost,splitter,swarm,healer,speeder,shooter,|
+seed 0 20261256411788
+survival_easy_43720|survival||0|easy|20|rush|time:67,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=67,|chaser,speeder,ghost,swarm,|
+double_no_damage_shards_medium_24787|no_damage|shards|1|medium|50||no_damage_rounds:6,shards:178,|amount=178,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=6,shardMult=10,spawnRate=0.15,|swarm,chaser,dasher,sniper,orbiter,speeder,splitter,|
+double_rounds_kills_hard_40175|rounds|kills|1|hard|100||rounds:13,kills:129,|count=129,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=13,spawnRate=0.15,speedCurve=0.05,|dasher,swarm,shooter,splitter,ghost,sniper,orbiter,speeder,elite,|
+seed 0 20261257419707
+rounds_easy_73371|rounds||0|easy|30|rush|rounds:5,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=5,spawnRate=0.2,speedCurve=0.05,|dasher,elite,shooter,healer,bomber,splitter,|
+boss_rush_medium_22233|boss_rush||0|medium|50||bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,||14,2,3,
+kills_hard_56346|kills||0|hard|45|shard_boost|kills:127,|count=127,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|splitter,tank,sniper,dasher,shooter,speeder,bomber,|
+seed 0 20261258427626
+double_survival_kills_easy_8138|survival|kills|1|easy|25||time:65,kills:46,|count=46,hpMult=1,maxAlive=30,spawnRate=0.15,time=65,|orbiter,elite,splitter,sniper,chaser,speeder,|
+boss_rush_medium_97318|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||5,4,18,
+rounds_hard_58973|rounds||0|hard|80|one_life|rounds:12,|enemiesPerRound=10,hpCurve=0.18,noRevive=1,rewardBonus=13,rounds=12,speedCurve=0.05,|swarm,speeder,ghost,bomber,shooter,sniper,orbiter,|
+seed 0 20261259435545
+double_survival_shards_easy_27123|survival|shards|1|easy|25||time:64,shards:119,|amount=119,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=64,|splitter,swarm,elite,bomber,speeder,tank,shooter,|
+no_damage_medium_74682|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|swarm,speeder,|
+kills_hard_57179|kills||0|hard|50|fast_enemies|kills:122,|count=122,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|chaser,speeder,splitter,sniper,orbiter,shooter,|
+seed 0 20261260443464
+shards_easy_96511|shards||0|easy|30|bonus_shards|shards:102,|amount=102,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|sniper,healer,elite,chaser,|
+survival_medium_63852|survival||0|medium|30|glass_cannon|time:134,|hpMult=1.1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=134,|healer,ghost,elite,shooter,sniper,|
+rounds_hard_21566|rounds||0|hard|100|tank_enemies|rounds:14,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=14,speedCurve=0.05,|dasher,chaser,elite,healer,bomber,speeder,|
+seed 0 20261261451383
+kills_easy_47807|kills||0|easy|15|fast_enemies|kills:31,|count=31,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|orbiter,chaser,tank,speeder,splitter,|
+rounds_medium_65978|rounds||0|medium|55|bonus_shards|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=9,speedCurve=0.05,|splitter,bomber,ghost,tank,dasher,shooter,|
+no_damage_hard_78539|no_damage||0|hard|60|fast_enemies|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=7,speedMult=1.5,|swarm,shooter,|
+seed 0 20261262459302
+no_damage_easy_16145|no_damage||0|easy|20|shard_boost|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,shardBoost=1,|speeder,chaser,shooter,|
+shards_medium_8715|shards||0|medium|25||shards:166,|amount=166,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|chaser,speeder,swarm,splitter,healer,orbiter,|
+rounds_hard_2828|rounds||0|hard|80|rush|rounds:14,|enemiesPerRound=10,hpCurve=0.18,maxAlive=30,rewardBonus=3,rounds=14,spawnRate=0.2,speedCurve=0.05,|dasher,orbiter,splitter,chaser,sniper,bomber,|
+seed 0 20261263467221
+kills_easy_50401|kills||0|easy|20||kills:50,|count=50,hpMult=1,maxAlive=30,spawnRate=0.15,|swarm,elite,speeder,ghost,orbiter,bomber,|
+no_damage_medium_33627|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|shooter,swarm,|
+survival_hard_80050|survival||0|hard|45|shard_boost|time:203,|hpMult=1.3,maxAlive=25,shardBoost=1,spawnRate=0.45,time=203,|speeder,tank,bomber,shooter,|
+seed 0 20261264475140
+rounds_easy_33973|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|chaser,shooter,healer,ghost,speeder,swarm,tank,|
+survival_medium_17228|survival||0|medium|40|bonus_shards|time:148,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=148,|bomber,swarm,speeder,orbiter,sniper,|
+double_survival_shards_hard_42827|survival|shards|1|hard|60||time:185,shards:246,|amount=246,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=185,|elite,sniper,chaser,shooter,dasher,swarm,ghost,|
+seed 0 20261265483059
+survival_easy_41250|survival||0|easy|20|glass_cannon|time:87,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=87,|shooter,chaser,sniper,|
+double_no_damage_shards_medium_55407|no_damage|shards|1|medium|45||no_damage_rounds:6,shards:174,|amount=174,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=6,shardMult=10,spawnRate=0.15,|swarm,speeder,chaser,shooter,dasher,sniper,|
+boss_rush_hard_52781|boss_rush||0|hard|65||bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,||17,4,13,
+seed 0 20261266490978
+boss_rush_easy_74310|boss_rush||0|easy|20|rush|bosses:1,|bossDelay=3.5,count=1,hpMult=1,maxAlive=30,rewardBonus=3,spawnRate=0.2,||3,
+shards_medium_79255|shards||0|medium|25|glass_cannon|shards:150,|amount=150,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|sniper,tank,shooter,healer,elite,swarm,|
+no_damage_hard_37258|no_damage||0|hard|60||no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,|chaser,shooter,speeder,swarm,|
+seed 0 20261267498897
+double_no_damage_shards_easy_16784|no_damage|shards|1|easy|30||no_damage_rounds:4,shards:108,|amount=108,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=4,shardMult=10,spawnRate=0.15,|speeder,chaser,splitter,shooter,ghost,swarm,dasher,orbiter,|
+survival_medium_83445|survival||0|medium|35|tank_enemies|time:146,|hpMult=2.2,maxAlive=20,rewardBonus=5,spawnRate=0.3,time=146,|swarm,splitter,elite,|
+double_rounds_kills_hard_51889|rounds|kills|1|hard|100||rounds:15,kills:130,|count=130,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=15,spawnRate=0.15,speedCurve=0.05,|tank,chaser,healer,shooter,splitter,dasher,bomber,elite,|
+seed 0 20261268506816
+boss_rush_easy_98329|boss_rush||0|easy|30|bonus_shards|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=15,||13,
+shards_medium_47150|shards||0|medium|30|fast_enemies|shards:167,|amount=167,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|bomber,sniper,swarm,chaser,shooter,|
+no_damage_hard_15825|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|chaser,swarm,|
+seed 0 20261269514735
+no_damage_easy_27788|no_damage||0|easy|25|shard_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,shardBoost=1,|chaser,speeder,swarm,shooter,|
+survival_medium_8742|survival||0|medium|40|bonus_shards|time:136,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=136,|bomber,swarm,elite,dasher,shooter,|
+boss_rush_hard_86246|boss_rush||0|hard|100|tank_enemies|bosses:5,|bossDelay=2.5,count=5,hpMult=3,rewardBonus=5,||13,16,6,10,14,
+seed 0 20261270522654
+kills_easy_93597|kills||0|easy|20||kills:44,|count=44,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,bomber,dasher,ghost,orbiter,speeder,shooter,|
+double_rounds_kills_medium_7626|rounds|kills|1|medium|60||rounds:8,kills:84,|count=84,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=8,spawnRate=0.15,speedCurve=0.05,|speeder,tank,chaser,orbiter,sniper,splitter,dasher,bomber,|
+boss_rush_hard_61291|boss_rush||0|hard|75|bonus_shards|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,rewardBonus=15,||14,2,17,
+seed 0 20261271530573
+no_damage_easy_89004|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|speeder,swarm,|
+shards_medium_75841|shards||0|medium|30|glass_cannon|shards:166,|amount=166,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|chaser,sniper,ghost,splitter,speeder,elite,|
+kills_hard_58872|kills||0|hard|45||kills:128,|count=128,hpMult=1.2,maxAlive=30,spawnRate=0.15,|bomber,elite,chaser,ghost,dasher,speeder,tank,|
+seed 0 20261272538492
+survival_easy_12071|survival||0|easy|20||time:79,|hpMult=1,maxAlive=20,spawnRate=0.3,time=79,|sniper,elite,swarm,|
+shards_medium_6714|shards||0|medium|35|bonus_shards|shards:159,|amount=159,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|bomber,chaser,speeder,tank,healer,|
+rounds_hard_89403|rounds||0|hard|75|xp_boost|rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,xpBoost=1,|shooter,bomber,healer,dasher,speeder,|
+seed 0 20261273546411
+rounds_easy_23409|rounds||0|easy|30|shard_boost|rounds:6,|enemiesPerRound=6,hpCurve=0.1,rounds=6,shardBoost=1,speedCurve=0.05,|chaser,speeder,bomber,tank,ghost,orbiter,|
+double_survival_shards_medium_71242|survival|shards|1|medium|40||time:144,shards:174,|amount=174,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=144,|chaser,shooter,dasher,swarm,bomber,speeder,ghost,|
+kills_hard_68599|kills||0|hard|60|glass_cannon|kills:154,|count=154,hpMult=1.2,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|chaser,shooter,elite,sniper,|
+seed 0 20261274554330
+shards_easy_91781|shards||0|easy|30|bonus_shards|shards:111,|amount=111,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|sniper,chaser,speeder,shooter,elite,swarm,|
+no_damage_medium_82528|no_damage||0|medium|45|tank_enemies|no_damage_rounds:5,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=5,|shooter,swarm,speeder,|
+rounds_hard_23293|rounds||0|hard|75||rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,|dasher,sniper,swarm,ghost,chaser,healer,shooter,|
+seed 0 20261275562249
+boss_rush_easy_34121|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||15,
+rounds_medium_79171|rounds||0|medium|55|tank_enemies|rounds:9,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=9,speedCurve=0.05,|orbiter,elite,sniper,splitter,healer,bomber,tank,|
+kills_hard_514|kills||0|hard|45|xp_boost|kills:139,|count=139,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|healer,swarm,speeder,tank,splitter,sniper,dasher,|
+seed 0 20261276570168
+double_no_damage_shards_easy_24781|no_damage|shards|1|easy|25||no_damage_rounds:3,shards:100,|amount=100,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=3,shardMult=10,spawnRate=0.15,|swarm,speeder,ghost,sniper,shooter,|
+double_kills_shards_medium_35874|kills|shards|1|medium|40||kills:89,shards:167,|amount=167,count=89,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,bomber,elite,speeder,tank,orbiter,dasher,swarm,|
+rounds_hard_83592|rounds||0|hard|75|shard_boost|rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,shardBoost=1,speedCurve=0.05,|splitter,sniper,elite,ghost,swarm,speeder,tank,|
+seed 0 20261277578087
+kills_easy_41958|kills||0|easy|15||kills:39,|count=39,hpMult=1,maxAlive=30,spawnRate=0.15,|shooter,splitter,tank,chaser,|
+boss_rush_medium_47325|boss_rush||0|medium|40||bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,||5,12,
+rounds_hard_80668|rounds||0|hard|75|xp_boost|rounds:14,|enemiesPerRound=10,hpCurve=0.18,rounds=14,speedCurve=0.05,xpBoost=1,|speeder,orbiter,ghost,healer,splitter,bomber,|
+seed 0 20261278586006
+no_damage_easy_82519|no_damage||0|easy|25|fast_enemies|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=3,speedMult=1.5,|shooter,chaser,speeder,|
+survival_medium_58203|survival||0|medium|25|xp_boost|time:135,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=135,xpBoost=1,|healer,sniper,swarm,elite,speeder,|
+shards_hard_50098|shards||0|hard|45|glass_cannon|shards:258,|amount=258,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|swarm,dasher,ghost,speeder,|
+seed 0 20261279593925
+survival_easy_63193|survival||0|easy|15||time:70,|hpMult=1,maxAlive=20,spawnRate=0.3,time=70,|chaser,sniper,speeder,healer,|
+boss_rush_medium_35863|boss_rush||0|medium|65|glass_cannon|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,playerHpMult=0.7,rewardBonus=10,||16,14,6,
+kills_hard_73123|kills||0|hard|50||kills:149,|count=149,hpMult=1.2,maxAlive=30,spawnRate=0.15,|tank,splitter,swarm,bomber,healer,|
+seed 0 20261280601844
+rounds_easy_10996|rounds||0|easy|25|shard_boost|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,shardBoost=1,speedCurve=0.05,|speeder,tank,bomber,healer,shooter,elite,ghost,|
+kills_medium_27849|kills||0|medium|30|one_life|kills:88,|count=88,hpMult=1,maxAlive=30,noRevive=1,rewardBonus=13,spawnRate=0.15,|speeder,splitter,shooter,tank,chaser,orbiter,swarm,|
+shards_hard_84872|shards||0|hard|35|xp_boost|shards:229,|amount=229,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|chaser,healer,swarm,bomber,splitter,|
+seed 0 20261281609763
+survival_easy_42194|survival||0|easy|20|fast_enemies|time:68,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=68,|sniper,tank,shooter,elite,swarm,|
+double_survival_shards_medium_26080|survival|shards|1|medium|40||time:150,shards:161,|amount=161,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=150,|elite,shooter,healer,speeder,sniper,chaser,|
+kills_hard_45650|kills||0|hard|60|glass_cannon|kills:154,|count=154,hpMult=1.2,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|sniper,tank,speeder,chaser,|
+seed 0 20261282617682
+boss_rush_easy_69913|boss_rush||0|easy|25|tank_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=2,rewardBonus=5,||3,
+kills_medium_90187|kills||0|medium|30||kills:99,|count=99,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,shooter,ghost,speeder,|
+survival_hard_10608|survival||0|hard|40||time:187,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=187,|dasher,chaser,sniper,bomber,healer,|
+seed 0 20261283625601
+shards_easy_56116|shards||0|easy|20|fast_enemies|shards:104,|amount=104,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|splitter,swarm,healer,orbiter,|
+boss_rush_medium_75936|boss_rush||0|medium|50|xp_boost|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,xpBoost=1,||3,2,5,
+no_damage_hard_2133|no_damage||0|hard|60|one_life|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,noRevive=1,playerHpMult=1.3,rewardBonus=13,rounds=7,|shooter,swarm,speeder,chaser,|
+seed 0 20261284633520
+boss_rush_easy_16164|boss_rush||0|easy|20|rush|bosses:1,|bossDelay=3.5,count=1,hpMult=1,maxAlive=30,rewardBonus=3,spawnRate=0.2,||11,
+double_survival_kills_medium_65624|survival|kills|1|medium|40||time:129,kills:73,|count=73,hpMult=1,maxAlive=30,spawnRate=0.15,time=129,|dasher,elite,ghost,healer,orbiter,sniper,|
+rounds_hard_13048|rounds||0|hard|75||rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,|sniper,splitter,bomber,ghost,healer,elite,tank,|
+seed 0 20261285641439
+double_rounds_kills_easy_38563|rounds|kills|1|easy|35||rounds:5,kills:44,|count=44,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=5,spawnRate=0.15,speedCurve=0.05,|splitter,chaser,orbiter,healer,speeder,elite,swarm,tank,sniper,|
+survival_medium_21857|survival||0|medium|30|fast_enemies|time:126,|hpMult=1.1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=126,|splitter,chaser,speeder,|
+shards_hard_22593|shards||0|hard|35|xp_boost|shards:246,|amount=246,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|bomber,shooter,chaser,speeder,healer,orbiter,|
+seed 0 20261286649358
+kills_easy_92489|kills||0|easy|15|fast_enemies|kills:31,|count=31,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|sniper,healer,orbiter,splitter,chaser,dasher,bomber,|
+double_survival_kills_medium_30420|survival|kills|1|medium|45||time:142,kills:90,|count=90,hpMult=1,maxAlive=30,spawnRate=0.15,time=142,|speeder,shooter,sniper,dasher,elite,chaser,orbiter,|
+boss_rush_hard_52940|boss_rush||0|hard|100|fast_enemies|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,rewardBonus=5,speedMult=1.5,||6,18,17,14,13,
+seed 0 20261287657277
+rounds_easy_59871|rounds||0|easy|35|bonus_shards|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=5,speedCurve=0.05,|splitter,sniper,dasher,orbiter,chaser,|
+boss_rush_medium_7376|boss_rush||0|medium|45|one_life|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,noRevive=1,rewardBonus=13,||11,3,
+shards_hard_26853|shards||0|hard|35|xp_boost|shards:252,|amount=252,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|chaser,sniper,elite,swarm,|
+seed 0 20261288665196
+survival_easy_92607|survival||0|easy|30|bonus_shards|time:90,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=90,|chaser,tank,sniper,|
+kills_medium_71282|kills||0|medium|25|shard_boost|kills:70,|count=70,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|chaser,shooter,swarm,tank,dasher,orbiter,ghost,|
+rounds_hard_52916|rounds||0|hard|85|rush|rounds:15,|enemiesPerRound=10,hpCurve=0.18,maxAlive=30,rewardBonus=3,rounds=15,spawnRate=0.2,speedCurve=0.05,|chaser,speeder,elite,ghost,swarm,sniper,|
+seed 0 20261289673115
+rounds_easy_36909|rounds||0|easy|40|bonus_shards|rounds:7,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=7,speedCurve=0.05,|bomber,ghost,splitter,tank,elite,shooter,|
+boss_rush_medium_8499|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||17,0,3,
+double_kills_shards_hard_18817|kills|shards|1|hard|70||kills:157,shards:230,|amount=230,count=157,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,healer,swarm,bomber,orbiter,ghost,speeder,splitter,dasher,chaser,|
+seed 0 20261290681034
+shards_easy_75428|shards||0|easy|20|fast_enemies|shards:119,|amount=119,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|shooter,swarm,dasher,elite,healer,|
+kills_medium_86098|kills||0|medium|30|rush|kills:84,|count=84,hpMult=1,maxAlive=45,rewardBonus=3,spawnRate=0.075,|orbiter,tank,shooter,sniper,chaser,dasher,ghost,|
+survival_hard_9077|survival||0|hard|40|xp_boost|time:183,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=183,xpBoost=1,|swarm,shooter,healer,|
+seed 0 20261291688953
+boss_rush_easy_1645|boss_rush||0|easy|25|tank_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=2,rewardBonus=5,||0,
+shards_medium_80751|shards||0|medium|25||shards:159,|amount=159,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,bomber,shooter,ghost,dasher,elite,|
+double_kills_shards_hard_94331|kills|shards|1|hard|70||kills:171,shards:238,|amount=238,count=171,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|splitter,bomber,sniper,tank,shooter,swarm,dasher,|
+seed 0 20261292696872
+no_damage_easy_3097|no_damage||0|easy|25|shard_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,shardBoost=1,|chaser,shooter,speeder,swarm,|
+rounds_medium_8158|rounds||0|medium|45|xp_boost|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,speedCurve=0.05,xpBoost=1,|bomber,ghost,healer,shooter,dasher,orbiter,|
+double_survival_shards_hard_20392|survival|shards|1|hard|65||time:236,shards:253,|amount=253,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=236,|speeder,splitter,healer,sniper,orbiter,chaser,swarm,shooter,bomber,tank,|
+seed 0 20261293704791
+kills_easy_88822|kills||0|easy|20|tank_enemies|kills:46,|count=46,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|splitter,swarm,speeder,chaser,|
+no_damage_medium_42915|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|chaser,shooter,|
+double_kills_shards_hard_36970|kills|shards|1|hard|65||kills:140,shards:257,|amount=257,count=140,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|bomber,sniper,elite,orbiter,dasher,ghost,chaser,speeder,shooter,tank,|
+seed 0 20261294712710
+double_rounds_kills_easy_7084|rounds|kills|1|easy|40||rounds:7,kills:36,|count=36,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=7,spawnRate=0.15,speedCurve=0.05,|bomber,swarm,healer,dasher,shooter,chaser,speeder,orbiter,|
+no_damage_medium_98579|no_damage||0|medium|40|rush|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=5,spawnRate=0.2,|shooter,swarm,speeder,chaser,|
+survival_hard_20776|survival||0|hard|40||time:192,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=192,|ghost,bomber,healer,chaser,orbiter,|
+seed 0 20261295720629
+survival_easy_43019|survival||0|easy|20|fast_enemies|time:82,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=82,|splitter,bomber,shooter,chaser,|
+rounds_medium_60028|rounds||0|medium|55|glass_cannon|rounds:9,|enemiesPerRound=6,hpCurve=0.1,playerHpMult=0.7,rewardBonus=10,rounds=9,speedCurve=0.05,|splitter,shooter,chaser,orbiter,elite,speeder,tank,|
+double_rounds_kills_hard_37778|rounds|kills|1|hard|100||rounds:15,kills:131,|count=131,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=15,spawnRate=0.15,speedCurve=0.05,|healer,chaser,speeder,tank,ghost,elite,dasher,bomber,sniper,|
+seed 0 20261296728548
+rounds_easy_18634|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|chaser,speeder,dasher,elite,ghost,splitter,healer,|
+kills_medium_45938|kills||0|medium|30||kills:97,|count=97,hpMult=1,maxAlive=30,spawnRate=0.15,|bomber,tank,elite,healer,|
+no_damage_hard_91546|no_damage||0|hard|75|fast_enemies|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=9,speedMult=1.5,|swarm,speeder,|
+seed 0 20261297736467
+survival_easy_94488|survival||0|easy|20|fast_enemies|time:79,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=79,|chaser,speeder,healer,sniper,orbiter,|
+shards_medium_46136|shards||0|medium|35|bonus_shards|shards:152,|amount=152,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|speeder,swarm,orbiter,bomber,|
+boss_rush_hard_50289|boss_rush||0|hard|80|xp_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,xpBoost=1,||16,0,17,7,
+seed 0 20261298744386
+boss_rush_easy_37437|boss_rush||0|easy|30|bonus_shards|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=15,||2,
+survival_medium_65942|survival||0|medium|30||time:145,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=145,|splitter,bomber,sniper,healer,|
+kills_hard_18300|kills||0|hard|40||kills:123,|count=123,hpMult=1.2,maxAlive=30,spawnRate=0.15,|orbiter,splitter,shooter,swarm,bomber,|
+seed 0 20261299752305
+shards_easy_97081|shards||0|easy|20|fast_enemies|shards:111,|amount=111,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|swarm,speeder,elite,tank,|
+rounds_medium_2772|rounds||0|medium|45||rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,speedCurve=0.05,|ghost,shooter,chaser,elite,orbiter,dasher,|
+survival_hard_18413|survival||0|hard|45|shard_boost|time:201,|hpMult=1.3,maxAlive=25,shardBoost=1,spawnRate=0.45,time=201,|shooter,chaser,ghost,dasher,|
+seed 0 20261300760224
+kills_easy_93314|kills||0|easy|20|fast_enemies|kills:41,|count=41,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|swarm,chaser,splitter,ghost,sniper,|
+rounds_medium_41718|rounds||0|medium|55|rush|rounds:10,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=10,spawnRate=0.2,speedCurve=0.05,|swarm,shooter,speeder,healer,splitter,orbiter,dasher,|
+no_damage_hard_1836|no_damage||0|hard|85|tank_enemies|no_damage_rounds:9,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=9,|shooter,chaser,speeder,|
+seed 0 20261301768143
+no_damage_easy_80328|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,swarm,speeder,|
+double_survival_shards_medium_66258|survival|shards|1|medium|40||time:134,shards:162,|amount=162,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=134,|dasher,bomber,sniper,ghost,swarm,elite,orbiter,|
+rounds_hard_31442|rounds||0|hard|65|xp_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,speedCurve=0.05,xpBoost=1,|dasher,shooter,chaser,tank,swarm,|
+seed 0 20261302776062
+kills_easy_21026|kills||0|easy|15||kills:39,|count=39,hpMult=1,maxAlive=30,spawnRate=0.15,|shooter,speeder,swarm,elite,ghost,healer,orbiter,|
+no_damage_medium_61253|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|shooter,swarm,|
+boss_rush_hard_24947|boss_rush||0|hard|100||bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,||0,13,16,19,14,
+seed 0 20261303783981
+double_rounds_kills_easy_81931|rounds|kills|1|easy|40||rounds:6,kills:50,|count=50,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=6,spawnRate=0.15,speedCurve=0.05,|dasher,shooter,chaser,speeder,splitter,sniper,healer,ghost,tank,|
+boss_rush_medium_55407|boss_rush||0|medium|40|xp_boost|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,xpBoost=1,||16,2,
+survival_hard_3544|survival||0|hard|45|xp_boost|time:196,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=196,xpBoost=1,|shooter,swarm,healer,ghost,splitter,|
+seed 0 20261304791900
+survival_easy_6021|survival||0|easy|20|glass_cannon|time:71,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=71,|chaser,healer,speeder,|
+shards_medium_17427|shards||0|medium|30|fast_enemies|shards:160,|amount=160,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|orbiter,elite,splitter,ghost,|
+boss_rush_hard_78806|boss_rush||0|hard|100|rush|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,maxAlive=30,rewardBonus=3,spawnRate=0.2,||0,6,15,11,12,
+seed 0 20261305799819
+boss_rush_easy_73229|boss_rush||0|easy|20|xp_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,xpBoost=1,||13,
+no_damage_medium_43228|no_damage||0|medium|40|shard_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,shardBoost=1,|shooter,swarm,speeder,|
+rounds_hard_39071|rounds||0|hard|100|tank_enemies|rounds:15,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=15,speedCurve=0.05,|chaser,tank,ghost,speeder,swarm,shooter,healer,|
+seed 0 20261306807738
+shards_easy_93668|shards||0|easy|20||shards:106,|amount=106,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,orbiter,shooter,ghost,chaser,|
+double_rounds_kills_medium_76433|rounds|kills|1|medium|60||rounds:8,kills:91,|count=91,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=8,spawnRate=0.15,speedCurve=0.05,|healer,bomber,shooter,elite,chaser,speeder,orbiter,ghost,splitter,dasher,|
+double_rounds_kills_hard_83663|rounds|kills|1|hard|100||rounds:12,kills:165,|count=165,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=12,spawnRate=0.15,speedCurve=0.05,|sniper,ghost,bomber,elite,chaser,orbiter,speeder,swarm,healer,|
+seed 0 20261307815657
+boss_rush_easy_69170|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||2,
+survival_medium_2850|survival||0|medium|35|bonus_shards|time:135,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=135,|sniper,splitter,dasher,shooter,speeder,|
+rounds_hard_31954|rounds||0|hard|65|shard_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,shardBoost=1,speedCurve=0.05,|chaser,speeder,splitter,ghost,healer,sniper,tank,|
+seed 0 20261308823576
+no_damage_easy_49377|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|shooter,swarm,speeder,chaser,|
+survival_medium_35849|survival||0|medium|30|rush|time:128,|hpMult=1.1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=128,|tank,chaser,splitter,sniper,|
+shards_hard_43531|shards||0|hard|35|shard_boost|shards:257,|amount=257,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|ghost,splitter,chaser,bomber,shooter,elite,|
+seed 0 20261309831495
+kills_easy_43845|kills||0|easy|15|fast_enemies|kills:33,|count=33,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|swarm,chaser,orbiter,ghost,|
+boss_rush_medium_52833|boss_rush||0|medium|40|xp_boost|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,xpBoost=1,||12,0,
+no_damage_hard_8171|no_damage||0|hard|85|tank_enemies|no_damage_rounds:9,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=9,|chaser,speeder,|
+seed 0 20261310839414
+no_damage_easy_78689|no_damage||0|easy|20|xp_boost|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,xpBoost=1,|chaser,speeder,|
+double_survival_shards_medium_78645|survival|shards|1|medium|40||time:147,shards:164,|amount=164,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=147,|swarm,sniper,orbiter,elite,speeder,chaser,bomber,|
+kills_hard_51753|kills||0|hard|65|fast_enemies|kills:172,|count=172,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|ghost,swarm,speeder,healer,orbiter,elite,|
+seed 0 20261311847333
+survival_easy_43963|survival||0|easy|15||time:62,|hpMult=1,maxAlive=20,spawnRate=0.3,time=62,|splitter,shooter,orbiter,healer,|
+double_rounds_kills_medium_57150|rounds|kills|1|medium|65||rounds:9,kills:83,|count=83,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=9,spawnRate=0.15,speedCurve=0.05,|chaser,speeder,swarm,healer,shooter,ghost,splitter,orbiter,|
+boss_rush_hard_18520|boss_rush||0|hard|80||bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,||19,11,7,8,
+seed 0 20261312855252
+double_survival_shards_easy_42692|survival|shards|1|easy|25||time:61,shards:112,|amount=112,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=61,|elite,bomber,orbiter,dasher,chaser,speeder,swarm,|
+rounds_medium_9772|rounds||0|medium|45|xp_boost|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,speedCurve=0.05,xpBoost=1,|elite,sniper,orbiter,healer,chaser,speeder,ghost,|
+kills_hard_42498|kills||0|hard|70|glass_cannon|kills:176,|count=176,hpMult=1.2,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|chaser,speeder,sniper,bomber,ghost,splitter,tank,|
+seed 0 20261313863171
+shards_easy_59636|shards||0|easy|30|bonus_shards|shards:100,|amount=100,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|healer,sniper,bomber,tank,speeder,swarm,|
+boss_rush_medium_18993|boss_rush||0|medium|70|tank_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=2.6,rewardBonus=5,||14,15,17,
+no_damage_hard_41582|no_damage||0|hard|50|shard_boost|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,shardBoost=1,|shooter,swarm,speeder,chaser,|
+seed 0 20261314871090
+boss_rush_easy_8873|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||5,
+shards_medium_69837|shards||0|medium|25|xp_boost|shards:153,|amount=153,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,speeder,ghost,orbiter,dasher,bomber,|
+kills_hard_6486|kills||0|hard|65|fast_enemies|kills:162,|count=162,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|bomber,ghost,chaser,speeder,shooter,sniper,|
+seed 0 20261315879009
+shards_easy_17167|shards||0|easy|20|xp_boost|shards:119,|amount=119,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|healer,dasher,swarm,shooter,|
+double_rounds_kills_medium_99034|rounds|kills|1|medium|65||rounds:9,kills:83,|count=83,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=9,spawnRate=0.15,speedCurve=0.05,|bomber,elite,orbiter,tank,shooter,chaser,speeder,swarm,|
+survival_hard_68206|survival||0|hard|50|one_life|time:181,|hpMult=1.3,maxAlive=25,noRevive=1,rewardBonus=13,spawnRate=0.45,time=181,|sniper,orbiter,healer,swarm,|
+seed 0 20261316886928
+kills_easy_84047|kills||0|easy|20||kills:48,|count=48,hpMult=1,maxAlive=30,spawnRate=0.15,|swarm,bomber,speeder,splitter,chaser,|
+shards_medium_26416|shards||0|medium|25||shards:168,|amount=168,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,swarm,splitter,dasher,|
+rounds_hard_83446|rounds||0|hard|75||rounds:14,|enemiesPerRound=10,hpCurve=0.18,rounds=14,speedCurve=0.05,|chaser,shooter,speeder,sniper,swarm,healer,|
+seed 0 20261317894847
+no_damage_easy_25556|no_damage||0|easy|30|one_life|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,noRevive=1,playerHpMult=1.3,rewardBonus=13,rounds=4,|swarm,shooter,speeder,|
+boss_rush_medium_32095|boss_rush||0|medium|50|shard_boost|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,shardBoost=1,||11,16,9,
+survival_hard_97874|survival||0|hard|40||time:189,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=189,|shooter,chaser,dasher,ghost,|
+seed 0 20261318902766
+survival_easy_71718|survival||0|easy|30|bonus_shards|time:85,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=85,|chaser,ghost,speeder,dasher,swarm,|
+rounds_medium_1458|rounds||0|medium|45|xp_boost|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,xpBoost=1,|healer,speeder,dasher,orbiter,bomber,shooter,|
+double_survival_kills_hard_65591|survival|kills|1|hard|90||time:197,kills:177,|count=177,hpMult=1.2,maxAlive=30,spawnRate=0.15,time=197,|ghost,shooter,tank,bomber,sniper,healer,dasher,|
+seed 0 20261319910685
+rounds_easy_44434|rounds||0|easy|40|fast_enemies|rounds:7,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=5,rounds=7,speedCurve=0.05,speedMult=1.5,|sniper,splitter,chaser,speeder,healer,bomber,shooter,|
+boss_rush_medium_65750|boss_rush||0|medium|60|rush|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||18,3,2,
+shards_hard_83676|shards||0|hard|45|glass_cannon|shards:259,|amount=259,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|speeder,sniper,ghost,bomber,chaser,|
+seed 0 20261320918604
+survival_easy_60088|survival||0|easy|20|fast_enemies|time:83,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=83,|orbiter,elite,splitter,|
+no_damage_medium_42946|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|chaser,speeder,|
+shards_hard_10130|shards||0|hard|45|one_life|shards:236,|amount=236,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|tank,sniper,speeder,healer,|
+seed 0 20261321926523
+double_survival_shards_easy_22021|survival|shards|1|easy|25||time:81,shards:105,|amount=105,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=81,|bomber,tank,elite,chaser,splitter,ghost,speeder,|
+no_damage_medium_61740|no_damage||0|medium|35|shard_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,shardBoost=1,|chaser,speeder,|
+double_survival_shards_hard_89925|survival|shards|1|hard|60||time:206,shards:241,|amount=241,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=206,|healer,shooter,dasher,orbiter,ghost,tank,chaser,|
+seed 0 20261322934442
+shards_easy_76905|shards||0|easy|30|bonus_shards|shards:113,|amount=113,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|bomber,splitter,swarm,speeder,sniper,|
+no_damage_medium_81862|no_damage||0|medium|40|xp_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,xpBoost=1,|shooter,swarm,speeder,chaser,|
+double_survival_shards_hard_10341|survival|shards|1|hard|65||time:224,shards:253,|amount=253,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=224,|speeder,ghost,tank,sniper,swarm,bomber,chaser,healer,|
+seed 0 20261323942361
+boss_rush_easy_37427|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||0,
+double_rounds_kills_medium_94984|rounds|kills|1|medium|65||rounds:10,kills:71,|count=71,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=10,spawnRate=0.15,speedCurve=0.05,|chaser,speeder,swarm,ghost,elite,shooter,tank,sniper,splitter,|
+no_damage_hard_7796|no_damage||0|hard|50|shard_boost|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,shardBoost=1,|speeder,swarm,chaser,shooter,|
+seed 0 20261324950280
+no_damage_easy_35845|no_damage||0|easy|30|fast_enemies|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=4,speedMult=1.5,|chaser,speeder,swarm,shooter,|
+shards_medium_2955|shards||0|medium|35|bonus_shards|shards:162,|amount=162,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|speeder,bomber,ghost,tank,elite,healer,|
+boss_rush_hard_22318|boss_rush||0|hard|80|xp_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,xpBoost=1,||2,5,11,6,
+seed 0 20261325958199
+kills_easy_23599|kills||0|easy|15|shard_boost|kills:41,|count=41,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|tank,shooter,elite,dasher,sniper,bomber,swarm,|
+boss_rush_medium_11456|boss_rush||0|medium|70|tank_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=2.6,rewardBonus=5,||3,2,5,
+shards_hard_52282|shards||0|hard|35|xp_boost|shards:243,|amount=243,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,chaser,sniper,bomber,speeder,|
+seed 0 20261326966118
+rounds_easy_16754|rounds||0|easy|30||rounds:6,|enemiesPerRound=6,hpCurve=0.1,rounds=6,speedCurve=0.05,|swarm,shooter,sniper,healer,bomber,|
+double_no_damage_shards_medium_72119|no_damage|shards|1|medium|40||no_damage_rounds:5,shards:155,|amount=155,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=5,shardMult=10,spawnRate=0.15,|speeder,shooter,chaser,swarm,dasher,healer,orbiter,|
+boss_rush_hard_78887|boss_rush||0|hard|80|shard_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,shardBoost=1,||0,11,6,16,
+seed 0 20261327974037
+survival_easy_44906|survival||0|easy|20|rush|time:74,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=74,|chaser,dasher,speeder,orbiter,|
+kills_medium_10202|kills||0|medium|30||kills:95,|count=95,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,speeder,bomber,healer,splitter,tank,|
+boss_rush_hard_80060|boss_rush||0|hard|95|rush|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,maxAlive=30,rewardBonus=3,spawnRate=0.2,||7,3,14,19,
+seed 0 20261328981956
+rounds_easy_94965|rounds||0|easy|30||rounds:6,|enemiesPerRound=6,hpCurve=0.1,rounds=6,speedCurve=0.05,|sniper,elite,dasher,healer,chaser,speeder,|
+shards_medium_36002|shards||0|medium|25||shards:161,|amount=161,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|ghost,speeder,chaser,tank,elite,dasher,|
+double_no_damage_shards_hard_5269|no_damage|shards|1|hard|70||no_damage_rounds:8,shards:250,|amount=250,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=8,shardMult=10,spawnRate=0.15,|chaser,speeder,shooter,dasher,bomber,ghost,|
+seed 0 20261329989875
+shards_easy_45024|shards||0|easy|20|shard_boost|shards:108,|amount=108,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|splitter,speeder,shooter,tank,orbiter,bomber,|
+double_survival_shards_medium_42430|survival|shards|1|medium|35||time:123,shards:150,|amount=150,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=123,|swarm,splitter,dasher,tank,healer,chaser,speeder,bomber,orbiter,elite,|
+rounds_hard_31552|rounds||0|hard|65|shard_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,shardBoost=1,speedCurve=0.05,|bomber,dasher,ghost,swarm,healer,splitter,|
+seed 0 20261330997794
+double_kills_shards_easy_70889|kills|shards|1|easy|25||kills:37,shards:118,|amount=118,count=37,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|bomber,ghost,speeder,healer,shooter,orbiter,chaser,elite,splitter,sniper,|
+no_damage_medium_45977|no_damage||0|medium|40|shard_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,shardBoost=1,|chaser,shooter,speeder,swarm,|
+survival_hard_81234|survival||0|hard|40|xp_boost|time:189,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=189,xpBoost=1,|sniper,ghost,tank,chaser,speeder,|
+seed 0 20261331005713
+survival_easy_15962|survival||0|easy|20||time:90,|hpMult=1,maxAlive=20,spawnRate=0.3,time=90,|ghost,shooter,swarm,speeder,chaser,|
+no_damage_medium_69168|no_damage||0|medium|35|xp_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,xpBoost=1,|shooter,swarm,speeder,|
+boss_rush_hard_63053|boss_rush||0|hard|100|xp_boost|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,xpBoost=1,||15,6,0,16,11,
+seed 0 20261332013632
+double_survival_shards_easy_93073|survival|shards|1|easy|25||time:89,shards:102,|amount=102,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=89,|speeder,tank,shooter,swarm,chaser,healer,orbiter,bomber,dasher,|
+kills_medium_16083|kills||0|medium|25|xp_boost|kills:78,|count=78,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|chaser,splitter,tank,speeder,|
+boss_rush_hard_91028|boss_rush||0|hard|100|one_life|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,noRevive=1,rewardBonus=13,||18,1,14,3,0,
+seed 0 20261333021551
+shards_easy_18555|shards||0|easy|20|one_life|shards:119,|amount=119,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|chaser,ghost,speeder,orbiter,|
+no_damage_medium_33808|no_damage||0|medium|50|bonus_shards|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=6,|speeder,shooter,chaser,|
+double_survival_kills_hard_54719|survival|kills|1|hard|85||time:223,kills:156,|count=156,hpMult=1.2,maxAlive=30,spawnRate=0.15,time=223,|shooter,sniper,swarm,splitter,bomber,dasher,orbiter,|
+seed 0 20261334029470
+boss_rush_easy_28420|boss_rush||0|easy|25|fast_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=5,speedMult=1.5,||0,
+rounds_medium_31344|rounds||0|medium|45||rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,speedCurve=0.05,|splitter,chaser,dasher,sniper,orbiter,ghost,elite,|
+shards_hard_48114|shards||0|hard|40|glass_cannon|shards:221,|amount=221,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|chaser,speeder,ghost,healer,|
+seed 0 20261335037389
+no_damage_easy_76080|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|swarm,speeder,shooter,chaser,|
+rounds_medium_15623|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|healer,splitter,bomber,elite,sniper,tank,|
+kills_hard_15621|kills||0|hard|50|xp_boost|kills:155,|count=155,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|swarm,shooter,healer,bomber,sniper,|
+seed 0 20261336045308
+kills_easy_46842|kills||0|easy|20||kills:46,|count=46,hpMult=1,maxAlive=30,spawnRate=0.15,|splitter,speeder,sniper,bomber,ghost,elite,swarm,|
+double_survival_shards_medium_48651|survival|shards|1|medium|40||time:148,shards:173,|amount=173,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=148,|chaser,elite,speeder,ghost,dasher,shooter,tank,splitter,|
+boss_rush_hard_63838|boss_rush||0|hard|80|fast_enemies|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,rewardBonus=5,speedMult=1.5,||9,4,13,
+seed 0 20261337053227
+rounds_easy_19538|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|elite,dasher,healer,bomber,chaser,|
+survival_medium_76533|survival||0|medium|30||time:148,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=148,|orbiter,shooter,chaser,bomber,|
+no_damage_hard_38147|no_damage||0|hard|75|tank_enemies|no_damage_rounds:8,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=8,|speeder,chaser,|
+seed 0 20261338061146
+survival_easy_79213|survival||0|easy|20|rush|time:82,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=82,|elite,chaser,healer,|
+no_damage_medium_3472|no_damage||0|medium|40|fast_enemies|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=5,speedMult=1.5,|speeder,shooter,|
+rounds_hard_20815|rounds||0|hard|90|one_life|rounds:14,|enemiesPerRound=10,hpCurve=0.18,noRevive=1,rewardBonus=13,rounds=14,speedCurve=0.05,|sniper,speeder,elite,ghost,shooter,tank,chaser,|
+seed 0 20261339069065
+rounds_easy_22484|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|swarm,ghost,speeder,sniper,splitter,elite,|
+double_survival_shards_medium_77784|survival|shards|1|medium|35||time:120,shards:156,|amount=156,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=120,|chaser,speeder,ghost,elite,splitter,tank,|
+no_damage_hard_36406|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|speeder,chaser,shooter,swarm,|
+seed 0 20261340076984
+shards_easy_65755|shards||0|easy|20|fast_enemies|shards:113,|amount=113,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|sniper,swarm,bomber,shooter,orbiter,|
+kills_medium_56167|kills||0|medium|25|xp_boost|kills:79,|count=79,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|ghost,sniper,shooter,elite,tank,|
+double_no_damage_shards_hard_88873|no_damage|shards|1|hard|70||no_damage_rounds:8,shards:257,|amount=257,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=8,shardMult=10,spawnRate=0.15,|chaser,shooter,speeder,swarm,bomber,tank,sniper,|
+seed 0 20261341084903
+double_survival_shards_easy_58220|survival|shards|1|easy|25||time:78,shards:116,|amount=116,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=78,|tank,shooter,swarm,splitter,ghost,|
+double_survival_shards_medium_18574|survival|shards|1|medium|40||time:120,shards:166,|amount=166,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=120,|elite,shooter,swarm,bomber,tank,orbiter,healer,|
+boss_rush_hard_55608|boss_rush||0|hard|65|xp_boost|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,xpBoost=1,||2,7,13,
+seed 0 20261342092822
+shards_easy_80225|shards||0|easy|20|fast_enemies|shards:111,|amount=111,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|chaser,shooter,swarm,orbiter,healer,tank,|
+no_damage_medium_58479|no_damage||0|medium|45|fast_enemies|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=6,speedMult=1.5,|chaser,speeder,swarm,|
+survival_hard_38786|survival||0|hard|50||time:238,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=238,|bomber,dasher,sniper,shooter,|
+seed 0 20261343100741
+kills_easy_97255|kills||0|easy|20|tank_enemies|kills:40,|count=40,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|chaser,elite,sniper,tank,|
+rounds_medium_37970|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|shooter,swarm,speeder,bomber,dasher,tank,|
+boss_rush_hard_67039|boss_rush||0|hard|65|xp_boost|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,xpBoost=1,||7,10,16,
+seed 0 20261344108660
+no_damage_easy_4218|no_damage||0|easy|25|rush|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=3,spawnRate=0.2,|speeder,shooter,|
+rounds_medium_25211|rounds||0|medium|60|glass_cannon|rounds:10,|enemiesPerRound=6,hpCurve=0.1,playerHpMult=0.7,rewardBonus=10,rounds=10,speedCurve=0.05,|sniper,speeder,shooter,chaser,splitter,ghost,|
+shards_hard_39109|shards||0|hard|35|shard_boost|shards:248,|amount=248,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|chaser,shooter,orbiter,tank,dasher,|
+seed 0 20261345116579
+survival_easy_97372|survival||0|easy|20|xp_boost|time:73,|hpMult=1,maxAlive=20,spawnRate=0.3,time=73,xpBoost=1,|bomber,speeder,ghost,elite,|
+no_damage_medium_9727|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|swarm,speeder,chaser,shooter,|
+rounds_hard_2724|rounds||0|hard|75||rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,|orbiter,chaser,bomber,healer,tank,elite,|
+seed 0 20261346124498
+rounds_easy_85412|rounds||0|easy|35|tank_enemies|rounds:6,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=6,speedCurve=0.05,|healer,chaser,speeder,elite,bomber,sniper,dasher,|
+shards_medium_7842|shards||0|medium|25|xp_boost|shards:159,|amount=159,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|orbiter,dasher,shooter,healer,bomber,splitter,|
+no_damage_hard_65489|no_damage||0|hard|60||no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,|chaser,speeder,swarm,|
+seed 0 20261347132417
+survival_easy_97490|survival||0|easy|20|glass_cannon|time:71,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=71,|sniper,chaser,elite,tank,splitter,|
+boss_rush_medium_79487|boss_rush||0|medium|45|one_life|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,noRevive=1,rewardBonus=13,||11,12,
+double_kills_shards_hard_49783|kills|shards|1|hard|70||kills:149,shards:259,|amount=259,count=149,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|speeder,sniper,chaser,ghost,splitter,bomber,shooter,dasher,|
+seed 0 20261348140336
+boss_rush_easy_55564|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||7,
+kills_medium_60113|kills||0|medium|25|shard_boost|kills:75,|count=75,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|sniper,dasher,swarm,orbiter,speeder,tank,bomber,|
+shards_hard_23457|shards||0|hard|45|tank_enemies|shards:225,|amount=225,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|sniper,healer,swarm,bomber,elite,|
+seed 0 20261349148255
+shards_easy_39302|shards||0|easy|20|one_life|shards:105,|amount=105,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|orbiter,healer,bomber,tank,|
+kills_medium_39273|kills||0|medium|30||kills:97,|count=97,hpMult=1,maxAlive=30,spawnRate=0.15,|shooter,tank,chaser,swarm,|
+survival_hard_87475|survival||0|hard|55|tank_enemies|time:190,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=190,|sniper,dasher,splitter,healer,|
+seed 0 20261350156174
+double_kills_shards_easy_12989|kills|shards|1|easy|25||kills:35,shards:108,|amount=108,count=35,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,shooter,orbiter,sniper,tank,elite,ghost,swarm,|
+rounds_medium_65674|rounds||0|medium|40||rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,speedCurve=0.05,|dasher,ghost,chaser,elite,speeder,healer,|
+no_damage_hard_6683|no_damage||0|hard|65|rush|no_damage_rounds:8,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=8,spawnRate=0.2,|chaser,swarm,speeder,|
+seed 0 20261351164093
+no_damage_easy_57903|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,speeder,swarm,|
+kills_medium_98373|kills||0|medium|25|xp_boost|kills:70,|count=70,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|chaser,elite,splitter,speeder,swarm,shooter,|
+boss_rush_hard_57108|boss_rush||0|hard|80|shard_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,shardBoost=1,||17,2,19,18,
+seed 0 20261352172012
+kills_easy_25149|kills||0|easy|15||kills:33,|count=33,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,speeder,dasher,bomber,orbiter,splitter,swarm,|
+boss_rush_medium_91170|boss_rush||0|medium|40||bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,||3,4,
+shards_hard_62823|shards||0|hard|35|shard_boost|shards:235,|amount=235,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|swarm,speeder,sniper,shooter,orbiter,dasher,|
+seed 0 20261353179931
+rounds_easy_76482|rounds||0|easy|30|rush|rounds:5,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=5,spawnRate=0.2,speedCurve=0.05,|orbiter,dasher,sniper,tank,splitter,speeder,elite,|
+kills_medium_34581|kills||0|medium|30|fast_enemies|kills:71,|count=71,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|dasher,chaser,speeder,swarm,bomber,tank,sniper,|
+no_damage_hard_32917|no_damage||0|hard|75|glass_cannon|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=0.91,rewardBonus=10,rounds=9,|swarm,speeder,|
+seed 1 20261204000000
+boss_rush_easy_81841|boss_rush||0|easy|25|fast_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=5,speedMult=1.5,||11,
+no_damage_medium_35904|no_damage||0|medium|40|xp_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,xpBoost=1,|shooter,swarm,speeder,|
+kills_hard_63573|kills||0|hard|60|fast_enemies|kills:152,|count=152,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|sniper,ghost,shooter,dasher,bomber,elite,|
+seed 1 20261205007919
+double_no_damage_shards_easy_70507|no_damage|shards|1|easy|25||no_damage_rounds:3,shards:102,|amount=102,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=3,shardMult=10,spawnRate=0.15,|chaser,speeder,swarm,shooter,ghost,|
+boss_rush_medium_66535|boss_rush||0|medium|60|bonus_shards|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=15,||0,1,18,
+survival_hard_70208|survival||0|hard|45||time:202,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=202,|splitter,dasher,sniper,|
+seed 1 20261206015838
+boss_rush_easy_62320|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||13,
+no_damage_medium_68860|no_damage||0|medium|35|xp_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,xpBoost=1,|chaser,speeder,|
+shards_hard_74390|shards||0|hard|35||shards:246,|amount=246,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,speeder,bomber,tank,|
+seed 1 20261207023757
+no_damage_easy_6734|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|speeder,shooter,chaser,|
+rounds_medium_80151|rounds||0|medium|50|tank_enemies|rounds:8,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=8,speedCurve=0.05,|ghost,sniper,elite,swarm,chaser,bomber,healer,|
+kills_hard_10094|kills||0|hard|40|xp_boost|kills:122,|count=122,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|dasher,swarm,elite,speeder,sniper,|
+seed 1 20261208031676
+kills_easy_10816|kills||0|easy|15||kills:32,|count=32,hpMult=1,maxAlive=30,spawnRate=0.15,|speeder,shooter,ghost,sniper,elite,orbiter,|
+shards_medium_99251|shards||0|medium|30|fast_enemies|shards:164,|amount=164,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|dasher,healer,swarm,ghost,|
+rounds_hard_76323|rounds||0|hard|100|tank_enemies|rounds:14,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=14,speedCurve=0.05,|healer,chaser,dasher,speeder,ghost,elite,|
+seed 1 20261209039595
+rounds_easy_25343|rounds||0|easy|25|xp_boost|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,xpBoost=1,|bomber,ghost,elite,tank,splitter,orbiter,dasher,|
+boss_rush_medium_56396|boss_rush||0|medium|45|one_life|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,noRevive=1,rewardBonus=13,||16,19,
+double_kills_shards_hard_50208|kills|shards|1|hard|65||kills:131,shards:242,|amount=242,count=131,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,tank,ghost,swarm,chaser,elite,speeder,|
+seed 1 20261210047514
+survival_easy_31677|survival||0|easy|15||time:61,|hpMult=1,maxAlive=20,spawnRate=0.3,time=61,|swarm,chaser,elite,|
+boss_rush_medium_70818|boss_rush||0|medium|60|bonus_shards|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=15,||9,2,1,
+shards_hard_53263|shards||0|hard|35||shards:240,|amount=240,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|elite,sniper,chaser,speeder,swarm,orbiter,|
+seed 1 20261211055433
+rounds_easy_32414|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|chaser,speeder,sniper,bomber,healer,|
+boss_rush_medium_99646|boss_rush||0|medium|50|tank_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=2.6,rewardBonus=5,||7,5,
+survival_hard_1291|survival||0|hard|55|rush|time:239,|hpMult=1.3,maxAlive=40,rewardBonus=3,spawnRate=0.225,time=239,|dasher,speeder,sniper,|
+seed 1 20261212063352
+shards_easy_88125|shards||0|easy|20|xp_boost|shards:120,|amount=120,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,healer,elite,sniper,swarm,|
+rounds_medium_49007|rounds||0|medium|55|bonus_shards|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=10,speedCurve=0.05,|bomber,tank,chaser,healer,elite,dasher,splitter,|
+kills_hard_97496|kills||0|hard|55|bonus_shards|kills:141,|count=141,hpMult=1.2,maxAlive=30,rewardBonus=15,spawnRate=0.15,|orbiter,elite,speeder,shooter,|
+seed 1 20261213071271
+boss_rush_easy_29955|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||11,
+double_survival_kills_medium_23965|survival|kills|1|medium|45||time:147,kills:88,|count=88,hpMult=1,maxAlive=30,spawnRate=0.15,time=147,|chaser,healer,bomber,orbiter,sniper,splitter,elite,ghost,|
+rounds_hard_56866|rounds||0|hard|75|bonus_shards|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=15,rounds=12,speedCurve=0.05,|swarm,tank,healer,speeder,chaser,elite,bomber,|
+seed 1 20261214079190
+double_no_damage_shards_easy_88243|no_damage|shards|1|easy|30||no_damage_rounds:4,shards:119,|amount=119,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=4,shardMult=10,spawnRate=0.15,|swarm,shooter,chaser,speeder,|
+double_rounds_kills_medium_47337|rounds|kills|1|medium|60||rounds:9,kills:71,|count=71,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=9,spawnRate=0.15,speedCurve=0.05,|dasher,speeder,orbiter,ghost,swarm,shooter,chaser,splitter,healer,|
+double_rounds_kills_hard_88191|rounds|kills|1|hard|100||rounds:13,kills:156,|count=156,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=13,spawnRate=0.15,speedCurve=0.05,|elite,dasher,sniper,chaser,splitter,shooter,tank,bomber,swarm,|
+seed 1 20261215087109
+kills_easy_13710|kills||0|easy|20|tank_enemies|kills:48,|count=48,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|chaser,shooter,ghost,speeder,orbiter,splitter,tank,|
+no_damage_medium_31850|no_damage||0|medium|40|xp_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,xpBoost=1,|chaser,swarm,|
+survival_hard_39143|survival||0|hard|40||time:191,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=191,|healer,dasher,tank,speeder,|
+seed 1 20261216095028
+no_damage_easy_21576|no_damage||0|easy|30|fast_enemies|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=4,speedMult=1.5,|swarm,shooter,|
+double_rounds_kills_medium_45884|rounds|kills|1|medium|65||rounds:9,kills:87,|count=87,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=9,spawnRate=0.15,speedCurve=0.05,|shooter,dasher,orbiter,bomber,swarm,sniper,chaser,splitter,ghost,elite,|
+shards_hard_66501|shards||0|hard|35||shards:253,|amount=253,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|bomber,healer,sniper,splitter,|
+seed 1 20261217102947
+survival_easy_33711|survival||0|easy|20||time:84,|hpMult=1,maxAlive=20,spawnRate=0.3,time=84,|swarm,tank,healer,|
+double_kills_shards_medium_22269|kills|shards|1|medium|40||kills:72,shards:165,|amount=165,count=72,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|splitter,tank,bomber,shooter,orbiter,ghost,speeder,chaser,|
+rounds_hard_57155|rounds||0|hard|90|one_life|rounds:14,|enemiesPerRound=10,hpCurve=0.18,noRevive=1,rewardBonus=13,rounds=14,speedCurve=0.05,|dasher,chaser,healer,orbiter,speeder,elite,tank,|
+seed 1 20261218110866
+rounds_easy_32957|rounds||0|easy|30|rush|rounds:5,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=5,spawnRate=0.2,speedCurve=0.05,|elite,swarm,orbiter,sniper,speeder,healer,chaser,|
+kills_medium_15919|kills||0|medium|35|tank_enemies|kills:89,|count=89,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|tank,shooter,elite,healer,orbiter,swarm,dasher,|
+boss_rush_hard_3658|boss_rush||0|hard|80||bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,||8,9,5,12,
+seed 1 20261219118785
+survival_easy_38538|survival||0|easy|20|tank_enemies|time:69,|hpMult=2,maxAlive=20,rewardBonus=5,spawnRate=0.3,time=69,|sniper,chaser,orbiter,dasher,ghost,|
+kills_medium_34546|kills||0|medium|25|shard_boost|kills:73,|count=73,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|tank,speeder,ghost,orbiter,dasher,|
+no_damage_hard_68505|no_damage||0|hard|55|shard_boost|no_damage_rounds:8,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=8,shardBoost=1,|shooter,chaser,speeder,|
+seed 1 20261220126704
+boss_rush_easy_58487|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||0,
+shards_medium_62682|shards||0|medium|35|bonus_shards|shards:171,|amount=171,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|sniper,healer,swarm,chaser,elite,splitter,|
+kills_hard_94409|kills||0|hard|65|bonus_shards|kills:174,|count=174,hpMult=1.2,maxAlive=30,rewardBonus=15,spawnRate=0.15,|shooter,chaser,healer,sniper,tank,|
+seed 1 20261221134623
+shards_easy_13172|shards||0|easy|20||shards:100,|amount=100,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,tank,healer,sniper,|
+survival_medium_73272|survival||0|medium|30||time:143,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=143,|dasher,sniper,healer,|
+boss_rush_hard_18780|boss_rush||0|hard|100|bonus_shards|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,rewardBonus=15,||2,14,1,19,3,
+seed 1 20261222142542
+kills_easy_36305|kills||0|easy|15||kills:34,|count=34,hpMult=1,maxAlive=30,spawnRate=0.15,|sniper,chaser,healer,splitter,tank,|
+double_survival_shards_medium_23387|survival|shards|1|medium|40||time:122,shards:176,|amount=176,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=122,|sniper,shooter,swarm,orbiter,dasher,bomber,chaser,|
+boss_rush_hard_93822|boss_rush||0|hard|65||bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,||18,12,3,
+seed 1 20261223150461
+double_rounds_kills_easy_52498|rounds|kills|1|easy|40||rounds:6,kills:38,|count=38,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=6,spawnRate=0.15,speedCurve=0.05,|chaser,splitter,sniper,orbiter,speeder,tank,ghost,|
+survival_medium_7952|survival||0|medium|40|bonus_shards|time:149,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=149,|shooter,sniper,dasher,ghost,healer,|
+shards_hard_11304|shards||0|hard|35||shards:233,|amount=233,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|chaser,splitter,elite,bomber,|
+seed 1 20261224158380
+kills_easy_49830|kills||0|easy|25|bonus_shards|kills:40,|count=40,hpMult=1,maxAlive=30,rewardBonus=15,spawnRate=0.15,|bomber,tank,orbiter,chaser,healer,dasher,|
+boss_rush_medium_25915|boss_rush||0|medium|65|one_life|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,noRevive=1,rewardBonus=13,||9,0,18,
+double_survival_shards_hard_52498|survival|shards|1|hard|60||time:188,shards:231,|amount=231,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=188,|ghost,sniper,shooter,elite,healer,dasher,chaser,speeder,|
+seed 1 20261225166299
+rounds_easy_59482|rounds||0|easy|30|rush|rounds:6,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=6,spawnRate=0.2,speedCurve=0.05,|swarm,healer,bomber,tank,orbiter,sniper,ghost,|
+no_damage_medium_6150|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|shooter,swarm,speeder,chaser,|
+kills_hard_32239|kills||0|hard|45|shard_boost|kills:135,|count=135,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|shooter,sniper,swarm,speeder,|
+seed 1 20261226174218
+survival_easy_88951|survival||0|easy|20|xp_boost|time:88,|hpMult=1,maxAlive=20,spawnRate=0.3,time=88,xpBoost=1,|speeder,swarm,chaser,|
+shards_medium_22163|shards||0|medium|30|tank_enemies|shards:169,|amount=169,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|swarm,speeder,dasher,shooter,orbiter,chaser,|
+rounds_hard_21465|rounds||0|hard|75||rounds:14,|enemiesPerRound=10,hpCurve=0.18,rounds=14,speedCurve=0.05,|tank,splitter,orbiter,healer,shooter,dasher,|
+seed 1 20261227182137
+boss_rush_easy_28064|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||6,
+double_rounds_kills_medium_71053|rounds|kills|1|medium|60||rounds:8,kills:87,|count=87,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=8,spawnRate=0.15,speedCurve=0.05,|swarm,speeder,dasher,elite,ghost,bomber,orbiter,tank,sniper,|
+no_damage_hard_93811|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|swarm,chaser,speeder,|
+seed 1 20261228190056
+shards_easy_19493|shards||0|easy|20|xp_boost|shards:116,|amount=116,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|speeder,chaser,swarm,orbiter,shooter,|
+no_damage_medium_67103|no_damage||0|medium|50|bonus_shards|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=6,|shooter,chaser,swarm,speeder,|
+double_no_damage_shards_hard_22087|no_damage|shards|1|hard|70||no_damage_rounds:7,shards:243,|amount=243,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=7,shardMult=10,spawnRate=0.15,|swarm,speeder,healer,sniper,tank,|
+seed 1 20261229197975
+boss_rush_easy_96197|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||14,
+rounds_medium_22609|rounds||0|medium|40||rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,speedCurve=0.05,|splitter,bomber,sniper,chaser,healer,elite,|
+kills_hard_9399|kills||0|hard|70|glass_cannon|kills:179,|count=179,hpMult=1.2,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|speeder,elite,bomber,tank,chaser,|
+seed 1 20261230205894
+no_damage_easy_83397|no_damage||0|easy|20|xp_boost|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,xpBoost=1,|speeder,shooter,chaser,|
+double_survival_shards_medium_14178|survival|shards|1|medium|40||time:150,shards:162,|amount=162,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=150,|chaser,elite,sniper,speeder,shooter,bomber,healer,dasher,|
+double_kills_shards_hard_66938|kills|shards|1|hard|60||kills:121,shards:233,|amount=233,count=121,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|bomber,shooter,elite,healer,orbiter,splitter,dasher,chaser,|
+seed 1 20261231213813
+kills_easy_23746|kills||0|easy|20|shard_boost|kills:47,|count=47,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|chaser,speeder,swarm,elite,shooter,|
+survival_medium_62378|survival||0|medium|25||time:120,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=120,|bomber,tank,ghost,|
+double_survival_shards_hard_31622|survival|shards|1|hard|65||time:230,shards:242,|amount=242,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=230,|shooter,elite,ghost,bomber,swarm,speeder,tank,|
+seed 1 20261232221732
+double_rounds_kills_easy_39626|rounds|kills|1|easy|35||rounds:5,kills:30,|count=30,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=5,spawnRate=0.15,speedCurve=0.05,|splitter,chaser,speeder,elite,healer,ghost,sniper,dasher,swarm,|
+double_survival_kills_medium_63373|survival|kills|1|medium|45||time:122,kills:94,|count=94,hpMult=1,maxAlive=30,spawnRate=0.15,time=122,|speeder,tank,bomber,dasher,orbiter,shooter,elite,swarm,chaser,healer,|
+boss_rush_hard_70335|boss_rush||0|hard|80|shard_boost|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,shardBoost=1,||14,15,6,16,
+seed 1 20261233229651
+survival_easy_39363|survival||0|easy|15||time:64,|hpMult=1,maxAlive=20,spawnRate=0.3,time=64,|sniper,shooter,ghost,|
+no_damage_medium_67175|no_damage||0|medium|40|rush|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=5,spawnRate=0.2,|chaser,speeder,|
+kills_hard_98723|kills||0|hard|45|xp_boost|kills:134,|count=134,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|healer,shooter,dasher,chaser,|
+seed 1 20261234237570
+rounds_easy_35853|rounds||0|easy|25||rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,|shooter,elite,splitter,dasher,swarm,tank,|
+boss_rush_medium_5852|boss_rush||0|medium|40|rush|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||2,4,
+shards_hard_54609|shards||0|hard|40|fast_enemies|shards:222,|amount=222,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|sniper,chaser,orbiter,healer,splitter,|
+seed 1 20261235245489
+shards_easy_60012|shards||0|easy|20|rush|shards:117,|amount=117,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|chaser,dasher,speeder,tank,shooter,ghost,|
+kills_medium_17838|kills||0|medium|25|shard_boost|kills:86,|count=86,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|dasher,speeder,splitter,shooter,bomber,sniper,elite,|
+boss_rush_hard_60407|boss_rush||0|hard|65|xp_boost|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,xpBoost=1,||7,1,10,
+seed 1 20261236253408
+boss_rush_easy_49658|boss_rush||0|easy|25|one_life|bosses:1,|bossDelay=3.5,count=1,hpMult=1,noRevive=1,rewardBonus=13,||2,
+rounds_medium_67105|rounds||0|medium|45|shard_boost|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,shardBoost=1,speedCurve=0.05,|chaser,bomber,ghost,healer,speeder,tank,swarm,|
+double_survival_shards_hard_14164|survival|shards|1|hard|65||time:193,shards:250,|amount=250,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=193,|dasher,chaser,tank,ghost,bomber,swarm,speeder,elite,|
+seed 1 20261237261327
+shards_easy_53131|shards||0|easy|20|one_life|shards:107,|amount=107,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|chaser,bomber,speeder,dasher,healer,orbiter,|
+boss_rush_medium_47680|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||5,15,0,
+rounds_hard_60383|rounds||0|hard|65|xp_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,speedCurve=0.05,xpBoost=1,|dasher,chaser,splitter,healer,speeder,shooter,|
+seed 1 20261238269246
+kills_easy_8936|kills||0|easy|15||kills:32,|count=32,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,shooter,ghost,healer,elite,sniper,bomber,|
+rounds_medium_871|rounds||0|medium|50|tank_enemies|rounds:8,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=8,speedCurve=0.05,|orbiter,bomber,chaser,sniper,ghost,|
+shards_hard_36179|shards||0|hard|45|fast_enemies|shards:259,|amount=259,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|chaser,speeder,ghost,dasher,|
+seed 1 20261239277165
+no_damage_easy_91591|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|speeder,swarm,|
+boss_rush_medium_6861|boss_rush||0|medium|40|shard_boost|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,shardBoost=1,||10,18,
+double_rounds_kills_hard_49764|rounds|kills|1|hard|100||rounds:15,kills:167,|count=167,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=15,spawnRate=0.15,speedCurve=0.05,|elite,healer,chaser,speeder,orbiter,tank,shooter,splitter,|
+seed 1 20261240285084
+survival_easy_75367|survival||0|easy|20|fast_enemies|time:87,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=87,|elite,splitter,speeder,swarm,|
+shards_medium_45446|shards||0|medium|25|xp_boost|shards:164,|amount=164,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,healer,dasher,swarm,splitter,bomber,|
+kills_hard_57973|kills||0|hard|55|shard_boost|kills:173,|count=173,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|chaser,bomber,dasher,ghost,shooter,speeder,|
+seed 1 20261241293003
+double_rounds_kills_easy_62781|rounds|kills|1|easy|40||rounds:7,kills:43,|count=43,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=7,spawnRate=0.15,speedCurve=0.05,|healer,tank,shooter,splitter,elite,sniper,ghost,speeder,chaser,|
+no_damage_medium_99498|no_damage||0|medium|50|tank_enemies|no_damage_rounds:6,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=6,|chaser,speeder,swarm,shooter,|
+survival_hard_18547|survival||0|hard|50|xp_boost|time:226,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=226,xpBoost=1,|chaser,dasher,ghost,speeder,swarm,|
+seed 1 20261242300922
+survival_easy_57486|survival||0|easy|25|bonus_shards|time:65,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=65,|elite,sniper,chaser,tank,|
+kills_medium_29889|kills||0|medium|30|fast_enemies|kills:72,|count=72,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|swarm,healer,ghost,splitter,|
+shards_hard_46453|shards||0|hard|35|shard_boost|shards:258,|amount=258,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|chaser,healer,elite,speeder,dasher,|
+seed 1 20261243308841
+boss_rush_easy_59462|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||2,
+no_damage_medium_44287|no_damage||0|medium|45|bonus_shards|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=5,|chaser,speeder,|
+shards_hard_31857|shards||0|hard|35|xp_boost|shards:257,|amount=257,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|sniper,ghost,chaser,splitter,speeder,elite,|
+seed 1 20261244316760
+shards_easy_98091|shards||0|easy|20|shard_boost|shards:114,|amount=114,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|sniper,splitter,chaser,bomber,speeder,ghost,|
+rounds_medium_12834|rounds||0|medium|60|one_life|rounds:10,|enemiesPerRound=6,hpCurve=0.1,noRevive=1,rewardBonus=13,rounds=10,speedCurve=0.05,|chaser,sniper,speeder,orbiter,dasher,|
+no_damage_hard_56126|no_damage||0|hard|60|shard_boost|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,shardBoost=1,|chaser,speeder,swarm,|
+seed 1 20261245324679
+boss_rush_easy_25642|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||12,
+survival_medium_92742|survival||0|medium|40|bonus_shards|time:148,|hpMult=1.1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=148,|chaser,sniper,speeder,elite,|
+kills_hard_56943|kills||0|hard|50|rush|kills:130,|count=130,hpMult=1.2,maxAlive=45,rewardBonus=3,spawnRate=0.075,|orbiter,chaser,dasher,speeder,splitter,shooter,|
+seed 1 20261246332598
+no_damage_easy_20266|no_damage||0|easy|25|glass_cannon|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=0.91,rewardBonus=10,rounds=3,|shooter,swarm,speeder,|
+rounds_medium_1097|rounds||0|medium|50|one_life|rounds:8,|enemiesPerRound=6,hpCurve=0.1,noRevive=1,rewardBonus=13,rounds=8,speedCurve=0.05,|chaser,tank,bomber,splitter,shooter,|
+shards_hard_73369|shards||0|hard|35|xp_boost|shards:241,|amount=241,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|chaser,elite,sniper,bomber,speeder,swarm,|
+seed 1 20261247340517
+kills_easy_40189|kills||0|easy|20|rush|kills:42,|count=42,hpMult=1,maxAlive=45,rewardBonus=3,spawnRate=0.075,|sniper,chaser,healer,tank,elite,dasher,shooter,|
+survival_medium_18478|survival||0|medium|35|tank_enemies|time:131,|hpMult=2.2,maxAlive=20,rewardBonus=5,spawnRate=0.3,time=131,|chaser,speeder,bomber,|
+rounds_hard_18655|rounds||0|hard|85|bonus_shards|rounds:14,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=15,rounds=14,speedCurve=0.05,|orbiter,swarm,splitter,speeder,chaser,elite,|
+seed 1 20261248348436
+rounds_easy_80950|rounds||0|easy|40|bonus_shards|rounds:6,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=6,speedCurve=0.05,|speeder,chaser,splitter,elite,healer,bomber,dasher,|
+double_kills_shards_medium_12800|kills|shards|1|medium|40||kills:77,shards:173,|amount=173,count=77,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|elite,chaser,dasher,sniper,healer,bomber,splitter,|
+no_damage_hard_73174|no_damage||0|hard|60|bonus_shards|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=7,|chaser,speeder,swarm,|
+seed 1 20261249356355
+survival_easy_40307|survival||0|easy|20|shard_boost|time:76,|hpMult=1,maxAlive=20,shardBoost=1,spawnRate=0.3,time=76,|orbiter,bomber,elite,|
+double_kills_shards_medium_2383|kills|shards|1|medium|40||kills:92,shards:170,|amount=170,count=92,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,swarm,elite,ghost,dasher,shooter,sniper,bomber,|
+no_damage_hard_53009|no_damage||0|hard|60|shard_boost|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,shardBoost=1,|chaser,swarm,shooter,|
+seed 1 20261250364274
+double_survival_shards_easy_84523|survival|shards|1|easy|25||time:75,shards:101,|amount=101,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=75,|swarm,orbiter,speeder,healer,sniper,shooter,chaser,bomber,|
+rounds_medium_80148|rounds||0|medium|45|xp_boost|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,xpBoost=1,|chaser,dasher,sniper,orbiter,healer,bomber,shooter,|
+kills_hard_64879|kills||0|hard|50|xp_boost|kills:161,|count=161,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|chaser,splitter,elite,shooter,|
+seed 1 20261251372193
+shards_easy_56456|shards||0|easy|25|tank_enemies|shards:120,|amount=120,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|chaser,healer,elite,speeder,|
+kills_medium_31704|kills||0|medium|35|tank_enemies|kills:86,|count=86,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|tank,sniper,elite,chaser,healer,orbiter,speeder,|
+no_damage_hard_83434|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|speeder,chaser,shooter,swarm,|
+seed 1 20261252380112
+boss_rush_easy_57274|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||16,
+double_survival_kills_medium_30574|survival|kills|1|medium|45||time:148,kills:71,|count=71,hpMult=1,maxAlive=30,spawnRate=0.15,time=148,|bomber,elite,sniper,orbiter,speeder,splitter,chaser,|
+no_damage_hard_11366|no_damage||0|hard|70|rush|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=9,spawnRate=0.2,|chaser,speeder,swarm,shooter,|
+seed 1 20261253388031
+no_damage_easy_34209|no_damage||0|easy|35|tank_enemies|no_damage_rounds:4,|enemiesPerRound=6,hpMult=2,playerHpMult=1.3,rewardBonus=5,rounds=4,|chaser,shooter,|
+rounds_medium_12879|rounds||0|medium|40|shard_boost|rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,shardBoost=1,speedCurve=0.05,|chaser,bomber,healer,sniper,orbiter,shooter,splitter,|
+shards_hard_37754|shards||0|hard|35|xp_boost|shards:235,|amount=235,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|shooter,ghost,chaser,healer,|
+seed 1 20261254395950
+kills_easy_1266|kills||0|easy|15||kills:30,|count=30,hpMult=1,maxAlive=30,spawnRate=0.15,|tank,sniper,chaser,bomber,orbiter,|
+survival_medium_28219|survival||0|medium|30||time:136,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=136,|sniper,chaser,elite,|
+shards_hard_96942|shards||0|hard|35|shard_boost|shards:236,|amount=236,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|dasher,shooter,bomber,healer,tank,|
+seed 1 20261255403869
+no_damage_easy_22602|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,speeder,|
+double_survival_shards_medium_3193|survival|shards|1|medium|35||time:121,shards:150,|amount=150,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=121,|splitter,healer,chaser,speeder,dasher,swarm,|
+rounds_hard_57473|rounds||0|hard|85|glass_cannon|rounds:13,|enemiesPerRound=10,hpCurve=0.18,playerHpMult=0.7,rewardBonus=10,rounds=13,speedCurve=0.05,|chaser,speeder,swarm,tank,healer,|
+seed 1 20261256411788
+survival_easy_90720|survival||0|easy|20|glass_cannon|time:88,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=88,|chaser,sniper,elite,orbiter,speeder,|
+kills_medium_37187|kills||0|medium|35|one_life|kills:100,|count=100,hpMult=1,maxAlive=30,noRevive=1,rewardBonus=13,spawnRate=0.15,|splitter,dasher,chaser,speeder,swarm,sniper,shooter,|
+rounds_hard_50740|rounds||0|hard|75||rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,|elite,chaser,speeder,healer,ghost,bomber,|
+seed 1 20261257419707
+rounds_easy_73371|rounds||0|easy|30|rush|rounds:5,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=5,spawnRate=0.2,speedCurve=0.05,|dasher,elite,shooter,healer,bomber,splitter,|
+boss_rush_medium_22233|boss_rush||0|medium|50||bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,||14,2,3,
+kills_hard_56346|kills||0|hard|45|shard_boost|kills:127,|count=127,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|splitter,tank,sniper,dasher,shooter,speeder,bomber,|
+seed 1 20261258427626
+double_survival_kills_easy_44543|survival|kills|1|easy|20||time:63,kills:35,|count=35,hpMult=1,maxAlive=30,spawnRate=0.15,time=63,|tank,shooter,healer,chaser,dasher,bomber,swarm,|
+shards_medium_19426|shards||0|medium|25||shards:175,|amount=175,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,swarm,bomber,orbiter,dasher,speeder,|
+no_damage_hard_67697|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|shooter,speeder,swarm,|
+seed 1 20261259435545
+double_survival_shards_easy_92330|survival|shards|1|easy|25||time:89,shards:117,|amount=117,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=89,|bomber,shooter,chaser,healer,speeder,sniper,tank,|
+double_no_damage_shards_medium_14501|no_damage|shards|1|medium|45||no_damage_rounds:6,shards:173,|amount=173,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=6,shardMult=10,spawnRate=0.15,|chaser,swarm,speeder,shooter,splitter,dasher,bomber,|
+rounds_hard_67570|rounds||0|hard|80|fast_enemies|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=5,rounds=12,speedCurve=0.05,speedMult=1.5,|sniper,orbiter,swarm,bomber,dasher,healer,|
+seed 1 20261260443464
+shards_easy_43597|shards||0|easy|20|tank_enemies|shards:100,|amount=100,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|bomber,shooter,tank,splitter,healer,orbiter,|
+boss_rush_medium_11628|boss_rush||0|medium|45|fast_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,rewardBonus=5,speedMult=1.5,||17,6,
+double_kills_shards_hard_85579|kills|shards|1|hard|60||kills:131,shards:239,|amount=239,count=131,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|swarm,tank,dasher,sniper,bomber,speeder,splitter,healer,shooter,|
+seed 1 20261261451383
+kills_easy_41014|kills||0|easy|15|rush|kills:36,|count=36,hpMult=1,maxAlive=45,rewardBonus=3,spawnRate=0.075,|sniper,orbiter,shooter,chaser,speeder,elite,ghost,|
+rounds_medium_65211|rounds||0|medium|55|glass_cannon|rounds:9,|enemiesPerRound=6,hpCurve=0.1,playerHpMult=0.7,rewardBonus=10,rounds=9,speedCurve=0.05,|chaser,shooter,orbiter,bomber,elite,healer,speeder,|
+no_damage_hard_28398|no_damage||0|hard|60||no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,|chaser,speeder,swarm,shooter,|
+seed 1 20261262459302
+no_damage_easy_89406|no_damage||0|easy|30|glass_cannon|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=0.91,rewardBonus=10,rounds=4,|shooter,chaser,swarm,speeder,|
+rounds_medium_46986|rounds||0|medium|45|xp_boost|rounds:9,|enemiesPerRound=6,hpCurve=0.1,rounds=9,speedCurve=0.05,xpBoost=1,|chaser,speeder,dasher,sniper,swarm,|
+survival_hard_63391|survival||0|hard|45|rush|time:186,|hpMult=1.3,maxAlive=40,rewardBonus=3,spawnRate=0.225,time=186,|sniper,healer,splitter,|
+seed 1 20261263467221
+kills_easy_50401|kills||0|easy|20||kills:50,|count=50,hpMult=1,maxAlive=30,spawnRate=0.15,|swarm,elite,speeder,ghost,orbiter,bomber,|
+no_damage_medium_33627|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|shooter,swarm,|
+survival_hard_82678|survival||0|hard|50||time:238,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=238,|sniper,chaser,dasher,shooter,|
+seed 1 20261264475140
+rounds_easy_33973|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|chaser,shooter,healer,ghost,speeder,swarm,tank,|
+survival_medium_77328|survival||0|medium|30|rush|time:120,|hpMult=1.1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=120,|chaser,orbiter,shooter,|
+boss_rush_hard_82721|boss_rush||0|hard|90|bonus_shards|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,rewardBonus=15,||6,10,2,17,
+seed 1 20261265483059
+survival_easy_41250|survival||0|easy|20|glass_cannon|time:61,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=61,|shooter,swarm,sniper,dasher,elite,|
+double_no_damage_shards_medium_82068|no_damage|shards|1|medium|45||no_damage_rounds:5,shards:177,|amount=177,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=5,shardMult=10,spawnRate=0.15,|swarm,speeder,shooter,chaser,orbiter,sniper,ghost,|
+kills_hard_24860|kills||0|hard|55|xp_boost|kills:174,|count=174,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|chaser,orbiter,ghost,healer,dasher,bomber,|
+seed 1 20261266490978
+boss_rush_easy_74310|boss_rush||0|easy|20|rush|bosses:1,|bossDelay=3.5,count=1,hpMult=1,maxAlive=30,rewardBonus=3,spawnRate=0.2,||3,
+shards_medium_19037|shards||0|medium|30|fast_enemies|shards:167,|amount=167,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|shooter,swarm,sniper,splitter,healer,elite,|
+kills_hard_23580|kills||0|hard|45|shard_boost|kills:132,|count=132,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|shooter,bomber,healer,chaser,sniper,|
+seed 1 20261267498897
+double_no_damage_shards_easy_12360|no_damage|shards|1|easy|30||no_damage_rounds:3,shards:111,|amount=111,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=3,shardMult=10,spawnRate=0.15,|shooter,chaser,bomber,orbiter,swarm,healer,|
+rounds_medium_66523|rounds||0|medium|45|xp_boost|rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,xpBoost=1,|swarm,sniper,speeder,chaser,bomber,healer,dasher,|
+boss_rush_hard_69918|boss_rush||0|hard|100|xp_boost|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,xpBoost=1,||13,6,14,5,10,
+seed 1 20261268506816
+boss_rush_easy_98329|boss_rush||0|easy|30|bonus_shards|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=15,||13,
+shards_medium_31543|shards||0|medium|30|one_life|shards:163,|amount=163,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|shooter,speeder,dasher,bomber,|
+survival_hard_39810|survival||0|hard|50|glass_cannon|time:185,|hpMult=1.3,maxAlive=25,playerHpMult=0.7,rewardBonus=10,spawnRate=0.45,time=185,|tank,chaser,sniper,|
+seed 1 20261269514735
+no_damage_easy_52692|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|speeder,chaser,shooter,|
+boss_rush_medium_53404|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||4,13,14,
+double_survival_shards_hard_93130|survival|shards|1|hard|65||time:231,shards:248,|amount=248,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=231,|elite,chaser,ghost,healer,tank,orbiter,splitter,speeder,|
+seed 1 20261270522654
+kills_easy_7138|kills||0|easy|15|xp_boost|kills:32,|count=32,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|shooter,speeder,elite,healer,orbiter,chaser,dasher,|
+boss_rush_medium_82520|boss_rush||0|medium|40|shard_boost|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,shardBoost=1,||0,1,
+double_kills_shards_hard_66646|kills|shards|1|hard|75||kills:177,shards:244,|amount=244,count=177,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|swarm,speeder,orbiter,tank,healer,shooter,chaser,bomber,|
+seed 1 20261271530573
+no_damage_easy_89004|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|speeder,swarm,|
+shards_medium_8968|shards||0|medium|30|tank_enemies|shards:175,|amount=175,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|splitter,swarm,healer,speeder,|
+boss_rush_hard_12913|boss_rush||0|hard|100|fast_enemies|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,rewardBonus=5,speedMult=1.5,||3,8,7,11,
+seed 1 20261272538492
+survival_easy_12071|survival||0|easy|20||time:79,|hpMult=1,maxAlive=20,spawnRate=0.3,time=79,|sniper,elite,swarm,|
+shards_medium_45925|shards||0|medium|25|xp_boost|shards:154,|amount=154,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|chaser,speeder,swarm,splitter,|
+double_rounds_kills_hard_10818|rounds|kills|1|hard|100||rounds:12,kills:120,|count=120,enemiesPerRound=10,hpCurve=0.18,hpMult=1.2,maxAlive=30,rounds=12,spawnRate=0.15,speedCurve=0.05,|chaser,speeder,bomber,healer,shooter,sniper,splitter,dasher,elite,|
+seed 1 20261273546411
+rounds_easy_80234|rounds||0|easy|30|tank_enemies|rounds:5,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=5,speedCurve=0.05,|ghost,chaser,shooter,dasher,orbiter,swarm,|
+no_damage_medium_94604|no_damage||0|medium|45|bonus_shards|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=5,|speeder,chaser,swarm,shooter,|
+kills_hard_75946|kills||0|hard|60|fast_enemies|kills:158,|count=158,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|shooter,splitter,sniper,dasher,orbiter,swarm,ghost,|
+seed 1 20261274554330
+shards_easy_91781|shards||0|easy|30|bonus_shards|shards:118,|amount=118,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|splitter,sniper,chaser,speeder,|
+no_damage_medium_35471|no_damage||0|medium|50|bonus_shards|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=6,|swarm,speeder,|
+survival_hard_76508|survival||0|hard|45||time:221,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=221,|ghost,bomber,tank,|
+seed 1 20261275562249
+boss_rush_easy_34121|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||15,
+rounds_medium_17900|rounds||0|medium|50|glass_cannon|rounds:8,|enemiesPerRound=6,hpCurve=0.1,playerHpMult=0.7,rewardBonus=10,rounds=8,speedCurve=0.05,|sniper,shooter,dasher,swarm,ghost,elite,|
+double_survival_kills_hard_87363|survival|kills|1|hard|90||time:181,kills:179,|count=179,hpMult=1.2,maxAlive=30,spawnRate=0.15,time=181,|splitter,tank,ghost,dasher,chaser,shooter,speeder,bomber,|
+seed 1 20261276570168
+double_no_damage_shards_easy_43153|no_damage|shards|1|easy|30||no_damage_rounds:4,shards:118,|amount=118,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=4,shardMult=10,spawnRate=0.15,|swarm,shooter,chaser,sniper,orbiter,tank,speeder,|
+kills_medium_6502|kills||0|medium|25||kills:81,|count=81,hpMult=1,maxAlive=30,spawnRate=0.15,|chaser,elite,shooter,sniper,bomber,speeder,|
+rounds_hard_77974|rounds||0|hard|85|rush|rounds:15,|enemiesPerRound=10,hpCurve=0.18,maxAlive=30,rewardBonus=3,rounds=15,spawnRate=0.2,speedCurve=0.05,|shooter,swarm,elite,tank,speeder,healer,|
+seed 1 20261277578087
+kills_easy_41958|kills||0|easy|15||kills:39,|count=39,hpMult=1,maxAlive=30,spawnRate=0.15,|shooter,splitter,tank,chaser,|
+boss_rush_medium_47325|boss_rush||0|medium|50||bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,||5,12,3,
+rounds_hard_52032|rounds||0|hard|85|tank_enemies|rounds:12,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=12,speedCurve=0.05,|sniper,chaser,bomber,tank,shooter,elite,|
+seed 1 20261278586006
+no_damage_easy_82519|no_damage||0|easy|25|fast_enemies|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=3,speedMult=1.5,|shooter,chaser,speeder,|
+survival_medium_21557|survival||0|medium|30|shard_boost|time:149,|hpMult=1.1,maxAlive=20,shardBoost=1,spawnRate=0.3,time=149,|orbiter,speeder,elite,sniper,|
+shards_hard_60506|shards||0|hard|40|fast_enemies|shards:227,|amount=227,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|chaser,elite,speeder,sniper,healer,swarm,|
+seed 1 20261279593925
+survival_easy_4011|survival||0|easy|15|xp_boost|time:64,|hpMult=1,maxAlive=20,spawnRate=0.3,time=64,xpBoost=1,|speeder,chaser,bomber,|
+no_damage_medium_49361|no_damage||0|medium|35|xp_boost|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,xpBoost=1,|chaser,swarm,speeder,|
+shards_hard_50509|shards||0|hard|40|fast_enemies|shards:223,|amount=223,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|dasher,splitter,bomber,orbiter,|
+seed 1 20261280601844
+rounds_easy_10996|rounds||0|easy|30|shard_boost|rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,shardBoost=1,speedCurve=0.05,|chaser,speeder,bomber,healer,tank,|
+kills_medium_27849|kills||0|medium|35|one_life|kills:97,|count=97,hpMult=1,maxAlive=30,noRevive=1,rewardBonus=13,spawnRate=0.15,|chaser,speeder,elite,orbiter,shooter,|
+shards_hard_75994|shards||0|hard|35|xp_boost|shards:258,|amount=258,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|sniper,swarm,speeder,dasher,shooter,|
+seed 1 20261281609763
+survival_easy_39127|survival||0|easy|20|rush|time:89,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=89,|shooter,elite,ghost,swarm,|
+boss_rush_medium_95165|boss_rush||0|medium|40|rush|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||11,16,
+shards_hard_51076|shards||0|hard|45|bonus_shards|shards:222,|amount=222,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|dasher,speeder,tank,ghost,chaser,sniper,|
+seed 1 20261282617682
+boss_rush_easy_69913|boss_rush||0|easy|25|tank_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=2,rewardBonus=5,||3,
+kills_medium_36183|kills||0|medium|30|fast_enemies|kills:73,|count=73,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|chaser,healer,swarm,orbiter,bomber,shooter,|
+survival_hard_10608|survival||0|hard|40||time:187,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=187,|dasher,chaser,sniper,bomber,healer,|
+seed 1 20261283625601
+shards_easy_495|shards||0|easy|20|fast_enemies|shards:107,|amount=107,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|tank,splitter,sniper,shooter,dasher,|
+boss_rush_medium_22936|boss_rush||0|medium|60|rush|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||0,1,2,
+survival_hard_54041|survival||0|hard|55|tank_enemies|time:195,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=195,|chaser,splitter,elite,ghost,|
+seed 1 20261284633520
+boss_rush_easy_16164|boss_rush||0|easy|20|rush|bosses:1,|bossDelay=3.5,count=1,hpMult=1,maxAlive=30,rewardBonus=3,spawnRate=0.2,||11,
+double_survival_kills_medium_70225|survival|kills|1|medium|45||time:148,kills:83,|count=83,hpMult=1,maxAlive=30,spawnRate=0.15,time=148,|dasher,elite,ghost,sniper,splitter,|
+shards_hard_92957|shards||0|hard|45|fast_enemies|shards:258,|amount=258,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|orbiter,shooter,chaser,speeder,elite,dasher,|
+seed 1 20261285641439
+double_rounds_kills_easy_38563|rounds|kills|1|easy|35||rounds:5,kills:44,|count=44,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=5,spawnRate=0.15,speedCurve=0.05,|splitter,chaser,orbiter,healer,speeder,elite,swarm,tank,sniper,|
+survival_medium_21857|survival||0|medium|30|fast_enemies|time:126,|hpMult=1.1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=126,|splitter,chaser,speeder,|
+shards_hard_45389|shards||0|hard|40|rush|shards:228,|amount=228,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|ghost,chaser,elite,speeder,shooter,|
+seed 1 20261286649358
+kills_easy_92489|kills||0|easy|15|fast_enemies|kills:31,|count=31,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|sniper,healer,orbiter,splitter,chaser,dasher,bomber,|
+double_survival_kills_medium_19395|survival|kills|1|medium|45||time:121,kills:100,|count=100,hpMult=1,maxAlive=30,spawnRate=0.15,time=121,|ghost,chaser,splitter,bomber,dasher,healer,speeder,|
+shards_hard_68847|shards||0|hard|45|fast_enemies|shards:248,|amount=248,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|dasher,sniper,splitter,chaser,elite,|
+seed 1 20261287657277
+rounds_easy_59871|rounds||0|easy|35|bonus_shards|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=5,speedCurve=0.05,|splitter,sniper,dasher,orbiter,chaser,|
+boss_rush_medium_7376|boss_rush||0|medium|45|one_life|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,noRevive=1,rewardBonus=13,||11,3,
+shards_hard_51460|shards||0|hard|35||shards:258,|amount=258,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|shooter,elite,dasher,speeder,chaser,|
+seed 1 20261288665196
+survival_easy_92607|survival||0|easy|25|bonus_shards|time:67,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=67,|chaser,speeder,sniper,orbiter,bomber,|
+kills_medium_71282|kills||0|medium|30|shard_boost|kills:100,|count=100,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|swarm,shooter,speeder,tank,dasher,orbiter,ghost,|
+rounds_hard_52916|rounds||0|hard|85|rush|rounds:15,|enemiesPerRound=10,hpCurve=0.18,maxAlive=30,rewardBonus=3,rounds=15,spawnRate=0.2,speedCurve=0.05,|chaser,speeder,elite,ghost,swarm,sniper,|
+seed 1 20261289673115
+rounds_easy_36909|rounds||0|easy|40|bonus_shards|rounds:7,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=7,speedCurve=0.05,|bomber,ghost,splitter,tank,elite,shooter,|
+boss_rush_medium_8499|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||17,0,3,
+double_kills_shards_hard_80071|kills|shards|1|hard|65||kills:135,shards:250,|amount=250,count=135,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|bomber,chaser,ghost,speeder,swarm,elite,dasher,|
+seed 1 20261290681034
+shards_easy_38644|shards||0|easy|20||shards:113,|amount=113,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|dasher,tank,speeder,sniper,orbiter,chaser,|
+kills_medium_26302|kills||0|medium|30|glass_cannon|kills:78,|count=78,hpMult=1,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|bomber,dasher,splitter,tank,healer,sniper,|
+rounds_hard_78305|rounds||0|hard|65||rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,speedCurve=0.05,|speeder,sniper,chaser,healer,bomber,shooter,splitter,|
+seed 1 20261291688953
+boss_rush_easy_1645|boss_rush||0|easy|25|tank_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=2,rewardBonus=5,||0,
+shards_medium_10354|shards||0|medium|35|bonus_shards|shards:179,|amount=179,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|orbiter,tank,ghost,dasher,swarm,|
+kills_hard_38289|kills||0|hard|50|glass_cannon|kills:123,|count=123,hpMult=1.2,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|shooter,elite,tank,orbiter,bomber,|
+seed 1 20261292696872
+no_damage_easy_3097|no_damage||0|easy|25|shard_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,shardBoost=1,|chaser,shooter,speeder,swarm,|
+rounds_medium_92091|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|sniper,dasher,shooter,splitter,swarm,|
+survival_hard_77657|survival||0|hard|50||time:237,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=237,|sniper,chaser,splitter,tank,|
+seed 1 20261293704791
+kills_easy_88822|kills||0|easy|20|tank_enemies|kills:46,|count=46,hpMult=2,maxAlive=30,rewardBonus=5,spawnRate=0.15,|splitter,swarm,speeder,chaser,|
+no_damage_medium_42915|no_damage||0|medium|40||no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,|chaser,shooter,|
+double_kills_shards_hard_66856|kills|shards|1|hard|75||kills:176,shards:224,|amount=224,count=176,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,healer,shooter,chaser,elite,splitter,speeder,swarm,|
+seed 1 20261294712710
+double_rounds_kills_easy_7084|rounds|kills|1|easy|40||rounds:7,kills:36,|count=36,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=7,spawnRate=0.15,speedCurve=0.05,|bomber,swarm,healer,dasher,shooter,chaser,speeder,orbiter,|
+no_damage_medium_98579|no_damage||0|medium|40|rush|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=5,spawnRate=0.2,|shooter,swarm,speeder,chaser,|
+survival_hard_20776|survival||0|hard|40||time:192,|hpMult=1.3,maxAlive=25,spawnRate=0.45,time=192,|ghost,bomber,healer,chaser,orbiter,|
+seed 1 20261295720629
+survival_easy_43019|survival||0|easy|20|fast_enemies|time:82,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=82,|splitter,bomber,shooter,chaser,|
+rounds_medium_18081|rounds||0|medium|40||rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,speedCurve=0.05,|speeder,tank,splitter,healer,swarm,|
+boss_rush_hard_96966|boss_rush||0|hard|100|shard_boost|bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,shardBoost=1,||9,0,10,19,1,
+seed 1 20261296728548
+rounds_easy_47187|rounds||0|easy|25||rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,|elite,splitter,speeder,dasher,bomber,|
+boss_rush_medium_98602|boss_rush||0|medium|45|glass_cannon|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,playerHpMult=0.7,rewardBonus=10,||6,17,
+double_no_damage_shards_hard_18864|no_damage|shards|1|hard|75||no_damage_rounds:9,shards:258,|amount=258,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=9,shardMult=10,spawnRate=0.15,|swarm,speeder,shooter,chaser,tank,healer,bomber,ghost,|
+seed 1 20261297736467
+survival_easy_99090|survival||0|easy|30|bonus_shards|time:90,|hpMult=1,maxAlive=20,rewardBonus=15,spawnRate=0.3,time=90,|shooter,elite,bomber,speeder,swarm,|
+no_damage_medium_14870|no_damage||0|medium|45|rush|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=6,spawnRate=0.2,|chaser,speeder,swarm,|
+shards_hard_57524|shards||0|hard|45|bonus_shards|shards:234,|amount=234,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|swarm,speeder,sniper,bomber,tank,|
+seed 1 20261298744386
+boss_rush_easy_37437|boss_rush||0|easy|30|bonus_shards|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=15,||2,
+survival_medium_65942|survival||0|medium|30||time:145,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=145,|splitter,bomber,sniper,healer,|
+kills_hard_18300|kills||0|hard|45||kills:143,|count=143,hpMult=1.2,maxAlive=30,spawnRate=0.15,|elite,sniper,bomber,orbiter,healer,|
+seed 1 20261299752305
+shards_easy_23955|shards||0|easy|20|tank_enemies|shards:110,|amount=110,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|splitter,shooter,dasher,orbiter,speeder,tank,|
+rounds_medium_99492|rounds||0|medium|55|rush|rounds:10,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=10,spawnRate=0.2,speedCurve=0.05,|splitter,chaser,elite,shooter,dasher,|
+kills_hard_20969|kills||0|hard|70|fast_enemies|kills:180,|count=180,hpMult=1.2,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|orbiter,splitter,swarm,elite,|
+seed 1 20261300760224
+kills_easy_93314|kills||0|easy|20|fast_enemies|kills:38,|count=38,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|shooter,bomber,splitter,ghost,sniper,swarm,|
+rounds_medium_41718|rounds||0|medium|45|rush|rounds:8,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=8,spawnRate=0.2,speedCurve=0.05,|chaser,speeder,bomber,shooter,swarm,|
+no_damage_hard_58085|no_damage||0|hard|50|xp_boost|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,xpBoost=1,|shooter,swarm,speeder,chaser,|
+seed 1 20261301768143
+no_damage_easy_80328|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,swarm,speeder,|
+double_survival_shards_medium_55442|survival|shards|1|medium|40||time:146,shards:150,|amount=150,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=146,|dasher,bomber,tank,orbiter,healer,ghost,sniper,chaser,shooter,|
+kills_hard_9770|kills||0|hard|50|rush|kills:141,|count=141,hpMult=1.2,maxAlive=45,rewardBonus=3,spawnRate=0.075,|elite,swarm,bomber,chaser,|
+seed 1 20261302776062
+kills_easy_21026|kills||0|easy|20||kills:46,|count=46,hpMult=1,maxAlive=30,spawnRate=0.15,|shooter,chaser,speeder,elite,|
+no_damage_medium_61253|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|shooter,swarm,|
+boss_rush_hard_56741|boss_rush||0|hard|100|fast_enemies|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,rewardBonus=5,speedMult=1.5,||2,3,13,8,
+seed 1 20261303783981
+double_rounds_kills_easy_81931|rounds|kills|1|easy|35||rounds:5,kills:45,|count=45,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=5,spawnRate=0.15,speedCurve=0.05,|dasher,bomber,shooter,swarm,tank,speeder,sniper,chaser,healer,ghost,|
+boss_rush_medium_10337|boss_rush||0|medium|60|rush|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,maxAlive=30,rewardBonus=3,spawnRate=0.2,||15,3,9,
+survival_hard_9395|survival||0|hard|65|tank_enemies|time:240,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=240,|swarm,orbiter,speeder,healer,|
+seed 1 20261304791900
+survival_easy_6021|survival||0|easy|20|glass_cannon|time:71,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=71,|chaser,healer,speeder,|
+shards_medium_50293|shards||0|medium|25||shards:150,|amount=150,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|elite,dasher,splitter,bomber,shooter,|
+kills_hard_30137|kills||0|hard|55|shard_boost|kills:178,|count=178,hpMult=1.2,maxAlive=30,shardBoost=1,spawnRate=0.15,|shooter,splitter,ghost,healer,|
+seed 1 20261305799819
+boss_rush_easy_73229|boss_rush||0|easy|20|xp_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,xpBoost=1,||13,
+no_damage_medium_43228|no_damage||0|medium|40|shard_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,shardBoost=1,|shooter,swarm,speeder,|
+rounds_hard_39071|rounds||0|hard|100|tank_enemies|rounds:15,|enemiesPerRound=10,hpCurve=0.18,hpMult=2,rewardBonus=5,rounds=15,speedCurve=0.05,|chaser,tank,ghost,speeder,swarm,shooter,healer,|
+seed 1 20261306807738
+shards_easy_10984|shards||0|easy|20|one_life|shards:117,|amount=117,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|shooter,sniper,tank,swarm,speeder,chaser,|
+survival_medium_23472|survival||0|medium|30|fast_enemies|time:123,|hpMult=1.1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=123,|sniper,chaser,ghost,splitter,dasher,|
+kills_hard_17434|kills||0|hard|60|tank_enemies|kills:132,|count=132,hpMult=2.4,maxAlive=30,rewardBonus=5,spawnRate=0.15,|bomber,sniper,dasher,elite,tank,|
+seed 1 20261307815657
+boss_rush_easy_69170|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||2,
+survival_medium_90381|survival||0|medium|30|xp_boost|time:145,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=145,xpBoost=1,|splitter,dasher,sniper,shooter,|
+shards_hard_61475|shards||0|hard|40|fast_enemies|shards:230,|amount=230,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|chaser,speeder,ghost,swarm,orbiter,elite,|
+seed 1 20261308823576
+no_damage_easy_81369|no_damage||0|easy|25|xp_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,xpBoost=1,|shooter,swarm,speeder,|
+boss_rush_medium_58869|boss_rush||0|medium|45|fast_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,rewardBonus=5,speedMult=1.5,||3,0,
+double_survival_kills_hard_62900|survival|kills|1|hard|75||time:219,kills:127,|count=127,hpMult=1.2,maxAlive=30,spawnRate=0.15,time=219,|tank,sniper,shooter,swarm,chaser,orbiter,|
+seed 1 20261309831495
+kills_easy_43845|kills||0|easy|15|fast_enemies|kills:33,|count=33,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|swarm,chaser,orbiter,ghost,|
+boss_rush_medium_51864|boss_rush||0|medium|50||bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,||0,10,17,
+survival_hard_33171|survival||0|hard|50|one_life|time:184,|hpMult=1.3,maxAlive=25,noRevive=1,rewardBonus=13,spawnRate=0.45,time=184,|ghost,chaser,sniper,bomber,|
+seed 1 20261310839414
+no_damage_easy_78689|no_damage||0|easy|20|xp_boost|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,xpBoost=1,|chaser,speeder,|
+double_survival_shards_medium_70039|survival|shards|1|medium|40||time:123,shards:175,|amount=175,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=123,|shooter,sniper,ghost,healer,orbiter,chaser,dasher,bomber,|
+boss_rush_hard_28029|boss_rush||0|hard|100||bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,||6,7,10,1,5,
+seed 1 20261311847333
+survival_easy_65279|survival||0|easy|20|xp_boost|time:82,|hpMult=1,maxAlive=20,spawnRate=0.3,time=82,xpBoost=1,|bomber,shooter,sniper,swarm,speeder,|
+rounds_medium_18076|rounds||0|medium|60|tank_enemies|rounds:10,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=10,speedCurve=0.05,|chaser,splitter,ghost,elite,speeder,healer,bomber,|
+boss_rush_hard_32280|boss_rush||0|hard|100|fast_enemies|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,rewardBonus=5,speedMult=1.5,||2,13,10,18,
+seed 1 20261312855252
+double_survival_shards_easy_32387|survival|shards|1|easy|25||time:61,shards:105,|amount=105,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=61,|orbiter,tank,sniper,speeder,shooter,elite,swarm,|
+kills_medium_37596|kills||0|medium|30||kills:92,|count=92,hpMult=1,maxAlive=30,spawnRate=0.15,|splitter,tank,shooter,bomber,ghost,dasher,elite,|
+boss_rush_hard_31538|boss_rush||0|hard|100||bosses:5,|bossDelay=2.5,count=5,hpMult=1.5,||1,0,9,15,18,
+seed 1 20261313863171
+shards_easy_98013|shards||0|easy|20|fast_enemies|shards:103,|amount=103,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|splitter,tank,healer,sniper,|
+boss_rush_medium_28600|boss_rush||0|medium|40||bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,||11,19,
+rounds_hard_40275|rounds||0|hard|65|xp_boost|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rounds=12,speedCurve=0.05,xpBoost=1,|chaser,healer,elite,ghost,speeder,bomber,|
+seed 1 20261314871090
+boss_rush_easy_8873|boss_rush||0|easy|25|glass_cannon|bosses:1,|bossDelay=3.5,count=1,hpMult=1,playerHpMult=0.7,rewardBonus=10,||5,
+shards_medium_7095|shards||0|medium|25|shard_boost|shards:179,|amount=179,hpMult=0.8,maxAlive=35,shardBoost=1,shardMult=10,spawnRate=0.15,|chaser,shooter,speeder,dasher,|
+rounds_hard_6663|rounds||0|hard|75||rounds:15,|enemiesPerRound=10,hpCurve=0.18,rounds=15,speedCurve=0.05,|speeder,dasher,splitter,healer,tank,sniper,swarm,|
+seed 1 20261315879009
+shards_easy_17167|shards||0|easy|20|xp_boost|shards:119,|amount=119,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|healer,dasher,swarm,shooter,|
+double_rounds_kills_medium_48559|rounds|kills|1|medium|65||rounds:10,kills:70,|count=70,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=10,spawnRate=0.15,speedCurve=0.05,|swarm,dasher,speeder,tank,sniper,shooter,orbiter,chaser,bomber,ghost,|
+boss_rush_hard_43430|boss_rush||0|hard|75|bonus_shards|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,rewardBonus=15,||0,4,1,
+seed 1 20261316886928
+kills_easy_84047|kills||0|easy|20||kills:48,|count=48,hpMult=1,maxAlive=30,spawnRate=0.15,|swarm,bomber,speeder,splitter,chaser,|
+shards_medium_84521|shards||0|medium|30|one_life|shards:175,|amount=175,hpMult=0.8,maxAlive=35,noRevive=1,rewardBonus=13,shardMult=10,spawnRate=0.15,|orbiter,chaser,bomber,sniper,|
+boss_rush_hard_12089|boss_rush||0|hard|80||bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,||4,0,1,12,
+seed 1 20261317894847
+no_damage_easy_25556|no_damage||0|easy|30|one_life|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,noRevive=1,playerHpMult=1.3,rewardBonus=13,rounds=4,|swarm,shooter,speeder,|
+boss_rush_medium_32095|boss_rush||0|medium|50|shard_boost|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,shardBoost=1,||11,16,9,
+survival_hard_14086|survival||0|hard|60|tank_enemies|time:213,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=213,|shooter,speeder,swarm,chaser,|
+seed 1 20261318902766
+survival_easy_36630|survival||0|easy|20|glass_cannon|time:69,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=69,|sniper,chaser,speeder,healer,|
+shards_medium_11638|shards||0|medium|30|glass_cannon|shards:179,|amount=179,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|dasher,healer,tank,elite,ghost,|
+rounds_hard_97753|rounds||0|hard|80|glass_cannon|rounds:12,|enemiesPerRound=10,hpCurve=0.18,playerHpMult=0.7,rewardBonus=10,rounds=12,speedCurve=0.05,|shooter,dasher,healer,swarm,ghost,splitter,|
+seed 1 20261319910685
+rounds_easy_44434|rounds||0|easy|40|fast_enemies|rounds:7,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=5,rounds=7,speedCurve=0.05,speedMult=1.5,|sniper,splitter,chaser,speeder,healer,bomber,shooter,|
+boss_rush_medium_72907|boss_rush||0|medium|50|tank_enemies|bosses:2,|bossDelay=3.5,count=2,hpMult=2.6,rewardBonus=5,||2,18,
+shards_hard_46093|shards||0|hard|35||shards:245,|amount=245,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|tank,shooter,ghost,bomber,swarm,|
+seed 1 20261320918604
+survival_easy_60088|survival||0|easy|20|fast_enemies|time:83,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=83,|orbiter,elite,splitter,|
+no_damage_medium_42946|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|chaser,speeder,|
+shards_hard_10201|shards||0|hard|45|tank_enemies|shards:229,|amount=229,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|chaser,speeder,splitter,tank,ghost,|
+seed 1 20261321926523
+double_survival_shards_easy_27843|survival|shards|1|easy|25||time:81,shards:104,|amount=104,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=81,|healer,swarm,bomber,sniper,speeder,orbiter,|
+kills_medium_34747|kills||0|medium|25|xp_boost|kills:78,|count=78,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|ghost,sniper,splitter,chaser,orbiter,speeder,swarm,|
+rounds_hard_67270|rounds||0|hard|75|xp_boost|rounds:14,|enemiesPerRound=10,hpCurve=0.18,rounds=14,speedCurve=0.05,xpBoost=1,|tank,splitter,healer,orbiter,elite,shooter,|
+seed 1 20261322934442
+shards_easy_10797|shards||0|easy|20||shards:100,|amount=100,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|swarm,speeder,sniper,tank,|
+survival_medium_59897|survival||0|medium|25|xp_boost|time:122,|hpMult=1.1,maxAlive=20,spawnRate=0.3,time=122,xpBoost=1,|chaser,shooter,elite,speeder,|
+no_damage_hard_57692|no_damage||0|hard|60|shard_boost|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=9,shardBoost=1,|swarm,shooter,speeder,chaser,|
+seed 1 20261323942361
+boss_rush_easy_37427|boss_rush||0|easy|20|shard_boost|bosses:1,|bossDelay=3.5,count=1,hpMult=1,shardBoost=1,||0,
+double_rounds_kills_medium_18853|rounds|kills|1|medium|60||rounds:8,kills:99,|count=99,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=8,spawnRate=0.15,speedCurve=0.05,|chaser,speeder,healer,swarm,orbiter,ghost,splitter,elite,bomber,tank,|
+shards_hard_91742|shards||0|hard|40|rush|shards:244,|amount=244,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|chaser,shooter,sniper,tank,speeder,swarm,|
+seed 1 20261324950280
+no_damage_easy_52751|no_damage||0|easy|20||no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=3,|chaser,speeder,shooter,swarm,|
+shards_medium_58581|shards||0|medium|25||shards:178,|amount=178,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|healer,splitter,swarm,dasher,speeder,chaser,|
+boss_rush_hard_38841|boss_rush||0|hard|65|xp_boost|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,xpBoost=1,||0,3,11,
+seed 1 20261325958199
+kills_easy_4827|kills||0|easy|15|xp_boost|kills:33,|count=33,hpMult=1,maxAlive=30,spawnRate=0.15,xpBoost=1,|swarm,shooter,ghost,speeder,splitter,|
+boss_rush_medium_76216|boss_rush||0|medium|65|fast_enemies|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,rewardBonus=5,speedMult=1.5,||1,2,6,
+survival_hard_28084|survival||0|hard|60|bonus_shards|time:232,|hpMult=1.3,maxAlive=25,rewardBonus=15,spawnRate=0.45,time=232,|elite,chaser,speeder,|
+seed 1 20261326966118
+rounds_easy_6442|rounds||0|easy|25||rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,speedCurve=0.05,|swarm,sniper,elite,healer,chaser,dasher,|
+kills_medium_47459|kills||0|medium|30|shard_boost|kills:90,|count=90,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|elite,ghost,chaser,speeder,|
+boss_rush_hard_22625|boss_rush||0|hard|100|tank_enemies|bosses:4,|bossDelay=2.5,count=4,hpMult=3,rewardBonus=5,||3,6,13,11,
+seed 1 20261327974037
+survival_easy_44906|survival||0|easy|20|rush|time:70,|hpMult=1,maxAlive=35,rewardBonus=3,spawnRate=0.15,time=70,|ghost,dasher,chaser,shooter,|
+kills_medium_13919|kills||0|medium|35|fast_enemies|kills:98,|count=98,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|chaser,speeder,swarm,orbiter,dasher,|
+shards_hard_21717|shards||0|hard|35|xp_boost|shards:234,|amount=234,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,xpBoost=1,|chaser,speeder,sniper,ghost,|
+seed 1 20261328981956
+rounds_easy_94965|rounds||0|easy|30||rounds:6,|enemiesPerRound=6,hpCurve=0.1,rounds=6,speedCurve=0.05,|sniper,elite,dasher,healer,chaser,speeder,|
+shards_medium_99470|shards||0|medium|25||shards:160,|amount=160,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,speeder,shooter,orbiter,|
+double_no_damage_shards_hard_52870|no_damage|shards|1|hard|65||no_damage_rounds:7,shards:240,|amount=240,enemiesPerRound=6,hpMult=0.8,maxAlive=35,playerHpMult=1.3,rounds=7,shardMult=10,spawnRate=0.15,|speeder,chaser,swarm,shooter,tank,ghost,orbiter,|
+seed 1 20261329989875
+shards_easy_11775|shards||0|easy|20|glass_cannon|shards:120,|amount=120,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|dasher,elite,tank,ghost,speeder,bomber,|
+survival_medium_66776|survival||0|medium|30|shard_boost|time:150,|hpMult=1.1,maxAlive=20,shardBoost=1,spawnRate=0.3,time=150,|sniper,chaser,tank,bomber,elite,|
+no_damage_hard_68641|no_damage||0|hard|50|shard_boost|no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,shardBoost=1,|shooter,chaser,|
+seed 1 20261330997794
+double_kills_shards_easy_33811|kills|shards|1|easy|25||kills:37,shards:104,|amount=104,count=37,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,speeder,splitter,chaser,healer,tank,shooter,bomber,|
+boss_rush_medium_30899|boss_rush||0|medium|40|xp_boost|bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,xpBoost=1,||7,16,
+no_damage_hard_58935|no_damage||0|hard|70|rush|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=9,spawnRate=0.2,|chaser,swarm,|
+seed 1 20261331005713
+survival_easy_15962|survival||0|easy|20||time:90,|hpMult=1,maxAlive=20,spawnRate=0.3,time=90,|ghost,shooter,swarm,speeder,chaser,|
+no_damage_medium_13579|no_damage||0|medium|50|bonus_shards|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=15,rounds=6,|swarm,speeder,shooter,|
+shards_hard_26619|shards||0|hard|35||shards:228,|amount=228,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|elite,chaser,dasher,swarm,shooter,|
+seed 1 20261332013632
+double_survival_shards_easy_76621|survival|shards|1|easy|25||time:63,shards:115,|amount=115,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=63,|chaser,dasher,speeder,healer,orbiter,shooter,tank,|
+boss_rush_medium_8925|boss_rush||0|medium|65|glass_cannon|bosses:3,|bossDelay=3.5,count=3,hpMult=1.3,playerHpMult=0.7,rewardBonus=10,||2,3,12,
+no_damage_hard_59254|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|swarm,chaser,shooter,|
+seed 1 20261333021551
+shards_easy_31093|shards||0|easy|20||shards:100,|amount=100,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,chaser,speeder,orbiter,swarm,bomber,|
+kills_medium_67106|kills||0|medium|30|fast_enemies|kills:80,|count=80,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|chaser,bomber,orbiter,sniper,|
+no_damage_hard_11840|no_damage||0|hard|70|rush|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=9,spawnRate=0.2,|shooter,swarm,|
+seed 1 20261334029470
+boss_rush_easy_28420|boss_rush||0|easy|25|fast_enemies|bosses:1,|bossDelay=3.5,count=1,hpMult=1,rewardBonus=5,speedMult=1.5,||0,
+rounds_medium_33988|rounds||0|medium|50|bonus_shards|rounds:8,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=8,speedCurve=0.05,|bomber,chaser,dasher,elite,shooter,orbiter,speeder,|
+double_kills_shards_hard_65331|kills|shards|1|hard|70||kills:163,shards:231,|amount=231,count=163,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|elite,shooter,orbiter,bomber,chaser,sniper,dasher,ghost,|
+seed 1 20261335037389
+no_damage_easy_76080|no_damage||0|easy|25||no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,|swarm,speeder,shooter,chaser,|
+rounds_medium_15623|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|healer,splitter,bomber,elite,sniper,tank,|
+kills_hard_15621|kills||0|hard|50|xp_boost|kills:155,|count=155,hpMult=1.2,maxAlive=30,spawnRate=0.15,xpBoost=1,|swarm,shooter,healer,bomber,sniper,|
+seed 1 20261336045308
+kills_easy_46842|kills||0|easy|20||kills:46,|count=46,hpMult=1,maxAlive=30,spawnRate=0.15,|splitter,speeder,sniper,bomber,ghost,elite,swarm,|
+double_survival_shards_medium_1798|survival|shards|1|medium|40||time:148,shards:175,|amount=175,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=148,|ghost,splitter,chaser,shooter,sniper,speeder,bomber,orbiter,|
+rounds_hard_56983|rounds||0|hard|80|fast_enemies|rounds:12,|enemiesPerRound=10,hpCurve=0.18,rewardBonus=5,rounds=12,speedCurve=0.05,speedMult=1.5,|speeder,bomber,swarm,tank,healer,|
+seed 1 20261337053227
+rounds_easy_19538|rounds||0|easy|30||rounds:7,|enemiesPerRound=6,hpCurve=0.1,rounds=7,speedCurve=0.05,|elite,dasher,healer,bomber,chaser,|
+survival_medium_93131|survival||0|medium|30|glass_cannon|time:125,|hpMult=1.1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=125,|chaser,ghost,swarm,orbiter,|
+kills_hard_99681|kills||0|hard|55|bonus_shards|kills:139,|count=139,hpMult=1.2,maxAlive=30,rewardBonus=15,spawnRate=0.15,|sniper,elite,chaser,ghost,orbiter,speeder,swarm,|
+seed 1 20261338061146
+survival_easy_61711|survival||0|easy|15||time:66,|hpMult=1,maxAlive=20,spawnRate=0.3,time=66,|ghost,chaser,orbiter,shooter,speeder,|
+double_survival_kills_medium_63977|survival|kills|1|medium|40||time:124,kills:73,|count=73,hpMult=1,maxAlive=30,spawnRate=0.15,time=124,|speeder,healer,swarm,elite,splitter,tank,sniper,shooter,|
+shards_hard_96317|shards||0|hard|45|bonus_shards|shards:250,|amount=250,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|swarm,sniper,shooter,dasher,bomber,|
+seed 1 20261339069065
+rounds_easy_40477|rounds||0|easy|25|shard_boost|rounds:5,|enemiesPerRound=6,hpCurve=0.1,rounds=5,shardBoost=1,speedCurve=0.05,|chaser,splitter,dasher,speeder,sniper,|
+no_damage_medium_56648|no_damage||0|medium|35||no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=5,|swarm,speeder,chaser,shooter,|
+shards_hard_34476|shards||0|hard|40|rush|shards:247,|amount=247,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|swarm,speeder,chaser,healer,dasher,|
+seed 1 20261340076984
+shards_easy_32256|shards||0|easy|20|fast_enemies|shards:118,|amount=118,hpMult=0.8,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,speedMult=1.5,|dasher,shooter,splitter,chaser,speeder,|
+rounds_medium_33449|rounds||0|medium|40||rounds:8,|enemiesPerRound=6,hpCurve=0.1,rounds=8,speedCurve=0.05,|orbiter,dasher,bomber,shooter,healer,|
+boss_rush_hard_23774|boss_rush||0|hard|80|fast_enemies|bosses:3,|bossDelay=2.5,count=3,hpMult=1.5,rewardBonus=5,speedMult=1.5,||15,3,7,
+seed 1 20261341084903
+double_survival_shards_easy_2027|survival|shards|1|easy|25||time:78,shards:118,|amount=118,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,time=78,|elite,chaser,speeder,bomber,swarm,splitter,ghost,sniper,|
+no_damage_medium_74506|no_damage||0|medium|45|fast_enemies|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=6,speedMult=1.5,|chaser,speeder,|
+kills_hard_83059|kills||0|hard|55||kills:178,|count=178,hpMult=1.2,maxAlive=30,spawnRate=0.15,|orbiter,elite,splitter,tank,dasher,sniper,bomber,|
+seed 1 20261342092822
+shards_easy_52642|shards||0|easy|20|glass_cannon|shards:100,|amount=100,hpMult=0.8,maxAlive=35,playerHpMult=0.7,rewardBonus=10,shardMult=10,spawnRate=0.15,|chaser,speeder,splitter,dasher,sniper,|
+rounds_medium_38786|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|bomber,dasher,sniper,shooter,orbiter,swarm,|
+kills_hard_33237|kills||0|hard|55|bonus_shards|kills:137,|count=137,hpMult=1.2,maxAlive=30,rewardBonus=15,spawnRate=0.15,|tank,sniper,speeder,bomber,orbiter,shooter,chaser,|
+seed 1 20261343100741
+kills_easy_65892|kills||0|easy|15|glass_cannon|kills:32,|count=32,hpMult=1,maxAlive=30,playerHpMult=0.7,rewardBonus=10,spawnRate=0.15,|shooter,healer,chaser,ghost,swarm,elite,dasher,|
+no_damage_medium_60209|no_damage||0|medium|40|fast_enemies|no_damage_rounds:5,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rewardBonus=5,rounds=5,speedMult=1.5,|swarm,speeder,shooter,|
+shards_hard_56981|shards||0|hard|35||shards:250,|amount=250,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,elite,splitter,dasher,orbiter,|
+seed 1 20261344108660
+no_damage_easy_4218|no_damage||0|easy|25|rush|no_damage_rounds:3,|enemiesPerRound=6,hpMult=1,maxAlive=30,playerHpMult=1.3,rewardBonus=3,rounds=3,spawnRate=0.2,|speeder,shooter,|
+rounds_medium_25211|rounds||0|medium|50|glass_cannon|rounds:8,|enemiesPerRound=6,hpCurve=0.1,playerHpMult=0.7,rewardBonus=10,rounds=8,speedCurve=0.05,|chaser,healer,speeder,sniper,swarm,elite,|
+shards_hard_21059|shards||0|hard|45|bonus_shards|shards:229,|amount=229,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|chaser,elite,orbiter,speeder,dasher,|
+seed 1 20261345116579
+survival_easy_83221|survival||0|easy|20|glass_cannon|time:83,|hpMult=1,maxAlive=20,playerHpMult=0.7,rewardBonus=10,spawnRate=0.3,time=83,|shooter,bomber,healer,ghost,elite,|
+rounds_medium_12249|rounds||0|medium|45||rounds:10,|enemiesPerRound=6,hpCurve=0.1,rounds=10,speedCurve=0.05,|ghost,splitter,elite,dasher,swarm,speeder,tank,|
+no_damage_hard_69386|no_damage||0|hard|50||no_damage_rounds:7,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=7,|speeder,shooter,|
+seed 1 20261346124498
+rounds_easy_85412|rounds||0|easy|35|tank_enemies|rounds:6,|enemiesPerRound=6,hpCurve=0.1,hpMult=2,rewardBonus=5,rounds=6,speedCurve=0.05,|healer,chaser,speeder,elite,bomber,sniper,dasher,|
+shards_medium_47674|shards||0|medium|25|rush|shards:167,|amount=167,hpMult=0.8,maxAlive=50,rewardBonus=3,shardMult=10,spawnRate=0.075,|ghost,bomber,healer,tank,|
+boss_rush_hard_86154|boss_rush||0|hard|100|glass_cannon|bosses:4,|bossDelay=2.5,count=4,hpMult=1.5,playerHpMult=0.7,rewardBonus=10,||1,2,13,17,
+seed 1 20261347132417
+survival_easy_50705|survival||0|easy|20|fast_enemies|time:60,|hpMult=1,maxAlive=20,rewardBonus=5,spawnRate=0.3,speedMult=1.5,time=60,|splitter,shooter,chaser,|
+double_kills_shards_medium_56496|kills|shards|1|medium|45||kills:100,shards:177,|amount=177,count=100,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|sniper,dasher,swarm,orbiter,chaser,tank,|
+rounds_hard_58464|rounds||0|hard|75|xp_boost|rounds:14,|enemiesPerRound=10,hpCurve=0.18,rounds=14,speedCurve=0.05,xpBoost=1,|ghost,shooter,elite,speeder,swarm,|
+seed 1 20261348140336
+boss_rush_easy_55564|boss_rush||0|easy|20||bosses:1,|bossDelay=3.5,count=1,hpMult=1,||7,
+kills_medium_60113|kills||0|medium|30|shard_boost|kills:96,|count=96,hpMult=1,maxAlive=30,shardBoost=1,spawnRate=0.15,|sniper,dasher,splitter,ghost,shooter,|
+shards_hard_8182|shards||0|hard|45|bonus_shards|shards:231,|amount=231,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|bomber,ghost,splitter,chaser,dasher,|
+seed 1 20261349148255
+shards_easy_32731|shards||0|easy|20|tank_enemies|shards:104,|amount=104,hpMult=1.6,maxAlive=35,rewardBonus=5,shardMult=10,spawnRate=0.15,|tank,shooter,dasher,splitter,bomber,elite,|
+rounds_medium_13446|rounds||0|medium|50|bonus_shards|rounds:8,|enemiesPerRound=6,hpCurve=0.1,rewardBonus=15,rounds=8,speedCurve=0.05,|orbiter,ghost,speeder,chaser,swarm,sniper,shooter,|
+survival_hard_76018|survival||0|hard|55|tank_enemies|time:195,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=195,|sniper,shooter,orbiter,|
+seed 1 20261350156174
+double_kills_shards_easy_78964|kills|shards|1|easy|25||kills:49,shards:105,|amount=105,count=49,hpMult=0.8,maxAlive=35,shardMult=10,spawnRate=0.15,|tank,shooter,bomber,swarm,sniper,healer,chaser,ghost,splitter,|
+no_damage_medium_44236|no_damage||0|medium|40|shard_boost|no_damage_rounds:6,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=6,shardBoost=1,|chaser,speeder,|
+survival_hard_52014|survival||0|hard|60|bonus_shards|time:229,|hpMult=1.3,maxAlive=25,rewardBonus=15,spawnRate=0.45,time=229,|dasher,shooter,swarm,|
+seed 1 20261351164093
+no_damage_easy_83305|no_damage||0|easy|25|shard_boost|no_damage_rounds:4,|enemiesPerRound=6,hpMult=1,playerHpMult=1.3,rounds=4,shardBoost=1,|chaser,speeder,swarm,|
+double_rounds_kills_medium_35905|rounds|kills|1|medium|65||rounds:10,kills:75,|count=75,enemiesPerRound=6,hpCurve=0.1,hpMult=1,maxAlive=30,rounds=10,spawnRate=0.15,speedCurve=0.05,|speeder,shooter,orbiter,dasher,sniper,swarm,healer,splitter,|
+shards_hard_56363|shards||0|hard|45|bonus_shards|shards:221,|amount=221,hpMult=0.8,maxAlive=35,rewardBonus=15,shardMult=10,spawnRate=0.15,|ghost,bomber,sniper,dasher,|
+seed 1 20261352172012
+kills_easy_85003|kills||0|easy|20|fast_enemies|kills:46,|count=46,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|chaser,speeder,bomber,elite,tank,swarm,ghost,|
+boss_rush_medium_37536|boss_rush||0|medium|40||bosses:2,|bossDelay=3.5,count=2,hpMult=1.3,||3,2,
+survival_hard_47470|survival||0|hard|55|tank_enemies|time:198,|hpMult=2.6,maxAlive=25,rewardBonus=5,spawnRate=0.45,time=198,|swarm,ghost,sniper,speeder,orbiter,|
+seed 1 20261353179931
+rounds_easy_76482|rounds||0|easy|30|rush|rounds:5,|enemiesPerRound=6,hpCurve=0.1,maxAlive=30,rewardBonus=3,rounds=5,spawnRate=0.2,speedCurve=0.05,|orbiter,dasher,sniper,tank,splitter,speeder,elite,|
+kills_medium_34581|kills||0|medium|30|fast_enemies|kills:71,|count=71,hpMult=1,maxAlive=30,rewardBonus=5,spawnRate=0.15,speedMult=1.5,|dasher,chaser,speeder,swarm,bomber,tank,sniper,|
+no_damage_hard_32917|no_damage||0|hard|75|glass_cannon|no_damage_rounds:9,|enemiesPerRound=6,hpMult=1,playerHpMult=0.91,rewardBonus=10,rounds=9,|swarm,speeder,|
