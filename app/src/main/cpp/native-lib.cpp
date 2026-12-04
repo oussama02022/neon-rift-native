@@ -214,6 +214,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_renderer.setAtlas((GLuint)tex, cells);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetSkin(JNIEnv*, jobject, jint idx) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.setSkin(idx);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.dash() ? JNI_TRUE : JNI_FALSE;

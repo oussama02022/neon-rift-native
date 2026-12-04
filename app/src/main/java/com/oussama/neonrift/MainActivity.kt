@@ -235,6 +235,7 @@ class MainActivity : Activity() {
         val view = NativeGameView(this)
         gameView = view
         view.setRelics(RelicStore.equippedIndices(this))
+        view.setSkin(SkinStore.equipped(this))
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
         if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)

@@ -18,6 +18,7 @@ class Renderer {
 public:
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
+    void setSkin(int idx) { skinIdx_ = idx; }
     void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
     TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
 
@@ -61,6 +62,7 @@ private:
     GLint offsetU_ = -1, texU_ = -1, nU_ = -1;
     GLuint atlas_ = 0;
     int atlasN_ = 0;
+    int skinIdx_ = 0;  // equipped skin; player sprite = cell 47+idx in the 8x8 atlas (cell 14 when the atlas is older)
     std::vector<float> verts_;
     bool additive_ = false;
     int vw_ = 1, vh_ = 1;

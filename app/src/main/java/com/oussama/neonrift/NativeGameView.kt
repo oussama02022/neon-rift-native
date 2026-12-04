@@ -168,8 +168,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private fun buildAtlas() {
         try {
             val cell = 128
-            val n = 7
-            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" }
+            val n = 8
+            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" } +
+                listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral").map { "skin_$it" }
             val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(sheet)
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -197,6 +198,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
+    private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
+    fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
+    private external fun nativeSetSkin(idx: Int)
     private external fun nativeSetAtlas(tex: Int, cells: Int)
     private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)
     private external fun nativeInit()
