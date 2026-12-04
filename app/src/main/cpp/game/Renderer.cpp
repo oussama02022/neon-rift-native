@@ -341,15 +341,15 @@ void Renderer::drawLandmark(const Game& g, const Fx& fx, int biome, float alpha)
 
 // ------------------------------------------------------------------ scenery.js (endless scenes SC['e:*'], same order as kBiomes)
 namespace {
-enum LK { L_MIST, L_DRIFT, L_RISE, L_FALL, L_BUBBLE, L_FIREFLY, L_SPARKLE, L_WISP, L_AURORA, L_RING, L_METEOR, L_FLASH, L_ROCKS };
+enum LK { L_MIST, L_DRIFT, L_RISE, L_FALL, L_BUBBLE, L_FIREFLY, L_SPARKLE, L_WISP, L_AURORA, L_RING, L_METEOR, L_FLASH };
 struct SceneLayer { LK k; int n; unsigned c, c2; float a, p0, p1; };  // p0/p1: mist size range, fall vy range, meteor/flash wait range, ring grow in p0
 struct SceneDef { unsigned bgInner; int count; SceneLayer layers[6]; };
 const SceneDef kScenes[kBiomeCount] = {
     {0x0f1a3a, 4, {{L_MIST, 3, 0x3a9cc8, 0, .10f, 300, 520}, {L_MIST, 2, 0x7a6cff, 0, .08f, 300, 520}, {L_AURORA, 2, 0x5af0d0, 0x9a8cff, .12f, .2f, 0}, {L_DRIFT, 14, 0xbfeeff, 0, .45f, 0, 0}}},
-    {0x2a0f08, 5, {{L_MIST, 3, 0xff5c33, 0, .10f, 260, 440}, {L_RISE, 20, 0xff9f43, 0xffd166, .8f, 0, 0}, {L_ROCKS, 4, 0xff7a33, 0, .62f, 0, 0}, {L_FLASH, 1, 0xff5c33, 0, .10f, 7, 12}, {L_METEOR, 1, 0xffb070, 0, 0, 3, 5.5f}}},
+    {0x2a0f08, 4, {{L_MIST, 3, 0xff5c33, 0, .10f, 260, 440}, {L_RISE, 20, 0xff9f43, 0xffd166, .8f, 0, 0}, {L_FLASH, 1, 0xff5c33, 0, .10f, 7, 12}, {L_METEOR, 1, 0xffb070, 0, 0, 3, 5.5f}}},
     {0x0d1f2a, 4, {{L_AURORA, 2, 0x4dffb8, 0xa0d8ff, .13f, .14f, 0}, {L_FALL, 26, 0xffffff, 0, .75f, 24, 52}, {L_SPARKLE, 6, 0xffffff, 0, .8f, 0, 0}, {L_METEOR, 1, 0xe0f4ff, 0, 0, 5, 9}}},
     {0x0a1f0d, 4, {{L_MIST, 4, 0x3aff7a, 0, .09f, 260, 460}, {L_BUBBLE, 10, 0x7dffb0, 0, .4f, 0, 0}, {L_FIREFLY, 10, 0xd4ff6a, 0, .9f, 0, 0}, {L_METEOR, 1, 0x9dff7a, 0, 0, 6, 10}}},
-    {0x1a0a2a, 5, {{L_RING, 2, 0x9b6cff, 0, .22f, 3.2f, 0}, {L_WISP, 3, 0x6a3cff, 0, .12f, 0, 0}, {L_DRIFT, 12, 0xd0b8ff, 0, .45f, 0, 0}, {L_ROCKS, 3, 0x9b6cff, 0, .62f, 0, 0}, {L_METEOR, 1, 0xd0b8ff, 0, 0, 5, 9}}}};
+    {0x1a0a2a, 4, {{L_RING, 2, 0x9b6cff, 0, .22f, 3.2f, 0}, {L_WISP, 3, 0x6a3cff, 0, .12f, 0, 0}, {L_DRIFT, 12, 0xd0b8ff, 0, .45f, 0, 0}, {L_METEOR, 1, 0xd0b8ff, 0, 0, 5, 9}}}};
 }  // namespace
 
 void Renderer::buildScenery(int biome) {
@@ -376,8 +376,6 @@ void Renderer::buildScenery(int biome) {
                 case L_FIREFLY: it.sz = sceneRnd(.14f, .26f); it.f = sceneRnd(.05f, .2f); break;
                 case L_SPARKLE: it.sz = sceneRnd(.14f, .34f); it.max = sceneRnd(.6f, 1.4f); it.f = sceneRnd(.04f, .16f); break;
                 case L_RING: it.age = -sceneRnd(0, L.n * 1.2f); it.max = sceneRnd(3.2f, 4.4f); break;
-                case L_ROCKS: it.sz = sceneRnd(16, 46); it.vx = sceneRnd(-8, 8); it.vy = sceneRnd(-5, 5); it.age = sceneRnd(0, 6.28f); it.max = sceneRnd(-.25f, .25f);
-                    it.f = .1f + it.sz / 46 * .3f; it.ph = (float)(i % 3); break;
                 case L_WISP: it.sz = sceneRnd(60, 130); it.vy = -sceneRnd(8, 20); it.f = .08f; break;
                 default: break;
             }
@@ -436,29 +434,6 @@ void Renderer::drawScenery(const Game& g, const Fx& fx) {
                     glow(sx, sy, k * .4f, Cc(it, L.a * tw));
                     quad(sx, sy, k, .9f, rot, 1, Cc(it, L.a * tw), true);
                     quad(sx, sy, k, .9f, rot + 1.5708f, 1, Cc(it, L.a * tw), true);
-                }
-                break;
-            }
-            case L_ROCKS: {  // rockTex(color, v): 9-point jagged polygon, dark radial fill, tinted rim, 3 craters (same LCG as the original)
-                it.x += it.vx * dt; it.y += it.vy * dt; it.age += it.max * dt;
-                sx = wrapP(it.x - px * it.f, WW); sy = wrapP(it.y - py * it.f, HH);
-                unsigned seed = ((unsigned)it.ph + 1) * 9301u;
-                auto rr = [&]() { seed = (seed * 9301u + 49297u) % 233280u; return seed / 233280.0f; };
-                float pts[18];
-                for (int k = 0; k < 9; k++) { const float a = k / 9.0f * 6.2831853f, r = 28 + rr() * 12; pts[k * 2] = std::cos(a) * r; pts[k * 2 + 1] = std::sin(a) * r; }
-                const float k = it.sz / 72.0f, al = L.a;
-                fillPoly(sx, sy, pts, 9, k, it.age, C({.03f, .04f, .07f}, al));
-                const float ca = std::cos(it.age), sa = std::sin(it.age);  // lit side: lighter inner polygon pushed toward the upper-left
-                fillPoly(sx + (-8 * ca + 8 * sa) * k, sy + (-8 * sa - 8 * ca) * k, pts, 9, k * .62f, it.age, C({.235f, .26f, .33f}, al * .85f));
-                for (int e = 0; e < 9; e++) {
-                    const int e2 = (e + 1) % 9;
-                    auto Wp = [&](int q, float& ox, float& oy) { ox = sx + (pts[q * 2] * ca - pts[q * 2 + 1] * sa) * k; oy = sy + (pts[q * 2] * sa + pts[q * 2 + 1] * ca) * k; };
-                    float x0, y0, x1, y1; Wp(e, x0, y0); Wp(e2, x1, y1);
-                    line(x0, y0, x1, y1, 2 * k * 1.0f + .6f, Cc(it, al * .5f));
-                }
-                for (int c2 = 0; c2 < 3; c2++) {
-                    const float cx = (rr() - .5f) * 28, cy = (rr() - .5f) * 28, cr = 3 + rr() * 5;
-                    disc(sx + (cx * ca - cy * sa) * k, sy + (cx * sa + cy * ca) * k, cr * k, C({0, 0, 0}, .35f * al));
                 }
                 break;
             }
