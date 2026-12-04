@@ -12,8 +12,6 @@ namespace {
 constexpr float kTau = 2 * 3.14159265358979f;
 constexpr float kPiB = 3.14159265358979f;
 
-enum BossPat { P_RADIAL, P_AIMED3, P_SPIRAL, P_SHOTGUN, P_CROSS, P_RING, P_RADIAL12, P_HOMING, P_AIMED5, P_MINIONS, P_TELEPORT, P_FINAL,
-               P_BURST_RAPID, P_PINWHEEL, P_WALL, P_SPIRAL_IN, P_SHOCKWAVE, P_LASER_LINES, P_TWIN_SPIRAL };
 
 // BOSSES[] in config.js: pattern, speed, bulletDmg (touchDmg is 7 for all of them)
 struct BossDef { int pat; float speed, bulletDmg; };
@@ -360,6 +358,7 @@ void Game::bossSpawnGuards() {
         g.phase = rnd(0, kTau);
         g.uid = nextUid_++;
         g.guard = true;
+        g.guardIndex = i;
         g.orbitActive = true;
         g.orbitAngle = ang;
         g.orbitRadius = orbit;
@@ -370,6 +369,7 @@ void Game::bossSpawnGuards() {
 
 void Game::updateGuard(Enemy& g, float dt) {
     guardMove(g, dt);
+    aiGuard(g, dt);  // enemyAI.js wrapGuards
     if (g.type == TANK && g.hp > 0 && dt > 0) guardCannon(g, dt);  // tankCannon.js wrapGuard
 }
 
@@ -379,6 +379,7 @@ void Game::guardMove(Enemy& g, float dt) {
     const float dx = playerX - g.x, dy = playerY - g.y, d = std::max(.0001f, std::hypot(dx, dy));
     if (d < (g.r + 16 + 15) * k) {  // melee range: hit, never move
         if (g.touchCd <= 0) {
+            ai.touchHit = true;
             hurtPlayer(g.touch);
             g.touchCd = .6f;
             hitTimer = .12f;
@@ -404,6 +405,7 @@ void Game::guardMove(Enemy& g, float dt) {
 
 // ------------------------------------------------------------------ per-frame update (bossUpdate / bossUpdateMovement)
 void Game::updateBoss(float dt) {
+    aiTick(dt);  // enemyAI.js: player reader + hit detection (runs from bulletsUpdate in the original)
     // homing boss shots keep steering after the boss is gone: na = cur + diff * homing * dt * 3
     for (auto& b : bullets) {
         if (b.homing <= 0 || !b.enemy || b.life <= 0) continue;
@@ -435,6 +437,11 @@ void Game::updateBoss(float dt) {
         boss.prevPX = playerX;
         boss.prevPY = playerY;
     }
+    struct AiScope {
+        Game& g; float dt; AiBossCtx c;
+        AiScope(Game& g_, float dt_) : g(g_), dt(dt_), c(g_.aiBossPre(dt_)) {}
+        ~AiScope() { g.aiBossPost(c, dt); }
+    } aiScope(*this, dt);  // enemyAI.js wrapBoss: picks the pattern before, retargets/steers/sidesteps after
     boss.clock += dt;
     if (dt > 0) { boss.pvx = (playerX - boss.prevPX) / dt; boss.pvy = (playerY - boss.prevPY) / dt; }
     boss.prevPX = playerX;
@@ -445,6 +452,7 @@ void Game::updateBoss(float dt) {
     boss.angle = a;
     boss.touchCd = std::max(0.0f, boss.touchCd - dt);
     if (dpx < boss.r + 16 && boss.touchCd <= 0) {  // touching the boss
+        ai.touchHit = true;
         hurtPlayer(boss.touchDmg);
         boss.touchCd = .6f;
         hitTimer = .15f;

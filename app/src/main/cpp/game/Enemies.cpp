@@ -173,6 +173,7 @@ void Game::updateEnemies(float dt) {
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
     const float k = 2.0f / height;  // px -> world
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
+    aiDirector();                   // enemyAI.js: grid + attack tokens
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const int bt = behaviorOf(e.type);
@@ -187,9 +188,16 @@ void Game::updateEnemies(float dt) {
         }
         if (e.guard) { updateGuard(e, dt); continue; }
         if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
+        // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
+        struct AiScope {
+            Game& g; Enemy& e; float dt; AiEnemyCtx c;
+            AiScope(Game& g_, Enemy& e_, float dt_) : g(g_), e(e_), dt(dt_), c(g_.aiEnemyPre(e_, dt_)) {}
+            ~AiScope() { g.aiEnemyPost(e, c, dt); }
+        } aiScope(*this, e, dt);
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {
+                ai.touchHit = true;
                 hurtPlayer(e.touch * damageMul);
                 e.touchCd = .5f;
                 hitTimer = .12f;

@@ -132,6 +132,7 @@ void Game::beginWave() {
 }
 
 void Game::start() {
+    ai = AiState{};  // enemyAI.js reader/brain restart with the run
     wave = 1;
     waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Data.h"
+#include "EnemyAI.h"
 #include "SpatialGrid.h"
 #include "WeaponUpgrades.h"
 
@@ -30,6 +31,8 @@ struct Enemy {
     // tank cannon (tankCannon.js): tk 0 = moving, 1 = aiming, 2 = recovering; tkCd < 0 = not started yet
     int tk = 0;
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
+    int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
+    AiEnemy ai = AiEnemy();  // enemyAI.js director data
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -49,6 +52,7 @@ struct Bullet {
     float blast = 0;             // shell blast radius (px)
     int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
     std::vector<int> bounceHit;  // uids already bounced off
+    bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -189,6 +193,17 @@ public:
     bool hurtPlayer(float damage);
     void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
+    // --- enemyAI.js (EnemyAI.cpp): tactical layer. ai.style = what the reader thinks of the player's movement.
+    AiState ai;
+    void aiTick(float dt);
+    void aiDirector();
+    struct AiEnemyCtx { bool on = false; int kind = 0; float x0 = 0, y0 = 0; size_t n0 = 0; };
+    AiEnemyCtx aiEnemyPre(Enemy& e, float dt);
+    void aiEnemyPost(Enemy& e, const AiEnemyCtx& c, float dt);
+    struct AiBossCtx { bool on = false; float x0 = 0, y0 = 0; size_t n0 = 0; };
+    AiBossCtx aiBossPre(float dt);
+    void aiBossPost(const AiBossCtx& c, float dt);
+    void aiGuard(Enemy& g, float dt);
     void bossAimedVolley();   // boss.js bossPredictiveAimed (count/spread from the argument-less default)
     void spawnBoss(int forcedIdx = -1);  // boss.js bossSpawn
     void bossSpecial();
