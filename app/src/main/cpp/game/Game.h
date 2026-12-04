@@ -148,6 +148,9 @@ public:
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
+    // levelup.js getRarityWeights(): weights of common/rare/epic/legendary (55/28/13/4) after the luck perk moves
+    // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)
+    static void rarityWeights(float luckPower, float out[4]);
     void rollWaveEvent();
     void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
 
