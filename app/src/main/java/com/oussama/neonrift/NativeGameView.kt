@@ -109,6 +109,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
     fun setRelicLevels(levels: IntArray) = nativeSetRelicLevels(levels)
     fun relicChoices(): IntArray = nativeRelicChoices()
+    fun relicEvolutions(): IntArray = nativeRelicEvolutions()
     fun pickRelic(slot: Int) = nativePickRelic(slot)
     fun relicFound(): Int = nativeRelicFound()
     /** 12 weapons x 3 upgrade levels, in WeaponData.list order. */
@@ -148,6 +149,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeSetRelics(ids: IntArray)
     private external fun nativeSetRelicLevels(levels: IntArray)
     private external fun nativeRelicChoices(): IntArray
+    private external fun nativeRelicEvolutions(): IntArray
     private external fun nativePickRelic(slot: Int)
     private external fun nativeRelicFound(): Int
     private external fun nativeStartDaily(seed: Int)

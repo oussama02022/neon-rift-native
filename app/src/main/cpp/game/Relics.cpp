@@ -32,7 +32,7 @@ bool Game::offerRelicChoice() {
     }
     if (!n) return false;
     if (n == 3 && rnd(0, 1) < .5f)  // favour a relic that evolves the current secondary weapon
-        for (const EvoDef& e : kEvos) if (e.weapon == secondaryIndex_ && !taken[e.relic]) { relicChoices[2] = e.relic; break; }
+        for (int i = 0; i < kRelicCount; i++) if (!taken[i] && relicEvolvesCurrent(i)) { relicChoices[2] = i; break; }
     if (n == 1) return pickupRelic(relicChoices[0]);
     relicChoiceCount = n;
     relicOfferT_ = .6f;

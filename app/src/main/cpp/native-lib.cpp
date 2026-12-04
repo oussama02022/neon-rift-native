@@ -341,6 +341,19 @@ extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_
     return out;
 }
 
+// Per offered relic: (kEvos index or -1, 1 when it evolves the current secondary weapon).
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRelicEvolutions(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const int n = g_game.relicPending ? g_game.relicChoiceCount : 0;
+    jintArray out = env->NewIntArray(n * 2);
+    for (int i = 0; i < n; i++) {
+        const int r = g_game.relicChoices[i];
+        const jint pair[2] = {neon::Game::relicEvolution(r), g_game.relicEvolvesCurrent(r) ? 1 : 0};
+        env->SetIntArrayRegion(out, i * 2, 2, pair);
+    }
+    return out;
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativePickRelic(JNIEnv*, jobject, jint slot) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.pickRelic(slot);

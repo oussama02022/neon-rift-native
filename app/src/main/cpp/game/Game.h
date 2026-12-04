@@ -211,6 +211,11 @@ public:
     int relicFound = -1;  // last relic picked up; the UI clears it after showing the toast
     int relicCount() const { int n = 0; for (bool b : relicOn) n += b; return n; }
     bool pickupRelic(int i);
+    static int relicEvolution(int relic) {  // relicsEvolutionFor: kEvos index of the first evolution this relic enables, or -1
+        for (int e = 0; e < kEvoCount; e++) if (kEvos[e].relic == relic) return e;
+        return -1;
+    }
+    bool relicEvolvesCurrent(int relic) const { const int e = relicEvolution(relic); return e >= 0 && kEvos[e].weapon == secondaryIndex_; }
     bool offerRelicChoice();
     void pickRelic(int slot);
     void relicDropFromEnemy(int type);

@@ -29,5 +29,7 @@ int main() {
     int drops = 0;
     for (int i = 0; i < 2000; i++) { g.start(); g.relicDropFromEnemy(CHASER); assert(!g.relicCount()); g.relicDropFromEnemy(ELITE); drops += g.relicCount(); }
     assert(drops > 100 && drops < 230);
+    g.start(); g.setSecondary(3);
+    assert(Game::relicEvolution(0) == -1 && Game::relicEvolution(7) == 1 && g.relicEvolvesCurrent(7) && !g.relicEvolvesCurrent(8));
     std::puts("relics_test OK");
 }

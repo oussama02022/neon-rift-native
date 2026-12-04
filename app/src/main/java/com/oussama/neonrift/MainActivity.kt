@@ -458,6 +458,7 @@ class MainActivity : Activity() {
             isClickable = true
         }
         overlay.addView(text(RelicData.t(selectedLanguage, "relic_choose_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        val evos = view.relicEvolutions()
         choices.forEachIndexed { slot, i ->
             val r = RelicData.list.getOrNull(i) ?: return@forEachIndexed
             val lvl = RelicStore.level(this, r.id)
@@ -470,6 +471,13 @@ class MainActivity : Activity() {
             val name = r.icon + "  " + RelicData.t(selectedLanguage, r.id + "_name") + if (lvl > 1) " · " + RelicData.t(selectedLanguage, "relic_level") + " " + lvl else ""
             card.addView(text(name, 15f, Color.rgb(232, 244, 255), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2))
             card.addView(text(RelicData.t(selectedLanguage, r.id + "_desc"), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            EvoStrings.list.getOrNull(evos.getOrElse(slot * 2) { -1 })?.let { e ->
+                val matches = evos.getOrElse(slot * 2 + 1) { 0 } == 1
+                val weapon = WeaponData.list.firstOrNull { it.id == e.weapon }?.let { WeaponData.t(selectedLanguage, it.nameKey) } ?: e.weapon
+                val line = if (matches) "⚡ " + EvoStrings.t(selectedLanguage, "relic_evolves_yours")
+                    else "⚡ " + EvoStrings.t(selectedLanguage, "relic_evolves") + ": " + weapon + " → " + EvoStrings.t(selectedLanguage, "evo_" + e.id + "_name")
+                card.addView(text(line, 11f, if (matches) Color.rgb(255, 209, 102) else Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            }
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         levelUpOverlay = overlay
