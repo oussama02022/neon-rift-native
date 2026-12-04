@@ -481,15 +481,30 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             switch (bt) {
                 case CHASER: flame(-.7f, 0, 1, .5f, halo); spot(.22f, 0, .3f, halo, .6f + .35f * std::sin(t * 7 + ph)); break;
                 case SPEEDER: flame(-.6f, 0, 1.3f, .42f, halo); spot(.3f, 0, .26f, halo, .7f + .3f * std::sin(t * 11 + ph)); break;
-                case SWARM: spot(.18f, 0, .35f, halo, .5f + .3f * std::sin(t * 9 + ph)); break;
-                case SHOOTER: spot(.05f, 0, .32f, halo, .5f); break;
+                case SWARM: {  // ED.swarm.under: translucent wings flapping at 26 rad/s (scaled on the local y axis)
+                    const float flap = .55f + .45f * std::fabs(std::sin(t * 26 + ph));
+                    for (int sd = -1; sd <= 1; sd += 2) {
+                        float wx, wy; W(-.3f, sd * .75f * flap, wx, wy);
+                        quad(wx, wy, r * .5f, r * .75f * flap, face + sd * .45f, 1, C(halo, .45f * alpha), true);
+                    }
+                    spot(.18f, 0, .35f, halo, .5f + .3f * std::sin(t * 9 + ph)); break;
+                }
+                case SHOOTER: {  // ED.shooter.over: muzzle glows up as the 0.9 s before the shot runs out
+                    const float charge = std::clamp(1 - e.shot / .9f, 0.0f, 1.0f);
+                    spot(.05f, 0, .32f, halo, .5f + .5f * charge);
+                    if (charge > .05f) spot(1.38f, 0, .25f + .3f * charge, Rgb{1, .267f, .4f}, charge);
+                    break;
+                }
                 case TANK: spot(0, 0, .3f, halo, .45f + .3f * std::sin(t * 3 + ph)); break;
                 case BOMBER: spot(0, 0, .5f, Rgb{1, .2f, 0}, .35f); spot(0, 0, .18f, Rgb{1, .93f, .53f}, .5f); break;
                 case SPLITTER:
                     for (int k = 0; k < 3; k++) { const float a = k * 2.094f + t * .5f; spot(std::cos(a) * .62f, std::sin(a) * .62f, .22f, halo, .45f + .45f * std::sin(t * 4 + k * 2.1f + ph)); }
                     spot(0, 0, .2f, Rgb{1, 1, 1}, .7f); break;
                 case SNIPER: spot(0, 0, .28f, Rgb{1, .2f, .333f}, .55f); break;
-                case ORBITER: spot(0, 0, .28f, halo, .6f + .3f * std::sin(t * 5 + ph)); break;
+                case ORBITER:  // ED.orbiter.over: two counter-rotating partial rings
+                    arc(px, py, r * 1.5f, 2.0f, t * 2.2f + ph, 4.2f, C(halo, .5f * alpha));
+                    arc(px, py, r * 1.23f, 2.0f, -t * 1.6f + ph, 4.2f, C(halo, .25f * alpha));
+                    spot(0, 0, .28f, halo, .6f + .3f * std::sin(t * 5 + ph)); break;
                 case HEALER: spot(0, 0, .55f, halo, .22f + .12f * std::sin(t * 2.4f + ph)); break;
                 case GHOST: spot(0, 0, .9f, Rgb{.667f, .69f, 1}, .2f + .1f * std::sin(t * 3 + ph)); break;
                 case ELITE: spot(0, 0, .3f, Rgb{1, .82f, .4f}, .55f + .4f * std::sin(t * 5 + ph)); break;
