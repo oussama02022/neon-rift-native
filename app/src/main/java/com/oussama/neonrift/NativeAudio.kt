@@ -1,0 +1,35 @@
+package com.oussama.neonrift
+
+/**
+ * JNI of the native sound engine (track E, cpp/audio). Safe to call at any time: if the library cannot be loaded every call
+ * is a no-op and [active] is false, so [GameAudio] keeps playing the effects with SoundPool.
+ */
+object NativeAudio {
+    private val loaded: Boolean = try {
+        System.loadLibrary("neonrift")
+        true
+    } catch (e: UnsatisfiedLinkError) {
+        false
+    }
+
+    @JvmStatic external fun nativeActive(): Boolean
+    @JvmStatic external fun nativeSettings(on: Boolean, sfxVolume: Float)
+    @JvmStatic external fun nativePause()
+    @JvmStatic external fun nativeResume()
+
+    /** True when the native mixer has its sound bank and the output stream is running (it then plays the game effects). */
+    fun active(): Boolean = loaded && try { nativeActive() } catch (e: UnsatisfiedLinkError) { false }
+
+    /** state.audioOn and the effects volume 0..1. */
+    fun settings(on: Boolean, sfxVolume: Float) {
+        if (loaded) try { nativeSettings(on, sfxVolume) } catch (e: UnsatisfiedLinkError) { }
+    }
+
+    fun pause() {
+        if (loaded) try { nativePause() } catch (e: UnsatisfiedLinkError) { }
+    }
+
+    fun resume() {
+        if (loaded) try { nativeResume() } catch (e: UnsatisfiedLinkError) { }
+    }
+}
