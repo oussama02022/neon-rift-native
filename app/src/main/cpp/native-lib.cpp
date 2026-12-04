@@ -16,6 +16,7 @@
 #include "game/Fx.h"
 #include "game/FixedStep.h"
 #include "game/Game.h"
+#include "game/GameState.h"
 #include "game/Quality.h"
 #include "game/Renderer.h"
 
@@ -32,6 +33,7 @@ double g_qualityAccum = 0;  // seconds since the last AutoQuality::tick
 neon::audio::Mixer g_mixer;
 neon::audio::AudioEngine g_engine{g_mixer};
 neon::audio::AudioBridge g_bridge{g_mixer};
+neon::StoryState g_story;  // story progress + carried player (GameState.h); D6 plugs it into Game later
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
@@ -243,4 +245,20 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioHold(JNIEnv*, jobject, jboolean hold) {
     g_mixer.setHold(hold == JNI_TRUE);
     if (hold == JNI_TRUE) g_engine.pause(); else g_engine.resume();
+}
+
+// ---- story save text (request 14): native line-based text from GameState.h; Kotlin stores it (StoryStateStore) ----
+extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStorySave(JNIEnv* env, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return env->NewStringUTF(neon::saveStory(g_story).c_str());
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStoryLoad(JNIEnv* env, jclass, jstring text) {
+    if (!text) return JNI_FALSE;
+    const char* c = env->GetStringUTFChars(text, nullptr);
+    if (!c) return JNI_FALSE;
+    const std::string t(c);
+    env->ReleaseStringUTFChars(text, c);
+    std::lock_guard<std::mutex> lock(g_mu);
+    return neon::loadStory(t, g_story) ? JNI_TRUE : JNI_FALSE;
 }
