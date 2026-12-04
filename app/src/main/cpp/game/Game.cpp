@@ -121,6 +121,7 @@ void Game::beginWave() {
     spawnLeft = (wave % 10 == 0) ? 0 : std::min(8 + wave * 2, 80);
     spawnTimer_ = .2f;
     rollWaveEvent();
+    hazardsOnWave(wave);
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) {
@@ -159,6 +160,7 @@ void Game::start() {
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
+    hazardsReset();
     companionAngle = 0;
     beginWave();
 }
@@ -249,6 +251,7 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    updateHazards(dt);
     if (bullets.size() > 1400) {  // hard cap: drop the oldest hostile bullets first (keeps frame time bounded in bullet hells)
         size_t drop = bullets.size() - 1400;
         std::vector<Bullet> kept; kept.reserve(1400);

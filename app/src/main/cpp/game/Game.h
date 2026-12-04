@@ -166,6 +166,9 @@ public:
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()
     std::vector<Orb> orbs;
+    struct Meteor { float x, y, r /*px*/, t; bool hit, fallSfx; float dirX, dirY; };  // hazards.js: warning circle until t = 1.3 s, then impact
+    std::vector<Meteor> meteors;
+    bool hazAlertPending = false;  // set when the wave's "METEOR SHOWER!" banner is due; the UI clears it after showing
     int kills = 0;
     bool gameOver = false;
     float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
@@ -189,6 +192,8 @@ private:
     void beginWave();
     void updatePlayer(float dt, float aspect);
     void updateCompanion(float dt);
+    void hazardsReset(); void hazardsOnWave(int w); void updateHazards(float dt); bool spawnMeteor(); void meteorImpact(Meteor& m);
+    int hazNextWave_ = 6, hazLeft_ = 0; float hazAlert_ = 0, hazSpawnT_ = 0, hazGap_ = .9f, hazPvx_ = 0, hazPvy_ = 0, hazLx_ = 0, hazLy_ = 0;
     void updateCompanionSkill(float dt, float cx, float cy);  // companionSkills.js: charge meter + special skill
     void updatePlayerWeapons(float dt, float aspect);
     void updateBoss(float dt);
