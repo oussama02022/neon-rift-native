@@ -60,7 +60,7 @@ void Fx::applyBiome(int index, bool animate) {
 
 void Fx::burst(const Game& g, float x, float y, int n, float speedPx, float size, Rgb c, float life) {
     const float k = 2.0f / g.height;
-    for (int i = 0; i < n && particles.size() < kMaxParticles; i++) {
+    for (int i = 0; i < n && particles.size() < particleCap; i++) {
         const float a = frand(0, 2 * kPi), s = speedPx * frand(.35f, 1.0f) * k;
         particles.push_back({x, y, std::cos(a) * s, std::sin(a) * s, life * frand(.6f, 1.0f), life,
                              size * frand(.7f, 1.3f), -size * .6f / life, c.r, c.g, c.b, 2.5f, false});
@@ -68,7 +68,7 @@ void Fx::burst(const Game& g, float x, float y, int n, float speedPx, float size
 }
 
 void Fx::ring(float x, float y, float sizePx, float growPx, Rgb c, float life) {
-    if (particles.size() >= kMaxParticles) return;
+    if (particles.size() >= particleCap) return;
     particles.push_back({x, y, 0, 0, life, life, sizePx, growPx, c.r, c.g, c.b, 0, true});
 }
 
@@ -182,7 +182,7 @@ void Fx::update(float dt, Game& g) {
         trailAcc_ = 0;
         int budget = 40;
         for (const Bullet& bl : g.bullets) {
-            if (budget <= 0 || particles.size() >= kMaxParticles) break;
+            if (budget <= 0 || particles.size() >= particleCap) break;
             if (bl.life <= 0) continue;
             if (bl.kind == KIND_WEAPON + 2) {  // flame
                 budget--;
@@ -199,7 +199,7 @@ void Fx::update(float dt, Game& g) {
             }
         }
         const float mx = g.playerX - lastPX_, my = g.playerY - lastPY_;
-        if (std::hypot(mx, my) > .0015f && particles.size() < kMaxParticles) {
+        if (std::hypot(mx, my) > .0015f && particles.size() < particleCap) {
             const float a = std::atan2(my, mx);
             particles.push_back({g.playerX - std::cos(a) * 16 * k, g.playerY - std::sin(a) * 16 * k,
                                  -std::cos(a) * .15f, -std::sin(a) * .15f, .35f, .35f, 6.0f, -12.0f,

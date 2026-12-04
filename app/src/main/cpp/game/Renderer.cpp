@@ -309,7 +309,9 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
 
     // three parallax star layers
     static const float par[3] = {.04f, .12f, .3f}, drift[3] = {3, 7, 13}, base[3] = {.45f, .7f, 1.0f};
-    for (const BgStar& s : fx.stars) {
+    const size_t nStars = (size_t)std::ceil(fx.stars.size() * std::min(1.0f, std::max(.2f, fx.starFraction)));
+    for (size_t si = 0; si < nStars && si < fx.stars.size(); si++) {
+        const BgStar& s = fx.stars[si];
         const float u = frac(s.u - g.playerX * H * .5f * par[s.layer] / W);
         const float v = frac(s.v + g.playerY * H * .5f * par[s.layer] / H + fx.time * drift[s.layer] * dens / H);
         const float tw = .55f + .45f * std::sin(fx.time * s.speed + s.phase);

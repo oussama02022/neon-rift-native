@@ -96,6 +96,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
     g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
+    g_fx.particleCap = (size_t)std::max(150.0, 700.0 * g_autoQ.maxParticles() / 250.0);  // quality budget (desktop profile = full)
+    g_fx.starFraction = (float)g_autoQ.starCount() / 120.0f;
     g_fx.update(dt, g_game);
     g_renderer.render(g_game, g_fx);
     // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
