@@ -39,13 +39,13 @@ int main(int argc, char** argv) {
     neon::Renderer r;
     if (!r.init()) { std::fprintf(stderr, "renderer init failed\n"); return 1; }
     if (atlasPath) {
-        std::vector<unsigned char> px(768 * 768 * 4);
+        std::vector<unsigned char> px(896 * 896 * 4);
         if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
         GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 768, 768, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-        r.setAtlas(tex, 6);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 896, 896, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        r.setAtlas(tex, 7);
     }
     neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
     neon::Fx fx; g.start(); fx.reset(g);
@@ -60,6 +60,25 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 4; i++) {
             neon::Enemy e{}; e.type = ts[i]; e.r = rs[i]; e.hp = e.maxHp = 100; e.x = g.playerX + (i - 1.5f) * 0.28f; e.y = g.playerY + 0.15f;
             g.enemies.push_back(e);
+        }
+    }
+    else if (scene == "hazards") {  // requests 22/23: meteor warning/falling/impact, fire patches, black holes
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        const float px = g.playerX, py = g.playerY;
+        const float ts[5] = {.25f, .9f, 1.05f, 1.2f, 1.43f};  // early warning, late warning, three stages of falling, impact
+        for (int i = 0; i < 5; i++) {
+            const bool hit = i == 4;
+            g.meteors.push_back({px + (i - 2.0f) * .55f, py + (i % 2 ? -.18f : .12f), 66, hit ? 1.3f + .13f : ts[i], hit, false, i % 2 ? -.45f : .5f, -1.0f});
+        }
+        g.firePatches.push_back({px - .5f, py - .55f, 90, 3.0f, 3.5f, 0, 0});
+        g.firePatches.push_back({px - .1f, py - .6f, 50, 1.0f, 2.0f, 0, 0});
+        g.blackHoles.push_back({px + .55f, py - .5f, 220, 400, 2.5f, 3.0f, 0, 0, 1.0f});
+    }
+    else if (scene == "story") {  // story enemies (B2): grunt..healer2 in a row
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        for (int i = 0; i < 10; i++) {
+            neon::Enemy e{}; e.type = neon::GRUNT + i; e.x = g.playerX + (i - 4.5f) * .3f; e.y = g.playerY + (i % 2 ? .25f : -.25f);
+            e.r = neon::kEnemyDefs[e.type].r; e.hp = e.maxHp = 100; g.enemies.push_back(e);
         }
     }
     else if (scene == "late") { g.wave = 34; g.upLevel[neon::UP_MULTISHOT] = 3; g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_BLADES] = 3; seconds = 16; }

@@ -11,6 +11,9 @@
 #include "Game.h"
 #include "GameState.h"
 #include "Quality.h"
+#include "SpatialGrid.h"
+
+#include <random>
 
 static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
@@ -184,7 +187,11 @@ static void testBullets() {
         g.enemies.push_back(a); g.enemies.push_back(b);
         g.bullets.push_back(shot(1.5f, 100, false));
         run(g, 1);
-        CHECK(near(g.enemies[1].hp, 1000 - 100 - 40) && near(g.enemies[2].hp, 1000 - 40), "explosive rounds splash 40% at level 1");
+        // bulletExplode falloff: full 40 near the centre, 40 * (1 - 60/63 * 0.4) at 60 px of a 63 px blast
+        CHECK(near(g.enemies[1].hp, 1000 - 100 - 40, 1.0f) && near(g.enemies[2].hp, 1000 - 40 * (1 - 60.0f / 63 * .4f), 1.0f), "explosive rounds splash 40% at level 1");
+        bool crit = false;
+        for (auto& ev : g.events) crit |= ev.type == neon::EvType::EnemyHit && (ev.flags & neon::EV_CRIT);
+        CHECK(!crit, "ordinary hit is not flagged critical");
     }
 }
 
@@ -227,14 +234,17 @@ static void testBoss() {
     neon::Game g = quiet(); g.wave = 9; g.enemies.clear();
     g.update(kDt);
     CHECK(g.wave == 10 && g.boss.active && g.spawnLeft == 0, "wave 10 is a boss wave");
-    CHECK(near(g.boss.maxHp, (600 + 10 * 90) * 1.25f) && g.boss.id == 0 && g.boss.r == 53, "first boss stats");
+    CHECK(near(g.boss.maxHp, (600 + 10 * 90) * 1.25f) && g.boss.id == 0 && g.boss.r == 51, "first boss stats");  // boss.js bossSpawn: r = 50 + min(20, bossNum)
     const float hpAt[3] = {1.0f, .5f, .2f};
     const int bulletsAt[3] = {8, 12, 16};  // boss 0 fires pattern 0 (radial)
     for (int p = 0; p < 3; p++) {
         g.bullets.clear(); g.boss.x = 1.5f; g.boss.y = 0; g.boss.hp = g.boss.maxHp * hpAt[p]; g.boss.shot = 0;
-        g.companionIndex = 0; g.boss.burstLeft = 0;
-        run(g, 1);
-        int n = 0; for (auto& b : g.bullets) if (b.kind == neon::KIND_BOSS) n++;
+        g.companionIndex = 0; g.boss.burstLeft = 0; g.boss.entrance = 0; g.boss.telegraph = 0; g.boss.specialT = 1e9f;
+        int n = 0;
+        for (int f = 0; f < 60 && n == 0; f++) {  // 0.35s wind-up (telegraph), then the attack
+            run(g, 1);
+            for (auto& b : g.bullets) if (b.kind == neon::KIND_BOSS) n++;
+        }
         CHECK(g.boss.phase == p + 1 && n == bulletsAt[p], "boss phase and volley size");
     }
     g.enemies.push_back(dummy(neon::CHASER, 5.0f, 0));
@@ -414,9 +424,9 @@ static void testModesAndRelics() {
     CHECK(g.storyLevel == 0 && g.dailyMutator == -1 && g.playerHp == 100, "endless start resets the mode");
     g.wave = 10; g.spawnLeft = 0; g.lastEventWave = 0; g.rollWaveEvent();
     CHECK(g.waveEvent == -1, "no random events on boss waves");
-    const int rel[2] = {1, 13};  // vitality, explosive rounds
+    const int rel[2] = {0, 8};  // vitality, explosive rounds
     g.equipRelics(rel, 2); g.start();
-    CHECK(g.playerMaxHp == 120 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
+    CHECK(g.playerMaxHp == 125 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
 }
 
 static void testFixedStep() {
@@ -495,7 +505,87 @@ static void testQuality() {
     CHECK(avg.ms() < 33.4, "stalls are ignored by the average");
 }
 
+static void testSpatialGrid() {
+    struct C { float x, y, r; };
+    std::mt19937 rng(99);
+    auto f = [&](float lo, float hi) { return std::uniform_real_distribution<float>(lo, hi)(rng); };
+    neon::SpatialGrid grid;
+    int mismatches = 0, hits = 0;
+    for (int round = 0; round < 200; round++) {
+        std::vector<C> items(rng() % 81);
+        for (auto& c : items) c = {f(-3, 3), f(-2, 2), rng() % 10 ? f(5, 20) * .002f : f(40, 80) * .002f};
+        grid.build(items, .14f, 1.0f);
+        for (int q = 0; q < 100; q++) {
+            float x = f(-3.5f, 3.5f), y = f(-2.5f, 2.5f);
+            const float r = f(0, .03f);
+            if (q % 2 && !items.empty()) { const C& c = items[rng() % items.size()]; x = c.x + f(-.05f, .05f); y = c.y + f(-.05f, .05f); }  // near an item
+            auto overlaps = [&](int i) { return std::hypot(x - items[i].x, y - items[i].y) < r + items[i].r; };
+            int linear = -1;
+            for (int i = 0; i < (int)items.size(); i++) if (overlaps(i)) { linear = i; break; }
+            mismatches += grid.first(x, y, r, overlaps) != linear;
+            hits += linear >= 0;
+        }
+    }
+    CHECK(mismatches == 0 && hits > 1000, "spatial grid matches a linear scan");
+    neon::Game g(3);
+    g.resize(1920, 1080, 2); g.start();
+    CHECK(g.bullets.capacity() >= 1024, "bullet pool is preallocated");
+}
+
+static void testWeaponUpgrades() {
+    int levels[neon::kWeaponCount * 3] = {};
+    levels[0 * 3 + 0] = 5; levels[0 * 3 + 2] = 5;  // shotgun pellets + slug
+    levels[1 * 3 + 2] = 4;                         // smg_mag
+    levels[10 * 3 + 0] = 2; levels[10 * 3 + 1] = 3; levels[5 * 3 + 0] = 99;
+    auto fire = [&](int weapon, bool upgraded) {
+        neon::Game g = quiet();
+        if (upgraded) g.setWeaponUpgrades(levels, neon::kWeaponCount * 3);
+        g.setSecondary(weapon);
+        g.enemies.push_back(dummy(neon::TANK, 1.2f, 0, 1e6f));  // in weapon range
+        run(g, 1);
+        std::vector<neon::Bullet> out;
+        for (auto& b : g.bullets) if (b.kind == neon::KIND_WEAPON + weapon) out.push_back(b);
+        return out;
+    };
+    const auto a = fire(0, false), b = fire(0, true);
+    CHECK(!a.empty() && b.size() == a.size() + 3 && b[0].pierce == a[0].pierce + 3, "shotgun pellets and slug upgrades");
+    const auto s0 = fire(10, false), s1 = fire(10, true);
+    CHECK(!s0.empty() && !s1.empty() && s1[0].pierce == s0[0].pierce + 3, "sniper pierce upgrade");
+    neon::Game g = quiet();
+    g.setWeaponUpgrades(levels, neon::kWeaponCount * 3);
+    CHECK(g.maxCharges(1) == neon::kWeapons[1].charges + 12 && near(g.weaponDamageUp(10), 1.3f) && g.weaponUp[5][0] == 5, "charges, damage and clamping");
+    g.start();
+    CHECK(g.weaponUp[0][0] == 5, "upgrades survive a restart");
+}
+
+static void testRelicEffects() {
+    neon::Game g = quiet();
+    const int aegis[] = {14}; g.equipRelics(aegis, 1);
+    g.playerHp = 100; g.hurtPlayer(10);
+    CHECK(near(g.playerHp, 93), "aegis: flat damage reduction 3");
+    g.hurtPlayer(2);
+    CHECK(near(g.playerHp, 92), "reduced damage never drops below 1");
+    const int mirror[] = {18}; g.equipRelics(mirror, 1);
+    g.enemies.push_back(dummy(neon::TANK, 50 * kPx, 0, 100));
+    g.hurtPlayer(12);
+    CHECK(near(g.enemies.back().hp, 100 - 10 * .3f), "mirror shield reflects 30% of the reduced damage");
+    const int god[] = {21}; g.equipRelics(god, 1);
+    int dodged = 0;
+    for (int i = 0; i < 400; i++) { g.invuln = 0; g.playerHp = 100; dodged += !g.hurtPlayer(5); }
+    CHECK(dodged > 60 && dodged < 140, "god mode dodges about a quarter of hits");
+    neon::Game c = quiet();
+    const int chain[] = {19}; c.equipRelics(chain, 1);
+    for (int i = 0; i < 6; i++) { neon::Enemy e = dummy(neon::TANK, 1.0f + i * 100 * kPx, 0, 1000); e.uid = 100 + i; c.enemies.push_back(e); }
+    const size_t first = c.enemies.size() - 6;
+    c.relicChain(c.enemies[first], 100);
+    CHECK(near(c.enemies[first + 1].hp, 1000 - 60 * .75f) && near(c.enemies[first + 4].hp, 1000 - 60 * .75f * .75f * .75f * .75f) && c.enemies[first + 5].hp == 1000,
+          "chain master: four jumps with 25% falloff");
+}
+
 int main() {
+    testRelicEffects();
+    testWeaponUpgrades();
+    testSpatialGrid();
     testQuality();
     testGameState();
     testFixedStep();
@@ -615,7 +705,8 @@ int main() {
         g.enemies.back().maxHp = 1000; g.enemies.back().uid = 5;
         for (int i = 0; i < 30; i++) g.update(1.f / 60);
         CHECK(g.enemies.empty() || g.enemies[0].hp < 1000, "blades damage enemies");
-        for (int i = 0; i < 90; i++) g.update(1.f / 60);
+        g.wave = g.bladeStartWave + 3;  // endless: blades fade after 3 waves (perks.js BLADE_WAVES)
+        g.update(1.f / 60);
         CHECK(g.upLevel[neon::UP_BLADES] == 0, "blades expire");
         g.streakN = 5; g.upLevel[neon::UP_STREAK] = 2;
         CHECK(g.damageMul() > 1.0f + 5 * .012f * 2 - .001f, "streak boosts damage");
@@ -630,26 +721,26 @@ int main() {
     // Relics apply their stats and survive a restart
     {
         neon::Game g(11); g.resize(1920, 1080, 2);
-        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        const int ids[] = {0, 5, 13, 10};  // vitality, damage_amp, sniper_eye, overcharge
         g.equipRelics(ids, 4); g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
-        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
-        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.2f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "sniper eye raises crit");
         g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "relics persist across restart");
         for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "relic run stays finite");
     }
     // Relics apply their stats and survive a restart
     {
         neon::Game g(11); g.resize(1920, 1080, 2);
-        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        const int ids[] = {0, 5, 13, 10};  // vitality, damage_amp, sniper_eye, overcharge
         g.equipRelics(ids, 4); g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
-        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
-        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.2f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "sniper eye raises crit");
         g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "relics persist across restart");
         for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "relic run stays finite");
     }
@@ -674,7 +765,7 @@ int main() {
     {
         neon::Game g(31); g.resize(1920, 1080, 2); g.start();
         g.setSecondary(5); CHECK(!g.evolved(5), "rocket not evolved without relic");
-        const int ids[] = {24}; g.equipRelics(ids, 1);
+        const int ids[] = {17}; g.equipRelics(ids, 1);
         CHECK(g.evolved(5) && !g.evolved(0), "nuke core evolves the rocket only");
         g.wave = 12; g.playerHp = g.playerMaxHp = 1e6f;
         for (int i = 0; i < 1200; i++) g.update(1.f / 60);

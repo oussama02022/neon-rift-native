@@ -12,6 +12,7 @@ object SkinStore {
         if (s.ad > 0 || MetaStore.shards(c) < s.price) return false
         MetaStore.addShards(c, -s.price)
         p(c).edit().putBoolean("skin_${s.id}", true).apply()
+        AchStore.purchase(c)
         return true
     }
 }

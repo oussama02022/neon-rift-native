@@ -6,9 +6,32 @@ namespace neon {
 
 void Game::explode(float x, float y, float radiusPx, float damage) {
     const float r = radiusPx * 2.0f / height;
-    for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - x, e.y - y) < r + e.r * 2.0f / height) e.hp -= damage;
+    for (auto& e : enemies) {  // bulletExplode (bullet.js): up to 40% less damage towards the edge
+        const float d = std::hypot(e.x - x, e.y - y);
+        if (e.hp > 0 && d < r + e.r * 2.0f / height) e.hp -= damage * (1.0f - std::min(1.0f, d / r) * .4f);
+    }
     if (boss.active && std::hypot(boss.x - x, boss.y - y) < r + boss.r * 2.0f / height) boss.hp -= damage * .35f;
     emit(EvType::Explosion, x, y, radiusPx, 1.0f, .55f, .2f);
+}
+
+// bulletChainFromBullet (bullet.js): jump to the nearest unhit enemy within 200 px, 25% weaker each jump.
+void Game::relicChain(const Enemy& first, float damage) {
+    const int jumps = rb[RB_CHAINJUMPS] > 0 ? (int)rb[RB_CHAINJUMPS] : 3;
+    std::vector<int> hit{first.uid};
+    float x = first.x, y = first.y, falloff = 1;
+    for (int j = 0; j < jumps; j++) {
+        Enemy* next = nullptr;
+        float best = 200 * 2.0f / height;
+        for (auto& o : enemies) {
+            const float d = std::hypot(o.x - x, o.y - y);
+            if (o.hp > 0 && d < best && std::find(hit.begin(), hit.end(), o.uid) == hit.end()) { best = d; next = &o; }
+        }
+        if (!next) break;
+        falloff *= .75f;
+        next->hp -= damage * .6f * falloff;
+        emit(EvType::EnemyHit, next->x, next->y, 8, 1.0f, .9f, .43f);
+        hit.push_back(next->uid); x = next->x; y = next->y;
+    }
 }
 
 void Game::updateBullets(float dt) {
@@ -33,8 +56,10 @@ void Game::updateBullets(float dt) {
             if (best >= 0) {
                 const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
                 const float want = std::atan2(enemies[best].y - b.y, enemies[best].x - b.x);
-                const float maxTurn = (2.0f + (swarm ? 4.0f : (float)homing) + rb[RB_HOMING] * 8.0f) * dt;
-                const float diff = std::clamp(std::remainder(want - cur, 2 * kPi), -maxTurn, maxTurn);
+                const float maxTurn = homing > 0 || swarm ? (2.0f + (swarm ? 4.0f : (float)homing)) * dt : 0.0f;
+                const float off = std::remainder(want - cur, 2 * kPi);
+                float diff = std::clamp(off, -maxTurn, maxTurn);
+                if (rb[RB_HOMING] > 0) diff += (off - diff) * std::min(1.0f, rb[RB_HOMING] * dt * 4);  // relic homing (bullet.js)
                 b.vx = std::cos(cur + diff) * speed;
                 b.vy = std::sin(cur + diff) * speed;
             }
@@ -42,38 +67,53 @@ void Game::updateBullets(float dt) {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     }
     const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
+    const float cell = 70 * 2.0f / height;  // CONFIG.GRID_SIZE
+    enemyGrid_.build(enemies, cell, 2.0f / height);
+    // black hole / singularity evolutions move enemies from inside weaponHit: the grid must follow them
+    auto hitWith = [&](Bullet& b, float x, float y, int uid) {
+        const int w = b.kind - KIND_WEAPON;
+        const bool pulls = (w == 9 || w == 11) && evolved(w);
+        weaponHit(b, x, y, uid);
+        if (pulls) enemyGrid_.build(enemies, cell, 2.0f / height);
+    };
     for (auto& b : bullets) {
-        if (b.life <= 0) continue;
+        if (b.life <= 0) {
+            if (b.shell && b.enemy) { tankShellImpact(b, true); b.shell = false; }  // ran out of range: blast (tankShellImpact in tankCannon.js)
+            continue;
+        }
         if (b.enemy) {
             if (b.mine && b.arm > 0) { b.arm -= dt; continue; }  // still arming
             if (std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {
-                playerHp = std::max(0.0f, playerHp - b.damage * damageMul);
+                hurtPlayer(b.damage * damageMul);
+                if (b.shell) { tankShellImpact(b, false); b.shell = false; }
                 if (b.mine) emit(EvType::Explosion, b.x, b.y, 40, 1.0f, .7f, 0);
                 b.life = 0;
                 hitTimer = .12f;
                 emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
             }
         } else {
-            for (auto& e : enemies)
-                if (e.hp > 0 && e.uid != b.lastUid && std::hypot(b.x - e.x, b.y - e.y) < (b.r + e.r) * 2 / height) {
-                    e.hp -= b.damage;
-                    emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
-                    if (!b.enemy && rnd(0, 1) < rb[RB_EXPLOSIVE] * .4f) explode(b.x, b.y, 60, b.damage * .5f);
-                    if (rnd(0, 1) < rb[RB_FREEZE]) e.slow = 2.0f;
-                    if (rb[RB_CHAIN] > 0 && rnd(0, 1) < rb[RB_CHAIN]) {  // chain master: arc to the nearest other enemy
-                        for (auto& o : enemies) if (o.uid != e.uid && o.hp > 0 && std::hypot(o.x - e.x, o.y - e.y) < 160 * 2.0f / height) { o.hp -= b.damage * .6f; break; }
-                    }
-                    if (rnd(0, 1) < rb[RB_LIFESTEAL]) playerHp = std::min(playerMaxHp, playerHp + 2.0f);
-                    const int ex = upLevel[UP_EXPLOSIVE];
-                    if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
-                    weaponHit(b, e.x, e.y, e.uid);
-                    if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
-                    else b.life = 0;
-                    break;
-                }
+            const int hit = enemyGrid_.first(b.x, b.y, b.r * 2 / height, [&](int i) {
+                const Enemy& e = enemies[i];
+                return e.hp > 0 && e.uid != b.lastUid && std::hypot(b.x - e.x, b.y - e.y) < (b.r + e.r) * 2 / height;
+            });
+            if (hit >= 0) {
+                Enemy& e = enemies[hit];
+                if (rb[RB_INSTAKILL] > 0 && rnd(0, 1) < rb[RB_INSTAKILL]) e.hp = 0;  // death mark
+                else e.hp -= b.damage;
+                emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb, 0, b.crit ? EV_CRIT : 0);
+                if (!b.enemy && rnd(0, 1) < rb[RB_EXPLOSIVE] && upLevel[UP_EXPLOSIVE] == 0) explode(b.x, b.y, 80, b.damage * .5f);
+                if (rnd(0, 1) < rb[RB_FREEZE]) e.frozen = std::max(e.frozen, 1.5f);
+                if (rb[RB_CHAIN] > 0 && rnd(0, 1) < rb[RB_CHAIN]) relicChain(e, b.damage);
+                if (rnd(0, 1) < rb[RB_LIFESTEAL]) playerHp = std::min(playerMaxHp, playerHp + 2.0f);
+                const int ex = upLevel[UP_EXPLOSIVE];
+                if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
+                hitWith(b, e.x, e.y, e.uid);
+                if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
+                else b.life = 0;
+            }
             if (b.life > 0 && boss.active && std::hypot(b.x - boss.x, b.y - boss.y) < (b.r + boss.r) * 2 / height) {
                 boss.hp -= b.damage * (b.kind >= KIND_WEAPON ? .35f : 1.0f);
-                weaponHit(b, boss.x, boss.y, -2);
+                hitWith(b, boss.x, boss.y, -2);
                 b.life = 0;
                 emit(EvType::BossHit, b.x, b.y, b.r, 1.0f, .3f, .55f);
             }

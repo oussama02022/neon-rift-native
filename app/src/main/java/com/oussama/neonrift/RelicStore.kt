@@ -6,8 +6,12 @@ import android.content.Context
 object RelicStore {
     const val SLOTS = 3
     private fun p(c: Context) = c.getSharedPreferences("neon_relics", Context.MODE_PRIVATE)
-    fun owned(c: Context, id: String) = p(c).getBoolean("own_$id", false)
-    fun equipped(c: Context, id: String) = p(c).getBoolean("eq_$id", false)
+    /** Saves made with the earlier ids ("r_x") keep counting for the same relic. */
+    private fun old(id: String) = "r_" + id.removePrefix("relic_")
+    fun owned(c: Context, id: String) = p(c).getBoolean("own_$id", false) || p(c).getBoolean("own_${old(id)}", false)
+    fun equipped(c: Context, id: String) = p(c).getBoolean("eq_$id", p(c).getBoolean("eq_${old(id)}", false))
+    /** relicsGetShardMul: shard bonus of the equipped relic. */
+    fun shardMul(c: Context): Double = if (equipped(c, "relic_shard_finder")) 1.15 else 1.0
     fun equippedCount(c: Context) = RelicData.list.count { equipped(c, it.id) }
 
     fun buy(c: Context, r: RelicData.Relic): Boolean {

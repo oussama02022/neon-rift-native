@@ -107,12 +107,18 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
+    /** 12 weapons x 3 upgrade levels, in WeaponData.list order. */
+    fun setWeaponUpgrades(levels: IntArray) = nativeSetWeaponUpgrades(levels)
+    private external fun nativeSetWeaponUpgrades(levels: IntArray)
     fun dash(): Boolean = nativeDash()
     fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
     fun sfx(): Int = nativeSfx()
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
+    /** [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12] of the current run (lifetime achievements). */
+    fun runStats(): FloatArray? = try { nativeRunStats() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeRunStats(): FloatArray
     /** [active 0/1, hp, maxHp, phase]; null until the core exposes nativeBoss (plan request 25). */
     fun boss(): FloatArray? = try { nativeBoss() } catch (e: UnsatisfiedLinkError) { null }
     /** [damage, fireRate, speed, magnet, multi, crit, critDmg, bulletSize, thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus, enemiesLeft]; null until nativePlayerStats exists (request 25). */
@@ -158,12 +164,12 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
-    /** Packs enemy_0..13, player, boss_0..19 into one 6x6 texture (128px cells) so sprites batch with the shapes. */
+    /** Packs enemy_0..13, player, boss_0..19, comp_0..11 into one 7x7 texture (128px cells) so sprites batch with the shapes. */
     private fun buildAtlas() {
         try {
             val cell = 128
-            val n = 6
-            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" }
+            val n = 7
+            val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" }
             val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(sheet)
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)

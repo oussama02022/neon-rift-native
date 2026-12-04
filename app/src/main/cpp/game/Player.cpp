@@ -27,7 +27,7 @@ void Game::updatePlayer(float dt, float aspect) {
 
 bool Game::nuke() {
     if (!nukeUnlocked() || nukeReady <= 0 || levelUpPending || gameOver || storyWon) return false;
-    nukeReady--;
+    nukeReady--; run.nukes++;
     const float k = 2.0f / height, radius = std::min(450.0f, 280.0f + 28.33f * upLevel[UP_NUKE_RADIUS]);
     const float dmg = std::min(550.0f, 230.0f + 40.0f * upLevel[UP_NUKE_DMG]) * (1.0f + rb[RB_NUKEDMG]);
     emit(EvType::Explosion, playerX, playerY, radius, 1, 1, 1);
@@ -52,6 +52,18 @@ bool Game::dash() {
     dashDx = moveDx / m; dashDy = moveDy / m;
     dashT = .36f; dashCd = 10.0f; invuln = 2.0f;
     emit(EvType::Teleport, playerX, playerY, 16, .3f, .9f, 1.0f);
+    return true;
+}
+
+bool Game::hurtPlayer(float damage) {
+    if (invuln > 0 || tShield > 0) { playerHp = std::max(0.0f, playerHp - damage); return true; }  // update() gives it back
+    const float dodge = std::min(.5f, rb[RB_DODGE]);
+    if (dodge > 0 && rnd(0, 1) < dodge) { invuln = std::max(invuln, .4f); return false; }
+    if (rb[RB_DR] > 0) damage = std::max(1.0f, damage - rb[RB_DR]);
+    playerHp = std::max(0.0f, playerHp - damage);
+    if (rb[RB_REFLECT] > 0)
+        for (auto& e : enemies)
+            if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < 150 * 2.0f / height) e.hp -= damage * rb[RB_REFLECT];
     return true;
 }
 

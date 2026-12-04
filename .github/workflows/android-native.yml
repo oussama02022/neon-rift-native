@@ -13,7 +13,7 @@ permissions:
 # A newer push to the same branch/PR supersedes the running build
 concurrency:
   group: android-native-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:

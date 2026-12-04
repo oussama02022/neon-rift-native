@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-/* A3: verifies game/Data.h against js/core/config.js (the original game data).
+/* A3: verifies game/Data.h against the original game data (js/core/config.js, storyConfig.js, expansion.js, waveEvents.js).
  *   node tools/check_data.js [path/to/config.js] [path/to/Data.h]
  * Default config path: $NEON_CONFIG, else neon-rift/js/core/config.js (or use tools/check_data.sh, which reads it from neon-rift.zip).
- * Exit code 1 on any mismatch. Mismatches are findings: record them in docs/CONVERSION_PLAN.md section 9, do not "fix" the original.
- * Checked: 12 secondary weapons, 12 companions, the 18 endless enemy types (matched by name), 10 story enemies,
- * 6 expansion enemies, story chapter rosters, player base stats and caps,
- * 31 upgrades (matched by id; native order differs on purpose) and rarity multipliers.
- * storyConfig.js and expansion.js are looked up relative to config.js (the original js/ layout).
- * Not checked yet: bosses, relics, evolutions, wave events. */
+ * Exit code 1 on any new mismatch. Mismatches are findings: record them in docs/CONVERSION_PLAN.md section 9, do not "fix" the original.
+ * Checked: 12 secondary weapons, 12 companions (incl. interval), the 18 endless enemy types, 10 story enemies, 6 expansion enemies, story chapter rosters,
+ * player base stats and caps, 31 upgrades (matched by id; native order differs on purpose), rarity multipliers, 6 wave events, relics (by id), 12 evolutions.
+ * storyConfig.js, expansion.js and waveEvents.js are looked up relative to config.js (the original js/ layout).
+ * Not checked yet: bosses. Reviewed deviations are listed in KNOWN below. */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const cfgPath = process.argv[2] || process.env.NEON_CONFIG || 'neon-rift/js/core/config.js';
@@ -16,13 +15,23 @@ if (!fs.existsSync(cfgPath)) { console.error('config.js not found: ' + cfgPath +
 
 const ctx = vm.createContext({ window: {}, document: {}, console: { log() {}, warn() {}, error() {} }, localStorage: { getItem() { return null; } }, navigator: {} });
 vm.runInContext(fs.readFileSync(cfgPath, 'utf8'), ctx);
-const C = vm.runInContext('({ENEMY_TYPES,RANGED_TYPES,WEAPONS,COMPANIONS,BASE,UPGRADES,RARITY})', ctx);
+const C = vm.runInContext('({ENEMY_TYPES,RANGED_TYPES,WEAPONS,COMPANIONS,BASE,UPGRADES,RARITY,RELICS,WEAPON_EVOLUTIONS})', ctx);
+// waveEvents.js sits next to config.js's tree (js/systems); the wave-event check is skipped if it is not found.
+let WAVES = null;
+try { vm.runInContext(fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'systems/waveEvents.js'), 'utf8'), ctx); WAVES = vm.runInContext('({events: WAVE_EVENTS, colors: WE_COLORS})', ctx); } catch (e) { /* optional */ }
+// The running original swaps RELICS for rebalance.js NEW_RELICS (main.js rebalanceAll).
+{ const t = fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'systems/rebalance.js'), 'utf8');
+  C.RELICS = vm.runInContext(t.slice(t.indexOf('const NEW_RELICS'), t.indexOf('function rebalanceRelics')) + ';NEW_RELICS', ctx); }
 const H = fs.readFileSync(hdrPath, 'utf8').replace(/\/\/[^\n]*/g, '');
 
 let bad = 0, checked = 0;
-const COLOR_EPS = 0.07;  // native colours are hand-rounded 0..1 floats; larger gaps are real colour differences
+const COLOR_EPS = 0.07;  // native colours are hand-rounded floats; larger gaps are real colour differences
 const eq = (a, b, eps = 1e-4) => Math.abs(a - b) <= eps;
-function fail(msg) { bad++; console.log('MISMATCH ' + msg); }
+// Known, reviewed deviations (documented in docs/CONVERSION_PLAN.md section 9). Anything else fails the run.
+const KNOWN = [
+];
+let known = 0;
+function fail(msg) { if (KNOWN.some((k) => msg.startsWith(k))) { known++; console.log('KNOWN    ' + msg); return; } bad++; console.log('MISMATCH ' + msg); }
 function chk(what, nat, js, eps) { checked++; if (!(typeof js === 'number' ? eq(nat, js, eps) : nat === js)) fail(`${what}: native=${nat} original=${js}`); }
 
 const num = (s) => { s = s.trim(); if (s === 'true') return 1; if (s === 'false') return 0; return parseFloat(s.replace(/f$/i, '')); };
@@ -65,7 +74,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     chk(`${id}.cr`, num(r[7]), cr, COLOR_EPS); chk(`${id}.cg`, num(r[8]), cg, COLOR_EPS); chk(`${id}.cb`, num(r[9]), cb, COLOR_EPS);
   });
 }
-// ---- enemies (the 18 endless types; story-only types live in storyConfig.js and are not checked here) ----
+// ---- enemies (the 18 endless types; story-only and expansion types are checked below) ----
 {
   const names = H.slice(after(/enum EnemyType\s*\{/)).split('}')[0].split(',').map((t) => t.trim()).filter(Boolean);
   const R = rows(braceBody(after(/kEnemyDefs\[kEnemyTypeCount\]\s*=\s*/)));
@@ -107,7 +116,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   const rm = /kRarityMult\[4\]\s*=\s*\{([^}]*)\}/.exec(H)[1].split(',').map(num);
   ['common', 'rare', 'epic', 'legendary'].forEach((k, i) => chk('rarity mult ' + k, rm[i], C.RARITY[k].mult));
 }
-// ---- story enemies, chapter rosters (storyConfig.js) and expansion enemies (expansion.js) ----
+// ---- story enemies, chapter rosters (storyConfig.js) and expansion enemies (expansion.js) ----  (from A4, aa0f7b4)
 {
   const jsDir = path.join(path.dirname(cfgPath), '..');
   vm.runInContext(fs.readFileSync(path.join(jsDir, 'core/storyConfig.js'), 'utf8'), ctx);
@@ -117,8 +126,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   const stats = (k, r, e) => {
     [['r', 0, e.r], ['hp', 1, e.hp], ['hpW', 2, e.hpW], ['speed', 3, e.speed], ['spW', 4, e.spW], ['touch', 5, e.touchDmg], ['bullet', 6, e.bulletDmg], ['val', 13, e.val]]
       .forEach(([n, i, v]) => chk(`${k}.${n}`, num(r[i]), v));
-    if (k === 'assassin') console.log('KNOWN assassin colour: lighter in native than the original #1a1a2e (CONVERSION_PLAN section 6)');
-    else hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
+    hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
   };
   const keys = Object.keys(S.STORY_ENEMY_TYPES);
   chk('story enemy count', names.length - 1 - 18, keys.length);
@@ -146,5 +154,47 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     chk(`${k}.ranged`, num(r[12]), ranged.includes(`'${k}'`) ? 1 : 0);
   });
 }
-console.log(`${checked} values checked, ${bad} mismatch(es)`);
+// ---- wave events (waveEvents.js) ----
+if (WAVES) {
+  const R = rows(braceBody(after(/kWaveEvents\[kWaveEventCount\]\s*=\s*/)));
+  chk('wave event count', R.length, WAVES.events.length);
+  R.forEach((r, i) => {
+    const e = WAVES.events[i], id = r[0].replace(/"/g, '');
+    chk(`event[${i}] id`, id, e.id); chk(`${id}.count`, num(r[1]), e.count);
+    chk(`${id}.hp`, num(r[2]), e.mods.hp); chk(`${id}.speed`, num(r[3]), e.mods.speed); chk(`${id}.dmg`, num(r[4]), e.mods.dmg);
+    chk(`${id}.val`, num(r[5]), e.mods.val); chk(`${id}.gap`, num(r[6]), e.mods.gap); chk(`${id}.ring`, num(r[7]), e.ring || 0); chk(`${id}.supply`, num(r[8]), e.supply ? 1 : 0);
+    const [cr, cg, cb] = hex(WAVES.colors[id]);
+    chk(`${id}.cr`, num(r[9]), cr, COLOR_EPS); chk(`${id}.cg`, num(r[10]), cg, COLOR_EPS); chk(`${id}.cb`, num(r[11]), cb, COLOR_EPS);
+  });
+}
+// ---- relics (matched by id; stat names mapped to the native RelicStat enum) and evolutions ----
+{
+  const stat = { shardBonus: 'RB_SHARD', maxHp: 'RB_MAXHP', chargeBonus: 'RB_CHARGE', crit: 'RB_CRIT', speedMul: 'RB_SPEED', damageReduction: 'RB_DR', maxChargesBonus: 'RB_MAXCHARGE',
+    magnetMul: 'RB_MAGNET', xpBonus: 'RB_XP', critDmgBonus: 'RB_CRITDMG', regenPerSec: 'RB_REGEN', rateMul: 'RB_RATE', damageMul: 'RB_DAMAGE', explosiveChance: 'RB_EXPLOSIVE',
+    freezeChance: 'RB_FREEZE', lifestealRounds: 'RB_LIFESTEAL', homingStrength: 'RB_HOMING', multishotBonus: 'RB_MULTI', pierceBonus: 'RB_PIERCE', nukeDamageMul: 'RB_NUKEDMG',
+    nukeChargeRate: 'RB_NUKERATE', bulletSpeedMul: 'RB_BSPEED', damageReflect: 'RB_REFLECT', chainChance: 'RB_CHAIN', chainJumps: 'RB_CHAINJUMPS',
+    instakillChance: 'RB_INSTAKILL', dodge: 'RB_DODGE' };
+  const R = rows(braceBody(after(/kRelics\[kRelicCount\]\s*=\s*/)));
+  const rar = ['common', 'rare', 'epic', 'legendary'];
+  C.RELICS.forEach((rel) => {
+    const r = R.find((x) => x[0].replace(/"/g, '') === rel.id);
+    if (!r) { fail(`relic ${rel.id}: missing from native kRelics (original has ${C.RELICS.length}, native ${R.length})`); return; }
+    chk(`${rel.id}.rarity`, num(r[1]), rar.indexOf(rel.rarity));
+    const pairs = Object.entries(rel.bonus).filter(([k]) => stat[k]);
+    pairs.forEach(([k, v], j) => {
+      const nat = [[r[2], r[3]], [r[4], r[5]]][j];
+      chk(`${rel.id}.stat${j + 1}`, nat ? nat[0] : '(none)', stat[k]); chk(`${rel.id}.${k}`, nat ? num(nat[1]) : 0, v);
+    });
+  });
+  const E = rows(braceBody(after(/kEvos\[kEvoCount\]\s*=\s*/)));
+  chk('evolution count', E.length, C.WEAPON_EVOLUTIONS.length);
+  const wIds = rows(braceBody(after(/kWeapons\[kWeaponCount\]\s*=\s*/))).map((w) => w[0].replace(/"/g, ''));
+  const rIds = R.map((x) => x[0].replace(/"/g, ''));
+  E.forEach((e) => {
+    const id = e[2].replace(/"/g, ''), o = C.WEAPON_EVOLUTIONS.find((x) => x.id === id);
+    if (!o) { fail(`evolution ${id}: not in original`); return; }
+    chk(`${id}.weapon`, wIds[num(e[0])], o.baseWeapon); chk(`${id}.relic`, rIds[num(e[1])], o.requiredRelic);
+  });
+}
+console.log(`${checked} values checked, ${bad} mismatch(es), ${known} known deviation(s)`);
 process.exit(bad ? 1 : 0);

@@ -33,7 +33,7 @@ void Game::maybeDrop(const Enemy& e) {
 
 void Game::applyPickup(int kind) {
     const float k = 2.0f / height;
-    emit(EvType::OrbPickup, playerX, playerY, 20, 1, 1, 1, kind);
+    emit(EvType::OrbPickup, playerX, playerY, 20, 1, 1, 1, kind, EV_POWERUP);
     if (kPkTempUp[kind] >= 0) {  // temp upgrade: +1 level (up to max), timer reset to 10 s
         const int id = kPkTempUp[kind];
         upLevel[id] = std::min(kUpgrades[id].maxLevel, upLevel[id] + 1);

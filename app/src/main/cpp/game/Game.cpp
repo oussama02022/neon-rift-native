@@ -12,8 +12,8 @@ namespace neon {
 
 Game::Game(unsigned seed) : rng_(seed) {}
 
-void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a) {
-    if (events.size() < 512) events.push_back({t, x, y, r, cr, cg, cb, a});
+void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a, int flags) {
+    if (events.size() < 512) events.push_back({t, x, y, r, cr, cg, cb, a, flags});
 }
 
 float Game::rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(rng_); }
@@ -67,8 +67,12 @@ void Game::startStory(int level, int ng) {
         spawnLeft = 0;
         const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 0.55f * 2.0f / height;
         const float hp = 7500 + (chapter - 1) * 6000;
-        boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
-                static_cast<float>(52 + std::min(20, level / 10)), 58.0f, 1.5f, 0, 0, 1, level / 10 - 1};
+        boss = Boss{};
+        boss.active = true;
+        boss.x = playerX + std::cos(a) * reach; boss.y = playerY + std::sin(a) * reach;
+        boss.hp = boss.maxHp = hp;
+        boss.r = static_cast<float>(52 + std::min(20, level / 10));
+        boss.speed = 58.0f; boss.shot = 1.5f; boss.id = level / 10 - 1;  // story boss: storyBoss.js port is C7; runs the shared machine meanwhile
         storyDmgMul = 1;  // boss damage comes from its own table
     } else {
         const int base = 12 + ((int)chapter - 1) * 2;
@@ -124,13 +128,7 @@ void Game::beginWave() {
     hazardsOnWave(wave);
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
-    if (wave % 10 == 0) {
-        const float a = rnd(0, 2 * kPi), rad = std::max(width, height) * 0.55f;
-        const float reach = rad * 2.0f / height;
-        const float hp = (600 + wave * 90) * 1.25f;
-        boss = {true, playerX + std::cos(a) * reach, playerY + std::sin(a) * reach, hp, hp,
-                static_cast<float>(52 + std::min(20, wave / 10)), 58.0f, 1.5f, 0, 0, 1, (wave / 10 - 1) % 20};
-    }
+    if (wave % 10 == 0) spawnBoss();  // Bosses.cpp: bossSpawn (endless order, hp scaling, entrance, guards)
 }
 
 void Game::start() {
@@ -141,7 +139,7 @@ void Game::start() {
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
-    streakN = 0; streakT = 0; bladeAngle = 0;
+    streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;
     for (float& t : tempTimer) t = 0;
@@ -153,12 +151,14 @@ void Game::start() {
     dashCd = dashT = invuln = 0;
     enemies.clear();
     bullets.clear();
+    bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
     boss = Boss{};
     fireTimer_ = 0;
     secondaryIndex_ = 0;
-    secondaryCharges_ = 8;
+    secondaryCharges_ = maxCharges(0);
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
+    run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
@@ -174,8 +174,9 @@ void Game::cleanup() {
             maybeDrop(*it);
             onEnemyKilled(*it);
             kills++;
+            run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_;  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
-                nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE] + .25f * upLevel[UP_NUKE_RATE]);
+                nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
                 if (nukeReady >= nukeMaxReady()) nukeCharge = 0;
             }
@@ -206,6 +207,7 @@ void Game::cleanup() {
                                  [this](const Bullet& b) { return b.life <= 0 || std::abs(b.x - playerX) > 2.5f || std::abs(b.y - playerY) > 2; }),
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
+        run.bossKills++;
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
         pickups.push_back({PK_HEAL, boss.x - 24 * 2.0f / height, boss.y, 14.0f, 0});
         pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
@@ -226,6 +228,8 @@ void Game::cleanup() {
             for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
             waveEvent = -1;
         }
+        if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
+        waveHurt_ = false;
         wave++;
         beginWave();
     }
@@ -259,8 +263,9 @@ void Game::update(float dt) {
         for (auto& b : bullets) { if (drop > 0 && b.enemy) { drop--; continue; } kept.push_back(b); }
         bullets.swap(kept);
     }
+    if (playerHp < hpBefore) waveHurt_ = true;
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
-        const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING) + rb[RB_DR] / 100.0f);
+        const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING));
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
     }
     streakT -= dt; if (streakT <= 0) streakN = 0;
@@ -269,6 +274,7 @@ void Game::update(float dt) {
         for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp -= dmg;
     }
     if (rb[RB_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + rb[RB_REGEN] * dt);
+    if (playerHp < 0) playerHp = 0;  // overkill damage (meteors/areas) never leaves negative HP; death is detected at the next frame
     {   // keep the fight with the player: units left far behind are recycled onto the spawn ring (unbounded world)
         const float far = std::max(width, height) * 1.5f * 2.0f / height, ring = (std::max(width, height) * .62f + 80) * 2.0f / height;
         auto recycle = [&](float& x, float& y) {
@@ -278,11 +284,14 @@ void Game::update(float dt) {
         if (boss.active) recycle(boss.x, boss.y);
     }
     updateBlades(dt);
+    updateOrbMagnetPulse(dt);
     updatePickups(dt);
     cleanup();
     updateOrbs(dt);
     for (int i = 0; i < kUpgradeCount; i++)  // temporary upgrades expire
         if ((kUpgrades[i].temp || i == UP_BLADES) && upLevel[i] > 0) {
+            // blades last 3 waves in endless and 40 s in the other modes (perks.js BLADE_WAVES / BLADE_SECS)
+            if (i == UP_BLADES && storyLevel == 0 && dailyMutator < 0) { if (wave >= bladeStartWave + 3) upLevel[i] = 0; continue; }
             tempTimer[i] -= dt;
             if (tempTimer[i] <= 0) upLevel[i] = 0;
         }

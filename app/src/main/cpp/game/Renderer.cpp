@@ -301,13 +301,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
     rect(0, 0, W, H, C(fx.inner, 1), C(fx.inner, 1), C(fx.outer, 1), C(fx.outer, 1), false);
     glow(W * .5f, H * .45f, std::max(W, H) * .75f, C(fx.accent, .06f));
 
-    // faint scrolling grid (GRID_SIZE = 70 px in the original)
-    const float sp = 70.0f * std::max(1.0f, dens * .8f);
-    const float gx = std::fmod(-g.playerX * H * .5f, sp), gy = std::fmod(g.playerY * H * .5f, sp);
-    for (float x = gx - sp; x < W + sp; x += sp)
-        rect(x - .5f, 0, x + .5f, H, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
-    for (float y = gy - sp; y < H + sp; y += sp)
-        rect(0, y - .5f, W, y + .5f, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
+    // no grid: the original disabled it in v3 (engineBuildGrid is a no-op; the moving scenery replaced it)
 
     // landmark of the previous biome fades out while the new one fades in
     if (fx.biomeBlend < 1) drawLandmark(g, fx, fx.prevBiomeIndex, 1 - fx.biomeBlend);
@@ -315,7 +309,9 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
 
     // three parallax star layers
     static const float par[3] = {.04f, .12f, .3f}, drift[3] = {3, 7, 13}, base[3] = {.45f, .7f, 1.0f};
-    for (const BgStar& s : fx.stars) {
+    const size_t nStars = (size_t)std::ceil(fx.stars.size() * std::min(1.0f, std::max(.2f, fx.starFraction)));
+    for (size_t si = 0; si < nStars && si < fx.stars.size(); si++) {
+        const BgStar& s = fx.stars[si];
         const float u = frac(s.u - g.playerX * H * .5f * par[s.layer] / W);
         const float v = frac(s.v + g.playerY * H * .5f * par[s.layer] / H + fx.time * drift[s.layer] * dens / H);
         const float tw = .55f + .45f * std::sin(fx.time * s.speed + s.phase);
@@ -345,29 +341,41 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
 
 // ------------------------------------------------------------------ world
 void Renderer::drawBoss(const Game& g, const Fx& fx) {
+    // enemyVisuals.js postBoss(): aura + sway body + pulsing core + orbiting orbs + phase dots
     if (!g.boss.active) return;
     const float t = fx.time;
     float bx, by;
     toPx(g, g.boss.x, g.boss.y, bx, by);
-    const float r = g.boss.r, p = (float)g.boss.phase;
-    const float pulse = 1.0f + .06f * std::sin(t * (3.0f + p * 2.0f));
+    const float r = g.boss.r;
+    const int phase = std::max(1, g.boss.phase);
+    const float ph = (float)g.boss.id * 1.7f;                       // e._nvPh (random per boss in the original)
     const Rgb col{1.0f, .12f, .42f};
-    glow(bx, by, r * 3.0f * pulse, C(col, .30f + (p - 1) * .06f));
+    const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : col;  // '#ff2040' from phase 3
+    const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
+    glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
     if (atlas_) {
-        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), t * .0f);
+        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
-    disc(bx, by, r, C(col, 1));
-    disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
-    disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
+        disc(bx, by, r, C(col, 1));
+        disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
+        disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
     }
-    ringShape(bx, by, r * 1.18f, C(lighten(col, .3f), .5f));
-    const int n = 3 + g.boss.phase;
-    for (int k = 0; k < n; k++) {  // orbiting satellites speed up with each phase
-        const float a = t * (.8f + .4f * p) + k * 2 * kPi / n;
-        const float sx = bx + std::cos(a) * r * 1.38f, sy = by + std::sin(a) * r * 1.38f;
-        glow(sx, sy, r * .35f, C(col, .6f));
-        disc(sx, sy, r * .1f, C({1, .8f, .9f}, 1), true);
+    const float pulse = .5f + .5f * std::sin(t * (2.2f + phase * 1.1f) + ph);  // pulsing core
+    glow(bx, by, r * .7f * (1 + .2f * pulse) * 2.2f, C(auraCol, .18f + .22f * pulse));
+    const int n = 2 + phase;  // orbs circle the boss, neighbours in opposite directions
+    for (int i = 0; i < n; i++) {
+        const float a = t * (.9f + .2f * phase) * (i % 2 ? -1.0f : 1.0f) + (float)i / n * 2 * kPi + ph;
+        const float rr = r * (1.62f + .08f * std::sin(t * 2 + i));
+        const float s2 = (.8f + .3f * std::sin(t * 3 + i * 1.7f));
+        const float sx = bx + std::cos(a) * rr, sy = by + std::sin(a) * rr;
+        glow(sx, sy, r * .30f * s2, C(auraCol, .55f));
+        disc(sx, sy, r * .075f * s2, C({1, .85f, .92f}, .9f), true);
     }
+    if (phase >= 2)  // phase dots, drawn over the body
+        for (int k = 0; k < phase; k++) {
+            const float aa = -kPi / 2 + k * (2 * kPi / 3) + t * .5f;
+            disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, r * .035f, C({1, 1, 1}, 1), true);
+        }
 }
 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
@@ -384,12 +392,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         float gl = 2.4f;
         if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
-        glow(px, py, e.r * gl, C(c, .28f * alpha));
+        // enemyVisuals.accent(): very dark bodies (assassin #1a1a2e) get a violet rim so they stay visible
+        const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
+        const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
+        glow(px, py, e.r * gl, C(halo, .28f * alpha));
+        if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
-            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 5, 8, 6, 13, 12, 10};
+            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10}  /* STORY_EN_MAP */;
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
@@ -423,6 +435,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
         }
         if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
+        if (e.type == TANK && e.tk == 1) {  // cannon warning (tankCannon.js wrapDraw): shrinking ring, aim line, muzzle flash
+            const float u = e.tkAim, blink = .55f + .45f * std::sin(t * 1000.0f / (110.0f - 60.0f * u) );
+            const float ang = std::atan2(-std::sin(e.tkAng), std::cos(e.tkAng));
+            ringShape(px, py, (e.r + 10) + (1 - u) * 26, C({1, .23f, .12f}, .35f + .5f * u * blink));
+            quad(px + std::cos(ang) * 282, py + std::sin(ang) * 282, 280, 1.0f + u, ang, 4, C({1, .23f, .12f}, .18f + .5f * u), true);
+            glow(px + std::cos(ang) * (e.r + 4), py + std::sin(ang) * (e.r + 4), 4 + 7 * u, C({1, .82f, .4f}, .25f + .6f * u * blink));
+        }
         if (bt == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
         // "eye" looks at the player
         const float a = face;
@@ -437,9 +456,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
     const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
     const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
-    glow(cx, cy, 24, C(cc, .5f));
-    disc(cx, cy, 9, C(cc, 1));
-    disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
+    if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
+        sprite(35 + g.companionIndex, cx, cy + 1.5f * std::sin(t * 3.0f), 46, C({1, 1, 1}, 1), 0);
+    } else {
+        glow(cx, cy, 24, C(cc, .5f));
+        disc(cx, cy, 9, C(cc, 1));
+        disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
+    }
     if (comp.behavior == 4)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
 
@@ -486,6 +509,12 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             disc(px, py, b.r * .75f, C({.16f, .09f, .0f}, 1));
             ringShape(px, py, b.r * .8f, C({1, .7f, 0}, .9f));
             disc(px, py, b.r * .3f, C({1, .23f, .12f}, .4f + .6f * blink), true);
+            continue;
+        }
+        if (b.shell) {  // tank shell: heavy orange round
+            glow(px, py, b.r * 3.0f, C({1, .62f, .26f}, .55f));
+            disc(px, py, b.r * 1.0f, C({1, .5f, .15f}, 1));
+            disc(px, py, b.r * .5f, C({1, .92f, .7f}, .95f), true);
             continue;
         }
         if (b.enemy) {  // hostile: hot red core with halo
@@ -629,6 +658,104 @@ void Renderer::drawHud(const Game& g, const Fx& fx) {
 }
 
 // ------------------------------------------------------------------ frame
+// ------------------------------------------------------------------ strokes
+void Renderer::line(float x0, float y0, float x1, float y1, float w, Col c, bool additive) {
+    const float dx = x1 - x0, dy = y1 - y0, len = std::hypot(dx, dy);
+    if (len < .01f) return;
+    quad((x0 + x1) * .5f, (y0 + y1) * .5f, len * .5f, w * .5f, std::atan2(dy, dx), 4, c, additive);
+}
+
+void Renderer::arc(float cx, float cy, float r, float w, float a0, float sweep, Col c, bool additive) {
+    if (r < .6f || c.a <= .003f) return;
+    const int n = std::clamp((int)(r * .6f), 16, 72);
+    const float da = sweep / n;
+    for (int i = 0; i < n; i++) {
+        const float a = a0 + da * i, b = a + da;
+        // tiny overlap so neighbouring segments leave no gaps; translucent joints stay invisible at this size
+        const float mx = cx + std::cos((a + b) * .5f) * r, my = cy + std::sin((a + b) * .5f) * r;
+        quad(mx, my, r * std::sin(da * .5f) + .35f, w * .5f, (a + b) * .5f + 1.5707963f, 4, c, additive);
+    }
+}
+
+// ------------------------------------------------------------------ hazards + area effects (requests 22, 23)
+// Numbers and colours follow hazards.js (hazardsDraw) and bullet.js (drawFirePatches / drawBlackHoles).
+void Renderer::drawGroundEffects(const Game& g, const Fx& fx) {
+    const float t = fx.time;
+    auto onScreen = [&](float px, float py, float r) { return px > -r && px < vw_ + r && py > -r && py < vh_ + r; };
+
+    for (const Game::FirePatch& f : g.firePatches) {  // fire_patch_v1 sprite: orange glow with a yellow core
+        float px, py;
+        toPx(g, f.x, f.y, px, py);
+        const float pulse = .85f + std::sin(t * 10.0f + f.x) * .15f;
+        const float R = f.r * pulse;
+        if (!onScreen(px, py, R + 30)) continue;
+        const float a = std::clamp(f.life / std::max(f.max, .001f), 0.0f, 1.0f) * .65f;
+        quad(px, py, R, R, 0, 1, C(hexRgb(0xff5c33), a * .85f), false);
+        quad(px, py, R * .62f, R * .62f, 0, 1, C(hexRgb(0xff9f43), a), false);
+        quad(px, py, R * .31f, R * .31f, 0, 1, C(hexRgb(0xffd166), a * .93f), false);
+    }
+
+    for (const Game::BlackHole& bh : g.blackHoles) {  // bh_core_v1: black centre fading through deep violet
+        float px, py;
+        toPx(g, bh.x, bh.y, px, py);
+        if (!onScreen(px, py, bh.r + 30)) continue;
+        const float a = std::clamp(bh.life / std::max(bh.max, .001f), 0.0f, 1.0f);
+        quad(px, py, bh.r, bh.r, 0, 1, C(hexRgb(0x1a0a3a), a * .9f), false);
+        quad(px, py, bh.r * .5f, bh.r * .5f, 0, 1, C({0, 0, 0}, a * .9f), false);
+        arc(px, py, bh.r * .5f, 3.0f, bh.rot, .75f * 6.2831853f, C(hexRgb(0x9b6cff), a * .8f), false);  // engineRing(..., frac .75), spinning
+        disc(px, py, 12, C({0, 0, 0}, a));
+    }
+
+    constexpr float kWarn = 1.3f;
+    for (const Game::Meteor& m : g.meteors) {  // warning circle / crater (ringG)
+        float px, py;
+        toPx(g, m.x, m.y, px, py);
+        if (!onScreen(px, py, m.r + 20)) continue;
+        if (!m.hit) {
+            const float prog = std::min(1.0f, m.t / kWarn), pulse = .55f + .45f * std::sin(m.t * 16.0f);
+            disc(px, py, m.r, C(hexRgb(0xff3b2e), .07f + prog * .13f));
+            strokeCircle(px, py, m.r, 2.5f, C(hexRgb(0xff6a3d), .45f + .4f * pulse));
+            strokeCircle(px, py, m.r * (1 - prog * .85f), 2.0f, C(hexRgb(0xffd166), .6f));
+            const Col cross = C(hexRgb(0xff6a3d), .55f);  // aiming mark
+            line(px - 10, py, px + 10, py, 2.0f, cross);
+            line(px, py - 10, px, py + 10, 2.0f, cross);
+        } else {
+            const float k = std::min(1.0f, (m.t - kWarn) / .45f), a = 1 - k;
+            disc(px, py, m.r * .6f, C(hexRgb(0x1a0d08), .35f * a));  // scorched pit fading out
+        }
+    }
+}
+
+void Renderer::drawMeteorsAir(const Game& g, const Fx&) {
+    constexpr float kWarn = 1.3f, kFall = .5f, kImpact = .45f;
+    for (const Game::Meteor& m : g.meteors) {
+        float px, py;
+        toPx(g, m.x, m.y, px, py);
+        if (!m.hit) {
+            const float fs = kWarn - kFall;
+            if (m.t <= fs) continue;
+            const float f = (m.t - fs) / kFall, dist = (1 - f) * 640.0f;
+            const float hx = px + m.dirX * dist, hy = py + m.dirY * dist;
+            const float len = std::max(.001f, std::hypot(m.dirX, m.dirY)), ux = m.dirX / len, uy = m.dirY / len;  // tail points back up the path
+            if (hx < -200 || hx > vw_ + 200 || hy < -200 || hy > vh_ + 200) continue;
+            line(hx, hy, hx + ux * 150, hy + uy * 150, 14, C(hexRgb(0xff5a1f), .28f));
+            line(hx, hy, hx + ux * 105, hy + uy * 105, 8, C(hexRgb(0xff9f43), .45f));
+            line(hx, hy, hx + ux * 60, hy + uy * 60, 3, C(hexRgb(0xffe9a8), .8f));
+            disc(hx, hy, 15, C(hexRgb(0x3a2a22), 1));
+            disc(hx - ux * 3, hy - uy * 3, 12, C(hexRgb(0xff7a2e), .95f));
+            disc(hx, hy, 7, C(hexRgb(0xffe9a8), .95f));
+            disc(hx, hy, 40, C(hexRgb(0xff7a2e), .28f), true);  // glow (additive)
+            disc(hx, hy, 22, C(hexRgb(0xffd166), .22f), true);
+        } else {
+            const float k = std::min(1.0f, (m.t - kWarn) / kImpact), a = 1 - k, rr = m.r * (.35f + k * .95f);
+            disc(px, py, m.r * (.55f + k * .4f), C(hexRgb(0xffb347), .5f * a * a), true);
+            disc(px, py, m.r * .35f * (1 - k), C({1, 1, 1}, .45f * a * a * a), true);
+            strokeCircle(px, py, rr, 5 * a + 1, C(hexRgb(0xff6a3d), .9f * a));
+            strokeCircle(px, py, rr * .7f, 2.0f, C(hexRgb(0xffe9a8), .8f * a));
+        }
+    }
+}
+
 void Renderer::render(const Game& g, const Fx& fx) {
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
@@ -644,9 +771,11 @@ void Renderer::render(const Game& g, const Fx& fx) {
     flush();
 
     glUniform2f(offsetU_, fx.shakeX, fx.shakeY);  // screen shake affects the world layer only
+    drawGroundEffects(g, fx);
     drawOrbs(g, fx);
     drawWorld(g, fx);
     drawBullets(g, fx);
+    drawMeteorsAir(g, fx);
     drawParticles(g, fx);
     flush();
 

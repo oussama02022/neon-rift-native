@@ -11,9 +11,9 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
     switch (e.type) {
         case EvType::Shot:
             if (e.a >= KIND_WEAPON && e.a - KIND_WEAPON < kWeaponCount) sfx = (Sfx)((int)Sfx::WeaponShotgun + (e.a - KIND_WEAPON));
-            else sfx = Sfx::Shoot;
+            else sfx = (e.flags & EV_BIG) ? Sfx::ShootBig : Sfx::Shoot;  // player.js: multi > 0
             return true;
-        case EvType::EnemyHit: sfx = Sfx::Hit; return true;
+        case EvType::EnemyHit: sfx = (e.flags & EV_CRIT) ? Sfx::Crit : Sfx::Hit; return true;
         case EvType::BossHit: sfx = Sfx::BossHit; return true;
         case EvType::EnemyKill: sfx = Sfx::EnemyDie; variant = e.a; return true;  // a = enemy type
         case EvType::PlayerHit: sfx = Sfx::PlayerHurt; return true;

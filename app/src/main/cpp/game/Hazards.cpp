@@ -64,7 +64,7 @@ void Game::meteorImpact(Meteor& m) {
     }
     if (playerHp > 0) {
         const float rr = (m.r + 16 * .6f) * k, dx = playerX - m.x, dy = playerY - m.y;
-        if (dx * dx + dy * dy < rr * rr) playerHp -= std::min(30.0f, 10 + wave * .8f);
+        if (dx * dx + dy * dy < rr * rr) hurtPlayer(std::min(30.0f, 10 + wave * .8f));
     }
 }
 

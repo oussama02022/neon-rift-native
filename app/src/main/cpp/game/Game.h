@@ -7,6 +7,8 @@
 #include <vector>
 
 #include "Data.h"
+#include "SpatialGrid.h"
+#include "WeaponUpgrades.h"
 
 namespace neon {
 
@@ -22,10 +24,16 @@ struct Enemy {
     float burn = 0;              // seconds of burning left (flame weapon)
     float frozen = 0;            // seconds frozen solid (freeze pickup)
     float slow = 0;              // seconds of frost slow left
+    // boss elite guard (boss.js bossSpawnEliteGuards / bossGuardUpdate): orbits the boss, melee only
+    bool guard = false, orbitActive = false;
+    float orbitAngle = 0, orbitRadius = 0, orbitSpeed = 0;
+    // tank cannon (tankCannon.js): tk 0 = moving, 1 = aiming, 2 = recovering; tkCd < 0 = not started yet
+    int tk = 0;
+    float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
-enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_WEAPON = 100 /* + weapon index */ };
+enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_SHELL = 6 /* tank cannon shell */, KIND_WEAPON = 100 /* + weapon index */ };
 
 struct Bullet {
     float x, y, vx, vy, life, r, damage;
@@ -36,6 +44,11 @@ struct Bullet {
     bool mine = false;           // stationary enemy mine
     float arm = 0;               // seconds before a mine becomes dangerous
     bool seek = false;           // sorcerer bolt: steers towards the player
+    float homing = 0;            // boss homing shot (boss.js): turn rate factor, 0 = straight
+    bool shell = false;          // tank cannon shell (tankCannon.js): blasts on impact/expiry
+    float blast = 0;             // shell blast radius (px)
+    int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
+    std::vector<int> bounceHit;  // uids already bounced off
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -51,7 +64,9 @@ struct Event {
     float x, y, r;     // position and radius (px)
     float cr, cg, cb;  // colour of the source
     int a;             // type specific (wave number, bullet kind, ...)
+    int flags = 0;     // EvFlag bits
 };
+enum EvFlag : int { EV_BIG = 1, EV_CRIT = 2, EV_POWERUP = 4 };  // multi-shot / critical hit / power-up (not an XP orb)
 
 struct Boss {
     bool active = false;
@@ -60,6 +75,14 @@ struct Boss {
     int burstLeft = 0;
     float frozen = 0;
     float burstT = 0;
+    // --- part C: boss.js state machine (Bosses.cpp). All times in seconds, positions in world units.
+    bool ready = false, chargeActive = false;
+    int pat = 0, strafeDir = 1, rank = 1;
+    float entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
+    float strafeT = 0, postTeleport = 0, attackMotion = 0, aggression = 1, angle = 0, clock = 0;
+    float touchDmg = 7, bulletDmg = 12, prevPX = 0, prevPY = 0, pvx = 0, pvy = 0;  // pv: player velocity (world/s)
+    struct Delayed { float t = 0; int kind = 0; float a = 0, b = 0; int n = 0; };   // JS setTimeout replacement
+    std::vector<Delayed> delayed;
 };
 
 struct JoystickGeometry {
@@ -96,7 +119,7 @@ public:
     float critMul() const;
     int multiShot() const { return upLevel[UP_MULTISHOT] + (int)rb[RB_MULTI]; }
     float bulletSizeMul() const { return 1.0f + base::BULLET_SIZE_STEP * eff(UP_GIANT); }
-    void bossAttack();
+    void bossAttack();        // boss.js bossExecuteAttack
     void updateBlades(float dt);
     std::vector<Pickup> pickups;
     float tOverdrive = 0, tShield = 0, tMagnet = 0;
@@ -144,12 +167,49 @@ public:
             if (r.k2 >= 0) rb[r.k2] += r.v2;
         }
     }
-    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = kWeapons[secondaryIndex_].charges; secondaryTimer_ = 0; }
+    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = maxCharges(secondaryIndex_); secondaryTimer_ = 0; }
+    // Shop weapon upgrades (WeaponUpgrades.h); they persist across restarts until changed.
+    int weaponUp[kWeaponCount][kWeaponUpSlots] = {};
+    void setWeaponUpgrades(const int* levels, int n) {  // n = kWeaponCount * kWeaponUpSlots, weapon by weapon
+        for (int i = 0; i < kWeaponCount * kWeaponUpSlots; i++)
+            weaponUp[i / kWeaponUpSlots][i % kWeaponUpSlots] = i < n ? std::max(0, std::min(levels[i], kWeaponUpMax)) : 0;
+        if (secondaryCharges_ > 0) secondaryCharges_ = maxCharges(secondaryIndex_);
+    }
+    int maxCharges(int w) const { return kWeapons[w].charges + (w == 1 ? 3 * weaponUp[1][2] : 0); }  // smg_mag
+    float weaponDamageUp(int w) const {  // upgrades with stat 'damage'
+        if (w == 3) return 1 + .12f * weaponUp[3][0];    // railgun_overcharge
+        if (w == 6) return 1 + .12f * weaponUp[6][2];    // disc_razor
+        if (w == 7) return 1 + .12f * weaponUp[7][2];    // chain_voltage
+        if (w == 10) return 1 + .15f * weaponUp[10][0];  // sniper_headhunter
+        return 1;
+    }
+    void weaponUpgradesPostFire(size_t start, float aim);
+    // damagePlayer (player.js): relic dodge, flat damage reduction and reflect. False when the hit was dodged.
+    bool hurtPlayer(float damage);
+    void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
-    void bossAimedVolley();
+    void bossAimedVolley();   // boss.js bossPredictiveAimed (count/spread from the argument-less default)
+    void spawnBoss(int forcedIdx = -1);  // boss.js bossSpawn
+    void bossSpecial();
+    void bossShoot(float angle, float speedPx);
+    void bossRadial(int count);
+    void bossPredictive(int count, float spread);
+    void bossHoming(int count);
+    void bossRunDelayed(const Boss::Delayed& d);
+    void bossSpawnGuards();
+    void updateGuard(Enemy& g, float dt);
+    void guardMove(Enemy& g, float dt);
+    void guardCannon(Enemy& g, float dt);
+    bool updateTankCannon(Enemy& e, float dt, float dpx);  // true while the tank stands still to aim/recover
+    void tankFire(Enemy& e, float ang, bool recoil);
+    void tankShellImpact(const Bullet& b, bool expired);
+    bool tooManyTanks();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
+    // levelup.js getRarityWeights(): weights of common/rare/epic/legendary (55/28/13/4) after the luck perk moves
+    // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)
+    static void rarityWeights(float luckPower, float out[4]);
     void rollWaveEvent();
-    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
+    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0, int flags = 0);
 
     // --- state (read by the renderer / tests) ---
     int width = 1, height = 1;
@@ -175,10 +235,15 @@ public:
     std::vector<FirePatch> firePatches;
     std::vector<BlackHole> blackHoles;
     std::vector<Shock> shocks;
+    float stormT_ = 0;  // storm_caller auto-strike timer
     void spawnFirePatch(float x, float y, float rPx, float duration, float dmg);
     void spawnBlackHole(float x, float y, float rPx, float strengthPx, float duration, float dmg);
     bool hazAlertPending = false;  // set when the wave's "METEOR SHOWER!" banner is due; the UI clears it after showing
     int kills = 0;
+    // Run counters for the lifetime achievements (achievements.js achTrack): read at game over via nativeRunStats().
+    struct RunStats { int bossKills = 0, nukes = 0, noDamageWaves = 0; int weaponKills[kWeaponCount] = {}; unsigned weaponsUsed = 0; };
+    RunStats run;
+    bool waveHurt_ = false;  // damage taken during the current wave (currentRun.damageTaken)
     bool gameOver = false;
     float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
     float playerMaxHp = base::HP;
@@ -217,6 +282,7 @@ private:
     float orbMergeTimer_ = .5f;
     int pendingLevels_ = 0;
     int nextUid_ = 1;
+    SpatialGrid enemyGrid_;  // rebuilt by updateBullets
     void explode(float x, float y, float radiusPx, float damage);
 
     std::mt19937 rng_;

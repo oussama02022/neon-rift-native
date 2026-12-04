@@ -57,6 +57,8 @@ public:
     unsigned sfx = 0;  // sound bits (shoot,hit,die,xp,level,hurt,bossSpawn,bossDie); polled by Kotlin
     std::vector<Particle> particles;
     std::vector<BgStar> stars;
+    size_t particleCap = 700;   // quality budget (Quality.h): lowered by auto-quality on weak devices
+    float starFraction = 1.0f;  // share of the background stars drawn (quality budget)
     std::vector<BgMote> motes;
 
     int biomeIndex = 0;
