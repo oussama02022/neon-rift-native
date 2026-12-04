@@ -45,7 +45,22 @@ private:
     // --- scene ---
     void toPx(const Game& g, float wx, float wy, float& px, float& py) const;
     void drawBackground(const Game& g, const Fx& fx);
-    void drawLandmark(const Game& g, const Fx& fx, int biome, float alpha);
+    // biomebg.js port: the background actually shown by the original (gradient, band, ribbons, stars, landmarks, signature particles, meteor)
+    struct BgStar { float x0, y0, s, sp, a, ph, w, dx, dy; int L; bool accent; };
+    struct BgBand { float u, off, s, a; };
+    struct BgPart { int k; float x, y, s, v, ph, a, rad, len; };
+    struct BgNear { float x, y, r, v; };
+    struct BgGal { float a, r, s, o; };
+    struct BgMeteor { bool on; float x, y, a; };
+    std::vector<BgStar> bgStars_; std::vector<BgBand> bgBand_; std::vector<BgPart> bgParts_; std::vector<BgNear> bgNear_; std::vector<BgGal> bgGal_;
+    BgMeteor bgMeteor_{false, 0, 0, 0};
+    float bgNextM_ = 5, bgPulseT_ = 0, bgT_ = 0, bgLast_ = -1, bgCx0_ = 0, bgCy0_ = 0;
+    int bgBuilt_ = -1, bgW_ = 0, bgH_ = 0;
+    unsigned bgSeed_ = 1;
+    float bgR() { bgSeed_ = (unsigned)(((unsigned long long)bgSeed_ * 16807ull) % 2147483647ull); return bgSeed_ / 2147483647.0f; }
+    void buildBg(int scene);
+    void drawBgLandmark(int idx, float t, float px, float py);
+    void ellipseStroke(float cx, float cy, float rx, float ry, float rot, float w, Col c);
     void drawWorld(const Game& g, const Fx& fx);
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
     void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
