@@ -184,7 +184,8 @@ static void testBomber() {
     g2.enemies.push_back(n2);
     g2.events.clear(); g2.update(kDt);
     const neon::Enemy* nb2 = find(g2, 7001);
-    CHECK(nb2 && near(nb2->hp, 1000 - (25.0f + 5 * 2.0f), 0.5f), "a bomber that dies still explodes (25 + wave*2)");
+    // neighbour 30 px away in a 90 px blast: bulletExplode falloff 1 - 30/90 * 0.4
+    CHECK(nb2 && near(nb2->hp, 1000 - (25.0f + 5 * 2.0f) * (1 - 30.0f / 90 * .4f), 0.5f), "a bomber that dies still explodes (25 + wave*2)");
     CHECK(near(g2.playerHp, g2.playerMaxHp, 1e-3f), "explosion does not hurt the player");
 }
 

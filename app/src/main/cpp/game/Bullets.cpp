@@ -6,7 +6,10 @@ namespace neon {
 
 void Game::explode(float x, float y, float radiusPx, float damage) {
     const float r = radiusPx * 2.0f / height;
-    for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - x, e.y - y) < r + e.r * 2.0f / height) e.hp -= damage;
+    for (auto& e : enemies) {  // bulletExplode (bullet.js): up to 40% less damage towards the edge
+        const float d = std::hypot(e.x - x, e.y - y);
+        if (e.hp > 0 && d < r + e.r * 2.0f / height) e.hp -= damage * (1.0f - std::min(1.0f, d / r) * .4f);
+    }
     if (boss.active && std::hypot(boss.x - x, boss.y - y) < r + boss.r * 2.0f / height) boss.hp -= damage * .35f;
     emit(EvType::Explosion, x, y, radiusPx, 1.0f, .55f, .2f);
 }
@@ -70,7 +73,7 @@ void Game::updateBullets(float dt) {
             if (hit >= 0) {
                 Enemy& e = enemies[hit];
                 e.hp -= b.damage;
-                emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb);
+                emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb, 0, b.crit ? EV_CRIT : 0);
                 if (!b.enemy && rnd(0, 1) < rb[RB_EXPLOSIVE] * .4f) explode(b.x, b.y, 60, b.damage * .5f);
                 if (rnd(0, 1) < rb[RB_FREEZE]) e.slow = 2.0f;
                 if (rb[RB_CHAIN] > 0 && rnd(0, 1) < rb[RB_CHAIN]) {  // chain master: arc to the nearest other enemy

@@ -12,8 +12,8 @@ namespace neon {
 
 Game::Game(unsigned seed) : rng_(seed) {}
 
-void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a) {
-    if (events.size() < 512) events.push_back({t, x, y, r, cr, cg, cb, a});
+void Game::emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a, int flags) {
+    if (events.size() < 512) events.push_back({t, x, y, r, cr, cg, cb, a, flags});
 }
 
 float Game::rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(rng_); }

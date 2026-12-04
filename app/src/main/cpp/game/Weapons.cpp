@@ -32,7 +32,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
                                1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE] + (int)rb[RB_PIERCE]});
         }
-        emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY);
+        emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY, multiShot() > 0 ? EV_BIG : 0);
         fireTimer_ = fireInterval();
     };
     if (best >= 0) fireAt(enemies[best].x, enemies[best].y);

@@ -187,7 +187,11 @@ static void testBullets() {
         g.enemies.push_back(a); g.enemies.push_back(b);
         g.bullets.push_back(shot(1.5f, 100, false));
         run(g, 1);
-        CHECK(near(g.enemies[1].hp, 1000 - 100 - 40) && near(g.enemies[2].hp, 1000 - 40), "explosive rounds splash 40% at level 1");
+        // bulletExplode falloff: full 40 near the centre, 40 * (1 - 60/63 * 0.4) at 60 px of a 63 px blast
+        CHECK(near(g.enemies[1].hp, 1000 - 100 - 40, 1.0f) && near(g.enemies[2].hp, 1000 - 40 * (1 - 60.0f / 63 * .4f), 1.0f), "explosive rounds splash 40% at level 1");
+        bool crit = false;
+        for (auto& ev : g.events) crit |= ev.type == neon::EvType::EnemyHit && (ev.flags & neon::EV_CRIT);
+        CHECK(!crit, "ordinary hit is not flagged critical");
     }
 }
 

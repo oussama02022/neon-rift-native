@@ -52,7 +52,9 @@ struct Event {
     float x, y, r;     // position and radius (px)
     float cr, cg, cb;  // colour of the source
     int a;             // type specific (wave number, bullet kind, ...)
+    int flags = 0;     // EvFlag bits
 };
+enum EvFlag : int { EV_BIG = 1, EV_CRIT = 2, EV_POWERUP = 4 };  // multi-shot / critical hit / power-up (not an XP orb)
 
 struct Boss {
     bool active = false;
@@ -153,7 +155,7 @@ public:
     // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)
     static void rarityWeights(float luckPower, float out[4]);
     void rollWaveEvent();
-    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0);
+    void emit(EvType t, float x, float y, float r, float cr, float cg, float cb, int a = 0, int flags = 0);
 
     // --- state (read by the renderer / tests) ---
     int width = 1, height = 1;
