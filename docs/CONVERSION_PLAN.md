@@ -148,7 +148,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)* ✅ Claude (G) | 2026-12-03 | ce6f620
 - [x] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)* ✅ Claude (G) | 2026-12-04 | 8e81abf
 - [x] **G5** Play Games (`playGames, playGamesIds`). *(G2)* ✅ Claude (G) | 2026-12-03 | 2fe2d1e
-- [ ] **G6** الأمان (`security`): تحقق التوقيع وحماية الحفظ. *(D7)*
+- [x] **G6** الأمان (`security`): تحقق التوقيع وحماية الحفظ. *(D7)* ✅ Claude (G) | 2026-12-04 | (هذا الدمج)
 - [ ] **G7** **حارس الدمج:** مراجعة دورية لـ `main` + تحديث القسم 8. *(مستمر — آخر مراجعة 2026-12-04)*
 - [ ] **G8** Release: توقيع، R8، AAB، اختبار أجهزة. *(الكل)*
 
@@ -194,6 +194,8 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 17 | G | A, F | دوال JNI للصوت جاهزة في `NativeGameView` (تصريح `external` مطلوب في Kotlin): `nativeAudioPause()`/`nativeAudioResume()` (استدعها من `onPause`/`onResume`)، `nativeAudioSettings(on: Boolean, sfxVolume: Float)` (من `SettingsStore`: الصوت مفعّل + مستوى المؤثرات 0..1)، `nativeAudioHold(hold: Boolean)` (من `AdsBridge` أثناء الإعلان). قبل التصريح تعمل النواة بصمت دون أخطاء | ⏳ |
 | 18 | G | D | (1) ✅ G أضاف `"neon_storystate"` إلى `SaveManager.FILES` (النسخ الاحتياطي/الاستعادة). (2) النواة تحتفظ بـ`g_story` (`neon::StoryState`) في `native-lib.cpp`؛ عندما تحمل D6 لاعب القصة بين المراحل اطلب من G جعل `Game` يقرأ/يكتب هذه الحالة (أو انقل الكائن إلى `Game` بإذن G)، ثم استدعِ `StoryStateStore.persist(ctx)` عند انتهاء كل مرحلة (الحفظ التلقائي في `onPause` موجود) | ⏳ |
 | 19 | G | F | الشراء جاهز (`BillingBridge`، Play Billing): واجهة متجر الشظايا تعرض `BillingBridge.PRODUCTS` (الأربع: shards_150/300/500/1100 بنفس أسعار/علامات الأصل popular/bestValue) والسعر المحلي `BillingBridge.price(id)`، والشراء `BillingBridge.purchase(activity, id) { result -> }` على الخيط الرئيسي: `Result.Success(product)` بعد منح الشظايا وحفظها (حدّث عرض الرصيد من `MetaStore.shards`)، `Cancelled`، `Error(reason)` (`not_ready` / `invalid_purchase` / `verify_unreachable` / `save_failed`...). نصوص الأصل: `iap_purchase_cancelled`, `iap_purchase_failed`, `iap_not_available` | ⏳ |
+| 20 | G | F | الوقت الموثوق جاهز: `SecurityGuard.trustedNow(ctx)` (يتجاهل إرجاع ساعة الجهاز 3 دقائق..3 أيام كالأصل). المطلوب من F: في `NativeDailyView` و`DailyStore` استبدال كل `System.currentTimeMillis()` الخاصة بمكافأة اليوم (`msLeft` و`nextStreak` وحفظ `last`) بـ`SecurityGuard.trustedNow(c)`. وللمعلومية: `SecurityGuard.tampered`/`reasons` متاحتان لإظهار تنبيه التلاعب إن رغبتم | ⏳ |
+| 21 | G | D | أي ملف prefs جديد للتقدّم يُضاف إلى القائمة `PROTECTED` في `SecurityGuard.kt` (وإلى `SaveManager.FILES`) كي يُوقَّع. وبعد تغيير جماعي مشروع (مثل ترحيل) استدعِ `SecurityGuard.sign(ctx)` | ⏳ |
 
 ---
 
@@ -201,6 +203,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (G) | G6 | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `SecurityGuard.kt` (منقول من `security.js`): توقيع HMAC-SHA256 بنفس السر لمخازن التقدّم (`neon_meta/ach/comps/relics/story/daily/challenge/storystate`) عند كل إيقاف، والتحقق عند الإقلاع من `NeonRiftApp`؛ الوقت الموثوق (`trustedNow`)؛ `audit()`؛ فحص شهادة الـAPK. **اختلاف مقصود عن الأصل:** عند عدم تطابق التوقيع **يُصحَّح ولا يُمسَح** (المستويات تُقصّ لحدّها، والشظايا لا تزيد عن earned×1.1+2000) لأن SharedPreferences تُكتب من كل مكان في التطبيق فانقطاع التطبيق قبل الإيقاف يترك توقيعاً قديماً، والمسح سيُتلف تقدّم لاعب بريء. **غير منقول:** `guardNumber` (إخفاء الشظايا في الذاكرة، لا ينطبق على SharedPreferences). **يحتاج إجراءً منك:** ضع بصمة شهادة الإصدار في `SecurityGuard.EXPECTED_CERT_SHA256` لتفعيل فحص التوقيع (فارغ = معطّل). الطلبان 20 (F) و21 (D) |
 | 2026-12-04 | Claude (G) | G4 | 8e81abf | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `BillingBridge.kt` (Play Billing 7.1.1): منتجات الشظايا الأربعة بأسعار الأصل، تحقق الخادم (`ok`/`invalid`/`retry`) قبل المنح، المنح وتسجيل معرّف المعاملة في كتابة واحدة بـ`neon_meta`، استهلاك بعد نجاح الحفظ، معالجة المعلّقات عند الإقلاع من `NeonRiftApp`. لا اختبار مضيف (Android فقط). **للتجربة الحقيقية:** المنتجات يجب أن تكون مفعّلة في Play Console وبناء موقّع مرفوع للاختبار الداخلي. واجهة المتجر: طلب 19 لـF |
 | 2026-12-04 | Claude (G) | G7 مراجعة | (هذا الدمج) | ✅ run.sh | آخر CI أخضر على main: 77f9bb9؛ تشغيلا 6dc597c وb2fff7f أُلغيا تلقائياً بدمج لاحق (concurrency) وتشغيل 5d274b4 جارٍ | حُدّثت لوحة الحالة (A 5/7)، البوابة M1 منجزة. طلبات G المفتوحة تحتاج صلاحية `workflows`: **7(ب)** و**9**. تنبيه: الدمج تمّ لـ6dc597c قبل اكتمال CI بطلب المستخدم |
 | 2026-12-04 | Claude (G) | G2 (طلب 14، جانب G) | 6dc597c | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `native-lib.cpp`: `g_story` + JNI `NativePlatform.nativeStorySave/Load`. ملفات Kotlin جديدة (G): `NativePlatform.kt`، `StoryStateStore.kt`، `NeonRiftApp.kt` (استعادة عند الإقلاع + حفظ عند `onPause`) و`android:name` في Manifest. المتبقي لـD: طلب 18 |
@@ -239,7 +242,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | D | 0 / 9 | — |
 | E | 1 / 6 | 2026-12-03 (E1) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
-| G | 4 / 8 | 2026-12-04 (G4) |
+| G | 5 / 8 | 2026-12-04 (G6) |
 
 **البوابة الحالية:** M1 ✅ منجزة (A1, A2, G1) → التالية M2 (C1–C3, D1–D2؛ منجز منها C1, C2). ملاحظة G7 (2026-12-04): A5 وA6 مدموجتان فعلاً وربطهما في `native-lib.cpp` تم (طلبا 13 و15) لكنهما ما زالتا `[ ]` — على A تعليمهما `[x]`
 
