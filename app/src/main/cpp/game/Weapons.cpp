@@ -46,23 +46,58 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         const int count = evoNow && secondaryIndex_ == 1 ? 2 : evoNow && secondaryIndex_ == 8 ? 10 : w.pellets;  // minigun_madness 2, apocalypse 10
         static const float kEvoDmg[kWeaponCount] = {1, 1.4f, 1, 1.5f, 1, 1, 1.8f, 1, 1.5f, 1, 1, 1};   // damageMul of each evolution
         const float spreadUse = evoNow && secondaryIndex_ == 1 ? .15f : w.spread;
+        const size_t fresh = bullets.size();
         for (int k = 0; k < count; k++) {
             const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * spreadUse / (count - 1));
             const float v = w.speed * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
-                               w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evoNow ? kEvoDmg[secondaryIndex_] : 1.0f),
+                               w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evoNow ? kEvoDmg[secondaryIndex_] : 1.0f) * weaponDamageUp(secondaryIndex_),
                                false, KIND_WEAPON + secondaryIndex_, crit,
                                upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});
         }
+        weaponUpgradesPostFire(fresh, aim);
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
         secondaryTimer_ = w.interval * (evoNow && secondaryIndex_ == 1 ? .5f : 1.0f);  // minigun_madness fireRateMul 0.5
         if (secondaryCharges_ <= 0) {
             secondaryIndex_ = (secondaryIndex_ + 1) % kWeaponCount;
-            secondaryCharges_ = kWeapons[secondaryIndex_].charges;
+            secondaryCharges_ = maxCharges(secondaryIndex_);
             secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime;
         }
+    }
+}
+
+void Game::weaponUpgradesPostFire(size_t start, float aim) {
+    const int w = secondaryIndex_;
+    const int* up = weaponUp[w];
+    const size_t count = bullets.size() - start;
+    if (!count) return;
+    auto rotate = [](Bullet& b, float d) {
+        const float sp = std::hypot(b.vx, b.vy), a = std::atan2(b.vy, b.vx) + d;
+        b.vx = std::cos(a) * sp; b.vy = std::sin(a) * sp;
+    };
+    auto extra = [&](int i, float spread) { Bullet c = bullets[start + i % count]; rotate(c, rnd(-spread, spread)); bullets.push_back(c); };
+    if (w == 0) {  // shotgun: pellets, choke, slug
+        const float k = 1 - .12f * up[1];
+        for (size_t i = start; i < start + count; i++) {
+            if (up[1]) rotate(bullets[i], std::remainder(std::atan2(bullets[i].vy, bullets[i].vx) - aim, 2 * kPi) * (k - 1));
+            bullets[i].pierce += weaponUpStep(kWeaponUpSteps, up[2]);
+        }
+        for (int i = 0; i < weaponUpStep(kWeaponUpPellets, up[0]); i++) extra(i, kWeapons[0].spread * k * .5f);
+    } else if (w == 1) {  // smg: crit, twin barrel
+        if (up[0])
+            for (size_t i = start; i < start + count; i++)
+                if (!bullets[i].crit && rnd(0, 1) < .08f * up[0]) { bullets[i].crit = true; bullets[i].damage *= critMul(); }
+        if (up[1] && rnd(0, 1) < .12f * up[1]) extra(0, .10f);
+    } else if (w == 4) {  // cryo_shards
+        for (size_t i = start; i < start + count; i++) bullets[i].pierce += weaponUpStep(kWeaponUpSteps, up[2]);
+    } else if (w == 6) {  // disc_bounces
+        for (size_t i = start; i < start + count; i++) bullets[i].pierce += 2 * up[0];
+    } else if (w == 8) {  // swarm_missiles
+        for (int i = 0; i < up[0]; i++) extra(i, kWeapons[8].spread);
+    } else if (w == 10) {  // sniper_pierce
+        for (size_t i = start; i < start + count; i++) bullets[i].pierce += up[1];
     }
 }
 
@@ -122,9 +157,9 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
     switch (w) {
         case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f; break;                 // flame: ignite
         case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = evo ? 3.5f : 2.5f; break;                 // cryo: freeze-slow
-        case 5: explode(x, y, 70, b.damage * .8f); break;                                       // rocket
+        case 5: explode(x, y, 70 * (1 + .10f * weaponUp[5][0]), b.damage * .8f * (1 + .15f * weaponUp[5][1])); break;  // rocket (blast, warhead)
         case 6: {                                                                               // disc: bounce to the next enemy
-            const int n = nearest(x, y, uid, 300);
+            const int n = nearest(x, y, uid, 300 * (1 + .12f * weaponUp[6][1]));  // disc_seek
             if (n >= 0) {
                 const float sp = std::hypot(b.vx, b.vy), a = std::atan2(enemies[n].y - y, enemies[n].x - x);
                 b.vx = std::cos(a) * sp; b.vy = std::sin(a) * sp; b.life = std::max(b.life, .8f);
@@ -133,8 +168,8 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
         case 7: {                                                                               // chain lightning to 2 more targets
             int from = uid, cx = 0; float fx = x, fy = y;
-            for (int hop = 0; hop < (evo ? 5 : 2); hop++) {
-                const int n = nearest(fx, fy, from, 150);
+            for (int hop = 0; hop < (evo ? 5 : 2) + weaponUp[7][0]; hop++) {  // chain_jumps
+                const int n = nearest(fx, fy, from, 150 * (1 + .10f * weaponUp[7][1]));  // chain_range
                 if (n < 0) break;
                 enemies[n].hp -= b.damage * .6f; from = enemies[n].uid; fx = enemies[n].x; fy = enemies[n].y; cx++;
                 emit(EvType::EnemyHit, fx, fy, 8, .5f, .8f, 1.0f);
@@ -144,12 +179,12 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
         case 9:                                                                                 // grenade: blast + cluster bomblets
             explode(x, y, 90, b.damage);
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 3 + weaponUp[9][0]; i++) {  // grenade_bomblets
                 const float a = rnd(0, 2 * kPi), r = rnd(30, 70) * k;
-                explode(x + std::cos(a) * r, y + std::sin(a) * r, 55, b.damage * .4f);
+                explode(x + std::cos(a) * r, y + std::sin(a) * r, 55 * (1 + .10f * weaponUp[9][2]), b.damage * .4f * (1 + .15f * weaponUp[9][1]));
             }
             break;
-        case 11: explode(x, y, 130, b.damage * .6f); break;                                     // rift blast
+        case 11: explode(x, y, 130 * (1 + .10f * weaponUp[11][1]), b.damage * .6f * (1 + .12f * weaponUp[11][1])); break;  // rift blast (collapse)
         default: break;
     }
 }

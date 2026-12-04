@@ -529,7 +529,34 @@ static void testSpatialGrid() {
     CHECK(g.bullets.capacity() >= 1024, "bullet pool is preallocated");
 }
 
+static void testWeaponUpgrades() {
+    int levels[neon::kWeaponCount * 3] = {};
+    levels[0 * 3 + 0] = 5; levels[0 * 3 + 2] = 5;  // shotgun pellets + slug
+    levels[1 * 3 + 2] = 4;                         // smg_mag
+    levels[10 * 3 + 0] = 2; levels[10 * 3 + 1] = 3; levels[5 * 3 + 0] = 99;
+    auto fire = [&](int weapon, bool upgraded) {
+        neon::Game g = quiet();
+        if (upgraded) g.setWeaponUpgrades(levels, neon::kWeaponCount * 3);
+        g.setSecondary(weapon);
+        g.enemies.push_back(dummy(neon::TANK, 1.2f, 0, 1e6f));  // in weapon range
+        run(g, 1);
+        std::vector<neon::Bullet> out;
+        for (auto& b : g.bullets) if (b.kind == neon::KIND_WEAPON + weapon) out.push_back(b);
+        return out;
+    };
+    const auto a = fire(0, false), b = fire(0, true);
+    CHECK(!a.empty() && b.size() == a.size() + 3 && b[0].pierce == a[0].pierce + 3, "shotgun pellets and slug upgrades");
+    const auto s0 = fire(10, false), s1 = fire(10, true);
+    CHECK(!s0.empty() && !s1.empty() && s1[0].pierce == s0[0].pierce + 3, "sniper pierce upgrade");
+    neon::Game g = quiet();
+    g.setWeaponUpgrades(levels, neon::kWeaponCount * 3);
+    CHECK(g.maxCharges(1) == neon::kWeapons[1].charges + 12 && near(g.weaponDamageUp(10), 1.3f) && g.weaponUp[5][0] == 5, "charges, damage and clamping");
+    g.start();
+    CHECK(g.weaponUp[0][0] == 5, "upgrades survive a restart");
+}
+
 int main() {
+    testWeaponUpgrades();
     testSpatialGrid();
     testQuality();
     testGameState();

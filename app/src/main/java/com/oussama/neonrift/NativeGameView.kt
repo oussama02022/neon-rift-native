@@ -107,6 +107,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
+    /** 12 weapons x 3 upgrade levels, in WeaponData.list order. */
+    fun setWeaponUpgrades(levels: IntArray) = nativeSetWeaponUpgrades(levels)
+    private external fun nativeSetWeaponUpgrades(levels: IntArray)
     fun dash(): Boolean = nativeDash()
     fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */

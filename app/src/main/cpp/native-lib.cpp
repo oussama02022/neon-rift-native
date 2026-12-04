@@ -221,6 +221,15 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.equipRelics(v.data(), (int)n);
 }
 
+// Shop weapon upgrade levels, 12 weapons x 3 in WeaponData.kt order.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetWeaponUpgrades(JNIEnv* env, jobject, jintArray levels) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jsize n = env->GetArrayLength(levels);
+    std::vector<jint> v(n > 0 ? n : 1);
+    if (n > 0) env->GetIntArrayRegion(levels, 0, n, v.data());
+    g_game.setWeaponUpgrades(v.data(), (int)n);
+}
+
 // Start story level 1..200 (chapter = (level+9)/10). Restart then replays the same level; nativeStartEndless returns to endless.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level, jint ng) {
     std::lock_guard<std::mutex> lock(g_mu);

@@ -157,7 +157,7 @@ void Game::start() {
     boss = Boss{};
     fireTimer_ = 0;
     secondaryIndex_ = 0;
-    secondaryCharges_ = 8;
+    secondaryCharges_ = maxCharges(0);
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();

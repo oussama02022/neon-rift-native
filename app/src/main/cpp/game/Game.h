@@ -8,6 +8,7 @@
 
 #include "Data.h"
 #include "SpatialGrid.h"
+#include "WeaponUpgrades.h"
 
 namespace neon {
 
@@ -147,7 +148,23 @@ public:
             if (r.k2 >= 0) rb[r.k2] += r.v2;
         }
     }
-    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = kWeapons[secondaryIndex_].charges; secondaryTimer_ = 0; }
+    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = maxCharges(secondaryIndex_); secondaryTimer_ = 0; }
+    // Shop weapon upgrades (WeaponUpgrades.h); they persist across restarts until changed.
+    int weaponUp[kWeaponCount][kWeaponUpSlots] = {};
+    void setWeaponUpgrades(const int* levels, int n) {  // n = kWeaponCount * kWeaponUpSlots, weapon by weapon
+        for (int i = 0; i < kWeaponCount * kWeaponUpSlots; i++)
+            weaponUp[i / kWeaponUpSlots][i % kWeaponUpSlots] = i < n ? std::max(0, std::min(levels[i], kWeaponUpMax)) : 0;
+        if (secondaryCharges_ > 0) secondaryCharges_ = maxCharges(secondaryIndex_);
+    }
+    int maxCharges(int w) const { return kWeapons[w].charges + (w == 1 ? 3 * weaponUp[1][2] : 0); }  // smg_mag
+    float weaponDamageUp(int w) const {  // upgrades with stat 'damage'
+        if (w == 3) return 1 + .12f * weaponUp[3][0];    // railgun_overcharge
+        if (w == 6) return 1 + .12f * weaponUp[6][2];    // disc_razor
+        if (w == 7) return 1 + .12f * weaponUp[7][2];    // chain_voltage
+        if (w == 10) return 1 + .15f * weaponUp[10][0];  // sniper_headhunter
+        return 1;
+    }
+    void weaponUpgradesPostFire(size_t start, float aim);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
