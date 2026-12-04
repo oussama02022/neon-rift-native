@@ -65,6 +65,7 @@ private:
     int atlasN_ = 0;
     float shockT_[3] = {-9, -9, -9}, shockX_[3] = {0, 0, 0}, shockY_[3] = {0, 0, 0};  // playerSignature.js dash shock rings
     bool dashPrev_ = false;
+    float bossSpin_ = 0, bossSpinT_ = 0;  // accumulated rotation of the boss ornament layer (e._nvSpin)
     int skinIdx_ = 0;  // equipped skin; player sprite = cell 47+idx in the 8x8 atlas (cell 14 when the atlas is older)
     std::vector<float> verts_;
     bool additive_ = false;

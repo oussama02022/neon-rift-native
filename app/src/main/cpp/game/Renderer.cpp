@@ -353,6 +353,13 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : col;  // '#ff2040' from phase 3
     const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
     glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
+    if (atlas_ && atlasN_ >= 9) {  // rotating ornament layer (bossRealistic.js `orn`, spin per design; speeds up 45% per phase)
+        static const float kSpin[20] = {.4f, -.3f, .55f, -.35f, .3f, .5f, -.5f, .25f, -.3f, .35f, .4f, .3f, .6f, -.45f, .5f, -.4f, .5f, .35f, .6f, -.4f};
+        float dtv = t - bossSpinT_; bossSpinT_ = t;
+        if (!(dtv > 0) || dtv > .1f) dtv = .016f;
+        bossSpin_ += dtv * kSpin[g.boss.id % 20] * (1 + .45f * (phase - 1));
+        sprite(55 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), bossSpin_);
+    }
     if (atlas_) {
         sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
