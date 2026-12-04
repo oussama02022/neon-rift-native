@@ -50,6 +50,15 @@ object AchStore {
         else -> 0
     }
 
+    /** achCheckAll(): every newly completed achievement is unlocked once in Play Games (PlayGames.unlockByGameId). Call after a run and when the list opens. */
+    fun syncUnlocks(act: android.app.Activity) {
+        for (a in AchData.list) {
+            if (!done(act, a) || p(act).getBoolean("pg_${a.id}", false)) continue
+            PlayGamesBridge.unlock(act, a.id)
+            p(act).edit().putBoolean("pg_${a.id}", true).apply()
+        }
+    }
+
     fun done(c: Context, a: AchData.Ach) = progress(c, a) >= a.target
     fun claimable(c: Context) = AchData.list.count { done(c, it) && !claimed(c, it.id) }
 
