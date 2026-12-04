@@ -65,14 +65,7 @@ void Game::startStory(int level, int ng) {
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
     if (bossLevel) {
         spawnLeft = 0;
-        const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 0.55f * 2.0f / height;
-        const float hp = 7500 + (chapter - 1) * 6000;
-        boss = Boss{};
-        boss.active = true;
-        boss.x = playerX + std::cos(a) * reach; boss.y = playerY + std::sin(a) * reach;
-        boss.hp = boss.maxHp = hp;
-        boss.r = static_cast<float>(52 + std::min(20, level / 10));
-        boss.speed = 58.0f; boss.shot = 1.5f; boss.id = level / 10 - 1;  // story boss: storyBoss.js port is C7; runs the shared machine meanwhile
+        spawnStoryBoss(level);  // storySpawnBoss + storyBossUpdate (StoryBosses.cpp)
         storyDmgMul = 1;  // boss damage comes from its own table
     } else {
         const int base = 12 + ((int)chapter - 1) * 2;

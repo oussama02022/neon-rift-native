@@ -13,7 +13,7 @@ float Game::damageMul() const {
     const float berserk = 1.0f + rb[RB_BERSERK] * (1.0f - std::clamp(playerHp / playerMaxHp, 0.0f, 1.0f));
     return std::min(base::DMG_MUL_CAP + rb[RB_DAMAGE], 1.0f + base::DMG_STEP * eff(UP_CALIBER) + rb[RB_DAMAGE]) * streak * berserk;
 }
-float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR) + rb[RB_SPEED]); }
+float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR) + rb[RB_SPEED]) * std::pow(0.6f, (float)sandstorm.size()); }  // sandstorm: p.speedMul *= 0.6
 float Game::fireInterval() const {
     const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * eff(UP_OVERCLOCK));
     float iv = 1.0f / (sps * (1.0f + rb[RB_RATE]));

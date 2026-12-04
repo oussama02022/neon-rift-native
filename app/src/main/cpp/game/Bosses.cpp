@@ -24,8 +24,6 @@ constexpr BossDef kBossDefs[20] = {
 constexpr int kEndlessOrder[20] = {0, 1, 3, 2, 4, 5, 7, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
 
 // Boss::Delayed kinds (the setTimeout closures of boss.js)
-enum DelayedKind { DL_RADIAL, DL_RING_SPIRAL, DL_SHOOT, DL_EXPLODE, DL_TELE_VOLLEY, DL_BURST_AIM, DL_LASER, DL_SPEED_DIV,
-                   DL_SWARM, DL_GUARDS, DL_LANCE_START };
 
 }  // namespace
 
@@ -133,7 +131,7 @@ void Game::bossRunDelayed(const Boss::Delayed& d) {
         case DL_LANCE_START:  // boss 8: after 300ms ten fast shots along the original aim
             for (int j = 0; j < 10; j++) boss.delayed.push_back({j * .04f, DL_SHOOT, d.a, 500, 0});
             break;
-        default: break;
+        default: storyRunDelayed(d); break;  // storyBoss.js closures (StoryBosses.cpp)
     }
 }
 
@@ -406,6 +404,8 @@ void Game::guardMove(Enemy& g, float dt) {
 // ------------------------------------------------------------------ per-frame update (bossUpdate / bossUpdateMovement)
 void Game::updateBoss(float dt) {
     aiTick(dt);  // enemyAI.js: player reader + hit detection (runs from bulletsUpdate in the original)
+    for (float& t : sandstorm) t -= dt;  // sandstorm special: the 0.6x speed ends after 2 s even if the boss is gone
+    sandstorm.erase(std::remove_if(sandstorm.begin(), sandstorm.end(), [](float t) { return t <= 0; }), sandstorm.end());
     // homing boss shots keep steering after the boss is gone: na = cur + diff * homing * dt * 3
     for (auto& b : bullets) {
         if (b.homing <= 0 || !b.enemy || b.life <= 0) continue;
@@ -442,6 +442,7 @@ void Game::updateBoss(float dt) {
         AiScope(Game& g_, float dt_) : g(g_), dt(dt_), c(g_.aiBossPre(dt_)) {}
         ~AiScope() { g.aiBossPost(c, dt); }
     } aiScope(*this, dt);  // enemyAI.js wrapBoss: picks the pattern before, retargets/steers/sidesteps after
+    if (boss.story) { updateStoryBoss(dt); return; }  // storyBossUpdate replaces bossUpdate for chapter bosses
     boss.clock += dt;
     if (dt > 0) { boss.pvx = (playerX - boss.prevPX) / dt; boss.pvy = (playerY - boss.prevPY) / dt; }
     boss.prevPX = playerX;

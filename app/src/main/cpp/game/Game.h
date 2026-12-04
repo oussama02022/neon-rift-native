@@ -88,6 +88,8 @@ struct Boss {
     float entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
     float strafeT = 0, postTeleport = 0, attackMotion = 0, aggression = 1, angle = 0, clock = 0;
     float touchDmg = 7, bulletDmg = 12, prevPX = 0, prevPY = 0, pvx = 0, pvy = 0;  // pv: player velocity (world/s)
+    bool story = false;   // chapter boss of story mode (storyBoss.js, StoryBosses.cpp); id = index into kStoryBosses
+    float teleT = 0;      // story 'teleport' pattern timer
     struct Delayed { float t = 0; int kind = 0; float a = 0, b = 0; int n = 0; };   // JS setTimeout replacement
     std::vector<Delayed> delayed;
 };
@@ -216,6 +218,18 @@ public:
     void bossAimedVolley();   // boss.js bossPredictiveAimed (count/spread from the argument-less default)
     void spawnBoss(int forcedIdx = -1);  // boss.js bossSpawn
     void bossSpecial();
+    // storyBoss.js (StoryBosses.cpp)
+    void spawnStoryBoss(int level);
+    void updateStoryBoss(float dt);
+    void storyBossSpecial();
+    void storyRunDelayed(const Boss::Delayed& d);
+    void storyBossShoot(float angle, float speedPx);
+    void storyBossRadial(int count);
+    void storyBossAimed(int count, float spread);
+    void storyBossShotgun(int count, float spread);
+    void storyBossCross();
+    void storyBossHoming(int count);
+    std::vector<float> sandstorm;  // seconds left of each active sandstorm slow (x0.6 player speed each)
     void bossShoot(float angle, float speedPx);
     void bossRadial(int count);
     void bossPredictive(int count, float spread);

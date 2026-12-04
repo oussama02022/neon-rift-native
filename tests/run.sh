@@ -27,6 +27,10 @@ echo "== enemyai_test =="
 g++ $FLAGS -I$G tests/enemyai_test.cpp $UNITS -o "$OUT/enemyai_test"
 "$OUT/enemyai_test"
 
+echo "== storyboss_test =="
+g++ $FLAGS -I$G tests/storyboss_test.cpp $UNITS -o "$OUT/storyboss_test"
+"$OUT/storyboss_test"
+
 echo "== companions_test =="
 g++ $FLAGS -I$G tests/companions_test.cpp $UNITS -o "$OUT/companions_test"
 "$OUT/companions_test"

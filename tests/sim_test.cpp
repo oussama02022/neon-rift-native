@@ -417,7 +417,7 @@ static void testModesAndRelics() {
     g.restart();
     CHECK(g.storyLevel == 1 && !g.storyWon, "restart keeps the story level");
     g.startStory(20);
-    CHECK(g.boss.active && g.spawnLeft == 0 && near(g.boss.maxHp, 7500 + 6000) && g.boss.id == 1, "story boss every 10th level");
+    CHECK(g.boss.active && g.spawnLeft == 0 && near(g.boss.maxHp, std::floor(13500.0f * 1.15f * 1.15f), 1) && g.boss.id == 1, "story boss every 10th level (storyGetBossHp: base * hpMult * chapterMult)");
     g.startDaily(100);
     CHECK(g.dailyMutator == 0 && g.playerHp == 50 && g.upLevel[neon::UP_CALIBER] == 3, "daily glass cannon mutator");
     g.start();
