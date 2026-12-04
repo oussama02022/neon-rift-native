@@ -457,7 +457,30 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
     const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
     if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
-        sprite(35 + g.companionIndex, cx, cy + 1.5f * std::sin(t * 3.0f), 46, C({1, 1, 1}, 1), 0);
+        // companions.js _compAnim (idle part): per-companion rotation/scale. "face" = toward the nearest enemy, else the orbit tangent.
+        float face = -g.companionAngle - kPi / 2, bestD = 1e9f;
+        for (const Enemy& e : g.enemies) {
+            const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
+            if (dd < bestD) { bestD = dd; face = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
+        }
+        const float now = t * 1000.0f, ph = (float)g.companionIndex * 1.7f;
+        float rot = 0, sx = 1, sy = 1;
+        switch (g.companionIndex) {  // order of COMPANIONS in config.js: pixie drone firefly medic aegis bat wolf frost mortar owl tesla phoenix
+            case 0: rot = face + std::sin(now / 260 + ph) * .25f; sx = sy = .95f + std::sin(now / 180 + ph) * .08f; break;
+            case 1: rot = face; break;
+            case 2: rot = face + std::sin(now / 300 + ph) * .15f; sx = sy = .95f + std::sin(now / 200 + ph) * .1f; break;
+            case 3: rot = std::sin(now / 500 + ph) * .1f; sx = sy = 1 + std::sin(now / 350 + ph) * .04f; break;
+            case 4: rot = now / 1200; break;
+            case 5: rot = face + std::sin(now / 120 + ph) * .2f; sx = 1 + std::sin(now / 90 + ph) * .1f; break;
+            case 6: rot = face; break;
+            case 7: rot = now / 1500; break;
+            case 8: rot = face; break;
+            case 9: rot = face; sx = sy = 1 + std::sin(now / 400) * .03f; break;
+            case 10: rot = now / 2600; sx = sy = 1 + std::sin(now / 120 + ph) * .03f; break;
+            case 11: rot = face + std::sin(now / 350 + ph) * .12f; sx = sy = 1 + std::sin(now / 220 + ph) * .06f; break;
+            default: break;
+        }
+        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, 1), false);
     } else {
         glow(cx, cy, 24, C(cc, .5f));
         disc(cx, cy, 9, C(cc, 1));
