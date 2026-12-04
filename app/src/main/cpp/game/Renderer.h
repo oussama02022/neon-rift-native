@@ -47,17 +47,6 @@ private:
     void drawBackground(const Game& g, const Fx& fx);
     void drawLandmark(const Game& g, const Fx& fx, int biome, float alpha);
     void drawWorld(const Game& g, const Fx& fx);
-    // scenery.js layers in front of the biomebg motes: mist, drift, rise, fall, bubble, firefly, sparkle, wisp, aurora, ring, meteor, flash
-    struct SceneItem { int kind, layer; float ph, x, y, vx, vy, f, sz, age, max, a, r, g, b; };
-    struct SceneMeteor { float x, y, vx, vy, life, max, len; };
-    std::vector<SceneItem> sceneItems_;
-    std::vector<SceneMeteor> sceneMeteors_;
-    float sceneMeteorWait_[2] = {0, 0}, sceneFlashWait_ = 5, sceneFlashV_ = 0, sceneT_ = 0, sceneLast_ = -1;
-    int sceneBuilt_ = -1, sceneW_ = 0, sceneH_ = 0;
-    unsigned sceneRng_ = 2463534242u;
-    float sceneRnd(float a, float b) { sceneRng_ ^= sceneRng_ << 13; sceneRng_ ^= sceneRng_ >> 17; sceneRng_ ^= sceneRng_ << 5; return a + (sceneRng_ & 0xffffff) / 16777216.0f * (b - a); }
-    void buildScenery(int biome);
-    void drawScenery(const Game& g, const Fx& fx);
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
     void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
     void drawBoss(const Game& g, const Fx& fx);
