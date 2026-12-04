@@ -270,7 +270,7 @@ class MainActivity : Activity() {
         if (!wasPaused) gameView?.onPause()
         val st = gameView?.stats()
         val vals = HashMap<String, String>()
-        if (st != null && st.size > 5) { vals["statLvl"] = "${st[0].toInt()}"; vals["statHp"] = "${Math.ceil(st[4].toDouble()).toInt()} / ${st[5].toInt()}" }
+        if (st != null && st.size > 5) { vals["statLvl"] = "${st[0].toInt()}"; vals["statHp"] = "\u202A${Math.ceil(st[4].toDouble()).toInt()} / ${st[5].toInt()}\u202C" }
         val v = NativeStatsView(this, selectedLanguage, vals) {
             statsOverlay?.let { fr.removeView(it) }; statsOverlay = null
             if (!wasPaused) gameView?.onResume()

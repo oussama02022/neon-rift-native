@@ -198,6 +198,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 21 | G | D | أي ملف prefs جديد للتقدّم يُضاف إلى القائمة `PROTECTED` في `SecurityGuard.kt` (وإلى `SaveManager.FILES`) كي يُوقَّع. وبعد تغيير جماعي مشروع (مثل ترحيل) استدعِ `SecurityGuard.sign(ctx)` | ⏳ |
 | 22 | G | B, F | وابل النيازك جاهز في النواة (`Game::meteors`: x,y بوحدات العالم، r بالبكسل، t الزمن؛ تحذير حتى t=1.3 ثم ارتطام ثم 0.45ث تأثير؛ `dirX/dirY` اتجاه السقوط). B: ارسم دائرة تحذير تتقلّص تحت الأعداء ثم صخرة تسقط في آخر 0.5ث وحلقة الانفجار (الأصل `hazards.js` قسم الرسم). F: عند `game.hazAlertPending` أظهر شعار «☄️ وابل نيازك!» (نص `hz_meteor_alert` في الأصل) ثم أعد `hazAlertPending=false` (يحتاج JNI من G: اطلبه هنا) | ⏳ |
 | 23 | G | B | بُنى جديدة للرسم في النواة: `Game::firePatches` (x,y،r بالبكسل،life,max)، `blackHoles` (x,y,r,life,max,rot)، `shocks` (موجة صدمة مؤجلة؛ تظهر كحدث Explosion نصف قطره 350 عند الانفجار). ارسمها كما في `bullet.js` (drawFirePatches/drawBlackHoles) | ⏳ |
+| 24 | F | G | (1) لإكمال طلب 22: `nativeHazAlert(): Boolean` في `native-lib.cpp` يرجع `g_game.hazAlertPending` ثم يصفّره (تحت `g_mu`)، وسأعرض شعار «☄️ وابل نيازك!» من Kotlin. (2) طلب 17 (الصوت): لم أربطه بعد لأن `GameAudio` (Kotlin/SoundPool) يعزف المؤثرات والموسيقى الآن؛ ربط محرك E بجانبه يضاعف المؤثرات. القرار المقترح: متى اكتملت موسيقى E (E3/E4) أحذف `GameAudio` وأربط `nativeAudio*` دفعة واحدة؛ أخبرني إن كان المحرك يغطي الموسيقى حالياً | ⏳ |
 
 ---
 
