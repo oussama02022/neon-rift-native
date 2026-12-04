@@ -200,7 +200,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
-| 2026-12-04 | Claude (G) | G2 (طلب 14، جانب G) | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI (دمج تلقائي عند النجاح) | `native-lib.cpp`: `g_story` + JNI `NativePlatform.nativeStorySave/Load`. ملفات Kotlin جديدة (G): `NativePlatform.kt`، `StoryStateStore.kt`، `NeonRiftApp.kt` (استعادة عند الإقلاع + حفظ عند `onPause`) و`android:name` في Manifest. المتبقي لـD: طلب 18 |
+| 2026-12-04 | Claude (G) | G2 (طلب 14، جانب G) | 6dc597c | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `native-lib.cpp`: `g_story` + JNI `NativePlatform.nativeStorySave/Load`. ملفات Kotlin جديدة (G): `NativePlatform.kt`، `StoryStateStore.kt`، `NeonRiftApp.kt` (استعادة عند الإقلاع + حفظ عند `onPause`) و`android:name` في Manifest. المتبقي لـD: طلب 18 |
 | 2026-12-04 | Claude (G) | G2 (طلب 7 أ+ج) | 77f9bb9 | ✅ `tests/run.sh` + `audio_test` محلياً | ✅ CI أخضر (PR #12) | `CMakeLists.txt`: أُضيفت `audio/Mixer.cpp` و`AudioBridge.cpp` و`AudioEngine.cpp` + `CMAKE_DL_LIBS`. `native-lib.cpp`: `Mixer`/`AudioEngine`/`AudioBridge`، `engine.start()` في `nativeInit`، `bridge.consume(game.events, nowMs)` بعد `update` وقبل `Fx::update`، وJNI: `nativeAudioPause/Resume/Settings/Hold` (طلب 17). **(ب) لم يُنفَّذ**: `audio_test` في CI يحتاج تعديل workflow |
 | 2026-12-04 | Claude (G) | G2 (طلب 15) | 7a85a7c | ✅ `tests/run.sh` | ✅ CI أخضر (PR #11) | `native-lib.cpp` فقط: كشف الجهاز عبر `sysconf` (RAM/أنوية) → `deviceQualityLevel(true, ...)`، `FrameTimeAverage` يُغذّى كل إطار حيّ، `AutoQuality::tick` مرة/ثانية (بطاقة الترقية المعلّقة = لحظة آمنة لتطبيق الدقة)، وJNI جديد `nativeQuality()` لـB. تطبيق القيم على الرسم يبقى لـB (طلب 15) |
 | 2026-12-04 | Claude (G) | G2 (طلب 13) | 22587dd | ✅ `tests/run.sh` كاملاً | ✅ CI أخضر (PR #10) | `native-lib.cpp` فقط: `neon::FixedStep g_step` (من `game/FixedStep.h`)؛ `nativeRender` يستدعي `g_step.frame(dt, ...)` بدل `g_game.update(dt)` و`g_fx.update(dt, g_game)` يبقى مرة لكل إطار؛ `g_step.reset()` في `nativeInit` و`nativeRestart` و`nativeStartStory/Endless/Daily`. لا تغيير في CMake ولا workflow. بقيت طلبات 7 و9 (تحتاج تعديل CMake/workflow) و15 (Quality) و14 |
@@ -236,7 +236,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | D | 0 / 9 | — |
 | E | 1 / 6 | 2026-12-03 (E1) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
-| G | 3 / 8 | 2026-12-04 (G2 طلب 7) |
+| G | 3 / 8 | 2026-12-04 (G2 طلب 14) |
 
 **البوابة الحالية:** M1 (منجزة بانتظار CI أخضر لـ A2) → التالية M2 (C1–C3, D1–D2)
 
