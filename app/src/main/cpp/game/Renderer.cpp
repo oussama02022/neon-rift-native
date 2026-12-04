@@ -301,13 +301,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
     rect(0, 0, W, H, C(fx.inner, 1), C(fx.inner, 1), C(fx.outer, 1), C(fx.outer, 1), false);
     glow(W * .5f, H * .45f, std::max(W, H) * .75f, C(fx.accent, .06f));
 
-    // faint scrolling grid (GRID_SIZE = 70 px in the original)
-    const float sp = 70.0f * std::max(1.0f, dens * .8f);
-    const float gx = std::fmod(-g.playerX * H * .5f, sp), gy = std::fmod(g.playerY * H * .5f, sp);
-    for (float x = gx - sp; x < W + sp; x += sp)
-        rect(x - .5f, 0, x + .5f, H, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
-    for (float y = gy - sp; y < H + sp; y += sp)
-        rect(0, y - .5f, W, y + .5f, C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), C(fx.accent, .05f), true);
+    // no grid: the original disabled it in v3 (engineBuildGrid is a no-op; the moving scenery replaced it)
 
     // landmark of the previous biome fades out while the new one fades in
     if (fx.biomeBlend < 1) drawLandmark(g, fx, fx.prevBiomeIndex, 1 - fx.biomeBlend);
