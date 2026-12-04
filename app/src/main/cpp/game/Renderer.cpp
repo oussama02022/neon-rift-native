@@ -349,8 +349,12 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const float r = g.boss.r;
     const int phase = std::max(1, g.boss.phase);
     const float ph = (float)g.boss.id * 1.7f;                       // e._nvPh (random per boss in the original)
-    const Rgb col{1.0f, .12f, .42f};
-    const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : col;  // '#ff2040' from phase 3
+    // BOSSES[boss.id].color from config.js; frozen bosses turn #a0d8ff; very dark colours use the violet accent()
+    static const unsigned kBossCol[20] = {0xff4d6d, 0xff2233, 0x9b6cff, 0xff9f43, 0xa86bff, 0x52f7ff, 0xff2200, 0xa0d8ff, 0xffe66d, 0x4dffb8,
+                                          0xc77dff, 0xff5c33, 0xe0e0ff, 0x7a7a90, 0xff00ff, 0x00ffaa, 0x66ccff, 0xff3399, 0xff0066, 0xffffff};
+    const Rgb col = g.boss.frozen > 0 ? hexRgb(0xa0d8ff) : hexRgb(kBossCol[((g.boss.id % 20) + 20) % 20]);
+    const Rgb accent = (.3f * col.r + .59f * col.g + .11f * col.b) * 255.0f < 70.0f ? hexRgb(0x9d7bff) : col;
+    const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : accent;  // '#ff2040' from phase 3
     const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
     glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
     if (atlas_ && atlasN_ >= 9) {  // rotating ornament layer (bossRealistic.js `orn`, spin per design; speeds up 45% per phase)
