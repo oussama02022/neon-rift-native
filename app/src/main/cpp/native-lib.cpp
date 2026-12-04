@@ -218,6 +218,21 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// enemyPointer.js: nearest living enemy as [found, distanceWorld, screenAngle]; Kotlin converts to dp and keeps the idle timer.
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNearestEnemy(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    float v[3] = {0, 0, 0};
+    float best = 1e18f;
+    for (const neon::Enemy& e : g_game.enemies) {
+        if (e.hp <= 0) continue;
+        const float dx = e.x - g_game.playerX, dy = e.y - g_game.playerY, dd = dx * dx + dy * dy;
+        if (dd < best) { best = dd; v[0] = 1; v[1] = std::sqrt(dd); v[2] = std::atan2(-dy, dx); }
+    }
+    jfloatArray out = env->NewFloatArray(3);
+    env->SetFloatArrayRegion(out, 0, 3, v);
+    return out;
+}
+
 // Player stats panel (plan request 25): damage, fireRate(/s), speed, magnet, multi, crit(0..1), critDmg(x), bulletSize,
 // thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus levels, enemiesLeft
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePlayerStats(JNIEnv* env, jobject) {

@@ -18,7 +18,21 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     init { isClickable = false; isFocusable = false }
 
     private var boss: FloatArray? = null
-    fun update(stats: FloatArray, bossInfo: FloatArray? = null) { if (stats.size >= 9) { s = stats; boss = bossInfo; invalidate() } }
+    // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
+    private var near: FloatArray? = null
+    private var idle = 0f
+    private var lastT = 0L
+    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null) {
+        if (stats.size < 9) return
+        s = stats; boss = bossInfo; near = nearest
+        val now = android.os.SystemClock.uptimeMillis()
+        val dt = if (lastT == 0L) 0f else ((now - lastT) / 1000f).coerceIn(0f, .1f)
+        lastT = now
+        val n = nearest
+        val distDp = if (n != null && n[0] > 0.5f) n[1] * (height / d) * .5f else -1f
+        idle = if (distDp < 0f || distDp <= 600f || stats[7] > 0.5f) 0f else idle + dt
+        invalidate()
+    }
 
     private fun bar(c: Canvas, x: Float, y: Float, w: Float, f: Float, col: Int, rtlFill: Boolean = false) {
         p.reset(); p.isAntiAlias = true; p.color = Color.argb(31, 255, 255, 255)
@@ -64,6 +78,20 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
             NeonUi.label(c, "👑 BOSS", w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+        }
+        val n = near
+        if (n != null && n[0] > 0.5f && idle >= 1f) {
+            val h = height / d
+            val ang = n[2]; val R = minOf(w, h) * .34f
+            val cx = w / 2f + Math.cos(ang.toDouble()).toFloat() * R; val cy = h / 2f + Math.sin(ang.toDouble()).toFloat() * R
+            c.save(); c.translate(cx, cy); c.rotate(Math.toDegrees(ang.toDouble()).toFloat())
+            val path = android.graphics.Path().apply { moveTo(-16f, -14f); lineTo(18f, 0f); lineTo(-16f, 14f); lineTo(-7f, 0f); close() }
+            p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = Color.rgb(255, 77, 109); p.setShadowLayer(8f, 0f, 0f, Color.rgb(255, 77, 109))
+            c.drawPath(path, p); p.clearShadowLayer()
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.strokeJoin = Paint.Join.ROUND; p.color = Color.rgb(255, 209, 218)
+            c.drawPath(path, p)
+            c.restore()
+            NeonUi.label(c, Math.round(n[1] * h * .5f / 10f).toString() + "m", cx, cy + 34f, 12f, Color.rgb(255, 209, 218), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         c.restore()
     }
