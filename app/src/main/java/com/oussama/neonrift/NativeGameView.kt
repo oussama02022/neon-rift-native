@@ -118,6 +118,10 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [damage, fireRate, speed, magnet, multi, crit, critDmg, bulletSize, thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus, enemiesLeft]; null until nativePlayerStats exists (request 25). */
     fun playerStats(): FloatArray? = try { nativePlayerStats() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeBoss(): FloatArray
+    fun waveEvent(): Int = try { nativeWaveEvent() } catch (e: UnsatisfiedLinkError) { -1 }
+    fun hazAlert(): Boolean = try { nativeHazAlert() } catch (e: UnsatisfiedLinkError) { false }
+    private external fun nativeWaveEvent(): Int
+    private external fun nativeHazAlert(): Boolean
     private external fun nativePlayerStats(): FloatArray
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()

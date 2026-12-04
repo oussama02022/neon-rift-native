@@ -176,6 +176,11 @@ class MainActivity : Activity() {
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var hudView: InGameHudView? = null
+    private var bannerView: BannerView? = null
+    private var lastWaveEvent = -1
+    private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
+    private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
+    private val weIcons = arrayOf("⚡", "👑", "🌊", "🎯", "💰", "📦")
     private var audio: GameAudio? = null
     private var dashButton: TextView? = null
     private var nukeButton: TextView? = null
@@ -199,6 +204,12 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s, view.boss())
+                val we = view.waveEvent()
+                if (we != lastWaveEvent) {
+                    lastWaveEvent = we
+                    if (we in weIds.indices) bannerView?.show(weIcons[we] + " " + BannerStrings.t(selectedLanguage, "we_" + weIds[we]), BannerStrings.t(selectedLanguage, "we_" + weIds[we] + "_s").let { if (it.startsWith("we_")) "" else it }, weColors[we])
+                }
+                if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); if (storyLevel == 0) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); showGameOver(view, s) }
@@ -232,6 +243,8 @@ class MainActivity : Activity() {
         hudText = hud
         hud.visibility = View.GONE
         hudView = InGameHudView(this, selectedLanguage).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        lastWaveEvent = -1
+        bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
@@ -325,7 +338,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null; hudView = null
+        hudText = null; hudView = null; bannerView = null
         dashButton = null
         nukeButton = null
         root = null

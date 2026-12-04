@@ -131,6 +131,14 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// Meteor-shower banner flag (plan request 24): returns true once, then clears hazAlertPending
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeHazAlert(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const bool v = g_game.hazAlertPending;
+    g_game.hazAlertPending = false;
+    return v ? JNI_TRUE : JNI_FALSE;
+}
+
 // Boss HUD bar (plan request 25): [active, hp, maxHp, phase]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
