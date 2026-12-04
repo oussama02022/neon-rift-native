@@ -384,12 +384,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         float gl = 2.4f;
         if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
-        glow(px, py, e.r * gl, C(c, .28f * alpha));
+        // enemyVisuals.accent(): very dark bodies (assassin #1a1a2e) get a violet rim so they stay visible
+        const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
+        const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
+        glow(px, py, e.r * gl, C(halo, .28f * alpha));
+        if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
         if (atlas_) {
-            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 5, 8, 6, 13, 12, 10};
+            static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10}  /* STORY_EN_MAP */;
             const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)

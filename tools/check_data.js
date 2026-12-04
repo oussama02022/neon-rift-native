@@ -126,8 +126,7 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   const stats = (k, r, e) => {
     [['r', 0, e.r], ['hp', 1, e.hp], ['hpW', 2, e.hpW], ['speed', 3, e.speed], ['spW', 4, e.spW], ['touch', 5, e.touchDmg], ['bullet', 6, e.bulletDmg], ['val', 13, e.val]]
       .forEach(([n, i, v]) => chk(`${k}.${n}`, num(r[i]), v));
-    if (k === 'assassin') console.log('KNOWN assassin colour: lighter in native than the original #1a1a2e (CONVERSION_PLAN section 6)');
-    else hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
+    hex(e.color).forEach((v, i) => chk(`${k}.color[${i}]`, num(r[9 + i]), v, COLOR_EPS));
   };
   const keys = Object.keys(S.STORY_ENEMY_TYPES);
   chk('story enemy count', names.length - 1 - 18, keys.length);

@@ -74,6 +74,13 @@ int main(int argc, char** argv) {
         g.firePatches.push_back({px - .1f, py - .6f, 50, 1.0f, 2.0f, 0, 0});
         g.blackHoles.push_back({px + .55f, py - .5f, 220, 400, 2.5f, 3.0f, 0, 0, 1.0f});
     }
+    else if (scene == "story") {  // story enemies (B2): grunt..healer2 in a row
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        for (int i = 0; i < 10; i++) {
+            neon::Enemy e{}; e.type = neon::GRUNT + i; e.x = g.playerX + (i - 4.5f) * .3f; e.y = g.playerY + (i % 2 ? .25f : -.25f);
+            e.r = neon::kEnemyDefs[e.type].r; e.hp = e.maxHp = 100; g.enemies.push_back(e);
+        }
+    }
     else if (scene == "late") { g.wave = 34; g.upLevel[neon::UP_MULTISHOT] = 3; g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_BLADES] = 3; seconds = 16; }
     const neon::JoystickGeometry js = g.joystick();  // static stick: drive it around its own centre (dp -> px)
     const float k = density, cxp = js.cx * k, cyp = js.cy * k, travel = js.maxTravel * .55f;

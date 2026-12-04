@@ -99,7 +99,7 @@ inline constexpr EnemyDef kEnemyDefs[kEnemyTypeCount] = {
     {15, 65, 6, 110, 2, 12, 0, 99999, 0, 1.0f, .36f, .20f, false, 15},      // bomber2
     {16, 95, 9, 60, 1.2f, 5, 18, 99999, 0, 1.0f, .82f, .40f, true, 18},     // sorcerer
     {16, 100, 10, 80, 1.5f, 5, 0, 99999, 0, .30f, 1.0f, .72f, false, 16},  // shifter
-    {14, 85, 8, 80, 1.2f, 8, 0, 99999, 0, .30f, .30f, .62f, false, 22},     // assassin
+    {14, 85, 8, 80, 1.2f, 8, 0, 99999, 0, .102f, .102f, .180f, false, 22},     // assassin (#1a1a2e)
     {20, 300, 25, 95, 1.8f, 10, 0, 99999, 0, 1.0f, .62f, .26f, false, 35},  // commander
     {14, 95, 9, 60, 1.1f, 4, 0, 99999, 0, .49f, 1.0f, .69f, false, 25}};    // healer2
 
