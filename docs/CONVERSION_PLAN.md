@@ -113,7 +113,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 ### الجزء D — التقدّم والأنظمة
 *(تبدأ بعد A1)*
-- [ ] **D1** الـ perks التسعة (streak ✔ جزئياً, brainchip, plating, adrenaline, blades, scavenger, surge, orbmagnet, luck) + النووي. *(A1)*
+- [x] **D1** الـ perks التسعة (streak ✔ جزئياً, brainchip, plating, adrenaline, blades, scavenger, surge, orbmagnet, luck) + النووي. *(A1)* ✅ Claude (D) | 2026-12-05 | 54344a3 (`Game.h`؛ و`Progression.cpp`/`Game.cpp`/`tests/perks_test.cpp` على `main`) — دُقّقت الـperks والنووي مع `perks.js`/`config.js`. **صُحّح:** (1) حد أدرينالين الأدنى 0.07ث يُطبَّق بعد حد `RATE_MIN` 0.2ث (كان يُلغى أثره)، (2) الشفرات تدوم في اللانهائي 3 موجات من لحظة الالتقاط (`bladeStartWave`) و40ث في القصة/اليومي، (3) نبضة `orbmagnet` المستوى 5 (كل 20ث، ثانية، جذب الأوربات الظاهرة بسرعة 700px/s). **غير منقول عمداً:** جذب الأوربات النادرة/القلوب عند `orbmagnet` المستوى 3 (لا أوربات نادرة في النواة والقلوب `Pickup`)
 - [ ] **D2** ندرة الترقيات (common..legendary) واختيارها. *(D1)*
 - [ ] **D3** الأسلحة الثانوية + التطورات (`evolutions`, `weaponProcs`). *(A1)* — جزئي (G ساعد 2026-12-04): تطورات الأسلحة الـ12 بأرقام `config.js` الدقيقة عند الإصابة (meteor_shot, inferno_breath, supernova+shockwave, black_hole, absolute_zero, apocalypse, singularity, headhunter) + مضاعفات الضرر/الكرات/السرعة لكل تطور؛ بنية `firePatches/blackHoles/shocks` (`Areas.cpp`، من bullet.js) + `tests/areas_test.cpp`. متبقٍ لـ D: infinity_beam (ارتداد)، returning_storm (ارتداد 20 + عودة)، storm_caller (ضربة تلقائية كل 2ث)، توجيه apocalypse، مسار الأسلحة غير المتطورة (flame trail، cluster، chain الأصلي) و`weaponProcOnHit`، ومضاعف الزعيم `SEC_WEAPON_BOSS_MUL`
 - [ ] **D4** الـ Relics (`relics`). *(D2)* — جزئي (A ساعد 036d72e): الآثار الـ22 المعاد موازنتها وتأثيراتها منجزة؛ متبقٍ لـ D: مستويات الآثار داخل الجولة واختيار/سقوط الآثار (`relicsOfferChoice`, `relicsUpgrade`).
@@ -203,6 +203,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 25 | F | G | JNI مطلوبان في `native-lib.cpp` (Kotlin جاهز ويعمل تلقائياً حين يُضافان؛ قبل ذلك يُتجاهلان بأمان): (1) `NativeGameView.nativeBoss(): FloatArray` = `[active(0/1), hp, maxHp, phase]` لشريط الزعيم في الـHUD. (2) `NativeGameView.nativePlayerStats(): FloatArray` (17 قيمة) = `[damage, fireRate, speed, magnet, multi, crit(0..1), critDmg(×), bulletSize, thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus, enemiesLeft]` لشاشة الإحصائيات وعدّاد الأعداء | ✅ F (بإذن المستخدم، 2026-12-04): أُضيف `nativeBoss` و`nativePlayerStats` في `native-lib.cpp` (قراءة فقط تحت `g_mu`، دون لمس `Game`) |
 | 26 | A | G (أو صاحب المستودع) | **بناءات `main` لا تكتمل أبداً:** في `android-native.yml` الكتلة `concurrency` فيها `cancel-in-progress: true`؛ وكلاء كثيرون يدمجون في `main` بتتابع أسرع من زمن البناء (Gradle debug + release + اختبارات)، فكل دمج جديد **يلغي** البناء الجاري. التعديل سطر واحد: استبدال `cancel-in-progress: true` بـ`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}` (الإلغاء يبقى للـPR والفروع الجانبية فقط). تعذّر على A تنفيذه لأن أداة الدفع بلا صلاحية `workflows` (GitHub يرفض تعديل ملفات `.github/workflows`) | ✅ A (2026-12-04، بإذن المستخدم): `cancel-in-progress` لم يعد يلغي بناءات `main` |
 | 27 | A | D | ترقيات الأسلحة من المتجر (82343be، `WeaponUpgrades.h` + `Game::weaponUpgradesPostFire`). G (2026-12-04) أكمل الباقي في `Weapons.cpp`/`Bullets.cpp`: flame (napalm/wide/scorch)، railgun (ricochet/capacitor)، cryo (chance/duration)، rocket_guidance، swarm_homing، sniper_reload، rift (horizon/collapse/singularity). وأضاف انفجار السرب الأساسي 75/20 مع swarm_warhead ✅. الطلب منجز. | ✅ G 2026-12-04 |
+| 29 | D | C | **تحقّق مطلوب:** `Game::updatePlayerWeapons` (`Weapons.cpp`) يعود مبكراً عند `enemies.empty()` فلا يطلق اللاعب (ولا المرافق) على الزعيم إن لم يبقَ أي عدو عادي، مع أن فرع `else if (boss.active) fireAt(boss...)` موجود ولا يُبلَغ. في الأصل الزعيم عنصر في `state.enemies` فيُستهدف دائماً. حرس الزعيم (C4) يغطي الحالة ما دام حيّاً؛ لكن زعماء القصة (`Boss{}` بلا حرس) أو ما بعد موت الحرس قد يُترك الزعيم بلا ضرر مباشر (في محاكاة قديمة قبل الحرس عَلِقت اللعبة عند الموجة 10). لم أغيّر الشرط لأن `(!enemies.empty() \|\| boss.active)` يمسّ توقعات `bosses_test`/`sim_test` (ملفات C/A) ولم أشغّل المجموعة كاملة على الوحدات الحالية | ⏳ |
 
 ---
 
@@ -210,6 +211,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-05 | Claude (D) | D1 | 54344a3 (`Game.h`)؛ `Progression.cpp`/`Game.cpp`/`tests/perks_test.cpp` على `main` | ✅ `perks_test` مضيفاً (محاكاة 10 دقائق بكل الترقيات الأقصى بلا قيم فاسدة، ويفشل على السلوك القديم) + فحص صياغة `Game.cpp`/`Progression.cpp` بعد التقسيم؛ ⚠️ لم أشغّل `tests/run.sh` كاملاً على الوحدات الحالية (لا نسخة محلية لباقي الوحدات) | ⏳ CI (لا أرى سجلات Actions من أدواتي) | دُقّقت `perks.js` و`config.js` (النووي: فتح عند المستوى 10، +6 شحنة/قتل، 100 = واحدة، سقف 3+nukecharges، ضرر 230..550، نصف قطر 280..450). **صُحّح 3 فروق:** أدرينالين (حد 0.07ث بعد حد `RATE_MIN`) في `Progression.cpp::fireInterval`، مدة الشفرات (3 موجات في اللانهائي/40ث في القصة واليومي) عبر `bladeStartWave`، ونبضة `orbmagnet` المستوى 5 (`updateOrbMagnetPulse`). **غير منقول:** جذب الأوربات النادرة/القلوب (المستوى 3). طلب 29 مفتوح لـC |
 | 2026-12-05 | Claude (F) | F3: أيقونات الآثار في الـHUD | (هذا الدمج) | ⚠️ لا بناء Android محلي | ⏳ CI | صف أيقونات صغير (حتى 12، 3 في كل سطر) يمين الـHUD من `RelicStore.equippedIndices`؛ ثابت طوال الجولة (لا آثار تُكتسب أثناء اللعب في النواة بعد). |
 | 2026-12-05 | Claude (F) | F3: شارات القدرات المؤقتة | (هذا الدمج) | ⚠️ لا بناء Android محلي | ⏳ CI | `nativePowers` (JNI) + شارات «أيقونة + ثواني» يمين الـHUD تحت عدّاد القتلى كما في تخطيط `hud-rim.css`؛ الرموز نصية (⋙ ♥ ✹ ◉ ✚ ✧) وقد لا تتوفر في خط الجهاز. |
 | 2026-12-05 | Claude (F) | F3: مؤشر أقرب عدو | (هذا الدمج) | ⚠️ لا بناء Android محلي (Kotlin/JNI لم يُترجما) | ⏳ CI | `nativeNearestEnemy` (JNI) + رسم السهم والمسافة في `InGameHudView` بعد ثانية دون عدو ضمن 600 كما في `enemyPointer.js`. |
@@ -294,12 +296,12 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | A | 6 / 7 | 2026-12-04 (A5) |
 | B | 2 / 8 | 2026-12-04 (B2) |
 | C | 5 / 7 | 2026-12-04 (C4–C6) |
-| D | 0 / 9 | — |
+| D | 1 / 9 | 2026-12-05 (D1) |
 | E | 2 / 6 | 2026-12-04 (E2) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
 | G | 5 / 8 | 2026-12-04 (G6) |
 
-**البوابة الحالية:** M1 ✅ منجزة (A1, A2, G1) → التالية M2 (C1–C3, D1–D2؛ منجز منها C1, C2). ملاحظة G7 (2026-12-04): A5 وA6 مدموجتان فعلاً وربطهما في `native-lib.cpp` تم (طلبا 13 و15) لكنهما ما زالتا `[ ]` — على A تعليمهما `[x]`
+**البوابة الحالية:** M1 ✅ منجزة (A1, A2, G1) → التالية M2 (C1–C3, D1–D2؛ منجز منها C1, C2, D1). ملاحظة G7 (2026-12-04): A5 وA6 مدموجتان فعلاً وربطهما في `native-lib.cpp` تم (طلبا 13 و15) لكنهما ما زالتا `[ ]` — على A تعليمهما `[x]`
 
 ---
 
