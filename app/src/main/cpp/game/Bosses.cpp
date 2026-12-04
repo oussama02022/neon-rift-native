@@ -369,6 +369,11 @@ void Game::bossSpawnGuards() {
 }
 
 void Game::updateGuard(Enemy& g, float dt) {
+    guardMove(g, dt);
+    if (g.type == TANK && g.hp > 0 && dt > 0) guardCannon(g, dt);  // tankCannon.js wrapGuard
+}
+
+void Game::guardMove(Enemy& g, float dt) {
     const float k = 2.0f / height;
     if (!boss.active || boss.hp <= 0) g.orbitActive = false;
     const float dx = playerX - g.x, dy = playerY - g.y, d = std::max(.0001f, std::hypot(dx, dy));

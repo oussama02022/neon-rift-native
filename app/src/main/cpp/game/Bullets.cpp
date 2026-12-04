@@ -77,11 +77,15 @@ void Game::updateBullets(float dt) {
         if (pulls) enemyGrid_.build(enemies, cell, 2.0f / height);
     };
     for (auto& b : bullets) {
-        if (b.life <= 0) continue;
+        if (b.life <= 0) {
+            if (b.shell && b.enemy) { tankShellImpact(b, true); b.shell = false; }  // ran out of range: blast (tankShellImpact in tankCannon.js)
+            continue;
+        }
         if (b.enemy) {
             if (b.mine && b.arm > 0) { b.arm -= dt; continue; }  // still arming
             if (std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {
                 hurtPlayer(b.damage * damageMul);
+                if (b.shell) { tankShellImpact(b, false); b.shell = false; }
                 if (b.mine) emit(EvType::Explosion, b.x, b.y, 40, 1.0f, .7f, 0);
                 b.life = 0;
                 hitTimer = .12f;

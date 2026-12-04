@@ -3,7 +3,9 @@
 #include <cmath>
 #include <cstdio>
 
+#define private public
 #include "Game.h"
+#undef private
 
 static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
@@ -189,6 +191,120 @@ static void testBomber() {
     CHECK(near(g2.playerHp, g2.playerMaxHp, 1e-3f), "explosion does not hurt the player");
 }
 
+
+static int countShells(const neon::Game& g) { int n = 0; for (auto& b : g.bullets) if (b.enemy && b.shell && b.life > 0) n++; return n; }
+
+static void testTankCannon() {
+    neon::Game g = quiet();
+    neon::Enemy t = make(neon::TANK, 400, 0, 7000);
+    t.tkCd = 0.02f;  // about to start aiming
+    g.enemies.push_back(t);
+    run(g, 3);
+    const neon::Enemy* e = find(g, 7000);
+    CHECK(e && e->tk == 1, "tank stops and aims once its timer ends and the player is 140..620px away");
+    const float x0 = e->x;
+    run(g, 40);
+    e = find(g, 7000);
+    CHECK(near(e->x, x0, 1e-5f) && e->tk == 1 && e->tkAim > .4f && e->tkAim < .7f && countShells(g) == 0, "stands still while aiming (1.25s), warning grows");
+    run(g, 40);  // aim time over
+    e = find(g, 7000);
+    CHECK(countShells(g) == 1 && e->tk == 2, "fires one shell and recovers");
+    const neon::Bullet* sh = nullptr;
+    for (auto& b : g.bullets) if (b.shell) sh = &b;
+    CHECK(sh && sh->kind == neon::KIND_SHELL && near(std::hypot(sh->vx, sh->vy), 340 * kPx, 1e-4f) && sh->r == 12 && near(sh->damage, 10) && near(sh->blast, 82) && sh->life > 3.0f,
+          "shell: 340px/s, r 12, damage 10, blast 82, 3.2s life");
+    CHECK(e->x > x0 + 6 * kPx, "barrel recoil pushes the tank away from the player");
+    run(g, 45);  // 0.7s recovery
+    e = find(g, 7000);
+    CHECK(e->tk == 0 && e->tkCd >= 4.9f && e->tkCd <= 7.0f, "after recovering: creep again with a 5-7s cooldown");
+}
+
+static void testTankCannonRules() {
+    // player walks up close while the tank aims: abort and chase again
+    neon::Game g = quiet();
+    neon::Enemy t = make(neon::TANK, 400, 0, 7000);
+    t.tkCd = 0.02f;
+    g.enemies.push_back(t);
+    run(g, 5);
+    find(g, 7000);
+    g.enemies[g.enemies.size() - 1].x = 90 * kPx;  // now 90px away (< 0.7 * 140)
+    for (auto& e : g.enemies) if (e.uid == 7000) e.x = 90 * kPx;
+    run(g, 2);
+    CHECK(find(g, 7000)->tk == 0 && near(find(g, 7000)->tkCd, 1.2f, .1f), "aim cancelled when the player gets within 98px");
+    // out of range: retry after 0.8s
+    neon::Game g2 = quiet();
+    neon::Enemy far = make(neon::TANK, 900, 0, 7000);
+    far.tkCd = 0.02f;
+    g2.enemies.push_back(far);
+    run(g2, 3);
+    CHECK(find(g2, 7000)->tk == 0 && near(find(g2, 7000)->tkCd, .8f, .1f), "out of range (>620px): wait 0.8s and retry");
+    // frozen tanks reset
+    neon::Game g3 = quiet();
+    neon::Enemy fr = make(neon::TANK, 400, 0, 7000);
+    fr.tkCd = 0.02f;
+    g3.enemies.push_back(fr);
+    run(g3, 3);
+    for (auto& e : g3.enemies) if (e.uid == 7000) e.frozen = 1.0f;
+    run(g3, 2);
+    CHECK(find(g3, 7000)->tk == 0 && near(find(g3, 7000)->tkCd, 1.5f, .1f), "a frozen tank drops its aim and waits 1.5s");
+    // story tanks have no cannon
+    neon::Game g4 = quiet();
+    g4.storyLevel = 5;
+    neon::Enemy st = make(neon::TANK, 400, 0, 7000);
+    st.tkCd = 0.02f;
+    g4.enemies.push_back(st);
+    run(g4, 5);
+    CHECK(find(g4, 7000)->tk == 0, "story tanks do not aim");
+}
+
+static void testShellImpact() {
+    // direct hit: the shell's 10 damage, no extra splash
+    neon::Game g = quiet();
+    neon::Bullet b{0.0f, 0.0f, 0, 0, 3.0f, 12, 10, true, neon::KIND_SHELL};
+    b.shell = true; b.blast = 82;
+    g.bullets.push_back(b);
+    g.events.clear(); g.update(kDt);
+    CHECK(near(g.playerHp, g.playerMaxHp - 10.0f, .01f), "direct hit deals the shell damage");
+    bool boom = false; for (auto& ev : g.events) if (ev.type == neon::EvType::Explosion) boom = true;
+    CHECK(boom && countShells(g) == 0, "and the shell explodes");
+    // expiry next to the player: 60% splash
+    neon::Game g2 = quiet();
+    neon::Bullet e2{60 * kPx, 0, 0, 0, 0.01f, 12, 10, true, neon::KIND_SHELL};  // 60px away, about to expire
+    e2.shell = true; e2.blast = 82;
+    g2.bullets.push_back(e2);
+    g2.events.clear(); g2.update(kDt);
+    CHECK(near(g2.playerHp, g2.playerMaxHp - 6.0f, .01f), "expired shell inside the blast radius hurts for round(10*0.6)");
+    neon::Game g3 = quiet();
+    neon::Bullet e3{200 * kPx, 0, 0, 0, 0.01f, 12, 10, true, neon::KIND_SHELL};
+    e3.shell = true; e3.blast = 82;
+    g3.bullets.push_back(e3);
+    g3.update(kDt);
+    CHECK(near(g3.playerHp, g3.playerMaxHp, .01f), "expired shell far away hurts nobody");
+}
+
+static void testTankLimits() {
+    neon::Game g = quiet();
+    g.wave = 30;  // tanks are unlocked
+    int tanks = 0;
+    for (int i = 0; i < 400 && (int)g.enemies.size() < 300; i++) {
+        g.spawnEnemy();
+        tanks = 0;
+        for (auto& e : g.enemies) if (e.type == neon::TANK) tanks++;
+    }
+    CHECK(tanks <= 2, "never more than 2 cannon tanks alive at once");
+}
+
+static void testGuardTank() {
+    neon::Game g = quiet();
+    neon::Enemy t = make(neon::TANK, 300, 0, 7000);
+    t.guard = true; t.tkCd = 0.02f;
+    g.enemies.push_back(t);
+    run(g, 3);
+    CHECK(find(g, 7000)->tk == 1, "guard tank aims in range 120..640px");
+    run(g, 70);  // 1.1s aim
+    CHECK(countShells(g) == 1 && find(g, 7000)->tk == 0 && find(g, 7000)->tkCd >= 5.4f, "guard tank fires and waits 5.5-8s");
+}
+
 int main() {
     testMinelayer();
     testMine();
@@ -198,6 +314,11 @@ int main() {
     testHive();
     testContact();
     testBomber();
+    testTankCannon();
+    testTankCannonRules();
+    testShellImpact();
+    testTankLimits();
+    testGuardTank();
     std::puts(fails ? "FAILED" : "enemies_test OK");
     return fails ? 1 : 0;
 }

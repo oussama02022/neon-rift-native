@@ -423,6 +423,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             quad(px + std::cos(ang) * 550, py + std::sin(ang) * 550, 550, .75f + k * 1.25f, ang, 4, C({1, .18f, .39f}, .18f + k * .6f), true);
         }
         if (e.type == HIVE) glow(px, py, e.r * (3.0f + .4f * std::sin(t * 4 + e.uid)), C(c, .22f));
+        if (e.type == TANK && e.tk == 1) {  // cannon warning (tankCannon.js wrapDraw): shrinking ring, aim line, muzzle flash
+            const float u = e.tkAim, blink = .55f + .45f * std::sin(t * 1000.0f / (110.0f - 60.0f * u) );
+            const float ang = std::atan2(-std::sin(e.tkAng), std::cos(e.tkAng));
+            ringShape(px, py, (e.r + 10) + (1 - u) * 26, C({1, .23f, .12f}, .35f + .5f * u * blink));
+            quad(px + std::cos(ang) * 282, py + std::sin(ang) * 282, 280, 1.0f + u, ang, 4, C({1, .23f, .12f}, .18f + .5f * u), true);
+            glow(px + std::cos(ang) * (e.r + 4), py + std::sin(ang) * (e.r + 4), 4 + 7 * u, C({1, .82f, .4f}, .25f + .6f * u * blink));
+        }
         if (bt == BERSERKER && e.hp < e.maxHp * .45f) glow(px, py, e.r * (3.0f + std::sin(t * 18)), C({1, .25f, .1f}, .35f));
         // "eye" looks at the player
         const float a = face;
@@ -486,6 +493,12 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             disc(px, py, b.r * .75f, C({.16f, .09f, .0f}, 1));
             ringShape(px, py, b.r * .8f, C({1, .7f, 0}, .9f));
             disc(px, py, b.r * .3f, C({1, .23f, .12f}, .4f + .6f * blink), true);
+            continue;
+        }
+        if (b.shell) {  // tank shell: heavy orange round
+            glow(px, py, b.r * 3.0f, C({1, .62f, .26f}, .55f));
+            disc(px, py, b.r * 1.0f, C({1, .5f, .15f}, 1));
+            disc(px, py, b.r * .5f, C({1, .92f, .7f}, .95f), true);
             continue;
         }
         if (b.enemy) {  // hostile: hot red core with halo

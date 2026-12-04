@@ -37,6 +37,11 @@ void Game::spawnEnemy() {
         int pick = roster[(int)rnd(0, (float)roster.size()) % roster.size()];
         for (int tries = 0; tries < 4 && kEnemyDefs[pick].ranged && rangedNow >= maxRanged(); tries++)
             pick = roster[(int)rnd(0, (float)roster.size()) % roster.size()];
+        if (pick == TANK && tooManyTanks()) {  // storySpawnEnemy wrapper: swap in another enemy of the chapter
+            std::vector<int> others;
+            for (int t : roster) if (t != TANK) others.push_back(t);
+            if (!others.empty()) pick = others[(int)rnd(0, (float)others.size()) % others.size()];
+        }
         const float a = rnd(0, 2 * kPi);
         if (pick == SWARM) {
             for (int i = 0; i < 3 + storyLevel / 20 && (int)enemies.size() < kMaxEnemies; i++) spawnOne(pick, a + rnd(-.5f, .5f), rnd(-40, 40));
@@ -61,6 +66,14 @@ void Game::spawnEnemy() {
                 for (int n = 0; n < kEnemyDefs[i].weight; n++) pool.push_back(i);
         chosen = pool.empty() ? (int)CHASER : pool[(int)rnd(0, (float)pool.size()) % pool.size()];
     }
+    for (int i = 0; i < 6 && chosen == TANK && tooManyTanks(); i++) {  // pickEnemyType wrapper: at most 2 cannon tanks, half of the spawns refused
+        std::vector<int> pool;
+        for (int t = 0; t < kEnemyTypeCount; t++)
+            if (!kEnemyDefs[t].ranged && kEnemyDefs[t].unlock <= wave)
+                for (int n = 0; n < kEnemyDefs[t].weight; n++) pool.push_back(t);
+        chosen = pool.empty() ? (int)CHASER : pool[(int)rnd(0, (float)pool.size()) % pool.size()];
+    }
+    if (chosen == TANK && tooManyTanks()) chosen = CHASER;
     const float a = rnd(0, 2 * kPi);
     if (chosen == SWARM) {
         const int n = 3 + wave / 10;
@@ -68,6 +81,87 @@ void Game::spawnEnemy() {
             spawnOne(chosen, a + rnd(-.5f, .5f), rnd(-40, 40));
     } else {
         spawnOne(chosen, a);
+    }
+}
+
+// ------------------------------------------------------------------ tank cannon (js/entities/tankCannon.js)
+namespace {
+constexpr float kTkFirstMin = 2.2f, kTkFirstMax = 4.0f, kTkCdMin = 5.0f, kTkCdMax = 7.0f;
+constexpr float kTkAim = 1.25f, kTkLock = 0.4f, kTkRecover = 0.7f, kTkMinRange = 140, kTkMaxRange = 620;
+constexpr float kTkSpeed = 340, kTkR = 12, kTkLife = 3.2f, kTkBlast = 82, kTkDmg = 10;
+constexpr float kTkGuardAim = 1.1f, kTkGuardCdMin = 5.5f, kTkGuardCdMax = 8.0f, kTkGuardRangeMin = 120, kTkGuardRangeMax = 640;
+constexpr int kTkMaxAlive = 2;
+constexpr float kTkSpawnKeep = 0.5f;
+}  // namespace
+
+bool Game::tooManyTanks() {
+    int n = 0;
+    for (auto& e : enemies) if (e.type == TANK && !e.guard && e.hp > 0) n++;
+    return n >= kTkMaxAlive || rnd(0, 1) > kTkSpawnKeep;
+}
+
+void Game::tankFire(Enemy& e, float ang, bool recoil) {
+    const float k = 2.0f / height, c = std::cos(ang), s = std::sin(ang);
+    Bullet b{e.x + c * (e.r + 4) * k, e.y + s * (e.r + 4) * k, c * kTkSpeed * k, s * kTkSpeed * k, kTkLife, kTkR, kTkDmg, true, KIND_SHELL};
+    b.shell = true;
+    b.blast = kTkBlast;
+    bullets.push_back(b);
+    emit(EvType::Shot, b.x, b.y, 10, 1.0f, .6f, .2f, KIND_SHELL);
+    if (recoil) { e.x -= c * 7 * k; e.y -= s * 7 * k; }  // the barrel kicks the tank back
+}
+
+// Direct hits already dealt the shell's damage in updateBullets; a shell that ran out of range blasts the area around it.
+void Game::tankShellImpact(const Bullet& b, bool expired) {
+    const float k = 2.0f / height, blast = b.blast > 0 ? b.blast : kTkBlast;
+    emit(EvType::Explosion, b.x, b.y, blast, 1.0f, .55f, .2f);
+    if (expired && std::hypot(b.x - playerX, b.y - playerY) < (blast + 16) * k) {
+        const float mul = shieldActive(companionIndex) ? .45f : 1.0f;
+        hurtPlayer(std::round(b.damage * .6f) * mul);
+    }
+}
+
+bool Game::updateTankCannon(Enemy& e, float dt, float dpx) {
+    if (e.tkCd < 0) e.tkCd = rnd(kTkFirstMin, kTkFirstMax);
+    const float toP = std::atan2(playerY - e.y, playerX - e.x);
+    if (e.tk == 0) {  // creeping: count down, then stop and aim if the player is in range
+        e.tkCd -= dt;
+        if (e.tkCd <= 0) {
+            if (dpx > kTkMinRange && dpx < kTkMaxRange) { e.tk = 1; e.tkT = 0; e.tkAng = toP; }
+            else e.tkCd = .8f;
+        }
+        return false;
+    }
+    e.touchCd = std::max(0.0f, e.touchCd - dt);
+    if (e.tk == 1 && dpx < kTkMinRange * .7f) { e.tk = 0; e.tkCd = 1.2f; e.tkAim = 0; return true; }  // too close: back to chasing
+    e.tkT += dt;
+    if (e.tk == 1) {
+        if (e.tkT < kTkAim - kTkLock) e.tkAng = toP;  // follow, then lock the angle so the player can dodge
+        e.tkAim = std::min(1.0f, e.tkT / kTkAim);
+        if (e.tkT >= kTkAim) { tankFire(e, e.tkAng, true); e.tk = 2; e.tkT = 0; e.tkAim = 0; }
+    } else if (e.tkT >= kTkRecover) {
+        e.tk = 0;
+        e.tkCd = rnd(kTkCdMin, kTkCdMax);
+    }
+    return true;
+}
+
+void Game::guardCannon(Enemy& g, float dt) {  // boss guards shoot too, but keep moving while they aim
+    if (g.tkCd < 0) g.tkCd = rnd(2.5f, 5.0f);
+    const float k = 2.0f / height, dpx = std::hypot(playerX - g.x, playerY - g.y) / k, toP = std::atan2(playerY - g.y, playerX - g.x);
+    if (g.tk == 0) {
+        g.tkCd -= dt;
+        if (g.tkCd <= 0) {
+            if (dpx > kTkGuardRangeMin && dpx < kTkGuardRangeMax) { g.tk = 1; g.tkT = 0; g.tkAng = toP; }
+            else g.tkCd = .8f;
+        }
+    } else if (g.tk == 1) {
+        g.tkT += dt;
+        if (g.tkT < kTkGuardAim - kTkLock) g.tkAng = toP;
+        g.tkAim = std::min(1.0f, g.tkT / kTkGuardAim);
+        if (g.tkT >= kTkGuardAim) {
+            tankFire(g, g.tkAng, false);
+            g.tk = 0; g.tkCd = rnd(kTkGuardCdMin, kTkGuardCdMax); g.tkAim = 0;
+        }
     }
 }
 
@@ -82,8 +176,13 @@ void Game::updateEnemies(float dt) {
         e.slow = std::max(0.0f, e.slow - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
-        if (e.frozen > 0) { e.frozen = std::max(0.0f, e.frozen - dt); continue; }  // frozen solid: no move, no shot, no touch
-        if (e.guard) { updateGuard(e, dt); continue; }  // boss elite guard: own orbit/melee logic (Bosses.cpp)
+        if (e.frozen > 0) {  // frozen solid: no move, no shot, no touch
+            e.frozen = std::max(0.0f, e.frozen - dt);
+            if (e.type == TANK && e.tk != 0) { e.tk = 0; e.tkCd = 1.5f; e.tkAim = 0; }
+            continue;
+        }
+        if (e.guard) { updateGuard(e, dt); continue; }
+        if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {

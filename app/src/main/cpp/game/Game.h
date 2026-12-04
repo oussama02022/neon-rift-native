@@ -27,10 +27,13 @@ struct Enemy {
     // boss elite guard (boss.js bossSpawnEliteGuards / bossGuardUpdate): orbits the boss, melee only
     bool guard = false, orbitActive = false;
     float orbitAngle = 0, orbitRadius = 0, orbitSpeed = 0;
+    // tank cannon (tankCannon.js): tk 0 = moving, 1 = aiming, 2 = recovering; tkCd < 0 = not started yet
+    int tk = 0;
+    float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
-enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_WEAPON = 100 /* + weapon index */ };
+enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_SHELL = 6 /* tank cannon shell */, KIND_WEAPON = 100 /* + weapon index */ };
 
 struct Bullet {
     float x, y, vx, vy, life, r, damage;
@@ -42,6 +45,8 @@ struct Bullet {
     float arm = 0;               // seconds before a mine becomes dangerous
     bool seek = false;           // sorcerer bolt: steers towards the player
     float homing = 0;            // boss homing shot (boss.js): turn rate factor, 0 = straight
+    bool shell = false;          // tank cannon shell (tankCannon.js): blasts on impact/expiry
+    float blast = 0;             // shell blast radius (px)
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -191,6 +196,12 @@ public:
     void bossRunDelayed(const Boss::Delayed& d);
     void bossSpawnGuards();
     void updateGuard(Enemy& g, float dt);
+    void guardMove(Enemy& g, float dt);
+    void guardCannon(Enemy& g, float dt);
+    bool updateTankCannon(Enemy& e, float dt, float dpx);  // true while the tank stands still to aim/recover
+    void tankFire(Enemy& e, float ang, bool recoil);
+    void tankShellImpact(const Bullet& b, bool expired);
+    bool tooManyTanks();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     // levelup.js getRarityWeights(): weights of common/rare/epic/legendary (55/28/13/4) after the luck perk moves
     // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)
