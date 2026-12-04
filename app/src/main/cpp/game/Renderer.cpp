@@ -1,4 +1,5 @@
 #include "Renderer.h"
+#include "BiomeBgData.h"
 
 #include <android/log.h>
 
@@ -58,12 +59,7 @@ inline Rgb scale(Rgb c, float k) { return {c.r * k, c.g * k, c.b * k}; }
 inline Rgb lighten(Rgb c, float k) { return mix(c, Rgb{1, 1, 1}, k); }
 
 // Big faint background bodies per biome (CFG landmarks from js/systems/biomebg.js).
-enum class Lm { Planet, Sun, Moon, Hole };
-struct Landmark { Lm type; float x, y, r; Rgb col; };
-const Landmark kLandmarks[kBiomeCount] = {
-    {Lm::Planet, .88f, .02f, .34f, hexRgb(0x8a7dff)}, {Lm::Sun, .12f, .10f, .24f, hexRgb(0xff5a2a)},
-    {Lm::Moon, .10f, .08f, .30f, hexRgb(0xdff2ff)},   {Lm::Planet, .86f, .08f, .30f, hexRgb(0xd6ff7a)},
-    {Lm::Hole, .86f, .10f, .34f, hexRgb(0xff6ad8)}};
+
 }  // namespace
 
 bool Renderer::init() {
@@ -305,79 +301,234 @@ void Renderer::toPx(const Game& g, float wx, float wy, float& px, float& py) con
 }
 
 // ------------------------------------------------------------------ background / biome
-void Renderer::drawLandmark(const Game& g, const Fx& fx, int biome, float alpha) {
-    if (alpha <= .01f) return;
-    const Landmark& L = kLandmarks[biome];
+// ------------------------------------------------------------------ biomebg.js
+namespace {
+int bgHash(const char* str) {
+    int h = 7;
+    for (const char* p = str; *p; p++) h = (int)((unsigned)h * 31u + (unsigned)(unsigned char)*p);
+    return std::abs(h) + 11;
+}
+const char* const kSceneKeys[kBgSceneCount] = {"e:rift", "e:neoncity", "e:volcanic", "e:frozen", "e:toxic", "e:void", "s:green", "s:blue", "s:purple", "s:ice", "s:toxic",
+    "s:crystal", "s:grey", "s:red", "s:gold", "s:brown", "s:shadow", "s:ocean", "s:space", "s:neon", "s:ghost", "s:dimension", "s:matrix", "s:hell", "s:void", "s:heart"};
+}  // namespace
+
+void Renderer::ellipseStroke(float cx, float cy, float rx, float ry, float rot, float w, Col c) {
+    if (c.a <= .003f) return;
+    const int n = std::clamp((int)(std::max(rx, ry) * .5f), 20, 80);
+    const float cr = std::cos(rot), sr = std::sin(rot);
+    float px0 = 0, py0 = 0;
+    for (int i = 0; i <= n; i++) {
+        const float a = i * 6.2831853f / n, ex = std::cos(a) * rx, ey = std::sin(a) * ry;
+        const float x = cx + ex * cr - ey * sr, y = cy + ex * sr + ey * cr;
+        if (i) line(px0, py0, x, y, w, c);
+        px0 = x; py0 = y;
+    }
+}
+
+void Renderer::buildBg(int scene) {
+    bgBuilt_ = scene; bgW_ = vw_; bgH_ = vh_;
     const float W = (float)vw_, H = (float)vh_;
-    const float r = L.r * H * .5f;
-    const float x = L.x * W - g.playerX * H * .5f * .01f, y = L.y * H + g.playerY * H * .5f * .01f + r * .35f;
-    const Rgb body = mix(fx.inner, L.col, .35f);
-    switch (L.type) {
-        case Lm::Sun:
-            glow(x, y, r * 2.6f, C(L.col, alpha * .22f));
-            disc(x, y, r, C(lighten(L.col, .25f), alpha * .85f));
-            glow(x, y, r * 1.3f, C(lighten(L.col, .5f), alpha * .35f));
+    const BgScene& sc = kBgScenes[scene];
+    bgSeed_ = (unsigned)bgHash(kSceneKeys[scene]) % 2147483647u; if (!bgSeed_) bgSeed_ = 1;
+    bgStars_.clear(); bgBand_.clear(); bgParts_.clear(); bgNear_.clear(); bgGal_.clear(); bgMeteor_ = {false, 0, 0, 0};
+    static const float L[3][4] = {{64, .7f, 3, .45f}, {30, 1.1f, 7, .7f}, {11, 1.5f, 13, 1}};
+    for (int l = 0; l < 3; l++)
+        for (int i = 0; i < (int)L[l][0]; i++) {
+            BgStar st{};
+            st.x0 = bgR() * W; st.y0 = bgR() * H; st.s = L[l][1] * (.8f + bgR() * .5f); st.sp = L[l][2]; st.a = L[l][3]; st.L = l;
+            st.ph = bgR() * 6.28f; st.w = .5f + bgR() * 1.4f; st.accent = bgR() < .4f;
+            bgStars_.push_back(st);
+        }
+    for (int i = 0; i < 60; i++) {
+        BgBand b{}; b.u = bgR(); const float o1 = bgR(), o2 = bgR(), o3 = bgR(); b.off = (o1 + o2 + o3 - 1.5f) * 22; b.s = .5f + bgR() * .5f; b.a = .1f + bgR() * .18f;
+        bgBand_.push_back(b);
+    }
+    const int dense = sc.dense ? 2 : 1;
+    for (int si = 0; si < sc.nsig; si++) {
+        int n = 0;
+        switch (sc.sig[si]) { case SG_EMBER: n = 11; break; case SG_SNOW: n = 12; break; case SG_SPORE: n = 9; break; case SG_BUBBLE: n = 6; break; case SG_FIREFLY: n = 7; break;
+            case SG_DUST: n = 9; break; case SG_SPARKLE: n = 6; break; case SG_CODE: n = 7 * dense; break; case SG_DATA: n = 22; break; case SG_ORBIT: n = 22; break; case SG_ASH: n = 11; break; default: break; }
+        for (int j = 0; j < n; j++) {
+            BgPart q{}; q.k = sc.sig[si]; q.x = bgR() * W; q.y = bgR() * H; q.s = .8f + bgR() * 1.4f; q.v = .5f + bgR(); q.ph = bgR() * 6.28f; q.a = bgR() * 6.28f; q.rad = 40 + bgR() * 180; q.len = 20 + bgR() * 40;
+            bgParts_.push_back(q);
+        }
+    }
+    for (int i = 0; i < 5; i++) { BgNear n{}; n.x = bgR() * W; n.y = bgR() * H; n.r = 5 + bgR() * 5; n.v = 2 + bgR() * 4; bgNear_.push_back(n); }
+    bgNextM_ = 3 + bgR() * 6; bgPulseT_ = bgR() * 5;
+    for (int m = 0; m < sc.nlm; m++)
+        if (sc.lm[m].t == LM_GALAXY)
+            for (int i = 0; i < 150; i++) { const float tt = std::pow(bgR(), .8f); BgGal d{}; d.a = (i % 2) * 3.14159265f + tt * 5.2f + (bgR() - .5f) * .5f; d.r = tt; d.s = .5f + bgR() * .8f; d.o = .08f + bgR() * .16f; bgGal_.push_back(d); }
+    bgCx0_ = sc.nlm ? sc.lm[0].x * W : W * .5f; bgCy0_ = sc.nlm ? sc.lm[0].y * H : H * .3f;
+}
+
+void Renderer::drawBgLandmark(int idx, float t, float px, float py) {
+    const BgScene& sc = kBgScenes[bgBuilt_];
+    const BgLm& m = sc.lm[idx];
+    const float W = (float)vw_, H = (float)vh_, LR = m.r * H, LX = m.x * W - px * .012f, LY = m.y * H - py * .012f;
+    const Rgb c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
+    auto body = [&](float cx, float cy, float r, float fa, float sa) {  // radial fill fa (lit upper-left) fading to fa/4, plus a 1px rim
+        disc(cx, cy, r, C(c, fa * .45f)); disc(cx - r * .12f, cy - r * .12f, r * .78f, C(c, fa * .4f)); disc(cx - r * .25f, cy - r * .25f, r * .4f, C(c, fa * .3f));
+        strokeCircle(cx, cy, r, 1.0f, C(c, sa));
+    };
+    switch (m.t) {
+        case LM_PLANET: case LM_MOON:
+            body(LX, LY, LR, m.t == LM_PLANET ? .13f : .11f, .16f);
+            if (m.bands) for (int k = -3; k <= 3; k++) ellipseStroke(LX, LY + k * LR * .26f, LR * std::sqrt(1 - std::pow(k * .26f, 2.0f)), LR * .07f, 0, 1.0f, C(c, .07f));
+            if (m.t == LM_MOON) { static const float cr[3][3] = {{-.3f, -.2f, .2f}, {.25f, .15f, .14f}, {-.1f, .4f, .1f}}; for (auto& q : cr) disc(LX + q[0] * LR, LY + q[1] * LR, q[2] * LR, C({0, 0, 0}, .08f)); }
+            if (m.ring) { ellipseStroke(LX, LY, LR * 1.9f, LR * .46f, -.4f, 1.4f, C(c2, .14f)); ellipseStroke(LX, LY, LR * 2.3f, LR * .56f, -.4f, 1.4f, C(c2, .14f)); }
             break;
-        case Lm::Moon:
-            glow(x, y, r * 2.0f, C(L.col, alpha * .12f));
-            disc(x, y, r, C(scale(L.col, .8f), alpha * .75f));
-            disc(x + r * .3f, y - r * .2f, r * .18f, C(scale(L.col, .5f), alpha * .5f));
-            disc(x - r * .35f, y + r * .25f, r * .12f, C(scale(L.col, .5f), alpha * .5f));
+        case LM_SUN: {
+            const float r = LR * (1 + std::sin(t * .5f) * .01f);
+            const Rgb col = m.col ? hexRgb(m.col) : c;
+            glow(LX, LY, r * 2.0f, C(col, .16f * 2.2f));
+            disc(LX, LY, r, C(col, .2f));
+            strokeCircle(LX, LY, r * 1.12f, 1.0f, C(c2, .14f));
             break;
-        case Lm::Planet:
-            glow(x, y, r * 1.9f, C(L.col, alpha * .12f));
-            disc(x, y, r, C(body, alpha * .8f));
-            disc(x + r * .25f, y + r * .2f, r * .75f, C(scale(body, .45f), alpha * .45f));  // night side
-            quad(x, y, r * 1.75f, r * .5f, -.35f, 2, C(L.col, alpha * .45f), true);
+        }
+        case LM_HOLE: {
+            const float rr = LR * .42f;
+            ellipseStroke(LX, LY, rr * 2.6f, rr * .7f, -.3f, 1.6f, C(c2, .22f));
+            ellipseStroke(LX, LY, rr * 3.6f, rr, -.3f, 1.0f, C(c, .12f));
+            disc(LX, LY, rr, C({0, 0, 0}, 1));
+            strokeCircle(LX, LY, rr, 1.0f, C({1, 1, 1}, .2f));
             break;
-        case Lm::Hole:
-            glow(x, y, r * 2.7f, C(L.col, alpha * .18f));
-            quad(x, y, r * 1.6f, r * .55f, -.25f, 2, C(L.col, alpha * .55f), true);
-            disc(x, y, r * .62f, C({.01f, 0, .02f}, alpha * .96f));
-            ringShape(x, y, r * .7f, C(lighten(L.col, .35f), alpha * .8f));
+        }
+        case LM_GALAXY: {
+            const float rot = t * .012f, cr = std::cos(-.4f), sr = std::sin(-.4f);
+            glow(LX, LY, LR * .35f, C(c2, .12f * 2.2f));
+            for (size_t i = 0; i < bgGal_.size(); i++) {
+                const BgGal& d = bgGal_[i];
+                const float ex = std::cos(d.a + rot) * d.r * LR, ey = std::sin(d.a + rot) * d.r * LR * .45f;
+                const float x = LX + ex * cr - ey * sr, y = LY + ex * sr + ey * cr;
+                quad(x + d.s * .5f, y + d.s * .5f, d.s * .5f, d.s * .5f, 0, 4, C(i % 3 ? c : c2, d.o), false);
+            }
             break;
+        }
+        case LM_ECLIPSE:
+            disc(LX, LY, LR, C({0, 0, 0}, 1));
+            arc(LX, LY, LR, 1.6f, -2.5f, 1.9f, C(c2, .28f));
+            strokeCircle(LX, LY, LR * 1.08f, 1.0f, C(c, .1f));
+            break;
+        case LM_BIGSTAR: {
+            const float beat = std::max(0.0f, std::sin(t * 1.6f)) * std::max(0.0f, std::sin(t * 3.2f + .6f)), rs = LR * (1 + beat * .5f);
+            glow(LX, LY, rs * 2.2f, C(c2, .3f * 2.2f));
+            line(LX - rs * 1.6f, LY, LX + rs * 1.6f, LY, 1.0f, C({1, 1, 1}, .5f));
+            line(LX, LY - rs * 1.6f, LX, LY + rs * 1.6f, 1.0f, C({1, 1, 1}, .5f));
+            disc(LX, LY, 2.2f, C({1, 1, 1}, .85f));
+            break;
+        }
     }
 }
 
 void Renderer::drawBackground(const Game& g, const Fx& fx) {
-    const float W = (float)vw_, H = (float)vh_, dens = H / 720.0f;
-    rect(0, 0, W, H, C(fx.inner, 1), C(fx.inner, 1), C(fx.outer, 1), C(fx.outer, 1), false);
-    glow(W * .5f, H * .45f, std::max(W, H) * .75f, C(fx.accent, .06f));
+    static const int kEndlessScene[kBiomeCount] = {0, 2, 3, 4, 5};  // rift, volcanic, frozen, toxic, void
+    const int scene = g.storyLevel > 0 ? 6 + std::clamp((g.storyLevel - 1) / 10, 0, 19) : kEndlessScene[std::clamp(fx.biomeIndex, 0, kBiomeCount - 1)];
+    if (scene != bgBuilt_ || vw_ != bgW_ || vh_ != bgH_) buildBg(scene);
+    float dt = fx.time - bgLast_;
+    bgLast_ = fx.time;
+    if (!(dt > 0) || dt > .05f) dt = .016f;
+    bgT_ += dt;
+    const float t = bgT_, W = (float)vw_, H = (float)vh_;
+    const float px = g.playerX * H * .5f, py = -g.playerY * H * .5f;  // JS player position in px (y down)
+    const BgScene& sc = kBgScenes[scene];
+    const Rgb ci = hexRgb(sc.inner), co = hexRgb(sc.outer), c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
+    auto wr = [](float v, float m) { return std::fmod(std::fmod(v, m) + m, m); };
+    rect(0, 0, W, H, C(ci, 1), C(ci, 1), C(co, 1), C(co, 1), false);
 
-    // no grid: the original disabled it in v3 (engineBuildGrid is a no-op; the moving scenery replaced it)
-
-    // landmark of the previous biome fades out while the new one fades in
-    if (fx.biomeBlend < 1) drawLandmark(g, fx, fx.prevBiomeIndex, 1 - fx.biomeBlend);
-    drawLandmark(g, fx, fx.biomeIndex, fx.biomeBlend);
-
-    // three parallax star layers
-    static const float par[3] = {.04f, .12f, .3f}, drift[3] = {3, 7, 13}, base[3] = {.45f, .7f, 1.0f};
-    const size_t nStars = (size_t)std::ceil(fx.stars.size() * std::min(1.0f, std::max(.2f, fx.starFraction)));
-    for (size_t si = 0; si < nStars && si < fx.stars.size(); si++) {
-        const BgStar& s = fx.stars[si];
-        const float u = frac(s.u - g.playerX * H * .5f * par[s.layer] / W);
-        const float v = frac(s.v + g.playerY * H * .5f * par[s.layer] / H + fx.time * drift[s.layer] * dens / H);
-        const float tw = .55f + .45f * std::sin(fx.time * s.speed + s.phase);
-        const float a = base[s.layer] * tw;
-        const Rgb c = s.layer == 2 ? fx.accent : (s.layer == 1 ? mix(fx.star, Rgb{1, 1, 1}, .4f) : fx.star);
-        const float px = u * W, py = v * H, r = s.size * dens;
-        glow(px, py, r * 3.0f, C(c, a * .35f));
-        disc(px, py, std::max(.8f, r), C(lighten(c, .4f), a), true);
-        if (s.layer == 2) {  // cross flare
-            const float len = (3 + r * 5 * tw) * dens;
-            quad(px, py, len * 2, .8f, 0, 1, C(c, a * .6f), true);
-            quad(px, py, .8f, len * 2, 0, 1, C(c, a * .6f), true);
+    for (const BgBand& b : bgBand_) {  // far star band
+        const float bw = std::fmod(t * 2.5f, W);
+        const float bx = wr(b.u * W * 1.3f - W * .15f + bw * .3f - px * .03f, W), by = wr(H * .82f - b.u * H * .62f + b.off - py * .03f, H);
+        quad(bx + b.s * .5f, by + b.s * .5f, b.s * .5f, b.s * .5f, 0, 4, C(c, b.a), false);
+    }
+    const float rb[2][4] = {{.16f, 18, .9f, 0}, {.84f, 22, .7f, 2.2f}};  // two thin energy ribbons
+    for (int i = 0; i < 2; i++) {
+        const Rgb col = i ? c2 : c;
+        for (int k = 0; k < 3; k++) {
+            float lx = 0, ly = 0;
+            for (float qx = 0; qx <= W; qx += 14) {
+                const float wy = H * rb[i][0] - py * .05f + std::sin((qx + px * .08f) * .008f + t * .25f * rb[i][2] + rb[i][3] + k * .5f) * rb[i][1] + k * 7;
+                if (qx > 0) line(lx, ly, qx, wy, 1.2f, C(col, .42f * std::sin(3.14159265f * qx / W) * (.3f - k * .08f)));
+                lx = qx; ly = wy;
+            }
         }
     }
+    for (BgStar& s : bgStars_) {  // three parallax star layers
+        static const float f[3] = {.04f, .12f, .3f};
+        s.dx -= s.sp * .3f * dt; s.dy += s.sp * dt;
+        const float sx = wr(s.x0 - px * f[s.L] + s.dx, W), sy = wr(s.y0 - py * f[s.L] + s.dy, H);
+        const float tw = .55f + .45f * std::sin(t * s.w + s.ph);
+        const Rgb col = s.accent ? c : Rgb{1, 1, 1};
+        disc(sx, sy, std::max(.6f, s.s), C(col, s.a * tw));
+        if (s.L == 2) { const float Ln = 3 + s.s * 5 * tw; line(sx - Ln, sy, sx + Ln, sy, 1.0f, C(col, s.a * tw)); line(sx, sy - Ln, sx, sy + Ln, 1.0f, C(col, s.a * tw)); }
+    }
+    for (int i = 0; i < sc.nlm; i++) drawBgLandmark(i, t, px, py);
 
-    // biome motes (drift / rise / fall / pulse / orbit)
-    for (const BgMote& m : fx.motes) {
-        const float px = m.u * W, py = m.v * H;
-        const float sz = m.size * dens * (fx.moteKind == MoteKind::Pulse ? 1.0f + .6f * std::sin(m.phase) : 1.0f);
-        const float a = fx.moteKind == MoteKind::Pulse ? .12f + .22f * (.5f + .5f * std::sin(m.phase))
-                                                      : .30f * (.65f + .35f * std::sin(m.phase));
-        glow(px, py, sz * 4.0f, C(fx.moteColor, a));
-        disc(px, py, sz * .7f, C(lighten(fx.moteColor, .5f), a * 1.5f), true);
+    for (BgPart& q : bgParts_) {  // signature particles
+        const float f = .3f;
+        auto X = [&]() { return wr(q.x - px * f, W); };
+        auto Y = [&]() { return wr(q.y - py * f, H); };
+        switch (q.k) {
+            case SG_DATA: q.y -= q.v * 8 * dt; if (q.y < -4) q.y = H + 4; { const float a = .3f + .3f * std::sin(t * 2 + q.ph), x = X(), y = Y(); quad(x + q.s * .8f, y + q.s * .8f, q.s * .8f, q.s * .8f, 0, 4, C(c, a), false); } break;
+            case SG_EMBER:
+                q.y -= q.v * 16 * dt; q.x += std::sin(t * 1.3f + q.ph) * 8 * dt; if (q.y < -4) { q.y = H + 4; q.x = bgR() * W; }
+                disc(X(), Y(), q.s, C(std::sin(q.ph) > 0 ? c : c2, .4f + .4f * std::pow(std::sin(t * 5 + q.ph), 2.0f))); break;
+            case SG_SNOW: case SG_ASH:
+                q.y += q.v * (q.k == SG_ASH ? 7.0f : 13.0f) * dt; q.x += std::sin(t * .8f + q.ph) * 6 * dt; if (q.y > H + 4) { q.y = -4; q.x = bgR() * W; }
+                disc(X(), Y(), q.s * .9f, C(q.k == SG_ASH ? c2 : Rgb{1, 1, 1}, q.k == SG_ASH ? .4f : .55f)); break;
+            case SG_SPORE:
+                q.y -= q.v * 6 * dt; q.x += std::sin(t * .6f + q.ph) * 7 * dt; if (q.y < -4) { q.y = H + 4; q.x = bgR() * W; }
+                disc(X(), Y(), q.s * 1.1f, C(c, .3f + .2f * std::sin(t * 2 + q.ph))); break;
+            case SG_BUBBLE:
+                q.y -= q.v * 10 * dt; q.x += std::sin(t * .9f + q.ph) * 5 * dt; if (q.y < -8) { q.y = H + 8; q.x = bgR() * W; }
+                strokeCircle(X(), Y(), 2 + q.s * 2, 1.0f, C(c, .35f)); break;
+            case SG_FIREFLY:
+                q.x += std::cos(q.ph + t * .4f) * 8 * dt; q.y += std::sin(q.ph * 1.7f + t * .35f) * 7 * dt;
+                disc(X(), Y(), 1.4f, C(c, .6f * std::pow(.5f + .5f * std::sin(t * 1.3f + q.ph * 2), 2.0f))); break;
+            case SG_DUST:
+                q.x += q.v * (sc.wind ? 22.0f : 7.0f) * dt; q.y += std::sin(t * .5f + q.ph) * 2 * dt; if (q.x > W + 4) { q.x = -4; q.y = bgR() * H; }
+                disc(X(), Y(), q.s * .6f, C(c, .24f)); break;
+            case SG_SPARKLE: {
+                const float a = std::pow(std::max(0.0f, std::sin(t * q.v * .9f + q.ph)), 3.0f);
+                if (a > .03f) { const float s = 2 + q.s * 2.2f, sx = X(), sy = Y(); line(sx - s, sy, sx + s, sy, 1.0f, C(c, a * .85f)); line(sx, sy - s, sx, sy + s, 1.0f, C(c, a * .85f)); }
+                break;
+            }
+            case SG_CODE: {
+                q.y += q.v * 70 * dt; if (q.y - q.len > H) { q.y = -10; q.x = bgR() * W; }
+                const float cx = X(), cy = Y();
+                for (int k = 0; k < 4; k++) line(cx, cy - q.len * (1 - k * .25f), cx, cy - q.len * (.75f - k * .25f), 1.0f, C(c, .4f * (k + .5f) / 4));  // gradient 0 -> .4 toward the head
+                break;
+            }
+            case SG_ORBIT: {
+                q.a += dt * .12f * q.v;
+                const float rr = q.rad * (1 + std::sin(q.ph) * .1f);
+                disc(bgCx0_ + std::cos(q.a) * rr * 1.6f, bgCy0_ + std::sin(q.a) * rr * .5f, q.s * .8f, C(q.ph > 3 ? c2 : c, .5f)); break;
+            }
+            default: break;
+        }
+    }
+    for (const BgNear& n : bgNear_) {  // very faint motes close to the camera
+        const float nx = wr(n.x - px * .9f + t * n.v, W + 40) - 20, ny = wr(n.y - py * .9f, H + 40) - 20;
+        glow(nx, ny, n.r, C(c, .12f * 1.5f));
+    }
+    bool pulse = false;
+    for (int i = 0; i < sc.nsig; i++) pulse |= sc.sig[i] == SG_PULSE;
+    if (pulse) {
+        bgPulseT_ += dt;
+        const float T = 5.5f, u = std::fmod(bgPulseT_, T) / T;
+        strokeCircle(bgCx0_, bgCy0_ > H ? H * .4f : bgCy0_ + H * .15f, 12 + u * W * .6f, 1.2f, C(c, .2f * (1 - u)));
+    }
+    if (sc.meteor) {
+        bgNextM_ -= dt;
+        if (!bgMeteor_.on && bgNextM_ <= 0) { bgMeteor_ = {true, bgR() * W * 1.2f, -10, 0}; bgNextM_ = 7 + bgR() * 8; }
+        if (bgMeteor_.on) {
+            bgMeteor_.x -= 130 * dt; bgMeteor_.y += 170 * dt; bgMeteor_.a += dt;
+            const float k = std::max(0.0f, 1 - bgMeteor_.a / 1.5f);
+            for (int s2 = 0; s2 < 4; s2++) {  // white head fading into the scene colour
+                const float u0 = s2 / 4.0f, u1 = (s2 + 1) / 4.0f, al = .8f * k * (1 - (u0 + u1) * .5f);
+                line(bgMeteor_.x + 40 * u0, bgMeteor_.y - 52 * u0, bgMeteor_.x + 40 * u1, bgMeteor_.y - 52 * u1, 1.6f, C(mix(Rgb{1, 1, 1}, c, (u0 + u1) * .5f), al));
+            }
+            if (bgMeteor_.a > 1.5f) bgMeteor_.on = false;
+        }
     }
     flush();
 }

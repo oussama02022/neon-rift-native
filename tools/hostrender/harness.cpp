@@ -85,6 +85,12 @@ int main(int argc, char** argv) {
             e.r = neon::kEnemyDefs[e.type].r; e.hp = e.maxHp = 100; g.enemies.push_back(e);
         }
     }
+    else if (scene.rfind("lvl", 0) == 0) {  // lvlN: story level N in an empty arena (story background check)
+        g.startStory(std::atoi(scene.c_str() + 3)); g.enemies.clear(); g.spawnLeft = 0; seconds = 6;
+    }
+    else if (scene.rfind("biome", 0) == 0 && scene.size() > 5) {  // biomeN: endless wave N*10+1 in an empty arena
+        g.wave = std::atoi(scene.c_str() + 5) * 10 + 1; g.enemies.clear(); g.spawnLeft = 0; seconds = 6;
+    }
     else if (scene == "late") { g.wave = 34; g.upLevel[neon::UP_MULTISHOT] = 3; g.upLevel[neon::UP_OVERCLOCK] = 6; g.upLevel[neon::UP_BLADES] = 3; seconds = 16; }
     const neon::JoystickGeometry js = g.joystick();  // static stick: drive it around its own centre (dp -> px)
     const float k = density, cxp = js.cx * k, cyp = js.cy * k, travel = js.maxTravel * .55f;
