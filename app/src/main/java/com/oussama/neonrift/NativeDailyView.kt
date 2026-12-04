@@ -30,9 +30,9 @@ object DailyStore {
     fun currentDay(c: Context) = p(c).getInt("day", 1)
     fun streak(c: Context) = p(c).getInt("streak", 0)
     private fun last(c: Context) = p(c).getLong("last", 0L)
-    fun msLeft(c: Context): Long = if (last(c) == 0L) 0L else (last(c) + 24L * 3600_000L - System.currentTimeMillis()).coerceAtLeast(0L)
+    fun msLeft(c: Context): Long = if (last(c) == 0L) 0L else (last(c) + 24L * 3600_000L - SecurityGuard.trustedNow(c)).coerceAtLeast(0L)
     fun available(c: Context) = msLeft(c) == 0L
-    fun nextStreak(c: Context): Int { val l = last(c); return if (l == 0L || System.currentTimeMillis() - l >= 48L * 3600_000L) 1 else streak(c) + 1 }
+    fun nextStreak(c: Context): Int { val l = last(c); return if (l == 0L || SecurityGuard.trustedNow(c) - l >= 48L * 3600_000L) 1 else streak(c) + 1 }
     fun bonusPct(streak: Int) = minOf(0.30, maxOf(0, streak - 1) * 0.03)
 
     /** Returns shards granted, or 0 when not available. */
@@ -41,7 +41,7 @@ object DailyStore {
         val day = currentDay(c); val st = nextStreak(c)
         val give = Math.round(reward(day) * (1 + bonusPct(st))).toInt()
         MetaStore.addShards(c, give)
-        p(c).edit().putLong("last", System.currentTimeMillis()).putInt("streak", st).putInt("day", if (day >= 28) 1 else day + 1).apply()
+        p(c).edit().putLong("last", SecurityGuard.trustedNow(c)).putInt("streak", st).putInt("day", if (day >= 28) 1 else day + 1).apply()
         return give
     }
 }

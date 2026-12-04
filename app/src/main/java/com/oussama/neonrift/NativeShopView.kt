@@ -236,6 +236,31 @@ class NativeShopView(
                 y += 104f
             }
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
+        } else if (tab == 5) {
+            val cl = card.left + 12f; val cr = card.right - 12f
+            val icons = mapOf("shards_150" to "💎", "shards_300" to "💎💎", "shards_500" to "💎💎💎", "shards_1100" to "💎👑")
+            for (pr in BillingBridge.PRODUCTS) {
+                val r = RectF(cl, y, cr, y + 84f)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    val edge = if (pr.popular) NeonUi.cyan else if (pr.bestValue) NeonUi.gold else Color.rgb(30, 44, 70)
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), edge and 0x00FFFFFF or (if (pr.popular || pr.bestValue) 0xAA000000.toInt() else 0xFF000000.toInt()), 1.4f, p, if (pr.popular || pr.bestValue) (edge and 0x00FFFFFF or 0x33000000) else 0)
+                    val ix = if (rtl) r.right - 14f - 44f else r.left + 14f
+                    val tile = RectF(ix, r.top + 16f, ix + 44f, r.top + 60f)
+                    NeonUi.round(c, tile, 12f, Color.rgb(16, 30, 46), Color.argb(100, 255, 209, 102), 1f, p)
+                    EmojiIcons.draw(c, icons[pr.id] ?: "💎", tile.centerX(), tile.centerY(), 22f, p)
+                    val tx = if (rtl) tile.left - 12f else tile.right + 12f
+                    txt(c, IapStrings.t(language, "iap_" + pr.id), tx, r.top + 30f, 15f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, BillingBridge.price(pr.id).ifEmpty { pr.priceText }, tx, r.top + 50f, 13f, NeonUi.gold, NeonUi.mono, al(true))
+                    if (pr.popular || pr.bestValue) txt(c, (if (pr.popular) "⭐ " + IapStrings.t(language, "iap_popular") else "👑 " + IapStrings.t(language, "iap_best")), tx, r.top + 70f, 10f, edge, NeonUi.bold, al(true))
+                    val bw = 84f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
+                    val buy = RectF(bx, r.top + 28f, bx + bw, r.top + 56f)
+                    NeonUi.round(c, buy, 12f, Color.rgb(255, 176, 70), Color.argb(150, 255, 200, 100), 1f, p)
+                    txt(c, "💰 " + IapStrings.t(language, "iap_buy"), buy.centerX(), buy.centerY() + 4f, 12f, Color.rgb(40, 20, 0), NeonUi.black, Paint.Align.CENTER)
+                    hits.add(Hit(buy, 8, pr))
+                }
+                y += 94f
+            }
+            maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab != 0) {
             txt(c, soon(), 180f, card.centerY(), 17f, dim, NeonUi.bold, Paint.Align.CENTER)
             maxScroll = 0f
@@ -344,6 +369,19 @@ class NativeShopView(
                         val rl = h.ref as RelicData.Relic
                         if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
                         else if (!RelicStore.toggle(context, rl)) say(if (language == "ar") "الخانات ممتلئة (3)" else "All 3 slots in use")
+                    }
+                    8 -> {
+                        val pr = h.ref as BillingBridge.Product
+                        val act = context as? android.app.Activity
+                        if (act == null) say(IapStrings.t(language, "iap_not_available"))
+                        else BillingBridge.purchase(act, pr.id) { res ->
+                            when (res) {
+                                is BillingBridge.Result.Success -> say("+${res.product.shards} 💎")
+                                is BillingBridge.Result.Cancelled -> say(IapStrings.t(language, "iap_purchase_cancelled"))
+                                is BillingBridge.Result.Error -> say(IapStrings.t(language, if (res.reason == "not_ready") "iap_not_available" else "iap_purchase_failed"))
+                            }
+                            invalidate()
+                        }
                     }
                     7 -> {
                         val sk = h.ref as SkinData.Skin
