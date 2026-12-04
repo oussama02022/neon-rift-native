@@ -32,6 +32,7 @@ int64_t challengeSeed(int year, int month, int day, const std::string& playerUui
 int computeChallengeReward(const Challenge& c);
 // generateDailyChallenges(): `lastValues` is state.dailyChallenges.lastValues (read and updated).
 std::vector<Challenge> generateDailyChallenges(int64_t seed, std::map<std::string, double>& lastValues);
+bool parseChallenge(const std::string& line, Challenge& out);  // inverse of dumpChallenge
 std::string dumpChallenge(const Challenge& c);  // stable text form used by tests/challenges_test.cpp and the JS comparison
 
 }  // namespace neon

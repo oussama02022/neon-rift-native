@@ -8,6 +8,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <map>
 #include <mutex>
 #include <vector>
 
@@ -157,6 +158,46 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     for (int i = 0; i < neon::kWeaponCount; i++) v[5 + i] = (float)g_game.run.weaponKills[i];
     jfloatArray out = env->NewFloatArray(5 + neon::kWeaponCount);
     env->SetFloatArrayRegion(out, 0, 5 + neon::kWeaponCount, v);
+    return out;
+}
+
+// ---- Daily challenges (plan D8): generator + engine -------------------------------------------------------------
+// nativeChallengeGenerate(seed, lastValues "k=v;k=v") -> challenge lines (Challenges.h dump format) then "LAST|k=v;..." (updated lastValues)
+extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeChallengeGenerate(JNIEnv* env, jclass, jlong seed, jstring lastJ) {
+    std::map<std::string, double> last;
+    const char* lc = env->GetStringUTFChars(lastJ, nullptr);
+    { std::string s(lc); size_t a = 0; while (a < s.size()) { size_t b = s.find(';', a); if (b == std::string::npos) b = s.size(); const std::string kv = s.substr(a, b - a); const size_t e = kv.find('='); if (e != std::string::npos) last[kv.substr(0, e)] = std::atof(kv.c_str() + e + 1); a = b + 1; } }
+    env->ReleaseStringUTFChars(lastJ, lc);
+    std::string out;
+    for (const auto& c : neon::generateDailyChallenges((int64_t)seed, last)) out += neon::dumpChallenge(c) + "\n";
+    out += "LAST|";
+    for (const auto& kv : last) out += kv.first + "=" + std::to_string((int)kv.second) + ";";
+    return env->NewStringUTF(out.c_str());
+}
+
+// Starts one generated challenge (a dump line). Returns false when the line cannot be parsed.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStartChallenge(JNIEnv* env, jclass, jstring lineJ, jint seed) {
+    const char* lc = env->GetStringUTFChars(lineJ, nullptr);
+    const std::string line(lc);
+    env->ReleaseStringUTFChars(lineJ, lc);
+    neon::Challenge c;
+    if (!neon::parseChallenge(line, c)) return JNI_FALSE;
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startChallenge(c, (unsigned)seed);
+    g_fx.reset(g_game);
+    g_step.reset();
+    return JNI_TRUE;
+}
+
+// [active, done, failed, timeSurvived, kills, bossKills, roundsCompleted, shardsEarned, noDamageRounds, goal0 progress, goal1 progress]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativePlatform_nativeChallengeState(JNIEnv* env, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const auto& r = g_game.chal;
+    float v[11] = {r.active ? 1.f : 0.f, r.done ? 1.f : 0.f, r.failed ? 1.f : 0.f, r.timeSurvived, (float)r.kills, (float)r.bossKills, (float)r.roundsCompleted,
+                   r.shardsEarned, (float)r.noDamageRounds, 0, 0};
+    for (size_t i = 0; i < 2 && i < r.c.goals.size(); i++) v[9 + i] = (float)g_game.challengeProgress(r.c.goals[i]);
+    jfloatArray out = env->NewFloatArray(11);
+    env->SetFloatArrayRegion(out, 0, 11, v);
     return out;
 }
 

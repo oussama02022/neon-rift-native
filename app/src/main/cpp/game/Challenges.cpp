@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 
 namespace neon {
@@ -274,6 +275,21 @@ std::string dumpChallenge(const Challenge& c) {
     s += "|";
     for (int b : c.bossIndices) s += std::to_string(b) + ",";
     return s;
+}
+
+bool parseChallenge(const std::string& line, Challenge& o) {
+    std::vector<std::string> f;
+    size_t s = 0;
+    for (;;) { const size_t i = line.find('|', s); f.push_back(line.substr(s, i == std::string::npos ? i : i - s)); if (i == std::string::npos) break; s = i + 1; }
+    if (f.size() != 11) return false;
+    auto items = [](const std::string& t) { std::vector<std::string> v; size_t a = 0; while (a < t.size()) { size_t b = t.find(',', a); if (b == std::string::npos) b = t.size(); v.push_back(t.substr(a, b - a)); a = b + 1; } return v; };
+    o = Challenge{};
+    o.id = f[0]; o.typeId = f[1]; o.secondaryTypeId = f[2]; o.isDouble = f[3] == "1"; o.difficulty = f[4]; o.reward = std::atoi(f[5].c_str()); o.modifierId = f[6];
+    for (const auto& g : items(f[7])) { const size_t k = g.find(':'); if (k == std::string::npos) return false; o.goals.push_back({g.substr(0, k), std::atof(g.c_str() + k + 1)}); }
+    for (const auto& p : items(f[8])) { const size_t k = p.find('='); if (k == std::string::npos) return false; o.params[p.substr(0, k)] = std::atof(p.c_str() + k + 1); }
+    o.enemyTypes = items(f[9]);
+    for (const auto& b : items(f[10])) o.bossIndices.push_back(std::atoi(b.c_str()));
+    return !o.goals.empty();
 }
 
 }  // namespace neon

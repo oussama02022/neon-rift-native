@@ -28,6 +28,8 @@ int main() {
                 std::string want; std::getline(f, want);
                 const std::string got = dumpChallenge(c);
                 checked++;
+                Challenge back;  // parse(dump(c)) must reproduce the challenge
+                if (!parseChallenge(got, back) || dumpChallenge(back) != got) { if (fails < 5) std::printf("round trip failed: %s\n", got.c_str()); fails++; }
                 if (got != want) { if (fails < 5) std::printf("seed %lld mismatch\n  got  %s\n  want %s\n", seed, got.c_str(), want.c_str()); fails++; }
             }
         }
