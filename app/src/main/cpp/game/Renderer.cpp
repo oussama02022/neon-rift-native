@@ -496,11 +496,20 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                     break;
                 }
                 case TANK: spot(0, 0, .3f, halo, .45f + .3f * std::sin(t * 3 + ph)); break;
-                case BOMBER: spot(0, 0, .5f, Rgb{1, .2f, 0}, .35f); spot(0, 0, .18f, Rgb{1, .93f, .53f}, .5f); break;
+                case BOMBER: {  // ED.bomber.over: fuse blinks faster the closer the player is (_nvDist in px)
+                    const float d = std::hypot(g.playerX - e.x, g.playerY - e.y) * vh_ * .5f;
+                    const float k = .5f + .5f * std::sin(t * (4 + 14 * (1 - std::clamp(d / 320.0f, 0.0f, 1.0f))));
+                    spot(0, 0, .5f, Rgb{1, .2f, 0}, .35f + .65f * k); spot(0, 0, .18f, Rgb{1, .93f, .53f}, .5f + .5f * k); break;
+                }
                 case SPLITTER:
                     for (int k = 0; k < 3; k++) { const float a = k * 2.094f + t * .5f; spot(std::cos(a) * .62f, std::sin(a) * .62f, .22f, halo, .45f + .45f * std::sin(t * 4 + k * 2.1f + ph)); }
                     spot(0, 0, .2f, Rgb{1, 1, 1}, .7f); break;
-                case SNIPER: spot(0, 0, .28f, Rgb{1, .2f, .333f}, .55f); break;
+                case SNIPER: {  // ED.sniper.over: charges over the last 0.8 s before the shot
+                    const float charge = std::clamp(1 - e.shot / .8f, 0.0f, 1.0f);
+                    spot(0, 0, .28f, Rgb{1, .2f, .333f}, .55f + .45f * charge);
+                    if (charge > .05f) spot(1.72f, 0, .18f + .3f * charge, Rgb{1, .2f, .333f}, charge);
+                    break;
+                }
                 case ORBITER:  // ED.orbiter.over: two counter-rotating partial rings
                     arc(px, py, r * 1.5f, 2.0f, t * 2.2f + ph, 4.2f, C(halo, .5f * alpha));
                     arc(px, py, r * 1.23f, 2.0f, -t * 1.6f + ph, 4.2f, C(halo, .25f * alpha));
