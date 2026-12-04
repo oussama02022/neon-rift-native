@@ -188,7 +188,12 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
     }
     switch (w) {
         case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = (evo ? 3.5f : 2.0f) * (1 + .20f * weaponUp[2][0]); break;                 // flame: ignite
-        case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = (evo ? 3.5f : 2.5f) + .3f * weaponUp[4][1]; break;                 // cryo: freeze-slow
+        case 4:                                                                                              // cryo: slow + freeze chance (bullet.js freezeOnHit)
+            for (auto& e : enemies) if (e.uid == uid) {
+                e.slow = (evo ? 3.5f : 2.5f) + .3f * weaponUp[4][1];
+                if (rnd(0, 1) < std::min(1.0f, .5f + .10f * weaponUp[4][0])) e.frozen = std::max(e.frozen, 1.5f + .3f * weaponUp[4][1]);  // cryo_chance / cryo_duration
+            }
+            break;                 // cryo: freeze-slow
         case 5: explode(x, y, 70 * (1 + .10f * weaponUp[5][0]), b.damage * .8f * (1 + .15f * weaponUp[5][1])); break;  // rocket (blast, warhead)
         case 7: {                                                                               // chain lightning to 2 more targets
             int from = uid, cx = 0; float fx = x, fy = y;
