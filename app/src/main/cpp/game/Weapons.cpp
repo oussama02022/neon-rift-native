@@ -216,6 +216,7 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
                 explode(x + std::cos(a) * r, y + std::sin(a) * r, 55 * (1 + .10f * weaponUp[9][2]), b.damage * .4f * (1 + .15f * weaponUp[9][1]));
             }
             break;
+        case 8: explode(x, y, 75 * (1 + .10f * weaponUp[8][2]), 20 * (1 + .12f * weaponUp[8][2])); break;  // swarm: explodeOnHit 75/20 (swarm_warhead)
         case 11: {  // rift (bullet.js isRift): blast 300/150 + delayed shockwave 80 @0.5s + black hole 250/400/2s/30; rift_horizon/collapse/singularity
             const int ho = weaponUp[11][0], co = weaponUp[11][1], si = weaponUp[11][2];
             explode(x, y, 300 * (1 + .10f * co), 150 * (1 + .12f * co));
