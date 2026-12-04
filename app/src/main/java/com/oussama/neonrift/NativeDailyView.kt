@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Daily rewards: 28-day cycle, 24h cooldown, streak bonus +3%/day (max 30%) as in js/ui/daily.js. Shown amounts are half of the listed shards, as in the original. */
@@ -50,10 +51,14 @@ class NativeDailyView(context: Context, private val language: String, private va
     private val p = Paint()
     private val rtl get() = language == "ar"
     private var scale = 1f
+    private var scroll = 0f; private var maxScroll = 0f
     private var toast = ""; private var toastUntil = 0L
     private val closeHit = RectF(); private val claimHit = RectF()
     private fun s(k: String) = DailyStrings.t(language, k)
+    private fun x(k: String) = DailyExtraStrings.t(language, k)
     private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
+    private fun dim(c: Int, a: Float) = Color.argb((a * 255).toInt(), Color.red(c), Color.green(c), Color.blue(c))
+    private val purple = Color.rgb(167, 139, 250); private val gold = Color.rgb(255, 209, 102)
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
@@ -61,60 +66,124 @@ class NativeDailyView(context: Context, private val language: String, private va
         c.save(); c.scale(scale, scale)
         NeonUi.backdrop(c, 360f, lh, System.nanoTime() / 1e9f, p)
         val ctx = context
-        closeHit.set(mx(20f, 40f), 24f, mx(20f, 40f) + 40f, 64f)
-        NeonUi.round(c, closeHit, 20f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        val cur = DailyStore.currentDay(ctx); val avail = DailyStore.available(ctx)
+        // appbar
+        closeHit.set(mx(10f, 44f), 12f, mx(10f, 44f) + 44f, 56f)
+        NeonUi.round(c, closeHit, 22f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
-        NeonUi.gradientTitle(c, s("daily_title"), 180f, 52f, 22f, .06f, p)
-
-        val day = DailyStore.currentDay(ctx); val avail = DailyStore.available(ctx)
-        val st = if (avail) DailyStore.nextStreak(ctx) else DailyStore.streak(ctx)
-        // streak line
-        val bonus = (DailyStore.bonusPct(st) * 100).toInt()
-        NeonUi.label(c, s("daily_streak") + ": " + st + (if (bonus > 0) "   +$bonus%" else ""), 180f, 92f, 13f, NeonUi.gold, NeonUi.bold, Paint.Align.CENTER, .04f, p)
-
-        // 7x4 grid
-        val cell = 40f; val gap = 6f; val left = (360f - (7 * cell + 6 * gap)) / 2f; var y = 112f
-        for (d in 1..28) {
-            val col = (d - 1) % 7; val row = (d - 1) / 7
-            val x = if (rtl) left + (6 - col) * (cell + gap) else left + col * (cell + gap)
-            val r = RectF(x, y + row * (cell + 14f), x + cell, y + row * (cell + 14f) + cell + 4f)
-            val claimed = d < day; val today = d == day
-            val accent = DailyStore.color(d)
-            NeonUi.round(c, r, 10f, if (claimed) Color.rgb(14, 40, 34) else Color.rgb(10, 20, 36), if (today) accent else accent and 0x00FFFFFF or 0x55000000, if (today) 1.8f else 1f, p, if (today && avail) (accent and 0x00FFFFFF or 0x77000000) else 0)
-            if (d == 28 && !claimed) EmojiIcons.draw(c, "👑", r.centerX(), r.top + 15f, 20f, p) else NeonUi.label(c, if (claimed) "✓" else DailyStore.reward(d).toString(), r.centerX(), r.top + 20f, if (claimed) 15f else 12.5f, if (claimed) Color.rgb(77, 255, 184) else NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
-            NeonUi.label(c, s("daily_day_short") + " " + d, r.centerX(), r.bottom - 5f, 7.5f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, 0f, p)
+        val pillX = if (rtl) 10f else 360f - 10f - 78f
+        val pill = RectF(pillX, 12f, pillX + 78f, 56f)
+        NeonUi.round(c, pill, 16f, Color.rgb(14, 22, 44), dim(gold, .43f), 1.2f, p)
+        NeonIcons.draw(c, "shard", pill.left + 20f, pill.centerY(), 14f, gold, p)
+        NeonUi.label(c, MetaStore.shards(ctx).toString(), pill.left + 34f, pill.centerY() + 5f, 14f, gold, NeonUi.mono, Paint.Align.LEFT, 0f, p)
+        NeonUi.label(c, s("daily_title"), 180f, 34f, 20f, purple, NeonUi.black, Paint.Align.CENTER, .06f, p)
+        p.reset(); p.isAntiAlias = true; p.color = purple; c.drawRoundRect(RectF(166f, 41f, 194f, 43f), 1f, 1f, p)
+        // claim button area
+        claimHit.set(10f, lh - 62f, 350f, lh - 14f)
+        val card = RectF(10f, 68f, 350f, lh - 72f)
+        NeonUi.round(c, card, 20f, Color.rgb(9, 15, 32), Color.rgb(30, 40, 70), 1.2f, p)
+        c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
+        var y = card.top + 12f - scroll
+        val al = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        val ar = if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT
+        val L = card.left + 14f; val R = card.right - 14f
+        // progress box
+        val pb = RectF(L - 2f, y, R + 2f, y + 46f)
+        NeonUi.round(c, pb, 16f, Color.rgb(18, 22, 52), dim(purple, .45f), 1.2f, p)
+        NeonUi.label(c, s("daily_streak") + ":", if (rtl) pb.right - 14f else pb.left + 14f, pb.centerY() + 5f, 13f, Color.rgb(148, 163, 184), NeonUi.bold, al, 0f, p)
+        val pw = p.let { NeonUi.bold.let { _ -> 0f } }
+        NeonUi.label(c, "$cur / 28", if (rtl) pb.right - 14f - 68f else pb.left + 14f + 74f, pb.centerY() + 5f, 14f, purple, NeonUi.mono, al, 0f, p)
+        val status = if (DailyStore.msLeft(ctx) == 0L && DailyStore.streak(ctx) == 0 && !avail) "" else ""
+        val ms = DailyStore.msLeft(ctx)
+        val stTxt = if (avail) (if (DailyStore.streak(ctx) == 0) "\uD83C\uDF81 " + s("daily_first_time") else "✓ " + s("daily_available")) else String.format(java.util.Locale.US, "%02d:%02d:%02d", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60)
+        NeonUi.label(c, stTxt, if (rtl) pb.left + 14f else pb.right - 14f, pb.centerY() + 5f, 13f, if (avail) Color.rgb(77, 255, 184) else Color.rgb(148, 163, 184), NeonUi.mono, ar, 0f, p)
+        y += 56f
+        // streak box
+        val live = DailyStore.streak(ctx); val nextStreak = if (avail) live + 1 else live
+        val pct = Math.round(DailyStore.bonusPct(maxOf(1, nextStreak)) * 100).toInt()
+        val sb = RectF(L - 2f, y, R + 2f, y + 58f)
+        NeonUi.round(c, sb, 14f, Color.argb(255, 26, 18, 12), Color.argb(150, 255, 159, 67), 1.2f, p)
+        EmojiIcons.draw(c, "🔥", if (rtl) sb.right - 26f else sb.left + 26f, sb.centerY(), 26f, p)
+        val tx = if (rtl) sb.right - 52f else sb.left + 52f
+        NeonUi.label(c, x("daily_streak_days").replace("{n}", live.toString()), tx, sb.top + 24f, 14f, Color.rgb(255, 170, 100), NeonUi.black, al, 0f, p)
+        NeonUi.label(c, x("daily_streak_bonus").replace("{p}", pct.toString()).replace("{m}", "30"), tx, sb.top + 42f, 10f, Color.rgb(148, 163, 184), NeonUi.bold, al, 0f, p)
+        val nextBig = ((cur - 1) / 7 + 1) * 7
+        val toBig = nextBig - cur
+        val bigTxt = if (toBig == 0) x("daily_big_today") else x("daily_big_in").replace("{n}", toBig.toString())
+        // two-line right side would clash with a long text: show it under the bonus text on narrow widths
+        NeonUi.label(c, "\uD83C\uDFC6 " + bigTxt, if (rtl) sb.left + 12f else sb.right - 12f, sb.top + 24f, 10.5f, gold, NeonUi.black, ar, 0f, p)
+        y += 70f
+        // grid
+        val gw = R - L; val gap = 8f; val cw = (gw - 3 * gap) / 4f; val ch = 82f
+        var day = 1; var row = 0
+        val gridTop = y
+        while (day <= 28) {
+            val wk = (day - 1) / 7; val dInWk = (day - 1) % 7
+            // layout positions: week rows -> (4 cells), (2 cells + wide)
+            val rowInWk = if (dInWk < 4) 0 else 1
+            val col = if (dInWk < 4) dInWk else dInWk - 4
+            val big = dInWk == 6
+            val cy = gridTop + (wk * 2 + rowInWk) * (ch + gap)
+            val cx0 = L + col * (cw + gap)
+            val cxx = if (rtl) R - (cx0 - L) - (if (big) cw * 2 + gap else cw) else cx0
+            val r = RectF(cxx, cy, cxx + (if (big) cw * 2 + gap else cw), cy + ch)
+            if (r.bottom > card.top && r.top < card.bottom) {
+                val col2 = DailyStore.color(day)
+                val isCur = day == cur; val past = day < cur
+                val bg = if (big) Color.rgb(36, 28, 14) else Color.rgb(10, 18, 38)
+                val stroke = if (isCur) purple else if (big) dim(gold, .5f) else Color.rgb(28, 40, 66)
+                NeonUi.round(c, r, 14f, bg, stroke, if (isCur || big) 1.6f else 1f, p, if (isCur) dim(purple, .3f) else 0)
+                val a = if (past) .5f else 1f
+                NeonUi.label(c, s("daily_day_short").uppercase() + " " + day, r.centerX(), r.top + 20f, 10.5f, dim(Color.rgb(148, 163, 184), a), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                NeonIcons.draw(c, if (big) "trophy" else "diamond", r.centerX(), r.top + 42f, if (big) 26f else 24f, dim(if (big) gold else NeonUi.cyan, a), p)
+                NeonUi.label(c, "+" + DailyStore.reward(day), r.centerX(), r.top + 70f, 13f, dim(gold, a), NeonUi.mono, Paint.Align.CENTER, 0f, p)
+                if (past) NeonUi.label(c, "✓", r.right - 12f, r.top + 16f, 12f, Color.rgb(77, 255, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                else if (isCur) NeonUi.label(c, if (avail) "★" else "\uD83D\uDD12", r.right - 12f, r.top + 16f, 11f, if (avail) gold else Color.rgb(148, 163, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            }
+            day++
         }
+        y = gridTop + 8 * (ch + gap)
+        maxScroll = maxOf(0f, y + scroll - (card.bottom - 10f))
+        c.restore()
         // claim button
-        val by = y + 4 * (cell + 14f) + 14f
-        claimHit.set(40f, by, 320f, by + 52f)
-        NeonUi.round(c, claimHit, 18f, if (avail) Color.rgb(255, 176, 70) else Color.rgb(24, 30, 46), if (avail) Color.rgb(255, 200, 100) else NeonUi.border, 1.4f, p, if (avail) 0x66FF9F43.toInt() else 0)
-        val fg = if (avail) Color.rgb(40, 20, 0) else NeonUi.slate
-        if (avail) {
-            val give = Math.round(DailyStore.reward(day) * (1 + DailyStore.bonusPct(st))).toInt()
-            NeonUi.label(c, s("daily_claim") + "  +" + give, claimHit.centerX(), claimHit.centerY() + 7f, 20f, fg, NeonUi.black, Paint.Align.CENTER, .04f, p)
+        val ready = avail
+        if (ready) {
+            p.reset(); p.isAntiAlias = true
+            p.shader = android.graphics.LinearGradient(claimHit.left, 0f, claimHit.right, 0f, Color.rgb(255, 209, 102), Color.rgb(255, 159, 67), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRoundRect(claimHit, 18f, 18f, p); p.shader = null
+            NeonIcons.draw(c, "diamond", claimHit.centerX() - 66f, claimHit.centerY(), 18f, NeonUi.cyan, p)
+            NeonUi.label(c, s("daily_claim") + " (+" + DailyStore.reward(cur).let { (it * (1 + DailyStore.bonusPct(DailyStore.nextStreak(ctx)))).let { v -> Math.round(v).toInt() } } + ")", claimHit.centerX() + 8f, claimHit.centerY() + 6f, 17f, Color.rgb(20, 12, 0), NeonUi.black, Paint.Align.CENTER, 0f, p)
         } else {
-            val ms = DailyStore.msLeft(ctx); val hh = ms / 3600_000L; val mm = ms / 60_000L % 60; val ss = ms / 1000L % 60
-            NeonUi.label(c, s("daily_wait") + "  %02d:%02d:%02d".format(hh, mm, ss), claimHit.centerX(), claimHit.centerY() + 6f, 17f, fg, NeonUi.mono, Paint.Align.CENTER, 0f, p)
+            NeonUi.round(c, claimHit, 18f, Color.rgb(20, 26, 44), Color.rgb(40, 52, 78), 1.2f, p)
+            NeonUi.label(c, "⏱ " + x("daily_wait_short"), claimHit.centerX(), claimHit.centerY() + 6f, 16f, Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         if (System.currentTimeMillis() < toastUntil) {
-            val tr = RectF(80f, lh - 90f, 280f, lh - 54f)
-            NeonUi.round(c, tr, 14f, Color.rgb(20, 28, 48), NeonUi.cyan, 1.2f, p)
-            NeonUi.label(c, toast, 180f, tr.centerY() + 5f, 14f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+            val tr = RectF(100f, lh - 120f, 260f, lh - 84f)
+            NeonUi.round(c, tr, 18f, Color.argb(235, 12, 20, 40), NeonUi.border, 1f, p)
+            NeonUi.label(c, toast, 180f, tr.centerY() + 5f, 14f, NeonUi.gold, NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
-        c.restore()
         if (!avail || System.currentTimeMillis() < toastUntil) postInvalidateDelayed(500)
+        c.restore()
     }
 
+    private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_UP) {
-            val x = e.x / scale; val y = e.y / scale
-            if (closeHit.contains(x, y)) onClose()
-            else if (claimHit.contains(x, y)) {
-                val g = DailyStore.claim(context)
-                if (g > 0) { toast = "+$g"; toastUntil = System.currentTimeMillis() + 1800 }
-                invalidate()
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downY = e.y; moved = false; start = scroll }
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(e.y - downY) > 12f) moved = true
+                if (moved) { scroll = (start - (e.y - downY) / scale).coerceIn(0f, maxScroll); invalidate() }
+            }
+            MotionEvent.ACTION_UP -> if (!moved) {
+                val x = e.x / scale; val y = e.y / scale
+                if (closeHit.contains(x, y)) onClose()
+                else if (claimHit.contains(x, y)) {
+                    val g = DailyStore.claim(context)
+                    if (g > 0) { toast = "+$g"; toastUntil = System.currentTimeMillis() + 1800 }
+                    invalidate()
+                }
             }
         }
         return true
