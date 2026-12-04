@@ -5,11 +5,14 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <vector>
 
 #include "audio/AudioBridge.h"
 #include "audio/Mixer.h"
+#include "audio/OggDecoder.h"
 
 using namespace neon;
 using namespace neon::audio;
@@ -205,6 +208,66 @@ int main() {
         CHECK(m.accepted(Sfx::Shoot) > 0, "a real run produces shoot sounds");
         CHECK(played > 10, "a real run produces many sounds");
         std::printf("game run: %d sounds (shoot=%d hit=%d die=%d xp=%d)\n", played, m.accepted(Sfx::Shoot), m.accepted(Sfx::Hit), m.accepted(Sfx::EnemyDie), m.accepted(Sfx::Xp));
+    }
+
+    // ---- E3: fallbacks fill gaps only ----
+    {
+        CHECK(fallbackFor(Sfx::WeaponRift) == Sfx::Shoot && fallbackFor(Sfx::WeaponShotgun) == Sfx::Shoot, "weapons fall back to shoot");
+        CHECK(fallbackFor(Sfx::Crit) == Sfx::Hit && fallbackFor(Sfx::BossHit) == Sfx::Hit && fallbackFor(Sfx::Gameover) == Sfx::PlayerHurt, "crit/boss hit/gameover fallbacks");
+        CHECK(fallbackFor(Sfx::Shoot) == Sfx::Count && fallbackFor(Sfx::WaveComplete) == Sfx::Count, "real sounds and silent ones have no fallback");
+        Mixer m(48000, 4);
+        m.setSample(Sfx::Shoot, -1, tone(0.1f)); m.setSample(Sfx::Hit, -1, tone(0.1f));
+        auto own = tone(0.1f, 0.9f);
+        m.setSample(Sfx::Crit, -1, own);  // a real Crit sample must win over the fallback
+        CHECK(!m.trigger(Sfx::WeaponRift, 1000), "no sample yet");
+        const int filled = m.applyFallbacks();
+        CHECK(filled == 12 + 1 + 1, "12 weapons + shoot_big + boss_hit filled (Crit already had a sample, others lack a target)");
+        CHECK(m.trigger(Sfx::WeaponRift, 2000) && m.trigger(Sfx::BossHit, 2000), "fallback sounds play");
+        CHECK(!m.trigger(Sfx::WaveComplete, 3000), "sounds without a fallback stay silent");
+        CHECK(m.applyFallbacks() == 0, "second call changes nothing");
+    }
+
+    // ---- E3 parity: every sound the old Kotlin GameAudio made is still produced by the native bridge ----
+    {
+        auto readAsset = [](const std::string& name, std::vector<uint8_t>& bytes) {
+            std::ifstream f("app/src/main/assets/" + name, std::ios::binary);
+            if (!f) return false;
+            bytes.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+            return !bytes.empty();
+        };
+        Mixer m(48000, 5);
+        const int loaded = loadSfxBank(readAsset, m);
+        if (loaded == 0) {
+            std::printf("skip parity: no assets/sfx next to the tests\n");
+        } else {
+            m.applyFallbacks();
+            double t = 1000;
+            auto plays = [&](Event e, const char* what) {
+                Sfx sx; int v;
+                const bool mapped = AudioBridge::map(e, sx, v);
+                const bool ok = mapped && m.trigger(sx, t += 1000, v);
+                std::vector<float> b(2 * 4096);  // let the sound finish (1 s) so the voice gating of the next one is not triggered
+                for (int i = 0; i < 12; i++) m.render(b.data(), 4096);
+                CHECK(ok, what);
+            };
+            Event e{EvType::Shot, 0, 0, 0, 1, 1, 1, KIND_PRIMARY};
+            plays(e, "primary shot");
+            for (int w = 0; w < kWeaponCount; w++) { e.a = KIND_WEAPON + w; plays(e, "weapon shot"); }
+            e = Event{EvType::EnemyHit, 0, 0, 0, 1, 1, 1, 0};   plays(e, "enemy hit");
+            e.flags = EV_CRIT;                                  plays(e, "crit hit");
+            e = Event{EvType::BossHit, 0, 0, 0, 1, 1, 1, 0};    plays(e, "boss hit");
+            e = Event{EvType::EnemyKill, 0, 0, 0, 1, 1, 1, neon::TANK}; plays(e, "enemy kill");
+            e = Event{EvType::PlayerHit, 0, 0, 0, 1, 1, 1, 0};  plays(e, "player hit");
+            e = Event{EvType::PlayerDeath, 0, 0, 0, 1, 1, 1, 0}; plays(e, "player death");
+            e = Event{EvType::BossKill, 0, 0, 0, 1, 1, 1, 0};   plays(e, "boss kill");
+            e = Event{EvType::LevelUp, 0, 0, 0, 1, 1, 1, 0};    plays(e, "level up");
+            e = Event{EvType::WaveStart, 0, 0, 0, 1, 1, 1, 10}; plays(e, "boss wave start");
+            e = Event{EvType::OrbPickup, 0, 0, 6, 1, 1, 1, 0};  plays(e, "xp orb");
+            e = Event{EvType::OrbPickup, 0, 0, 20, 1, 1, 1, PK_NOVA}; plays(e, "nova pickup");
+            e.a = PK_HEAL;                                      plays(e, "heal pickup");
+            e.a = PK_SHIELD;                                    plays(e, "other pickup");
+            e = Event{EvType::Explosion, 0, 0, 40, 1, 1, 1, 0}; plays(e, "explosion");
+        }
     }
 
     if (failures) { std::printf("%d FAILED\n", failures); return 1; }
