@@ -124,7 +124,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     if (g_qualityAccum >= 1.0) {
         g_qualityAccum = 0;
         const double nowMs = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
-        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending, nowMs);
+        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending || g_game.relicPending, nowMs);
     }
 }
 
@@ -321,6 +321,37 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     std::vector<jint> v(n > 0 ? n : 1);
     if (n > 0) env->GetIntArrayRegion(ids, 0, n, v.data());
     g_game.equipRelics(v.data(), (int)n);
+}
+
+// Shop relic levels (1..3) in RelicData.kt order.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetRelicLevels(JNIEnv* env, jobject, jintArray levels) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jsize n = env->GetArrayLength(levels);
+    std::vector<jint> v(n > 0 ? n : 1);
+    if (n > 0) env->GetIntArrayRegion(levels, 0, n, v.data());
+    g_game.setRelicLevels(v.data(), (int)n);
+}
+
+// In-run relic choice: kRelics indices while the choice screen is pending, else empty.
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRelicChoices(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const int n = g_game.relicPending ? g_game.relicChoiceCount : 0;
+    jintArray out = env->NewIntArray(n);
+    if (n > 0) env->SetIntArrayRegion(out, 0, n, g_game.relicChoices);
+    return out;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativePickRelic(JNIEnv*, jobject, jint slot) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.pickRelic(slot);
+}
+
+// Relic picked up since the last call (kRelics index), or -1.
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRelicFound(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const int i = g_game.relicFound;
+    g_game.relicFound = -1;
+    return i;
 }
 
 // Shop weapon upgrade levels, 12 weapons x 3 in WeaponData.kt order.

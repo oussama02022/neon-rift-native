@@ -11,7 +11,19 @@ object RelicStore {
     fun owned(c: Context, id: String) = p(c).getBoolean("own_$id", false) || p(c).getBoolean("own_${old(id)}", false)
     fun equipped(c: Context, id: String) = p(c).getBoolean("eq_$id", p(c).getBoolean("eq_${old(id)}", false))
     /** relicsGetShardMul: shard bonus of the equipped relic. */
-    fun shardMul(c: Context): Double = if (equipped(c, "relic_shard_finder")) 1.15 else 1.0
+    fun shardMul(c: Context): Double = if (equipped(c, "relic_shard_finder")) 1.0 + 0.15 * (1 + (level(c, "relic_shard_finder") - 1) * 0.25) else 1.0
+    const val MAX_LEVEL = 3
+    fun level(c: Context, id: String) = p(c).getInt("lvl_$id", 1).coerceIn(1, MAX_LEVEL)
+    fun levels(c: Context): IntArray = IntArray(RelicData.list.size) { level(c, RelicData.list[it].id) }
+    /** relicsUpgradeCost: price for level 2, twice the price for level 3; -1 at max level. */
+    fun upgradeCost(c: Context, r: RelicData.Relic): Int = when (level(c, r.id)) { 1 -> r.price; 2 -> r.price * 2; else -> -1 }
+    fun upgrade(c: Context, r: RelicData.Relic): Boolean {
+        val cost = upgradeCost(c, r)
+        if (!owned(c, r.id) || cost < 0 || MetaStore.shards(c) < cost) return false
+        MetaStore.addShards(c, -cost)
+        p(c).edit().putInt("lvl_${r.id}", level(c, r.id) + 1).apply()
+        return true
+    }
     fun equippedCount(c: Context) = RelicData.list.count { equipped(c, it.id) }
 
     fun buy(c: Context, r: RelicData.Relic): Boolean {

@@ -81,7 +81,7 @@ static void testWaves() {
     CHECK(g.spawnLeft == 10, "wave 1 spawns 8 + 2*wave");
     bool onlyUnlocked = true;
     for (int i = 0; i < 600; i++) {
-        g.playerHp = g.playerMaxHp; if (g.levelUpPending) g.pickUpgrade(0);
+        g.playerHp = g.playerMaxHp; if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(0);
         g.update(kDt);
         for (auto& e : g.enemies) if (g.wave == 1 && neon::kEnemyDefs[e.type].unlock > 1) onlyUnlocked = false;
     }
@@ -312,7 +312,7 @@ static std::uint64_t traceRun(unsigned seed, int startWave) {
     for (int i = 0; i < 6000; i++) {
         const auto j = g.joystick();
         g.touch(j.cx + std::cos(i * .01f) * j.maxTravel, j.cy + std::sin(i * .013f) * j.maxTravel, i ? 1 : 0);
-        if (g.levelUpPending) g.pickUpgrade(i % g.choiceCount);
+        if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(i % g.choiceCount);
         if (g.storyWon) g.restart();
         if (i % 300 == 0) { g.dash(); g.nuke(); }
         g.playerHp = g.playerMaxHp;  // immortal, so the run reaches later waves
@@ -449,7 +449,7 @@ static void testFixedStep() {
     neon::Game a(8), b(8); neon::FixedStep sa, sb;  // different frame rates, same number of steps => same result
     a.resize(1920, 1080, 1); b.resize(1920, 1080, 1); a.start(); b.start();
     auto run1 = [](neon::Game& g, neon::FixedStep& s, double dt) {
-        while (s.frames() < 1200) s.advance(dt, [&](float d) { if (s.frames() < 1200) { if (g.levelUpPending) g.pickUpgrade(0); g.update(d); } });
+        while (s.frames() < 1200) s.advance(dt, [&](float d) { if (s.frames() < 1200) { if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(0); g.update(d); } });
     };
     run1(a, sa, 1.0 / 60); run1(b, sb, 1.0 / 30);
     CHECK(a.playerHp == b.playerHp && a.wave == b.wave && a.enemies.size() == b.enemies.size(), "simulation is independent of the frame rate");
@@ -650,7 +650,7 @@ int main() {
         for (int i = 0; i < 60 * 600; i++) {  // 10 simulated minutes @60fps
             const auto j = g.joystick();
             g.touch((j.cx + std::cos(i * .01f) * j.maxTravel) * g.pxPerDp, (j.cy + std::sin(i * .013f) * j.maxTravel) * g.pxPerDp, i ? 1 : 0);
-            if (g.levelUpPending) g.pickUpgrade(i % 3 % g.choiceCount);
+            if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(i % 3 % g.choiceCount);
             if (g.gameOver) { deaths++; g.start(); fx.reset(g); }
             g.update(1.0f / 60);
             fx.update(1.0f / 60, g);

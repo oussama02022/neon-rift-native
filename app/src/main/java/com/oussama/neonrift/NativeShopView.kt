@@ -117,6 +117,17 @@ class NativeShopView(
                     if (!owned) NeonIcons.draw(c, "shard", buy.left + 22f, buy.centerY(), 13f, fg, p)
                     txt(c, lab, if (!owned) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (!owned) Paint.Align.LEFT else Paint.Align.CENTER)
                     hits.add(Hit(buy, 4, r0))
+                    if (owned) {
+                        val cost = RelicStore.upgradeCost(ctx, r0)
+                        val ux = if (rtl) buy.right + 8f else buy.left - 8f - 104f
+                        val up = RectF(ux, buy.top, ux + 104f, buy.bottom)
+                        val ok = cost >= 0 && MetaStore.shards(ctx) >= cost
+                        val ufg = if (ok) Color.rgb(255, 176, 70) else dim
+                        NeonUi.round(c, up, 12f, Color.rgb(24, 20, 36), ufg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                        val lv = "L" + RelicStore.level(ctx, r0.id)
+                        txt(c, if (cost < 0) "$lv ✓" else "$lv ▲ $cost", up.centerX(), up.centerY() + 5f, 12f, ufg, NeonUi.black, Paint.Align.CENTER)
+                        hits.add(Hit(up, 40, r0))
+                    }
                 }
                 y += 100f
             }
@@ -364,6 +375,12 @@ class NativeShopView(
                         val kc = h.ref as CompData.Comp
                         if (!CompStore.owned(context, kc.id)) { if (CompStore.buy(context, kc)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
                         else CompStore.toggle(context, kc)
+                    }
+                    40 -> {
+                        val rl = h.ref as RelicData.Relic
+                        if (RelicStore.upgradeCost(context, rl) < 0) say(RelicData.t(language, "relic_max_level"))
+                        else if (RelicStore.upgrade(context, rl)) say(RelicData.t(language, "relic_upgraded") + " · " + RelicData.t(language, "relic_level") + " " + RelicStore.level(context, rl.id))
+                        else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
                     }
                     4 -> {
                         val rl = h.ref as RelicData.Relic

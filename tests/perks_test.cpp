@@ -150,7 +150,7 @@ int main() {
         for (int i = 0; i < 60 * 600 && ok; i++) {
             const auto j = g.joystick();
             g.touch((j.cx + std::cos(i * .01f) * j.maxTravel) * g.pxPerDp, (j.cy + std::sin(i * .013f) * j.maxTravel) * g.pxPerDp, i ? 1 : 0);
-            if (g.levelUpPending) g.pickUpgrade(0);
+            if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(0);
             if (g.gameOver) { deaths++; g.start(); for (int k = 0; k < neon::kUpgradeCount; k++) { g.upLevel[k] = neon::kUpgrades[k].maxLevel; g.tempTimer[k] = 1e9f; } g.playerMaxHp = neon::base::HP_CAP; g.playerHp = g.playerMaxHp; }
             g.update(1.0f / 60);
             if (!std::isfinite(g.playerHp) || !std::isfinite(g.xp) || !std::isfinite(g.playerX) || g.playerHp > g.playerMaxHp + .01f || g.streakN > 10) ok = false;

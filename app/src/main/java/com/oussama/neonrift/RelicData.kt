@@ -29,6 +29,11 @@ object RelicData {
     )
     private val data: Map<String, Map<String, String>> = mapOf(
         "ar" to mapOf(
+            "relic_level" to "مستوى",
+            "relic_max_level" to "أقصى مستوى",
+            "relic_upgraded" to "تمت الترقية",
+            "relic_choose_title" to "اختر قطعة أثرية",
+            "relic_found_short" to "قطعة أثرية!",
             "relic_death_mark_name" to "علامة الموت",
             "relic_death_mark_desc" to "10% فرصة قتل فوري",
             "relic_god_mode_name" to "وضع الإله",
@@ -101,6 +106,11 @@ object RelicData {
             "relic_locked" to "مقفلة"
         ),
         "en" to mapOf(
+            "relic_level" to "Level",
+            "relic_max_level" to "Max level",
+            "relic_upgraded" to "Upgraded",
+            "relic_choose_title" to "Choose a relic",
+            "relic_found_short" to "New Relic!",
             "relic_death_mark_name" to "Death Mark",
             "relic_death_mark_desc" to "10% chance for instant kill",
             "relic_god_mode_name" to "God Mode",
@@ -173,6 +183,11 @@ object RelicData {
             "relic_locked" to "Locked"
         ),
         "es" to mapOf(
+            "relic_level" to "Nivel",
+            "relic_max_level" to "Nivel máximo",
+            "relic_upgraded" to "Mejorada",
+            "relic_choose_title" to "Elige una reliquia",
+            "relic_found_short" to "¡Nueva Reliquia!",
             "relic_death_mark_name" to "Marca de Muerte",
             "relic_death_mark_desc" to "10% prob. de muerte instantánea",
             "relic_god_mode_name" to "Modo Dios",
@@ -245,6 +260,11 @@ object RelicData {
             "relic_locked" to "Bloqueada"
         ),
         "zh" to mapOf(
+            "relic_level" to "等级",
+            "relic_max_level" to "已满级",
+            "relic_upgraded" to "已升级",
+            "relic_choose_title" to "选择一件遗物",
+            "relic_found_short" to "新遗物！",
             "relic_death_mark_name" to "死亡标记",
             "relic_death_mark_desc" to "10% 几率秒杀",
             "relic_god_mode_name" to "上帝模式",
@@ -317,6 +337,11 @@ object RelicData {
             "relic_locked" to "锁定"
         ),
         "ja" to mapOf(
+            "relic_level" to "レベル",
+            "relic_max_level" to "最大レベル",
+            "relic_upgraded" to "アップグレード完了",
+            "relic_choose_title" to "遺物を選択",
+            "relic_found_short" to "新レリック！",
             "relic_death_mark_name" to "デスマーク",
             "relic_death_mark_desc" to "10% で即死",
             "relic_god_mode_name" to "ゴッドモード",
@@ -389,6 +414,11 @@ object RelicData {
             "relic_locked" to "ロック"
         ),
         "fr" to mapOf(
+            "relic_level" to "Niveau",
+            "relic_max_level" to "Niveau max",
+            "relic_upgraded" to "Améliorée",
+            "relic_choose_title" to "Choisissez une relique",
+            "relic_found_short" to "Nouvelle Relique !",
             "relic_death_mark_name" to "Marque de Mort",
             "relic_death_mark_desc" to "10% de mort instantanée",
             "relic_god_mode_name" to "Mode Dieu",
@@ -461,6 +491,11 @@ object RelicData {
             "relic_locked" to "Verrouillée"
         ),
         "pt" to mapOf(
+            "relic_level" to "Nível",
+            "relic_max_level" to "Nível máximo",
+            "relic_upgraded" to "Melhorada",
+            "relic_choose_title" to "Escolha uma relíquia",
+            "relic_found_short" to "Nova Relíquia!",
             "relic_death_mark_name" to "Marca da Morte",
             "relic_death_mark_desc" to "10% chance de morte instantânea",
             "relic_god_mode_name" to "Modo Deus",
@@ -533,6 +568,11 @@ object RelicData {
             "relic_locked" to "Bloqueada"
         ),
         "ru" to mapOf(
+            "relic_level" to "Уровень",
+            "relic_max_level" to "Макс. уровень",
+            "relic_upgraded" to "Улучшено",
+            "relic_choose_title" to "Выберите реликвию",
+            "relic_found_short" to "Новая Реликвия!",
             "relic_death_mark_name" to "Метка Смерти",
             "relic_death_mark_desc" to "10% шанс мгновенной смерти",
             "relic_god_mode_name" to "Режим Бога",
@@ -605,6 +645,11 @@ object RelicData {
             "relic_locked" to "Заблокировано"
         ),
         "de" to mapOf(
+            "relic_level" to "Stufe",
+            "relic_max_level" to "Maximalstufe",
+            "relic_upgraded" to "Verbessert",
+            "relic_choose_title" to "Wähle ein Relikt",
+            "relic_found_short" to "Neues Relikt!",
             "relic_death_mark_name" to "Todesmarke",
             "relic_death_mark_desc" to "10% Chance auf Sofort-Kill",
             "relic_god_mode_name" to "Gottmodus",
@@ -677,6 +722,11 @@ object RelicData {
             "relic_locked" to "Gesperrt"
         ),
         "id" to mapOf(
+            "relic_level" to "Level",
+            "relic_max_level" to "Level maksimum",
+            "relic_upgraded" to "Ditingkatkan",
+            "relic_choose_title" to "Pilih relik",
+            "relic_found_short" to "Relik Baru!",
             "relic_death_mark_name" to "Tanda Maut",
             "relic_death_mark_desc" to "10% peluang langsung membunuh",
             "relic_god_mode_name" to "Mode Dewa",
@@ -749,6 +799,11 @@ object RelicData {
             "relic_locked" to "Terkunci"
         ),
         "hi" to mapOf(
+            "relic_level" to "स्तर",
+            "relic_max_level" to "अधिकतम स्तर",
+            "relic_upgraded" to "अपग्रेड हो गया",
+            "relic_choose_title" to "एक अवशेष चुनें",
+            "relic_found_short" to "नया अवशेष!",
             "relic_death_mark_name" to "डेथ मार्क",
             "relic_death_mark_desc" to "तुरंत किल का 10% मौका",
             "relic_god_mode_name" to "गॉड मोड",
@@ -821,6 +876,11 @@ object RelicData {
             "relic_locked" to "लॉक्ड"
         ),
         "tr" to mapOf(
+            "relic_level" to "Seviye",
+            "relic_max_level" to "Maksimum seviye",
+            "relic_upgraded" to "Yükseltildi",
+            "relic_choose_title" to "Bir kalıntı seç",
+            "relic_found_short" to "Yeni Kalıntı!",
             "relic_death_mark_name" to "Ölüm İşareti",
             "relic_death_mark_desc" to "%10 şansla anında öldürme",
             "relic_god_mode_name" to "Tanrı Modu",

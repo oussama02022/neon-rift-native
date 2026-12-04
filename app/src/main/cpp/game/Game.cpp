@@ -126,6 +126,7 @@ void Game::beginWave() {
 
 void Game::start() {
     if (chal.active) challengeEnd();
+    relicsEndRun();
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
     wave = 1;
     waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
@@ -168,6 +169,7 @@ void Game::cleanup() {
             dropOrbs(*it);
             maybeDrop(*it);
             onEnemyKilled(*it);
+            relicDropFromEnemy(it->type);
             kills++;
             challengeOnKill(it->type, false);
             run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_;  // enemy_kill: attributed to the equipped weapon
@@ -212,6 +214,7 @@ void Game::cleanup() {
         for (int i = 0; i < 15 && orbs.size() < 600; i++)
             orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, 50.0f, 0});
         boss.active = false;
+        offerRelicChoice();  // relicsTryDropFromEnemy: bossDropChance 1.0
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
     }
     if (playerHp <= 0) {
@@ -230,12 +233,14 @@ void Game::cleanup() {
         if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
         waveHurt_ = false;
         wave++;
+        if (storyLevel == 0 && wave % kRelicMilestoneEvery == 0) offerRelicChoice();  // endlessStartWave: milestone drop
         beginWave();
     }
 }
 
 void Game::update(float dt) {
-    if (levelUpPending || gameOver || storyWon) return;  // paused: picking an upgrade / run finished / level cleared
+    if (levelUpPending || relicPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
+    if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
     const float hpBefore = playerHp;
     dashCd = std::max(0.0f, dashCd - dt);

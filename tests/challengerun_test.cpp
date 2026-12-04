@@ -63,7 +63,7 @@ static void testBossRush() {
     const float hp = g.boss.maxHp;
     CHECK(hp > 0, "boss hp scaled");
     for (int n = 0; n < 2 && !g.chal.done; n++) {
-        for (int i = 0; i < 60 * 15 && !g.boss.active && !g.chal.done; i++) g.update(1.0f / 60);
+        for (int i = 0; i < 60 * 15 && !g.boss.active && !g.chal.done; i++) { if (g.relicPending) g.pickRelic(0); g.update(1.0f / 60); }
         if (g.boss.active) { g.boss.hp = 0; g.update(1.0f / 60); g.update(1.0f / 60); }
     }
     CHECK(g.chal.bossKills == 2 && g.chal.done, "two bosses killed completes the goal");

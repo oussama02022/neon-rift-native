@@ -59,6 +59,10 @@ echo "== bosses_test =="
 g++ $FLAGS -I$G tests/bosses_test.cpp $UNITS -o "$OUT/bosses_test"
 "$OUT/bosses_test"
 
+echo "== relics_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
+"$OUT/relics_test"
+
 echo "== spatial_grid_test =="
 g++ $FLAGS -I$G tests/spatial_grid_test.cpp -o "$OUT/spatial_grid_test"
 "$OUT/spatial_grid_test"

@@ -182,16 +182,40 @@ public:
         for (const EvoDef& e : kEvos) if (e.weapon == weapon) return relicOn[e.relic];
         return false;
     }
+    int relicLevel[kRelicCount] = {};  // shop upgrade level 1..kRelicMaxLevel (0 counts as 1); +25% per level
+    std::vector<int> runRelics;        // picked up during this run: removed again by the next start()
+    void addRelicBonus(int i, float sign) {  // computeRelicBonus (config.js): whole-number stats do not scale
+        const RelicDef& r = kRelics[i];
+        const float mul = 1 + (std::max(1, std::min(relicLevel[i], kRelicMaxLevel)) - 1) * kRelicLevelStep;
+        auto add = [&](int k, float v) { if (k >= 0) rb[k] += sign * v * (k == RB_CHAINJUMPS || k == RB_PIERCE || k == RB_MULTI ? 1 : mul); };
+        add(r.k1, r.v1); add(r.k2, r.v2);
+    }
+    void setRelicLevels(const int* levels, int n) {
+        for (int i = 0; i < kRelicCount; i++) if (relicOn[i]) addRelicBonus(i, -1);
+        for (int i = 0; i < kRelicCount; i++) relicLevel[i] = i < n ? levels[i] : 1;
+        for (int i = 0; i < kRelicCount; i++) if (relicOn[i]) addRelicBonus(i, 1);
+    }
     void equipRelics(const int* idx, int n) {
         for (float& v : rb) v = 0;
         for (bool& b : relicOn) b = false;
-        for (int i = 0; i < n; i++) if (idx[i] >= 0 && idx[i] < kRelicCount) {
+        runRelics.clear();
+        for (int i = 0; i < n; i++) if (idx[i] >= 0 && idx[i] < kRelicCount && !relicOn[idx[i]]) {
             relicOn[idx[i]] = true;
-            const RelicDef& r = kRelics[idx[i]];
-            if (r.k1 >= 0) rb[r.k1] += r.v1;
-            if (r.k2 >= 0) rb[r.k2] += r.v2;
+            addRelicBonus(idx[i], 1);
         }
     }
+    // relics.js drops (Relics.cpp): boss / every 25th endless wave offer a choice of 3, elites drop one directly.
+    bool relicPending = false;  // choice screen open: the run is paused until pickRelic
+    int relicChoices[3] = {0, 0, 0};
+    int relicChoiceCount = 0;
+    int relicFound = -1;  // last relic picked up; the UI clears it after showing the toast
+    int relicCount() const { int n = 0; for (bool b : relicOn) n += b; return n; }
+    bool pickupRelic(int i);
+    bool offerRelicChoice();
+    void pickRelic(int slot);
+    void relicDropFromEnemy(int type);
+    void relicsEndRun();
+    float relicOfferT_ = 0;  // > 0: a choice is waiting to be shown
     void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = maxCharges(secondaryIndex_); secondaryTimer_ = 0; }
     // Shop weapon upgrades (WeaponUpgrades.h); they persist across restarts until changed.
     int weaponUp[kWeaponCount][kWeaponUpSlots] = {};

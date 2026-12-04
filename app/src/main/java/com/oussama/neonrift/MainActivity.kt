@@ -218,6 +218,11 @@ class MainActivity : Activity() {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
                 }
+                else if (levelUpOverlay == null && gameOverOverlay == null) {
+                    val rc = view.relicChoices()
+                    if (rc.isNotEmpty()) showRelicChoice(view, rc)
+                }
+                view.relicFound().let { i -> RelicData.list.getOrNull(i)?.let { r -> bannerView?.show("💎 " + RelicData.t(selectedLanguage, "relic_found_short"), r.icon + " " + RelicData.t(selectedLanguage, r.id + "_name"), r.color) } }
             }
             handler.postDelayed(this, 60)
         }
@@ -236,6 +241,7 @@ class MainActivity : Activity() {
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
+        view.setRelicLevels(RelicStore.levels(this))
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
@@ -435,6 +441,35 @@ class MainActivity : Activity() {
             card.addView(head, LinearLayout.LayoutParams(-1, -2))
             card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             card.addView(text("Lv $lvl → ${lvl + 1} / ${info.max}", 10f, Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        }
+        levelUpOverlay = overlay
+        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    /** relics.js _relicsShowChoice; shares levelUpOverlay so the two choice screens never stack. */
+    private fun showRelicChoice(view: NativeGameView, choices: IntArray) {
+        val ar = selectedLanguage == "ar"
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            isClickable = true
+        }
+        overlay.addView(text(RelicData.t(selectedLanguage, "relic_choose_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        choices.forEachIndexed { slot, i ->
+            val r = RelicData.list.getOrNull(i) ?: return@forEachIndexed
+            val lvl = RelicStore.level(this, r.id)
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), r.color) }
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                setOnClickListener { view.pickRelic(slot); root?.removeView(overlay); levelUpOverlay = null }
+            }
+            val name = r.icon + "  " + RelicData.t(selectedLanguage, r.id + "_name") + if (lvl > 1) " · " + RelicData.t(selectedLanguage, "relic_level") + " " + lvl else ""
+            card.addView(text(name, 15f, Color.rgb(232, 244, 255), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(text(RelicData.t(selectedLanguage, r.id + "_desc"), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         levelUpOverlay = overlay

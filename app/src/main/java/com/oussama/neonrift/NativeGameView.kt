@@ -107,6 +107,10 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun startEndless() = nativeStartEndless()
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
+    fun setRelicLevels(levels: IntArray) = nativeSetRelicLevels(levels)
+    fun relicChoices(): IntArray = nativeRelicChoices()
+    fun pickRelic(slot: Int) = nativePickRelic(slot)
+    fun relicFound(): Int = nativeRelicFound()
     /** 12 weapons x 3 upgrade levels, in WeaponData.list order. */
     fun setWeaponUpgrades(levels: IntArray) = nativeSetWeaponUpgrades(levels)
     private external fun nativeSetWeaponUpgrades(levels: IntArray)
@@ -142,6 +146,10 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeDash(): Boolean
     private external fun nativeDashCooldown(): Float
     private external fun nativeSetRelics(ids: IntArray)
+    private external fun nativeSetRelicLevels(levels: IntArray)
+    private external fun nativeRelicChoices(): IntArray
+    private external fun nativePickRelic(slot: Int)
+    private external fun nativeRelicFound(): Int
     private external fun nativeStartDaily(seed: Int)
     private external fun nativeStartStory(level: Int, ngPlus: Int)
     private external fun nativeStartEndless()

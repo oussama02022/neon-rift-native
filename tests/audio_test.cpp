@@ -202,7 +202,7 @@ int main() {
             g.events.clear();
             t += 1000.0 / 60;
             m.render(out.data(), 512);
-            if (g.levelUpPending) g.pickUpgrade(0);
+            if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(0);
         }
         for (int i = 0; i < (int)Sfx::Count; i++) played += m.accepted((Sfx)i);
         CHECK(m.accepted(Sfx::Shoot) > 0, "a real run produces shoot sounds");

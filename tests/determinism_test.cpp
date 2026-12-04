@@ -21,7 +21,7 @@ static uint64_t run(unsigned seed, int frames) {
         const float a = i * 0.013f;
         g.touch(540.0f + std::cos(a) * 200.0f, 1500.0f + std::sin(a) * 200.0f, 1);  // scripted joystick circle
         g.update(1.0f / 60.0f);
-        if (g.levelUpPending) g.pickUpgrade(0);
+        if (g.relicPending) g.pickRelic(0); if (g.levelUpPending) g.pickUpgrade(0);
         h = mix(h, g.events.size());
         g.events.clear();  // normally cleared by the renderer/Fx each frame
         h = mix(h, bitsOf(g.playerX)); h = mix(h, bitsOf(g.playerY)); h = mix(h, bitsOf(g.playerHp));

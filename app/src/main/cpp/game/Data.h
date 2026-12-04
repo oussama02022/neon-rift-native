@@ -173,6 +173,10 @@ inline constexpr RelicDef kRelics[kRelicCount] = {
     {"relic_chain_master", 3, RB_CHAIN, .25f, RB_CHAINJUMPS, 4},
     {"relic_death_mark", 3, RB_INSTAKILL, .10f, -1, 0},
     {"relic_god_mode", 3, RB_DODGE, .25f, RB_REGEN, 3}};
+// NEW_RELICS drop weights, and RELICS_CONFIG / RELIC_MAX_LEVEL (config.js)
+inline constexpr int kRelicWeight[kRelicCount] = {10, 10, 10, 10, 9, 6, 6, 5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1};
+inline constexpr int kMaxRelicsPerRun = 6, kRelicMaxLevel = 3, kRelicMilestoneEvery = 25;
+inline constexpr float kRelicEliteDropChance = .08f, kRelicLevelStep = .25f;
 }  // namespace neon
 
 // ---- Weapon evolutions (config.js WEAPON_EVOLUTIONS): secondary weapon + equipped relic = empowered weapon ----
