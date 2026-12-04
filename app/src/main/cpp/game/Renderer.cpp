@@ -419,6 +419,39 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         disc(px, py, e.r * .74f, C(c, alpha));
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
         }
+        if (atlas_ && !(e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE)) {
+            // enemyVisuals.js ED[*].under/over: engine flames + pulsing glow spots in the enemy's local frame (units of r, +x = facing)
+            const float cf = std::cos(face), sf = std::sin(face), r = e.r, ph = e.phase;
+            auto W = [&](float lx, float ly, float& ox, float& oy) { ox = px + (lx * cf - ly * sf) * r; oy = py + (lx * sf + ly * cf) * r; };
+            auto spot = [&](float lx, float ly, float rad, Rgb col, float al) { float ox, oy; W(lx, ly, ox, oy); glow(ox, oy, rad * r * 1.0f, C(col, std::min(1.0f, al) * alpha)); };
+            auto flame = [&](float lx, float ly, float k, float w, Rgb col) {
+                const float sp = .55f;
+                const float len = r * (.6f + 1.6f * sp) * k * (.9f + .1f * std::sin(t * 38 + ph)), wid = r * w * (.9f + .12f * std::sin(t * 53 + ph));
+                float bx2, by2; W(lx, ly, bx2, by2);
+                quad(bx2 - cf * len * .5f, by2 - sf * len * .5f, len * .5f, wid, face, 1, C(col, (.35f + .55f * sp) * alpha), true);
+            };
+            switch (bt) {
+                case CHASER: flame(-.7f, 0, 1, .5f, halo); spot(.22f, 0, .3f, halo, .6f + .35f * std::sin(t * 7 + ph)); break;
+                case SPEEDER: flame(-.6f, 0, 1.3f, .42f, halo); spot(.3f, 0, .26f, halo, .7f + .3f * std::sin(t * 11 + ph)); break;
+                case SWARM: spot(.18f, 0, .35f, halo, .5f + .3f * std::sin(t * 9 + ph)); break;
+                case SHOOTER: spot(.05f, 0, .32f, halo, .5f); break;
+                case TANK: spot(0, 0, .3f, halo, .45f + .3f * std::sin(t * 3 + ph)); break;
+                case BOMBER: spot(0, 0, .5f, Rgb{1, .2f, 0}, .35f); spot(0, 0, .18f, Rgb{1, .93f, .53f}, .5f); break;
+                case SPLITTER:
+                    for (int k = 0; k < 3; k++) { const float a = k * 2.094f + t * .5f; spot(std::cos(a) * .62f, std::sin(a) * .62f, .22f, halo, .45f + .45f * std::sin(t * 4 + k * 2.1f + ph)); }
+                    spot(0, 0, .2f, Rgb{1, 1, 1}, .7f); break;
+                case SNIPER: spot(0, 0, .28f, Rgb{1, .2f, .333f}, .55f); break;
+                case ORBITER: spot(0, 0, .28f, halo, .6f + .3f * std::sin(t * 5 + ph)); break;
+                case HEALER: spot(0, 0, .55f, halo, .22f + .12f * std::sin(t * 2.4f + ph)); break;
+                case GHOST: spot(0, 0, .9f, Rgb{.667f, .69f, 1}, .2f + .1f * std::sin(t * 3 + ph)); break;
+                case ELITE: spot(0, 0, .3f, Rgb{1, .82f, .4f}, .55f + .4f * std::sin(t * 5 + ph)); break;
+                case DASHER:
+                    if (e.state == 2) flame(-.9f, 0, 2.2f, .7f, Rgb{1, .165f, .478f}); else flame(-.85f, 0, .7f, .35f, halo);
+                    spot(.35f, 0, e.state == 1 ? .45f : .26f, halo, .6f); break;
+                case BERSERKER: spot(.2f, 0, .3f, Rgb{1, .133f, 0}, e.hp < e.maxHp * .45f ? .7f : .35f); break;
+                default: break;
+            }
+        }
         if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
         if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
         if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
