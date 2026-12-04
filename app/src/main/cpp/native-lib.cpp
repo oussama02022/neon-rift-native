@@ -131,6 +131,31 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// Boss HUD bar (plan request 25): [active, hp, maxHp, phase]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const float v[4] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase};
+    jfloatArray out = env->NewFloatArray(4);
+    env->SetFloatArrayRegion(out, 0, 4, v);
+    return out;
+}
+
+// Player stats panel (plan request 25): damage, fireRate(/s), speed, magnet, multi, crit(0..1), critDmg(x), bulletSize,
+// thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus levels, enemiesLeft
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePlayerStats(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    using namespace neon;
+    const float fi = g_game.fireInterval();
+    const float v[17] = {g_game.damageMul(), fi > 0 ? 1.0f / fi : 0.0f, g_game.speedMul(), g_game.magnetRadius(),
+                         (float)(g_game.multiShot() + 1), g_game.critChance(), g_game.critMul(), g_game.bulletSizeMul(),
+                         (float)g_game.upLevel[UP_THORNS], (float)g_game.upLevel[UP_DURATION], (float)g_game.upLevel[UP_PIERCE],
+                         (float)g_game.upLevel[UP_LIFESTEAL], (float)g_game.upLevel[UP_EXPLOSIVE], (float)g_game.upLevel[UP_HOMING],
+                         (float)g_game.upLevel[UP_REGEN], (float)g_game.upLevel[UP_XPBOOST], (float)g_game.enemies.size()};
+    jfloatArray out = env->NewFloatArray(17);
+    env->SetFloatArrayRegion(out, 0, 17, v);
+    return out;
+}
+
 // Triples of (upgradeId, currentLevel, rarity 0..3) for each offered card; empty when no level-up is pending.
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeChoices(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
