@@ -146,7 +146,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **G1** إصلاح/تحسين CI: تشغيل `tests/` + بناء APK + رفعه كـ artifact. *(—)* ✅ Claude (G) | 2026-12-03 | b76080b
 - [ ] **G2** توسيع JNI في `native-lib.cpp` حسب طلبات القسم 6. *(مستمر — منجز حتى الآن: طلب 2، طلب 3 + AssetManager؛ 0aed47a، طلب 13 الخطوة الثابتة، طلب 15 الجودة)*
 - [x] **G3** إعلانات AdMob (`admob, ads, adHelper`). *(G2)* ✅ Claude (G) | 2026-12-03 | ce6f620
-- [ ] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)*
+- [x] **G4** الشراء داخل التطبيق (`iap`) — Play Billing. *(G2, D7)* ✅ Claude (G) | 2026-12-04 | 8e81abf
 - [x] **G5** Play Games (`playGames, playGamesIds`). *(G2)* ✅ Claude (G) | 2026-12-03 | 2fe2d1e
 - [ ] **G6** الأمان (`security`): تحقق التوقيع وحماية الحفظ. *(D7)*
 - [ ] **G7** **حارس الدمج:** مراجعة دورية لـ `main` + تحديث القسم 8. *(مستمر — آخر مراجعة 2026-12-04)*
@@ -201,6 +201,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-04 | Claude (G) | G4 | 8e81abf | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `BillingBridge.kt` (Play Billing 7.1.1): منتجات الشظايا الأربعة بأسعار الأصل، تحقق الخادم (`ok`/`invalid`/`retry`) قبل المنح، المنح وتسجيل معرّف المعاملة في كتابة واحدة بـ`neon_meta`، استهلاك بعد نجاح الحفظ، معالجة المعلّقات عند الإقلاع من `NeonRiftApp`. لا اختبار مضيف (Android فقط). **للتجربة الحقيقية:** المنتجات يجب أن تكون مفعّلة في Play Console وبناء موقّع مرفوع للاختبار الداخلي. واجهة المتجر: طلب 19 لـF |
 | 2026-12-04 | Claude (G) | G7 مراجعة | (هذا الدمج) | ✅ run.sh | آخر CI أخضر على main: 77f9bb9؛ تشغيلا 6dc597c وb2fff7f أُلغيا تلقائياً بدمج لاحق (concurrency) وتشغيل 5d274b4 جارٍ | حُدّثت لوحة الحالة (A 5/7)، البوابة M1 منجزة. طلبات G المفتوحة تحتاج صلاحية `workflows`: **7(ب)** و**9**. تنبيه: الدمج تمّ لـ6dc597c قبل اكتمال CI بطلب المستخدم |
 | 2026-12-04 | Claude (G) | G2 (طلب 14، جانب G) | 6dc597c | ✅ `tests/run.sh` | ⏳ CI (دُمج بطلب المستخدم قبل اكتماله؛ تحقّق من نتيجته) | `native-lib.cpp`: `g_story` + JNI `NativePlatform.nativeStorySave/Load`. ملفات Kotlin جديدة (G): `NativePlatform.kt`، `StoryStateStore.kt`، `NeonRiftApp.kt` (استعادة عند الإقلاع + حفظ عند `onPause`) و`android:name` في Manifest. المتبقي لـD: طلب 18 |
 | 2026-12-04 | Claude (G) | G2 (طلب 7 أ+ج) | 77f9bb9 | ✅ `tests/run.sh` + `audio_test` محلياً | ✅ CI أخضر (PR #12) | `CMakeLists.txt`: أُضيفت `audio/Mixer.cpp` و`AudioBridge.cpp` و`AudioEngine.cpp` + `CMAKE_DL_LIBS`. `native-lib.cpp`: `Mixer`/`AudioEngine`/`AudioBridge`، `engine.start()` في `nativeInit`، `bridge.consume(game.events, nowMs)` بعد `update` وقبل `Fx::update`، وJNI: `nativeAudioPause/Resume/Settings/Hold` (طلب 17). **(ب) لم يُنفَّذ**: `audio_test` في CI يحتاج تعديل workflow |
@@ -238,7 +239,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | D | 0 / 9 | — |
 | E | 1 / 6 | 2026-12-03 (E1) |
 | F | 2 / 8 (+4 جزئية) | 2026-12-03 (دمج native-core) |
-| G | 3 / 8 | 2026-12-04 (G2 طلب 14) |
+| G | 4 / 8 | 2026-12-04 (G4) |
 
 **البوابة الحالية:** M1 ✅ منجزة (A1, A2, G1) → التالية M2 (C1–C3, D1–D2؛ منجز منها C1, C2). ملاحظة G7 (2026-12-04): A5 وA6 مدموجتان فعلاً وربطهما في `native-lib.cpp` تم (طلبا 13 و15) لكنهما ما زالتا `[ ]` — على A تعليمهما `[x]`
 
