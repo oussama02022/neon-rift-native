@@ -189,6 +189,7 @@ private:
     void beginWave();
     void updatePlayer(float dt, float aspect);
     void updateCompanion(float dt);
+    void updateCompanionSkill(float dt, float cx, float cy);  // companionSkills.js: charge meter + special skill
     void updatePlayerWeapons(float dt, float aspect);
     void updateBoss(float dt);
     void updateEnemies(float dt);
@@ -207,6 +208,12 @@ private:
     float spawnTimer_ = .2f, fireTimer_ = 0;
     int secondaryIndex_ = 0, secondaryCharges_ = 8;
     float secondaryTimer_ = 2.0f, companionTimer_ = .6f;
+    // companion skill state (companionSkills.js: _charge/_uses/_skCd and the per-skill timers)
+    float compCharge_ = 0, compSkCd_ = 0, compOc_ = 0, compFren_ = 0, compRage_ = 0, compRegen_ = 0, compDome_ = 0, compSurge_ = 0;
+    int compUses_ = 0;
+    struct CompStrike { float x, y, t, r, dmg; };  // delayed mortar shell
+    std::vector<CompStrike> compStrikes_;
+    int compClear(float x, float y, float rPx);    // removes enemy bullets (not mines) within rPx; returns count
 };
 
 }  // namespace neon

@@ -9,6 +9,7 @@ void Game::updateCompanion(float dt) {
     companionAngle += dt * 1.2f;
     const float cx = playerX + std::cos(companionAngle) * comp.orbit * 2 / height;
     const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
+    updateCompanionSkill(dt, cx, cy);
     companionTimer_ -= dt;
     if (companionTimer_ > 0) return;
 
@@ -23,7 +24,10 @@ void Game::updateCompanion(float dt) {
         const Enemy& t = enemies[target];
         const float dx = t.x - cx, dy = t.y - cy, d = std::max(.001f, std::hypot(dx, dy));
         const float v = 780 * 2 / height;
-        bullets.push_back({cx, cy, dx / d * v, dy / d * v, 1.5f, 4, comp.damage, false, KIND_COMPANION});
+        static const float kAtkCharge[kCompanionCount] = {0, 2, 1, 0, 0, 2, 4, 12, 6.5f, 2, 5, 15};
+        compCharge_ = std::min(100.0f, compCharge_ + kAtkCharge[companionIndex]);          // companionAttack hook
+        if (comp.behavior == 5 && compFren_ > 0) playerHp = std::min(playerMaxHp, playerHp + .6f * 2);  // bat frenzy lifesteal
+        bullets.push_back({cx, cy, dx / d * v, dy / d * v, 1.5f, 4, comp.damage * (compRage_ > 0 ? 1.6f : 1.0f), false, KIND_COMPANION});
         if (comp.behavior == 8) {  // tesla: chain to nearby enemies
             for (int j = 0; j < (int)enemies.size(); j++)
                 if (j != target && enemies[j].hp > 0 &&
@@ -44,10 +48,164 @@ void Game::updateCompanion(float dt) {
             default: break;
         }
         companionTimer_ = comp.interval;
+        if ((compOc_ > 0 || compFren_ > 0) && companionTimer_ > comp.interval * .3f) companionTimer_ = comp.interval * .3f;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
         playerHp = std::min(playerMaxHp, playerHp + 4);
         companionTimer_ = comp.interval;
     }
+}
+
+int Game::compClear(float x, float y, float rPx) {
+    const float R = rPx * 2 / height; int n = 0;
+    for (size_t i = bullets.size(); i-- > 0;) {
+        const Bullet& b = bullets[i];
+        if (!b.enemy || b.mine) continue;
+        if ((b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) < R * R) { bullets.erase(bullets.begin() + i); n++; }
+    }
+    return n;
+}
+
+// Ported from js/systems/companionSkills.js (gameplay only; its particle/ring effects belong to Fx). Pixel quantities are
+// converted with k = 2/height like the rest of the core. Differences forced by the native bullet model: no per-bullet
+// burn/homing flags (firefly embers and owl arrows fly straight, owl aims exactly at its targets).
+void Game::updateCompanionSkill(float dt, float cx, float cy) {
+    const float k = 2.0f / height;
+    const int ci = companionIndex;
+    const CompanionDef& comp = kCompanions[ci];
+    static const float kPassive[kCompanionCount] = {3.6f, .8f, .5f, 3.0f, 4.0f, .5f, .5f, .5f, .5f, .5f, .5f, .5f};
+    const float baseDmg = comp.damage > 0 ? comp.damage : 10;
+
+    // --- timers (tickTimers)
+    if (compRage_ > 0) compRage_ -= dt;
+    if (compOc_ > 0) compOc_ -= dt;
+    if (compFren_ > 0) compFren_ -= dt;
+    if (compRegen_ > 0) { compRegen_ -= dt; playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .03f * dt); }
+    if (compDome_ > 0) { compDome_ -= dt; compClear(playerX, playerY, 200); }
+    if (compSurge_ > 0) {
+        compSurge_ -= dt;
+        const float st = 900 * dt * k;
+        for (auto& o : orbs) {
+            const float dx = playerX - o.x, dy = playerY - o.y, d = std::hypot(dx, dy);
+            if (d < 800 * k && d > 12 * k) { o.x += dx / d * st; o.y += dy / d * st; }
+        }
+    }
+    for (size_t i = compStrikes_.size(); i-- > 0;) {  // mortar shells
+        compStrikes_[i].t -= dt;
+        if (compStrikes_[i].t <= 0) { const CompStrike s = compStrikes_[i]; compStrikes_.erase(compStrikes_.begin() + i); explode(s.x, s.y, s.r, s.dmg); }
+    }
+
+    // --- charge
+    if (compSkCd_ > 0) compSkCd_ -= dt;
+    if (compCharge_ < 100 && !enemies.empty()) compCharge_ = std::min(100.0f, compCharge_ + kPassive[ci] * dt);
+    if (compCharge_ < 100 || compSkCd_ > 0) return;
+
+    auto near = [&](float x, float y, float rPx) {  // enemiesIn(): indices of living enemies whose edge is within rPx
+        std::vector<int> out;
+        for (int i = 0; i < (int)enemies.size(); i++) {
+            if (enemies[i].hp <= 0) continue;
+            const float rr = (rPx + enemies[i].r) * k, dx = enemies[i].x - x, dy = enemies[i].y - y;
+            if (dx * dx + dy * dy <= rr * rr) out.push_back(i);
+        }
+        return out;
+    };
+    auto bossIn = [&](float x, float y, float rPx) {
+        if (!boss.active || boss.hp <= 0) return false;
+        const float rr = (rPx + boss.r) * k, dx = boss.x - x, dy = boss.y - y;
+        return dx * dx + dy * dy <= rr * rr;
+    };
+    auto bulletsNear = [&](float x, float y, float rPx) {
+        int n = 0; const float R = rPx * k;
+        for (const auto& b : bullets) if (b.enemy && !b.mine && (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) < R * R) n++;
+        return n;
+    };
+    const float hpFrac = playerHp / playerMaxHp;
+    bool ready = false;
+    switch (ci) {
+        case 0: ready = orbs.size() >= 4; break;
+        case 1: case 2: ready = near(cx, cy, ci == 1 ? 360 : 320).size() >= 2; break;
+        case 3: ready = hpFrac < .6f; break;
+        case 4: ready = bulletsNear(playerX, playerY, 320) >= 4 || near(playerX, playerY, 150).size() >= 2; break;
+        case 5: ready = near(cx, cy, 230).size() >= 1; break;
+        case 6: ready = near(cx, cy, 260).size() >= 3 || bossIn(cx, cy, 300); break;
+        case 7: ready = near(cx, cy, 520).size() >= 4 || bossIn(cx, cy, 520); break;
+        case 8: ready = near(cx, cy, 520).size() >= 3; break;
+        case 9: ready = near(cx, cy, 650).size() >= 2; break;
+        case 10: ready = near(cx, cy, 320).size() >= 2; break;
+        case 11: ready = near(cx, cy, 320).size() >= 3 || hpFrac < .35f; break;
+    }
+    if (!ready) return;
+
+    compCharge_ = 0; compUses_++; compSkCd_ = 3;
+    const float pw = 1 + .08f * std::min(5, compUses_ - 1);
+    auto shot = [&](float a, float speedPx, float dmg, float rPx, float life, bool crit) {
+        Bullet b{cx + std::cos(a) * 14 * k, cy + std::sin(a) * 14 * k, std::cos(a) * speedPx * k, std::sin(a) * speedPx * k, life, rPx, dmg, false, KIND_COMPANION};
+        b.crit = crit; bullets.push_back(b);
+    };
+    switch (ci) {
+        case 0:  // pixie: pull every orb to the player, +6% HP
+            for (auto& o : orbs) { o.x = playerX + rnd(-14, 14) * k; o.y = playerY + rnd(-14, 14) * k; }
+            compSurge_ = 4 * pw; playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .06f * pw);
+            break;
+        case 1: for (int i = 0; i < 14; i++) shot(i / 14.0f * 2 * kPi, 560, baseDmg * pw, 4, 1.1f, false); compOc_ = 3.2f * pw; break;
+        case 2: for (int i = 0; i < 10; i++) shot(i / 10.0f * 2 * kPi, 380, baseDmg * pw * 1.5f, 5, 2.2f, false); break;
+        case 3: playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .35f * pw); compRegen_ = 4; compClear(playerX, playerY, 280); break;
+        case 4: compDome_ = 4 * pw; compClear(playerX, playerY, 210); break;
+        case 5: compFren_ = 5 * pw; break;
+        case 6: {
+            for (int i : near(cx, cy, 260)) {
+                Enemy& e = enemies[i]; const float dx = e.x - cx, dy = e.y - cy, d = std::max(.0001f, std::hypot(dx, dy));
+                e.x += dx / d * 110 * k; e.y += dy / d * 110 * k; e.hp -= baseDmg * pw * 1.8f;
+            }
+            compRage_ = 6 * pw;
+            break;
+        }
+        case 7:
+            for (int i : near(cx, cy, 520)) { enemies[i].hp -= baseDmg * pw * 1.8f; enemies[i].frozen = std::max(enemies[i].frozen, 3 * pw); }
+            if (bossIn(cx, cy, 520)) boss.hp -= baseDmg * pw * 3.0f;
+            break;
+        case 8: {
+            auto list = near(cx, cy, 520);
+            for (int i = 0; i < 7 && !list.empty(); i++) {
+                const Enemy& e = enemies[list[(size_t)rnd(0, (float)list.size() - .001f)]];
+                const float t = .55f + i * .22f;
+                compStrikes_.push_back({e.x + rnd(-40, 40) * k, e.y + rnd(-40, 40) * k, t, 95, baseDmg * pw * 1.2f});
+            }
+            break;
+        }
+        case 9: {
+            auto list = near(cx, cy, 650);
+            std::sort(list.begin(), list.end(), [&](int a, int b) { return std::hypot(enemies[a].x - cx, enemies[a].y - cy) < std::hypot(enemies[b].x - cx, enemies[b].y - cy); });
+            if (list.size() > 8) list.resize(8);
+            for (int i : list) shot(std::atan2(enemies[i].y - cy, enemies[i].x - cx), 900, baseDmg * pw * 2.4f, 4, 2.5f, true);
+            break;
+        }
+        case 10:
+            for (int ch = 0; ch < 2; ch++) {
+                auto list = near(cx, cy, 360);
+                if (list.empty()) continue;
+                int cur = list[0];
+                if (ch == 0) { float bd = 1e9f; for (int i : list) { const float d = std::hypot(enemies[i].x - cx, enemies[i].y - cy); if (d < bd) { bd = d; cur = i; } } }
+                else cur = list[(size_t)rnd(0, (float)list.size() - .001f)];
+                std::vector<int> hit; float d = baseDmg * pw * 2.2f;
+                for (int j = 0; j < 9 && cur >= 0; j++) {
+                    enemies[cur].hp -= d; hit.push_back(cur); d *= .92f;
+                    int nxt = -1; float bd = 1e9f;  // nearest not yet hit within 220px of the current target
+                    for (int i : near(enemies[cur].x, enemies[cur].y, 220)) {
+                        if (std::find(hit.begin(), hit.end(), i) != hit.end()) continue;
+                        const float dd = std::hypot(enemies[i].x - enemies[cur].x, enemies[i].y - enemies[cur].y);
+                        if (dd < bd) { bd = dd; nxt = i; }
+                    }
+                    cur = nxt;
+                }
+            }
+            break;
+        case 11:
+            for (int i : near(cx, cy, 280)) enemies[i].hp -= baseDmg * pw * 3.0f;
+            if (bossIn(cx, cy, 280)) boss.hp -= baseDmg * pw * 3.0f;
+            playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .2f * pw);
+            break;
+    }
+    emit(EvType::Explosion, cx, cy, 40, comp.cr, comp.cg, comp.cb);
 }
 
 }  // namespace neon

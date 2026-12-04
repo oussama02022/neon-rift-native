@@ -158,6 +158,7 @@ void Game::start() {
     secondaryCharges_ = 8;
     secondaryTimer_ = 2.0f;
     companionTimer_ = .6f;
+    compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     companionAngle = 0;
     beginWave();
 }
