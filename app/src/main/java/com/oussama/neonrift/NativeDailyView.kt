@@ -93,9 +93,7 @@ class NativeDailyView(context: Context, private val language: String, private va
         val pb = RectF(L - 2f, y, R + 2f, y + 46f)
         NeonUi.round(c, pb, 16f, Color.rgb(18, 22, 52), dim(purple, .45f), 1.2f, p)
         NeonUi.label(c, s("daily_streak") + ":", if (rtl) pb.right - 14f else pb.left + 14f, pb.centerY() + 5f, 13f, Color.rgb(148, 163, 184), NeonUi.bold, al, 0f, p)
-        val pw = p.let { NeonUi.bold.let { _ -> 0f } }
         NeonUi.label(c, "$cur / 28", if (rtl) pb.right - 14f - 68f else pb.left + 14f + 74f, pb.centerY() + 5f, 14f, purple, NeonUi.mono, al, 0f, p)
-        val status = if (DailyStore.msLeft(ctx) == 0L && DailyStore.streak(ctx) == 0 && !avail) "" else ""
         val ms = DailyStore.msLeft(ctx)
         val stTxt = if (avail) (if (DailyStore.streak(ctx) == 0) "\uD83C\uDF81 " + s("daily_first_time") else "✓ " + s("daily_available")) else String.format(java.util.Locale.US, "%02d:%02d:%02d", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60)
         NeonUi.label(c, stTxt, if (rtl) pb.left + 14f else pb.right - 14f, pb.centerY() + 5f, 13f, if (avail) Color.rgb(77, 255, 184) else Color.rgb(148, 163, 184), NeonUi.mono, ar, 0f, p)
