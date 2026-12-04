@@ -6,7 +6,9 @@
 #include <random>
 #include <vector>
 
+#include "Challenges.h"
 #include "Data.h"
+#include "EnemyAI.h"
 #include "SpatialGrid.h"
 #include "WeaponUpgrades.h"
 
@@ -30,6 +32,11 @@ struct Enemy {
     // tank cannon (tankCannon.js): tk 0 = moving, 1 = aiming, 2 = recovering; tkCd < 0 = not started yet
     int tk = 0;
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
+    int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
+    AiEnemy ai = AiEnemy();  // enemyAI.js director data
+    float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)
+    bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
+    float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -49,6 +56,7 @@ struct Bullet {
     float blast = 0;             // shell blast radius (px)
     int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
     std::vector<int> bounceHit;  // uids already bounced off
+    bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -81,6 +89,8 @@ struct Boss {
     float entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
     float strafeT = 0, postTeleport = 0, attackMotion = 0, aggression = 1, angle = 0, clock = 0;
     float touchDmg = 7, bulletDmg = 12, prevPX = 0, prevPY = 0, pvx = 0, pvy = 0;  // pv: player velocity (world/s)
+    bool story = false;   // chapter boss of story mode (storyBoss.js, StoryBosses.cpp); id = index into kStoryBosses
+    float teleT = 0;      // story 'teleport' pattern timer
     struct Delayed { float t = 0; int kind = 0; float a = 0, b = 0; int n = 0; };   // JS setTimeout replacement
     std::vector<Delayed> delayed;
 };
@@ -126,6 +136,7 @@ public:
     int sinceDrop = 0;
     float shards = 0;  // coins pickup total (meta currency, read by the shop)
     void maybeDrop(const Enemy& e);
+    void updateExpansionEnemy(Enemy& e, float dt, float distPx, float angle);  // expansion.js enemies
     void onEnemyKilled(const Enemy& e);  // C: per-type death effects (Enemies.cpp)
     void updatePickups(float dt);
     void applyPickup(int kind);
@@ -148,6 +159,20 @@ public:
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
     float spawnRateMul = 1;
     void startDaily(unsigned seed);
+    // Daily challenge run (systems/dailyChallenge.js): own spawner + goals; ChallengeRun.cpp
+    struct ChallengeRun {
+        bool active = false, done = false, failed = false;
+        Challenge c;
+        std::string failReason;
+        float timeSurvived = 0, spawnTimer = .4f, bossTimer = 2.5f, roundDelay = 0, shardsEarned = 0, chaosTimer = 10, xpAdded = 0, shardAdded = 0;
+        int kills = 0, bossKills = 0, bossSpawned = 0, currentRound = 1, roundsCompleted = 0, noDamageRounds = 0, enemiesThisRound = 0, maxEnemiesThisRound = 0;
+        bool roundActive = false;
+    } chal;
+    void startChallenge(const Challenge& c, unsigned seed);
+    void updateChallenge(float dt);
+    void challengeOnKill(int enemyType, bool isBoss);
+    void challengeEnd();                       // undoes the relic-bonus changes of the modifiers
+    double challengeProgress(const ChallengeGoal& g) const;
     void finishStory();
     void restart() { if (storyLevel > 0) startStory(storyLevel, ngPlus); else start(); }
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
@@ -188,9 +213,38 @@ public:
     bool hurtPlayer(float damage);
     void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
+    // --- enemyAI.js (EnemyAI.cpp): tactical layer. ai.style = what the reader thinks of the player's movement.
+    AiState ai;
+    void aiTick(float dt);
+    void aiDirector();
+    struct AiEnemyCtx { bool on = false; int kind = 0; float x0 = 0, y0 = 0; size_t n0 = 0; };
+    AiEnemyCtx aiEnemyPre(Enemy& e, float dt);
+    // wraps one enemy iteration: aiEnemyPre now, aiEnemyPost when the scope ends (also on `continue`)
+    struct AiEnemyScope {
+        Game& g; Enemy& e; float dt; AiEnemyCtx c;
+        AiEnemyScope(Game& g_, Enemy& e_, float dt_) : g(g_), e(e_), dt(dt_), c(g_.aiEnemyPre(e_, dt_)) {}
+        ~AiEnemyScope() { g.aiEnemyPost(e, c, dt); }
+    };
+    void aiEnemyPost(Enemy& e, const AiEnemyCtx& c, float dt);
+    struct AiBossCtx { bool on = false; float x0 = 0, y0 = 0; size_t n0 = 0; };
+    AiBossCtx aiBossPre(float dt);
+    void aiBossPost(const AiBossCtx& c, float dt);
+    void aiGuard(Enemy& g, float dt);
     void bossAimedVolley();   // boss.js bossPredictiveAimed (count/spread from the argument-less default)
     void spawnBoss(int forcedIdx = -1);  // boss.js bossSpawn
     void bossSpecial();
+    // storyBoss.js (StoryBosses.cpp)
+    void spawnStoryBoss(int level);
+    void updateStoryBoss(float dt);
+    void storyBossSpecial();
+    void storyRunDelayed(const Boss::Delayed& d);
+    void storyBossShoot(float angle, float speedPx);
+    void storyBossRadial(int count);
+    void storyBossAimed(int count, float spread);
+    void storyBossShotgun(int count, float spread);
+    void storyBossCross();
+    void storyBossHoming(int count);
+    std::vector<float> sandstorm;  // seconds left of each active sandstorm slow (x0.6 player speed each)
     void bossShoot(float angle, float speedPx);
     void bossRadial(int count);
     void bossPredictive(int count, float spread);
@@ -200,6 +254,10 @@ public:
     void updateGuard(Enemy& g, float dt);
     void guardMove(Enemy& g, float dt);
     void guardCannon(Enemy& g, float dt);
+    // storyEnemy.js (StoryEnemies.cpp): the ten story-only enemies (GRUNT..HEALER2) have their own update
+    void updateStoryEnemy(Enemy& e, float dt, float damageMul);
+    void storyEnemyShoot(const Enemy& e, float angle, bool homing);
+    void storyEnemySplit(const Enemy& e, std::vector<Enemy>& out);
     bool updateTankCannon(Enemy& e, float dt, float dpx);  // true while the tank stands still to aim/recover
     void tankFire(Enemy& e, float ang, bool recoil);
     void tankShellImpact(const Bullet& b, bool expired);

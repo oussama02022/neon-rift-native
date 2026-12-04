@@ -23,9 +23,25 @@ echo "== enemies_test =="
 g++ $FLAGS -I$G tests/enemies_test.cpp $UNITS -o "$OUT/enemies_test"
 "$OUT/enemies_test"
 
+echo "== enemyai_test =="
+g++ $FLAGS -I$G tests/enemyai_test.cpp $UNITS -o "$OUT/enemyai_test"
+"$OUT/enemyai_test"
+
+echo "== storyboss_test =="
+g++ $FLAGS -I$G tests/storyboss_test.cpp $UNITS -o "$OUT/storyboss_test"
+"$OUT/storyboss_test"
+
 echo "== companions_test =="
 g++ $FLAGS -I$G tests/companions_test.cpp $UNITS -o "$OUT/companions_test"
 "$OUT/companions_test"
+
+echo "== challenges_test =="
+g++ $FLAGS -I$G tests/challenges_test.cpp $G/Challenges.cpp -o "$OUT/challenges_test"
+"$OUT/challenges_test"
+
+echo "== challengerun_test =="
+g++ $FLAGS -I$G tests/challengerun_test.cpp $UNITS -o "$OUT/challengerun_test"
+"$OUT/challengerun_test"
 
 echo "== hazards_test =="
 g++ $FLAGS -I$G tests/hazards_test.cpp $UNITS -o "$OUT/hazards_test"

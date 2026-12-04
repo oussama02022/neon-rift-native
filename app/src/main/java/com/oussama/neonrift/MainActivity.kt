@@ -138,7 +138,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> showStory()
-                NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { sd -> startGame(0, sd) }, { showMainMenu() })) }
+                NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { item -> startGame(challenge = item) }, { showMainMenu() })) }
                 NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
@@ -204,6 +204,7 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s, view.boss())
+                challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, ar)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
                     lastWaveEvent = we
@@ -212,7 +213,7 @@ class MainActivity : Activity() {
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); if (dailySeed > 0 && !dailyRecorded) { dailyRecorded = true; ChallengeStore.record(this@MainActivity, s[3].toInt()) }; AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); showGameOver(view, s) }
+                if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -227,9 +228,10 @@ class MainActivity : Activity() {
 
     private var dailySeed = 0
     private var dailyRecorded = false
+    private var challengeItem: DailyItem? = null
 
-    private fun startGame(story: Int = 0, daily: Int = 0) {
-        storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false
+    private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null) {
+        storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
@@ -237,7 +239,7 @@ class MainActivity : Activity() {
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
-        if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
+        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
@@ -365,6 +367,32 @@ class MainActivity : Activity() {
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
             { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() })
+        gameOverOverlay = overlay
+        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    /** Result of a daily challenge run: pays the reward once on success, retry on failure. */
+    private fun showChallengeResult() {
+        val item = challengeItem ?: return
+        val ar = selectedLanguage == "ar"
+        val st = NativePlatform.nativeChallengeState()
+        val win = st[1] > 0.5f
+        val paid = if (win && !dailyRecorded) { dailyRecorded = true; DailyChallenges.complete(this, item) } else 0
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            isClickable = true
+        }
+        overlay.addView(text(if (win) (if (ar) "🏆 اكتمل التحدي" else "🏆 CHALLENGE COMPLETE") else (if (ar) "💀 فشل التحدي" else "💀 CHALLENGE FAILED"), 28f, if (win) cyan else Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(DailyText.title(item, ar), 14f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        if (win) overlay.addView(text("💎 +$paid", 22f, Color.rgb(255, 209, 102), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        fun button(label: String, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
+            background = panelBackground(cyan, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
+        }
+        if (!win) overlay.addView(button(if (ar) "إعادة المحاولة" else "RETRY") { stopGame(); startGame(challenge = item) }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(18) })
+        overlay.addView(button(if (ar) "القائمة" else "MENU") { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }

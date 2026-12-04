@@ -7,12 +7,17 @@ add_library(neonrift SHARED
     game/Player.cpp
     game/Enemies.cpp
     game/Bosses.cpp
+    game/EnemyAI.cpp
+    game/StoryEnemies.cpp
+    game/StoryBosses.cpp
     game/Companions.cpp
     game/Weapons.cpp
     game/Bullets.cpp
     game/Orbs.cpp
     game/Progression.cpp
     game/Hazards.cpp
+    game/Challenges.cpp
+    game/ChallengeRun.cpp
     game/Areas.cpp
     game/Fx.cpp
     game/Renderer.cpp

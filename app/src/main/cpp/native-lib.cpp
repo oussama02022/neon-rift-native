@@ -6,13 +6,16 @@
 #include <jni.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <chrono>
+#include <map>
 #include <mutex>
 #include <vector>
 
 #include "audio/AudioBridge.h"
 #include "audio/AudioEngine.h"
 #include "audio/Mixer.h"
+#include "audio/OggDecoder.h"
 #include "game/Fx.h"
 #include "game/FixedStep.h"
 #include "game/Game.h"
@@ -36,8 +39,21 @@ neon::audio::AudioBridge g_bridge{g_mixer};
 neon::StoryState g_story;  // story progress + carried player (GameState.h); D6 plugs it into Game later
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
+std::atomic<bool> g_sfxLoaded{false};  // assets/sfx decoded into the mixer (E3b): when true the effects are played natively
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
+
+// Reads one named file of the APK assets folder (textures and sound effects share it).
+bool readAsset(const std::string& name, std::vector<uint8_t>& bytes) {
+    if (!g_assets) return false;
+    AAsset* a = AAssetManager_open(g_assets, name.c_str(), AASSET_MODE_BUFFER);
+    if (!a) return false;
+    const off_t len = AAsset_getLength(a);
+    bytes.resize(static_cast<size_t>(len));
+    const int got = len > 0 ? AAsset_read(a, bytes.data(), static_cast<size_t>(len)) : 0;
+    AAsset_close(a);
+    return got == len;
+}
 }  // namespace
 
 // Platform layer for neon::TextureManager: named assets are read from the APK's assets folder.
@@ -51,16 +67,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    g_renderer.textures().setAssetLoader([](const std::string& name, std::vector<uint8_t>& bytes) {
-        if (!g_assets) return false;
-        AAsset* a = AAssetManager_open(g_assets, name.c_str(), AASSET_MODE_BUFFER);
-        if (!a) return false;
-        const off_t len = AAsset_getLength(a);
-        bytes.resize(static_cast<size_t>(len));
-        const int got = len > 0 ? AAsset_read(a, bytes.data(), static_cast<size_t>(len)) : 0;
-        AAsset_close(a);
-        return got == len;
-    });
+    g_renderer.textures().setAssetLoader(readAsset);
+    if (!g_sfxLoaded && g_assets) {  // decode assets/sfx once; the bank outlives GL context loss (E3b)
+        const int n = neon::audio::loadSfxBank(readAsset, g_mixer);
+        g_mixer.applyFallbacks();
+        g_sfxLoaded = n > 0;
+        __android_log_print(ANDROID_LOG_INFO, TAG, "sfx bank: %d sounds", n);
+    }
     if (!g_renderer.init()) __android_log_print(ANDROID_LOG_ERROR, TAG, "renderer init failed");
     g_game.start();
     g_fx.reset(g_game);
@@ -73,7 +86,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_frameAvg = neon::FrameTimeAverage();
     g_qualityAccum = 0;
     g_last = std::chrono::steady_clock::now();
-    if (!g_engine.running() && !g_engine.start()) __android_log_print(ANDROID_LOG_WARN, TAG, "audio engine unavailable, running silent");
+    if (!g_engine.running()) {
+        if (!g_engine.start()) __android_log_print(ANDROID_LOG_WARN, TAG, "audio engine unavailable, running silent");
+    } else {
+        g_engine.resume();  // the stream is kept between games but may have been paused with the previous view
+    }
     __android_log_print(ANDROID_LOG_INFO, TAG, "Native game core ready");
 }
 
@@ -141,6 +158,46 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     for (int i = 0; i < neon::kWeaponCount; i++) v[5 + i] = (float)g_game.run.weaponKills[i];
     jfloatArray out = env->NewFloatArray(5 + neon::kWeaponCount);
     env->SetFloatArrayRegion(out, 0, 5 + neon::kWeaponCount, v);
+    return out;
+}
+
+// ---- Daily challenges (plan D8): generator + engine -------------------------------------------------------------
+// nativeChallengeGenerate(seed, lastValues "k=v;k=v") -> challenge lines (Challenges.h dump format) then "LAST|k=v;..." (updated lastValues)
+extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeChallengeGenerate(JNIEnv* env, jclass, jlong seed, jstring lastJ) {
+    std::map<std::string, double> last;
+    const char* lc = env->GetStringUTFChars(lastJ, nullptr);
+    { std::string s(lc); size_t a = 0; while (a < s.size()) { size_t b = s.find(';', a); if (b == std::string::npos) b = s.size(); const std::string kv = s.substr(a, b - a); const size_t e = kv.find('='); if (e != std::string::npos) last[kv.substr(0, e)] = std::atof(kv.c_str() + e + 1); a = b + 1; } }
+    env->ReleaseStringUTFChars(lastJ, lc);
+    std::string out;
+    for (const auto& c : neon::generateDailyChallenges((int64_t)seed, last)) out += neon::dumpChallenge(c) + "\n";
+    out += "LAST|";
+    for (const auto& kv : last) out += kv.first + "=" + std::to_string((int)kv.second) + ";";
+    return env->NewStringUTF(out.c_str());
+}
+
+// Starts one generated challenge (a dump line). Returns false when the line cannot be parsed.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStartChallenge(JNIEnv* env, jclass, jstring lineJ, jint seed) {
+    const char* lc = env->GetStringUTFChars(lineJ, nullptr);
+    const std::string line(lc);
+    env->ReleaseStringUTFChars(lineJ, lc);
+    neon::Challenge c;
+    if (!neon::parseChallenge(line, c)) return JNI_FALSE;
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.startChallenge(c, (unsigned)seed);
+    g_fx.reset(g_game);
+    g_step.reset();
+    return JNI_TRUE;
+}
+
+// [active, done, failed, timeSurvived, kills, bossKills, roundsCompleted, shardsEarned, noDamageRounds, goal0 progress, goal1 progress]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativePlatform_nativeChallengeState(JNIEnv* env, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const auto& r = g_game.chal;
+    float v[11] = {r.active ? 1.f : 0.f, r.done ? 1.f : 0.f, r.failed ? 1.f : 0.f, r.timeSurvived, (float)r.kills, (float)r.bossKills, (float)r.roundsCompleted,
+                   r.shardsEarned, (float)r.noDamageRounds, 0, 0};
+    for (size_t i = 0; i < 2 && i < r.c.goals.size(); i++) v[9 + i] = (float)g_game.challengeProgress(r.c.goals[i]);
+    jfloatArray out = env->NewFloatArray(11);
+    env->SetFloatArrayRegion(out, 0, 11, v);
     return out;
 }
 
@@ -300,6 +357,18 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_mixer.setEnabled(on == JNI_TRUE);
     g_mixer.setSfxVolume(sfxVolume);
 }
+
+// ---- NativeAudio.kt (static JNI, same pattern as NativePlatform): GameAudio hands the game effects to the native mixer ----
+// true only when the sound bank is loaded and the output stream is running; otherwise Kotlin keeps playing the effects itself.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeAudio_nativeActive(JNIEnv*, jclass) {
+    return (g_sfxLoaded.load() && g_engine.running()) ? JNI_TRUE : JNI_FALSE;
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeSettings(JNIEnv*, jclass, jboolean on, jfloat sfxVolume) {
+    g_mixer.setEnabled(on == JNI_TRUE);
+    g_mixer.setSfxVolume(sfxVolume);
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativePause(JNIEnv*, jclass) { g_engine.pause(); }
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeResume(JNIEnv*, jclass) { g_engine.resume(); }
 
 // Ads (AdsBridge): hold = true silences new sounds and pauses the stream; false resumes.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioHold(JNIEnv*, jobject, jboolean hold) {

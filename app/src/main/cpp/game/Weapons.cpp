@@ -70,7 +70,8 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         if (secondaryCharges_ <= 0) {
             secondaryIndex_ = (secondaryIndex_ + 1) % kWeaponCount;
             secondaryCharges_ = maxCharges(secondaryIndex_);
-            secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime;
+            secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime /
+                              (1 + .20f * (secondaryIndex_ == 3 || secondaryIndex_ == 10 ? weaponUp[secondaryIndex_][2] : 0));  // railgun_capacitor / sniper_reload (player.js chargeSpeedBonus)
         }
     }
 }
@@ -97,6 +98,14 @@ void Game::weaponUpgradesPostFire(size_t start, float aim) {
             for (size_t i = start; i < start + count; i++)
                 if (!bullets[i].crit && rnd(0, 1) < .08f * up[0]) { bullets[i].crit = true; bullets[i].damage *= critMul(); }
         if (up[1] && rnd(0, 1) < .12f * up[1]) extra(0, .10f);
+    } else if (w == 3) {  // railgun_ricochet: infinity beam (pierce 999, range 320) + bounces [1,2,2,3,3]
+        if (up[1])
+            for (size_t i = start; i < start + count; i++) {
+                Bullet& b = bullets[i];
+                const bool fresh = b.bounce == 0;
+                b.bounce += weaponUpStep(kWeaponUpPellets, up[1]);
+                if (fresh) { b.pierce = 999; b.bounceRange = 320; b.bounceCount = 0; b.bounceHit.clear(); }
+            }
     } else if (w == 4) {  // cryo_shards
         for (size_t i = start; i < start + count; i++) bullets[i].pierce += weaponUpStep(kWeaponUpSteps, up[2]);
     } else if (w == 6) {  // disc_bounces
@@ -178,8 +187,16 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         }
     }
     switch (w) {
-        case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f; break;                 // flame: ignite
-        case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = evo ? 3.5f : 2.5f; break;                 // cryo: freeze-slow
+        case 2:                                                                                              // flame: ignite + leaveFire patch (weapon fireRadius 55 / fireDuration 1.8 / fireDamage 5)
+            for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f;
+            spawnFirePatch(x, y, 55 * (1 + .12f * weaponUp[2][1]), 1.8f * (1 + .20f * weaponUp[2][0]), 5 * (1 + .20f * weaponUp[2][2]));  // flame_wide / napalm / scorch
+            break;                 // flame: ignite
+        case 4:                                                                                              // cryo: slow + freeze chance (bullet.js freezeOnHit)
+            for (auto& e : enemies) if (e.uid == uid) {
+                e.slow = (evo ? 3.5f : 2.5f) + .3f * weaponUp[4][1];
+                if (rnd(0, 1) < std::min(1.0f, .5f + .10f * weaponUp[4][0])) e.frozen = std::max(e.frozen, 1.5f + .3f * weaponUp[4][1]);  // cryo_chance / cryo_duration
+            }
+            break;                 // cryo: freeze-slow
         case 5: explode(x, y, 70 * (1 + .10f * weaponUp[5][0]), b.damage * .8f * (1 + .15f * weaponUp[5][1])); break;  // rocket (blast, warhead)
         case 7: {                                                                               // chain lightning to 2 more targets
             int from = uid, cx = 0; float fx = x, fy = y;
@@ -199,7 +216,14 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
                 explode(x + std::cos(a) * r, y + std::sin(a) * r, 55 * (1 + .10f * weaponUp[9][2]), b.damage * .4f * (1 + .15f * weaponUp[9][1]));
             }
             break;
-        case 11: explode(x, y, 130 * (1 + .10f * weaponUp[11][1]), b.damage * .6f * (1 + .12f * weaponUp[11][1])); break;  // rift blast (collapse)
+        case 8: explode(x, y, 75 * (1 + .10f * weaponUp[8][2]), 20 * (1 + .12f * weaponUp[8][2])); break;  // swarm: explodeOnHit 75/20 (swarm_warhead)
+        case 11: {  // rift (bullet.js isRift): blast 300/150 + delayed shockwave 80 @0.5s + black hole 250/400/2s/30; rift_horizon/collapse/singularity
+            const int ho = weaponUp[11][0], co = weaponUp[11][1], si = weaponUp[11][2];
+            explode(x, y, 300 * (1 + .10f * co), 150 * (1 + .12f * co));
+            shocks.push_back({x, y, .5f, 80 * (1 + .20f * si)});
+            spawnBlackHole(x, y, 250 * (1 + .10f * ho), 400, 2.0f + .3f * ho, 30 * (1 + .20f * si));
+            break;
+        }
         default: break;
     }
 }

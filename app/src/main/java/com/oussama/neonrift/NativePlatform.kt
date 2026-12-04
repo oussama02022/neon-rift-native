@@ -11,4 +11,13 @@ object NativePlatform {
 
     /** Loads text produced by [nativeStorySave]; false when invalid (state stays at defaults). */
     @JvmStatic external fun nativeStoryLoad(text: String): Boolean
+
+    /** Daily challenges (Challenges.h): `last` = "k=v;k=v" smart-value memory; returns challenge lines then "LAST|k=v;..." */
+    @JvmStatic external fun nativeChallengeGenerate(seed: Long, last: String): String
+
+    /** Starts the engine on one challenge line; the game view must already exist (call right after creating it). */
+    @JvmStatic external fun nativeStartChallenge(line: String, seed: Int): Boolean
+
+    /** [active, done, failed, time, kills, bossKills, rounds, shards, noDamageRounds, goal0, goal1] */
+    @JvmStatic external fun nativeChallengeState(): FloatArray
 }

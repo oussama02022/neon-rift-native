@@ -74,4 +74,20 @@ inline constexpr bool fixedPitch(Sfx s) {
     }
 }
 
+// Stand-ins while a sound has no file of its own (E3). Only the 10 effects of assets/sfx exist; every other sound the
+// event bridge can ask for reuses the closest one, which is exactly what the old Kotlin SoundPool player did
+// (shoot for every shot, hit for boss hits, player_hurt on death, xp for every pickup). Returns Count when there is none.
+// A real file for the sound always wins: Mixer::applyFallbacks() only fills gaps.
+inline constexpr Sfx fallbackFor(Sfx s) {
+    if (s >= Sfx::WeaponShotgun && s <= Sfx::WeaponRift) return Sfx::Shoot;
+    switch (s) {
+        case Sfx::ShootBig: return Sfx::Shoot;
+        case Sfx::Crit: case Sfx::BossHit: return Sfx::Hit;
+        case Sfx::Gameover: return Sfx::PlayerHurt;
+        case Sfx::Heal: case Sfx::ExtraPickup: return Sfx::Xp;
+        case Sfx::Explode: return Sfx::EnemyDie;
+        default: return Sfx::Count;
+    }
+}
+
 }  // namespace neon::audio

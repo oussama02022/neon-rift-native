@@ -54,6 +54,19 @@ const Sample* Mixer::find(Sfx id, int variant) const {
     return it == bank_.end() ? nullptr : it->second.get();
 }
 
+int Mixer::applyFallbacks() {
+    int filled = 0;
+    for (int i = 1; i < (int)Sfx::Count; i++) {
+        const Sfx fb = fallbackFor((Sfx)i);
+        if (fb == Sfx::Count || bank_.count({i, -1})) continue;
+        auto it = bank_.find({(int)fb, -1});
+        if (it == bank_.end()) continue;
+        bank_[{i, -1}] = it->second;  // shared: the mixer only reads samples
+        filled++;
+    }
+    return filled;
+}
+
 bool Mixer::push(const Cmd& c) {
     const unsigned h = head_.load(std::memory_order_relaxed), t = tail_.load(std::memory_order_acquire);
     if (h - t >= kRing) return false;

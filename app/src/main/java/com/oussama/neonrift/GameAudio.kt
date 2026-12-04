@@ -37,6 +37,9 @@ class GameAudio(private val context: Context) {
     }
 
     fun events(bits: Int) {
+        // The native mixer (audio/*) plays the game effects once its bank is loaded; SoundPool stays as the fallback
+        // for devices where the native output stream could not start (API 24-25).
+        if (NativeAudio.active()) return
         for (i in 0 until 8) if (bits and (1 shl i) != 0) play(i)
     }
     fun click() = play(8)
@@ -66,6 +69,7 @@ class GameAudio(private val context: Context) {
         musicOn = SettingsStore.bool(context, "music")
         sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
         musicVol = SettingsStore.int(context, "musicVolume") / 100f
+        NativeAudio.settings(soundOn, sfxVol)
         player?.let {
             it.setVolume(musicVol, musicVol)
             if (!musicOn && it.isPlaying) it.pause() else if (musicOn && resumed && !it.isPlaying) it.start()
@@ -76,12 +80,14 @@ class GameAudio(private val context: Context) {
         resumed = false
         player?.pause()
         pool.autoPause()
+        NativeAudio.pause()
     }
 
     fun resume() {
         resumed = true
         if (musicOn) player?.start()
         pool.autoResume()
+        NativeAudio.resume()
     }
 
     fun release() {

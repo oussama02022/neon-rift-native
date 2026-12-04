@@ -65,14 +65,7 @@ void Game::startStory(int level, int ng) {
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
     if (bossLevel) {
         spawnLeft = 0;
-        const float a = rnd(0, 2 * kPi), reach = std::max(width, height) * 0.55f * 2.0f / height;
-        const float hp = 7500 + (chapter - 1) * 6000;
-        boss = Boss{};
-        boss.active = true;
-        boss.x = playerX + std::cos(a) * reach; boss.y = playerY + std::sin(a) * reach;
-        boss.hp = boss.maxHp = hp;
-        boss.r = static_cast<float>(52 + std::min(20, level / 10));
-        boss.speed = 58.0f; boss.shot = 1.5f; boss.id = level / 10 - 1;  // story boss: storyBoss.js port is C7; runs the shared machine meanwhile
+        spawnStoryBoss(level);  // storySpawnBoss + storyBossUpdate (StoryBosses.cpp)
         storyDmgMul = 1;  // boss damage comes from its own table
     } else {
         const int base = 12 + ((int)chapter - 1) * 2;
@@ -132,6 +125,8 @@ void Game::beginWave() {
 }
 
 void Game::start() {
+    if (chal.active) challengeEnd();
+    ai = AiState{};  // enemyAI.js reader/brain restart with the run
     wave = 1;
     waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
@@ -174,6 +169,7 @@ void Game::cleanup() {
             maybeDrop(*it);
             onEnemyKilled(*it);
             kills++;
+            challengeOnKill(it->type, false);
             run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_;  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
@@ -182,8 +178,9 @@ void Game::cleanup() {
             }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }
             if (upLevel[UP_LIFESTEAL] > 0) playerHp = std::min(playerMaxHp, playerHp + (float)upLevel[UP_LIFESTEAL]);
-            if (behaviorOf(it->type) == SPLITTER) {
-                for (int n = 0, cnt = it->type == SHIFTER ? 4 : 3; n < cnt && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
+            if (it->type == SHIFTER && it->r > 8) storyEnemySplit(*it, splitChildren);  // storyEnemyDeath
+            else if (behaviorOf(it->type) == SPLITTER && it->type != SHIFTER) {
+                for (int n = 0, cnt = 3; n < cnt && (int)(enemies.size() + splitChildren.size()) < kMaxEnemies; n++) {
                     Enemy child = *it;
                     child.type = SWARM;
                     child.r = 7;
@@ -208,6 +205,7 @@ void Game::cleanup() {
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
         run.bossKills++;
+        challengeOnKill(-1, true);
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
         pickups.push_back({PK_HEAL, boss.x - 24 * 2.0f / height, boss.y, 14.0f, 0});
         pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
@@ -217,12 +215,13 @@ void Game::cleanup() {
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
     }
     if (playerHp <= 0) {
+        if (chal.active && !chal.done) { chal.failed = true; chal.failReason = "death"; }
         gameOver = true;
         emit(EvType::PlayerDeath, playerX, playerY, 16, .08f, .88f, 1.0f);
         return;
     }
     if (spawnLeft <= 0 && enemies.empty() && !boss.active && storyLevel > 0) { finishStory(); return; }
-    if (spawnLeft <= 0 && enemies.empty() && !boss.active) {
+    if (spawnLeft <= 0 && enemies.empty() && !boss.active && !chal.active) {
         if (waveEvent >= 0) {  // event cleared: small XP reward scaled with the risk
             const int id = waveEvent, n = (id == 1 || id == 3 || id == 0) ? 6 : 3;
             for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
@@ -244,6 +243,7 @@ void Game::update(float dt) {
     const float aspect = (float)width / height;
     updatePlayer(dt, aspect);
 
+    updateChallenge(dt);
     spawnTimer_ -= dt;
     if (spawnLeft > 0 && spawnTimer_ <= 0 && (int)enemies.size() < kMaxEnemies) {
         spawnEnemy();
@@ -264,6 +264,7 @@ void Game::update(float dt) {
         bullets.swap(kept);
     }
     if (playerHp < hpBefore) waveHurt_ = true;
+    if (chal.active && !chal.done && !chal.failed && chal.c.typeId == "no_damage" && playerHp < hpBefore) { chal.failed = true; chal.failReason = "no_damage_breach"; gameOver = true; }  // dailyChallengeOnPlayerDamage
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
         const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING));
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);

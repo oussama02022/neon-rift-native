@@ -12,8 +12,6 @@ namespace {
 constexpr float kTau = 2 * 3.14159265358979f;
 constexpr float kPiB = 3.14159265358979f;
 
-enum BossPat { P_RADIAL, P_AIMED3, P_SPIRAL, P_SHOTGUN, P_CROSS, P_RING, P_RADIAL12, P_HOMING, P_AIMED5, P_MINIONS, P_TELEPORT, P_FINAL,
-               P_BURST_RAPID, P_PINWHEEL, P_WALL, P_SPIRAL_IN, P_SHOCKWAVE, P_LASER_LINES, P_TWIN_SPIRAL };
 
 // BOSSES[] in config.js: pattern, speed, bulletDmg (touchDmg is 7 for all of them)
 struct BossDef { int pat; float speed, bulletDmg; };
@@ -26,8 +24,6 @@ constexpr BossDef kBossDefs[20] = {
 constexpr int kEndlessOrder[20] = {0, 1, 3, 2, 4, 5, 7, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
 
 // Boss::Delayed kinds (the setTimeout closures of boss.js)
-enum DelayedKind { DL_RADIAL, DL_RING_SPIRAL, DL_SHOOT, DL_EXPLODE, DL_TELE_VOLLEY, DL_BURST_AIM, DL_LASER, DL_SPEED_DIV,
-                   DL_SWARM, DL_GUARDS, DL_LANCE_START };
 
 }  // namespace
 
@@ -135,7 +131,7 @@ void Game::bossRunDelayed(const Boss::Delayed& d) {
         case DL_LANCE_START:  // boss 8: after 300ms ten fast shots along the original aim
             for (int j = 0; j < 10; j++) boss.delayed.push_back({j * .04f, DL_SHOOT, d.a, 500, 0});
             break;
-        default: break;
+        default: storyRunDelayed(d); break;  // storyBoss.js closures (StoryBosses.cpp)
     }
 }
 
@@ -360,6 +356,7 @@ void Game::bossSpawnGuards() {
         g.phase = rnd(0, kTau);
         g.uid = nextUid_++;
         g.guard = true;
+        g.guardIndex = i;
         g.orbitActive = true;
         g.orbitAngle = ang;
         g.orbitRadius = orbit;
@@ -370,6 +367,7 @@ void Game::bossSpawnGuards() {
 
 void Game::updateGuard(Enemy& g, float dt) {
     guardMove(g, dt);
+    aiGuard(g, dt);  // enemyAI.js wrapGuards
     if (g.type == TANK && g.hp > 0 && dt > 0) guardCannon(g, dt);  // tankCannon.js wrapGuard
 }
 
@@ -379,6 +377,7 @@ void Game::guardMove(Enemy& g, float dt) {
     const float dx = playerX - g.x, dy = playerY - g.y, d = std::max(.0001f, std::hypot(dx, dy));
     if (d < (g.r + 16 + 15) * k) {  // melee range: hit, never move
         if (g.touchCd <= 0) {
+            ai.touchHit = true;
             hurtPlayer(g.touch);
             g.touchCd = .6f;
             hitTimer = .12f;
@@ -404,6 +403,9 @@ void Game::guardMove(Enemy& g, float dt) {
 
 // ------------------------------------------------------------------ per-frame update (bossUpdate / bossUpdateMovement)
 void Game::updateBoss(float dt) {
+    aiTick(dt);  // enemyAI.js: player reader + hit detection (runs from bulletsUpdate in the original)
+    for (float& t : sandstorm) t -= dt;  // sandstorm special: the 0.6x speed ends after 2 s even if the boss is gone
+    sandstorm.erase(std::remove_if(sandstorm.begin(), sandstorm.end(), [](float t) { return t <= 0; }), sandstorm.end());
     // homing boss shots keep steering after the boss is gone: na = cur + diff * homing * dt * 3
     for (auto& b : bullets) {
         if (b.homing <= 0 || !b.enemy || b.life <= 0) continue;
@@ -435,6 +437,12 @@ void Game::updateBoss(float dt) {
         boss.prevPX = playerX;
         boss.prevPY = playerY;
     }
+    struct AiScope {
+        Game& g; float dt; AiBossCtx c;
+        AiScope(Game& g_, float dt_) : g(g_), dt(dt_), c(g_.aiBossPre(dt_)) {}
+        ~AiScope() { g.aiBossPost(c, dt); }
+    } aiScope(*this, dt);  // enemyAI.js wrapBoss: picks the pattern before, retargets/steers/sidesteps after
+    if (boss.story) { updateStoryBoss(dt); return; }  // storyBossUpdate replaces bossUpdate for chapter bosses
     boss.clock += dt;
     if (dt > 0) { boss.pvx = (playerX - boss.prevPX) / dt; boss.pvy = (playerY - boss.prevPY) / dt; }
     boss.prevPX = playerX;
@@ -445,6 +453,7 @@ void Game::updateBoss(float dt) {
     boss.angle = a;
     boss.touchCd = std::max(0.0f, boss.touchCd - dt);
     if (dpx < boss.r + 16 && boss.touchCd <= 0) {  // touching the boss
+        ai.touchHit = true;
         hurtPlayer(boss.touchDmg);
         boss.touchCd = .6f;
         hitTimer = .15f;
