@@ -165,6 +165,9 @@ public:
         return 1;
     }
     void weaponUpgradesPostFire(size_t start, float aim);
+    // damagePlayer (player.js): relic dodge, flat damage reduction and reflect. False when the hit was dodged.
+    bool hurtPlayer(float damage);
+    void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     void bossAimedVolley();
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game

@@ -27,12 +27,12 @@ object MetaStore {
         var sum = 0.0
         for (w in 2..wave) sum += 0.5
         var w = 5; while (w < wave) { sum += 4 + w * 0.25; w += 5 }
-        return (sum * (1 + 0.05 * level(c, "lootShard"))).toInt()
+        return (sum * (1 + 0.05 * level(c, "lootShard")) * RelicStore.shardMul(c)).toInt()
     }
 
     /** Story level won (story.js): floor((5 + chapter) / 2) shards, times the lootShard multiplier. */
     fun storyReward(c: Context, level: Int): Int {
         val chapter = (level - 1) / 10 + 1
-        return (((5 + chapter) / 2) * (1 + 0.05 * level(c, "lootShard"))).toInt()
+        return (((5 + chapter) / 2) * (1 + 0.05 * level(c, "lootShard")) * RelicStore.shardMul(c)).toInt()
     }
 }

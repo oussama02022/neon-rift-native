@@ -1,42 +1,38 @@
 package com.oussama.neonrift
 
-// Generated from js/core/config.js RELICS (same order as kRelics in the native core) + i18n.
+// js/systems/rebalance.js NEW_RELICS (same order as kRelics in the native core) + i18n.
 object RelicData {
     class Relic(val id: String, val icon: String, val color: Int, val rarity: Int, val price: Int)
     val list = listOf(
-        Relic("r_shard_finder", "💎", 0xFF52F7FF.toInt(), 0, 100),
-        Relic("r_vitality", "♥", 0xFFFF4D6D.toInt(), 0, 100),
-        Relic("r_charge_cell", "⚡", 0xFFFFE66D.toInt(), 0, 100),
-        Relic("r_scope", "🎯", 0xFFFF9F43.toInt(), 0, 100),
-        Relic("r_thrusters", "💨", 0xFF4DFFB8.toInt(), 0, 100),
-        Relic("r_nano_shield", "🛡", 0xFFA0D8FF.toInt(), 0, 100),
-        Relic("r_battery", "🔋", 0xFF7DFFB0.toInt(), 0, 100),
-        Relic("r_magnet", "🧲", 0xFF9B6CFF.toInt(), 0, 100),
-        Relic("r_data_chip", "📊", 0xFFFFD166.toInt(), 0, 100),
-        Relic("r_lucky_coin", "🪙", 0xFFFFD166.toInt(), 0, 100),
-        Relic("r_regen_module", "💚", 0xFF7DFFB0.toInt(), 1, 300),
-        Relic("r_quick_hands", "✋", 0xFF52F7FF.toInt(), 1, 300),
-        Relic("r_damage_amp", "⚔", 0xFFFF4D6D.toInt(), 1, 300),
-        Relic("r_explosive_rounds", "💥", 0xFFFF9F43.toInt(), 1, 300),
-        Relic("r_freeze_shot", "❄", 0xFFA0D8FF.toInt(), 1, 300),
-        Relic("r_vampiric", "🩸", 0xFFFF4D6D.toInt(), 1, 300),
-        Relic("r_homing", "🌀", 0xFF52F7FF.toInt(), 1, 300),
-        Relic("r_overcharge", "⚡", 0xFFFFE66D.toInt(), 1, 300),
-        Relic("r_lucky_charm", "🍀", 0xFFFFD166.toInt(), 1, 300),
-        Relic("r_fusion_core", "💠", 0xFF9B6CFF.toInt(), 1, 300),
-        Relic("r_piercing", "🏹", 0xFF4DFFB8.toInt(), 2, 700),
-        Relic("r_killer_instinct", "🎯", 0xFFFF4D6D.toInt(), 2, 700),
-        Relic("r_aegis", "🛡", 0xFFA0D8FF.toInt(), 2, 700),
-        Relic("r_speed_loader", "⚙", 0xFFFF9F43.toInt(), 2, 700),
-        Relic("r_nuke_core", "☢", 0xFF52F7FF.toInt(), 2, 700),
-        Relic("r_sniper_eye", "🌟", 0xFFFFD166.toInt(), 3, 1500),
-        Relic("r_eagle_eye", "🦅", 0xFF4DFFB8.toInt(), 3, 1500),
-        Relic("r_mirror_shield", "🎭", 0xFFFF6EC7.toInt(), 3, 1500),
-        Relic("r_chain_master", "🌩️", 0xFFFFE66D.toInt(), 3, 1500),
-        Relic("r_berserker", "🩸", 0xFFFF4D6D.toInt(), 3, 1500)
+        Relic("relic_vitality", "♥", 0xFFFF4D6D.toInt(), 0, 100),
+        Relic("relic_shard_finder", "💎", 0xFF9B6CFF.toInt(), 0, 100),
+        Relic("relic_data_chip", "📊", 0xFF52F7FF.toInt(), 0, 100),
+        Relic("relic_lucky_coin", "🪙", 0xFFFFD166.toInt(), 0, 100),
+        Relic("relic_magnet", "🧲", 0xFF52F7FF.toInt(), 0, 100),
+        Relic("relic_damage_amp", "⚔", 0xFFFF4D6D.toInt(), 1, 300),
+        Relic("relic_speed_loader", "⚙", 0xFFFFD166.toInt(), 1, 300),
+        Relic("relic_piercing", "🏹", 0xFF52F7FF.toInt(), 1, 300),
+        Relic("relic_explosive_rounds", "💥", 0xFFFF5C33.toInt(), 1, 300),
+        Relic("relic_homing", "🌀", 0xFFFF6EC7.toInt(), 1, 300),
+        Relic("relic_overcharge", "⚡", 0xFFFFE66D.toInt(), 1, 300),
+        Relic("relic_freeze_shot", "❄", 0xFFA0D8FF.toInt(), 1, 300),
+        Relic("relic_killer_instinct", "🎯", 0xFFFF4D6D.toInt(), 2, 700),
+        Relic("relic_sniper_eye", "🌟", 0xFF52F7FF.toInt(), 2, 700),
+        Relic("relic_aegis", "🛡", 0xFFA0D8FF.toInt(), 2, 700),
+        Relic("relic_vampiric", "🩸", 0xFFFF0033.toInt(), 2, 700),
+        Relic("relic_fusion_core", "💠", 0xFFFF5C33.toInt(), 2, 700),
+        Relic("relic_nuke_core", "☢", 0xFF4DFFB8.toInt(), 3, 1500),
+        Relic("relic_mirror_shield", "🎭", 0xFFA0D8FF.toInt(), 3, 1500),
+        Relic("relic_chain_master", "🌩️", 0xFFFFE66D.toInt(), 3, 1500),
+        Relic("relic_death_mark", "💀", 0xFFFF0033.toInt(), 3, 1500),
+        Relic("relic_god_mode", "👑", 0xFFFFD166.toInt(), 3, 1500)
     )
     private val data: Map<String, Map<String, String>> = mapOf(
         "ar" to mapOf(
+            "relic_death_mark_name" to "علامة الموت",
+            "relic_death_mark_desc" to "10% فرصة قتل فوري",
+            "relic_god_mode_name" to "وضع الإله",
+            "relic_god_mode_desc" to "25% تفادي · 3 HP/ثانية",
             "relic_shard_finder_name" to "باحث الشظايا",
             "relic_shard_finder_desc" to "+15% شظايا إضافية",
             "relic_vitality_name" to "الحيوية",
@@ -105,6 +101,10 @@ object RelicData {
             "relic_locked" to "مقفلة"
         ),
         "en" to mapOf(
+            "relic_death_mark_name" to "Death Mark",
+            "relic_death_mark_desc" to "10% chance for instant kill",
+            "relic_god_mode_name" to "God Mode",
+            "relic_god_mode_desc" to "25% dodge · 3 HP/sec regen",
             "relic_shard_finder_name" to "Shard Finder",
             "relic_shard_finder_desc" to "+15% extra shards",
             "relic_vitality_name" to "Vitality",
@@ -173,6 +173,10 @@ object RelicData {
             "relic_locked" to "Locked"
         ),
         "es" to mapOf(
+            "relic_death_mark_name" to "Marca de Muerte",
+            "relic_death_mark_desc" to "10% prob. de muerte instantánea",
+            "relic_god_mode_name" to "Modo Dios",
+            "relic_god_mode_desc" to "25% esquiva · 3 HP/s regen",
             "relic_shard_finder_name" to "Buscador",
             "relic_shard_finder_desc" to "+15% fragmentos extra",
             "relic_vitality_name" to "Vitalidad",
@@ -241,6 +245,10 @@ object RelicData {
             "relic_locked" to "Bloqueada"
         ),
         "zh" to mapOf(
+            "relic_death_mark_name" to "死亡标记",
+            "relic_death_mark_desc" to "10% 几率秒杀",
+            "relic_god_mode_name" to "上帝模式",
+            "relic_god_mode_desc" to "25% 闪避 · 3 HP/秒 恢复",
             "relic_shard_finder_name" to "碎片搜寻者",
             "relic_shard_finder_desc" to "+15% 额外碎片",
             "relic_vitality_name" to "生命力",
@@ -309,6 +317,10 @@ object RelicData {
             "relic_locked" to "锁定"
         ),
         "ja" to mapOf(
+            "relic_death_mark_name" to "デスマーク",
+            "relic_death_mark_desc" to "10% で即死",
+            "relic_god_mode_name" to "ゴッドモード",
+            "relic_god_mode_desc" to "25% 回避 · 3 HP/秒 回復",
             "relic_shard_finder_name" to "シャードファインダー",
             "relic_shard_finder_desc" to "シャード +15%",
             "relic_vitality_name" to "バイタリティ",
@@ -377,6 +389,10 @@ object RelicData {
             "relic_locked" to "ロック"
         ),
         "fr" to mapOf(
+            "relic_death_mark_name" to "Marque de Mort",
+            "relic_death_mark_desc" to "10% de mort instantanée",
+            "relic_god_mode_name" to "Mode Dieu",
+            "relic_god_mode_desc" to "25% esquive · 3 HP/s régén",
             "relic_shard_finder_name" to "Chercheur d'Éclats",
             "relic_shard_finder_desc" to "+15% éclats",
             "relic_vitality_name" to "Vitalité",
@@ -445,6 +461,10 @@ object RelicData {
             "relic_locked" to "Verrouillée"
         ),
         "pt" to mapOf(
+            "relic_death_mark_name" to "Marca da Morte",
+            "relic_death_mark_desc" to "10% chance de morte instantânea",
+            "relic_god_mode_name" to "Modo Deus",
+            "relic_god_mode_desc" to "25% esquiva · 3 HP/s regen",
             "relic_shard_finder_name" to "Buscador",
             "relic_shard_finder_desc" to "+15% fragmentos extras",
             "relic_vitality_name" to "Vitalidade",
@@ -513,6 +533,10 @@ object RelicData {
             "relic_locked" to "Bloqueada"
         ),
         "ru" to mapOf(
+            "relic_death_mark_name" to "Метка Смерти",
+            "relic_death_mark_desc" to "10% шанс мгновенной смерти",
+            "relic_god_mode_name" to "Режим Бога",
+            "relic_god_mode_desc" to "25% уклонение · 3 HP/сек реген",
             "relic_shard_finder_name" to "Искатель Осколков",
             "relic_shard_finder_desc" to "+15% осколков",
             "relic_vitality_name" to "Живучесть",
@@ -581,6 +605,10 @@ object RelicData {
             "relic_locked" to "Заблокировано"
         ),
         "de" to mapOf(
+            "relic_death_mark_name" to "Todesmarke",
+            "relic_death_mark_desc" to "10% Chance auf Sofort-Kill",
+            "relic_god_mode_name" to "Gottmodus",
+            "relic_god_mode_desc" to "25% Ausweichen · 3 HP/Sek. Regen.",
             "relic_shard_finder_name" to "Splittersucher",
             "relic_shard_finder_desc" to "+15% Extra-Splitter",
             "relic_vitality_name" to "Vitalität",
@@ -649,6 +677,10 @@ object RelicData {
             "relic_locked" to "Gesperrt"
         ),
         "id" to mapOf(
+            "relic_death_mark_name" to "Tanda Maut",
+            "relic_death_mark_desc" to "10% peluang langsung membunuh",
+            "relic_god_mode_name" to "Mode Dewa",
+            "relic_god_mode_desc" to "25% elak · regen 3 HP/dtk",
             "relic_shard_finder_name" to "Pencari Pecahan",
             "relic_shard_finder_desc" to "+15% pecahan ekstra",
             "relic_vitality_name" to "Vitalitas",
@@ -717,6 +749,10 @@ object RelicData {
             "relic_locked" to "Terkunci"
         ),
         "hi" to mapOf(
+            "relic_death_mark_name" to "डेथ मार्क",
+            "relic_death_mark_desc" to "तुरंत किल का 10% मौका",
+            "relic_god_mode_name" to "गॉड मोड",
+            "relic_god_mode_desc" to "25% चकमा · 3 HP/सेकंड रीजेन",
             "relic_shard_finder_name" to "शार्ड फाइंडर",
             "relic_shard_finder_desc" to "+15% एक्स्ट्रा शार्ड",
             "relic_vitality_name" to "जीवन शक्ति",
@@ -785,6 +821,10 @@ object RelicData {
             "relic_locked" to "लॉक्ड"
         ),
         "tr" to mapOf(
+            "relic_death_mark_name" to "Ölüm İşareti",
+            "relic_death_mark_desc" to "%10 şansla anında öldürme",
+            "relic_god_mode_name" to "Tanrı Modu",
+            "relic_god_mode_desc" to "%25 kaçınma · 3 CAN/sn yenilenme",
             "relic_shard_finder_name" to "Kristal Avcısı",
             "relic_shard_finder_desc" to "+%15 ekstra kristal",
             "relic_vitality_name" to "Dayanıklılık",

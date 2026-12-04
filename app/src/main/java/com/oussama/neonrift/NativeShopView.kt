@@ -31,8 +31,8 @@ class NativeShopView(
     private val orange = Color.rgb(255, 159, 67)
 
     private fun s(k: String) = MetaData.t(language, k)
-    private fun relicName(id: String) = "relic_" + id.removePrefix("r_") + "_name"
-    private fun relicDesc(id: String) = "relic_" + id.removePrefix("r_") + "_desc"
+    private fun relicName(id: String) = id + "_name"
+    private fun relicDesc(id: String) = id + "_desc"
     private fun soon() = if (language == "ar") "قريباً" else "Coming soon"
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int, tf: android.graphics.Typeface, a: Paint.Align, sp: Float = 0f) =

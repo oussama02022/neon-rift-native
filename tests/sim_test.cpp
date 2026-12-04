@@ -421,9 +421,9 @@ static void testModesAndRelics() {
     CHECK(g.storyLevel == 0 && g.dailyMutator == -1 && g.playerHp == 100, "endless start resets the mode");
     g.wave = 10; g.spawnLeft = 0; g.lastEventWave = 0; g.rollWaveEvent();
     CHECK(g.waveEvent == -1, "no random events on boss waves");
-    const int rel[2] = {1, 13};  // vitality, explosive rounds
+    const int rel[2] = {0, 8};  // vitality, explosive rounds
     g.equipRelics(rel, 2); g.start();
-    CHECK(g.playerMaxHp == 120 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
+    CHECK(g.playerMaxHp == 125 && g.evolved(0) && !g.evolved(1), "relics add bonuses and unlock evolutions");
 }
 
 static void testFixedStep() {
@@ -555,7 +555,32 @@ static void testWeaponUpgrades() {
     CHECK(g.weaponUp[0][0] == 5, "upgrades survive a restart");
 }
 
+static void testRelicEffects() {
+    neon::Game g = quiet();
+    const int aegis[] = {14}; g.equipRelics(aegis, 1);
+    g.playerHp = 100; g.hurtPlayer(10);
+    CHECK(near(g.playerHp, 93), "aegis: flat damage reduction 3");
+    g.hurtPlayer(2);
+    CHECK(near(g.playerHp, 92), "reduced damage never drops below 1");
+    const int mirror[] = {18}; g.equipRelics(mirror, 1);
+    g.enemies.push_back(dummy(neon::TANK, 50 * kPx, 0, 100));
+    g.hurtPlayer(12);
+    CHECK(near(g.enemies.back().hp, 100 - 10 * .3f), "mirror shield reflects 30% of the reduced damage");
+    const int god[] = {21}; g.equipRelics(god, 1);
+    int dodged = 0;
+    for (int i = 0; i < 400; i++) { g.invuln = 0; g.playerHp = 100; dodged += !g.hurtPlayer(5); }
+    CHECK(dodged > 60 && dodged < 140, "god mode dodges about a quarter of hits");
+    neon::Game c = quiet();
+    const int chain[] = {19}; c.equipRelics(chain, 1);
+    for (int i = 0; i < 6; i++) { neon::Enemy e = dummy(neon::TANK, 1.0f + i * 100 * kPx, 0, 1000); e.uid = 100 + i; c.enemies.push_back(e); }
+    const size_t first = c.enemies.size() - 6;
+    c.relicChain(c.enemies[first], 100);
+    CHECK(near(c.enemies[first + 1].hp, 1000 - 60 * .75f) && near(c.enemies[first + 4].hp, 1000 - 60 * .75f * .75f * .75f * .75f) && c.enemies[first + 5].hp == 1000,
+          "chain master: four jumps with 25% falloff");
+}
+
 int main() {
+    testRelicEffects();
     testWeaponUpgrades();
     testSpatialGrid();
     testQuality();
@@ -693,26 +718,26 @@ int main() {
     // Relics apply their stats and survive a restart
     {
         neon::Game g(11); g.resize(1920, 1080, 2);
-        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        const int ids[] = {0, 5, 13, 10};  // vitality, damage_amp, sniper_eye, overcharge
         g.equipRelics(ids, 4); g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
-        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
-        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.2f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "sniper eye raises crit");
         g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "relics persist across restart");
         for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "relic run stays finite");
     }
     // Relics apply their stats and survive a restart
     {
         neon::Game g(11); g.resize(1920, 1080, 2);
-        const int ids[] = {1, 12, 26, 29};  // vitality, damage_amp, eagle_eye, berserker
+        const int ids[] = {0, 5, 13, 10};  // vitality, damage_amp, sniper_eye, overcharge
         g.equipRelics(ids, 4); g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "vitality raises max HP");
-        CHECK(g.damageMul() >= 1.15f, "damage amp raises damage");
-        CHECK(g.critChance() > neon::base::CRIT, "eagle eye raises crit");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "vitality raises max HP");
+        CHECK(g.damageMul() >= 1.2f, "damage amp raises damage");
+        CHECK(g.critChance() > neon::base::CRIT, "sniper eye raises crit");
         g.start();
-        CHECK(g.playerMaxHp == neon::base::HP + 20, "relics persist across restart");
+        CHECK(g.playerMaxHp == neon::base::HP + 25, "relics persist across restart");
         for (int i = 0; i < 600; i++) g.update(1.f / 60);
         CHECK(finite(g), "relic run stays finite");
     }
@@ -737,7 +762,7 @@ int main() {
     {
         neon::Game g(31); g.resize(1920, 1080, 2); g.start();
         g.setSecondary(5); CHECK(!g.evolved(5), "rocket not evolved without relic");
-        const int ids[] = {24}; g.equipRelics(ids, 1);
+        const int ids[] = {17}; g.equipRelics(ids, 1);
         CHECK(g.evolved(5) && !g.evolved(0), "nuke core evolves the rocket only");
         g.wave = 12; g.playerHp = g.playerMaxHp = 1e6f;
         for (int i = 0; i < 1200; i++) g.update(1.f / 60);

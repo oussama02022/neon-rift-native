@@ -176,7 +176,7 @@ void Game::cleanup() {
             onEnemyKilled(*it);
             kills++;
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
-                nukeCharge += 6.0f * (1.0f + rb[RB_NUKERATE] + .25f * upLevel[UP_NUKE_RATE]);
+                nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
                 if (nukeReady >= nukeMaxReady()) nukeCharge = 0;
             }
@@ -261,7 +261,7 @@ void Game::update(float dt) {
         bullets.swap(kept);
     }
     if (playerHp < hpBefore) {  // dash i-frames, then plating damage reduction
-        const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING) + rb[RB_DR] / 100.0f);
+        const float red = (invuln > 0 || tShield > 0) ? 1.0f : std::min(.28f, .04f * eff(UP_PLATING));
         playerHp = hpBefore - (hpBefore - playerHp) * (1.0f - red);
     }
     streakT -= dt; if (streakT <= 0) streakN = 0;

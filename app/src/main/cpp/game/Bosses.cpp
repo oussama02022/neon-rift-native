@@ -22,7 +22,7 @@ void Game::updateBoss(float dt) {
         if (boss.burstT <= 0) { boss.burstT = .3f; boss.burstLeft--; bossAimedVolley(); }
     }
     if (d < (boss.r + 16) * k && boss.touchCd <= 0) {
-        playerHp = std::max(0.0f, playerHp - 7);
+        hurtPlayer(7);
         boss.touchCd = .6f;
         hitTimer = .15f;
         emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);

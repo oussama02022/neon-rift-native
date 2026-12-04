@@ -49,7 +49,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         const size_t fresh = bullets.size();
         for (int k = 0; k < count; k++) {
             const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * spreadUse / (count - 1));
-            const float v = w.speed * 2.0f / height;
+            const float v = w.speed * (1.0f + rb[RB_BSPEED]) * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
             bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
                                w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evoNow ? kEvoDmg[secondaryIndex_] : 1.0f) * weaponDamageUp(secondaryIndex_),

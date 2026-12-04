@@ -19,6 +19,9 @@ const C = vm.runInContext('({ENEMY_TYPES,RANGED_TYPES,WEAPONS,COMPANIONS,BASE,UP
 // waveEvents.js sits next to config.js's tree (js/systems); the wave-event check is skipped if it is not found.
 let WAVES = null;
 try { vm.runInContext(fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'systems/waveEvents.js'), 'utf8'), ctx); WAVES = vm.runInContext('({events: WAVE_EVENTS, colors: WE_COLORS})', ctx); } catch (e) { /* optional */ }
+// The running original swaps RELICS for rebalance.js NEW_RELICS (main.js rebalanceAll).
+{ const t = fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'systems/rebalance.js'), 'utf8');
+  C.RELICS = vm.runInContext(t.slice(t.indexOf('const NEW_RELICS'), t.indexOf('function rebalanceRelics')) + ';NEW_RELICS', ctx); }
 const H = fs.readFileSync(hdrPath, 'utf8').replace(/\/\/[^\n]*/g, '');
 
 let bad = 0, checked = 0;
@@ -26,7 +29,6 @@ const COLOR_EPS = 0.07;  // native colours are hand-rounded floats; larger gaps 
 const eq = (a, b, eps = 1e-4) => Math.abs(a - b) <= eps;
 // Known, reviewed deviations (documented in docs/CONVERSION_PLAN.md section 9). Anything else fails the run.
 const KNOWN = [
-  'relic r_warlord',   // config.js has 31 relics, native 30; the running original swaps RELICS for the 20 NEW_RELICS of rebalance.js (request 11), so D4 decides
 ];
 let known = 0;
 function fail(msg) { if (KNOWN.some((k) => msg.startsWith(k))) { known++; console.log('KNOWN    ' + msg); return; } bad++; console.log('MISMATCH ' + msg); }
@@ -171,7 +173,8 @@ if (WAVES) {
   const stat = { shardBonus: 'RB_SHARD', maxHp: 'RB_MAXHP', chargeBonus: 'RB_CHARGE', crit: 'RB_CRIT', speedMul: 'RB_SPEED', damageReduction: 'RB_DR', maxChargesBonus: 'RB_MAXCHARGE',
     magnetMul: 'RB_MAGNET', xpBonus: 'RB_XP', critDmgBonus: 'RB_CRITDMG', regenPerSec: 'RB_REGEN', rateMul: 'RB_RATE', damageMul: 'RB_DAMAGE', explosiveChance: 'RB_EXPLOSIVE',
     freezeChance: 'RB_FREEZE', lifestealRounds: 'RB_LIFESTEAL', homingStrength: 'RB_HOMING', multishotBonus: 'RB_MULTI', pierceBonus: 'RB_PIERCE', nukeDamageMul: 'RB_NUKEDMG',
-    nukeChargeRate: 'RB_NUKERATE', bulletSpeedMul: 'RB_BSPEED', damageReflect: 'RB_REFLECT', chainChance: 'RB_CHAIN', berserkerBonus: 'RB_BERSERK' };  // chainJumps has no native stat
+    nukeChargeRate: 'RB_NUKERATE', bulletSpeedMul: 'RB_BSPEED', damageReflect: 'RB_REFLECT', chainChance: 'RB_CHAIN', chainJumps: 'RB_CHAINJUMPS',
+    instakillChance: 'RB_INSTAKILL', dodge: 'RB_DODGE' };
   const R = rows(braceBody(after(/kRelics\[kRelicCount\]\s*=\s*/)));
   const rar = ['common', 'rare', 'epic', 'legendary'];
   C.RELICS.forEach((rel) => {
@@ -191,7 +194,7 @@ if (WAVES) {
   E.forEach((e) => {
     const id = e[2].replace(/"/g, ''), o = C.WEAPON_EVOLUTIONS.find((x) => x.id === id);
     if (!o) { fail(`evolution ${id}: not in original`); return; }
-    chk(`${id}.weapon`, wIds[num(e[0])], o.baseWeapon); chk(`${id}.relic`, rIds[num(e[1])], o.requiredRelic.replace(/^relic_/, 'r_'));
+    chk(`${id}.weapon`, wIds[num(e[0])], o.baseWeapon); chk(`${id}.relic`, rIds[num(e[1])], o.requiredRelic);
   });
 }
 console.log(`${checked} values checked, ${bad} mismatch(es), ${known} known deviation(s)`);

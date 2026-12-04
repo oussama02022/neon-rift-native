@@ -86,7 +86,7 @@ void Game::updateEnemies(float dt) {
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {
-                playerHp = std::max(0.0f, playerHp - e.touch * damageMul);
+                hurtPlayer(e.touch * damageMul);
                 e.touchCd = .5f;
                 hitTimer = .12f;
                 emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
