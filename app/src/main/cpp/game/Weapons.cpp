@@ -56,6 +56,13 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
                                false, KIND_WEAPON + secondaryIndex_, crit,
                                upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});
         }
+        if (secondaryIndex_ == 6 || (secondaryIndex_ == 3 && evoNow))  // disc (8 bounces, 260 px; evolved 20, 400) / infinity_beam (2, 300)
+            for (size_t bi = bullets.size() - count; bi < bullets.size(); bi++) {
+                Bullet& bb = bullets[bi];
+                bb.pierce = 999; bb.bounceCount = 0;
+                bb.bounce = secondaryIndex_ == 3 ? 2 : evoNow ? 20 : 8;
+                bb.bounceRange = (secondaryIndex_ == 3 ? 300 : evoNow ? 400 : 260) * (1 + .12f * weaponUp[6][1] * (secondaryIndex_ == 6));  // disc_seek upgrade
+            }
         weaponUpgradesPostFire(fresh, aim);
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
@@ -129,6 +136,22 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
     if (b.kind < KIND_WEAPON) return;
     const int w = b.kind - KIND_WEAPON;
     const float k = 2.0f / height;
+    if (b.bounce > 0) {  // infinityBeam (bullet.js): bounce to the nearest enemy not yet hit, else the bullet ends
+        b.bounceHit.push_back(uid);
+        int nxt = -1; float bd = b.bounceRange;
+        if (b.bounceCount < b.bounce)
+            for (int i = 0; i < (int)enemies.size(); i++) {
+                if (enemies[i].hp <= 0 || std::find(b.bounceHit.begin(), b.bounceHit.end(), enemies[i].uid) != b.bounceHit.end()) continue;
+                const float d = std::hypot(enemies[i].x - x, enemies[i].y - y) / k;
+                if (d < bd) { bd = d; nxt = i; }
+            }
+        if (nxt >= 0) {
+            const float sp = std::hypot(b.vx, b.vy), a = std::atan2(enemies[nxt].y - y, enemies[nxt].x - x);
+            b.x = x; b.y = y; b.vx = std::cos(a) * sp; b.vy = std::sin(a) * sp;
+            b.life = std::max(b.life, .5f); b.bounceCount++; b.pierce = std::max(b.pierce, 1);
+        } else b.pierce = 0;  // no target left / bounces used up: consumed
+        return;
+    }
     auto nearest = [&](float fx, float fy, int skipUid, float maxPx) {
         int best = -1; float bd = maxPx * k * maxPx * k;
         for (int i = 0; i < (int)enemies.size(); i++) {
@@ -158,18 +181,10 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
         case 2: for (auto& e : enemies) if (e.uid == uid) e.burn = evo ? 3.5f : 2.0f; break;                 // flame: ignite
         case 4: for (auto& e : enemies) if (e.uid == uid) e.slow = evo ? 3.5f : 2.5f; break;                 // cryo: freeze-slow
         case 5: explode(x, y, 70 * (1 + .10f * weaponUp[5][0]), b.damage * .8f * (1 + .15f * weaponUp[5][1])); break;  // rocket (blast, warhead)
-        case 6: {                                                                               // disc: bounce to the next enemy
-            const int n = nearest(x, y, uid, 300 * (1 + .12f * weaponUp[6][1]));  // disc_seek
-            if (n >= 0) {
-                const float sp = std::hypot(b.vx, b.vy), a = std::atan2(enemies[n].y - y, enemies[n].x - x);
-                b.vx = std::cos(a) * sp; b.vy = std::sin(a) * sp; b.life = std::max(b.life, .8f);
-            }
-            break;
-        }
         case 7: {                                                                               // chain lightning to 2 more targets
             int from = uid, cx = 0; float fx = x, fy = y;
-            for (int hop = 0; hop < (evo ? 5 : 2) + weaponUp[7][0]; hop++) {  // chain_jumps
-                const int n = nearest(fx, fy, from, 150 * (1 + .10f * weaponUp[7][1]));  // chain_range
+            for (int hop = 0; hop < (evo ? 8 : 2) + weaponUp[7][0]; hop++) {  // chain_jumps
+                const int n = nearest(fx, fy, from, (evo ? 320 : 150) * (1 + .10f * weaponUp[7][1]));  // chain_range
                 if (n < 0) break;
                 enemies[n].hp -= b.damage * .6f; from = enemies[n].uid; fx = enemies[n].x; fy = enemies[n].y; cx++;
                 emit(EvType::EnemyHit, fx, fy, 8, .5f, .8f, 1.0f);

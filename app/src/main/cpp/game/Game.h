@@ -47,6 +47,8 @@ struct Bullet {
     float homing = 0;            // boss homing shot (boss.js): turn rate factor, 0 = straight
     bool shell = false;          // tank cannon shell (tankCannon.js): blasts on impact/expiry
     float blast = 0;             // shell blast radius (px)
+    int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
+    std::vector<int> bounceHit;  // uids already bounced off
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP
@@ -233,6 +235,7 @@ public:
     std::vector<FirePatch> firePatches;
     std::vector<BlackHole> blackHoles;
     std::vector<Shock> shocks;
+    float stormT_ = 0;  // storm_caller auto-strike timer
     void spawnFirePatch(float x, float y, float rPx, float duration, float dmg);
     void spawnBlackHole(float x, float y, float rPx, float strengthPx, float duration, float dmg);
     bool hazAlertPending = false;  // set when the wave's "METEOR SHOWER!" banner is due; the UI clears it after showing

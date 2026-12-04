@@ -59,6 +59,25 @@ static void testEvolutionHit() {
     hit(m, 0, 1);
     CHECK(m.firePatches.size() == 1 && m.firePatches[0].r == 50 && m.firePatches[0].max == 2.0f, "meteor_shot leaves a 2 s fire patch");
 }
-int main() { testFire(); testBlackHole(); testShock(); testEvolutionHit();
+static void testBounce() {
+    neon::Game g = fresh();
+    g.enemies.push_back(dummy(0, 0, 1)); g.enemies.push_back(dummy(200, 0, 2)); g.enemies.push_back(dummy(800, 0, 3));
+    neon::Bullet b{0, 0, 600 * kPx, 0, 1, 6, 10, false, neon::KIND_WEAPON + 6};
+    b.pierce = 999; b.bounce = 8; b.bounceRange = 260;
+    g.weaponHit(b, 0, 0, 1);
+    CHECK(b.bounceCount == 1 && b.vx > 0 && b.life >= .5f, "disc bounces to the next enemy within 260 px");
+    g.weaponHit(b, g.enemies[1].x, g.enemies[1].y, 2);
+    CHECK(b.pierce == 0, "no enemy within range: the disc is consumed");
+    neon::Bullet c{0, 0, 1, 0, 1, 6, 10, false, neon::KIND_WEAPON + 3}; c.pierce = 999; c.bounce = 2; c.bounceRange = 300;
+    c.bounceCount = 2; g.weaponHit(c, 0, 0, 1);
+    CHECK(c.pierce == 0, "bounce budget exhausted ends the bullet");
+}
+static void testStorm() {
+    neon::Game g = fresh(); g.enemies.push_back(dummy(100, 0, 1)); g.enemies.push_back(dummy(600, 0, 2));
+    for (const auto& e : neon::kEvos) if (e.weapon == 7) g.relicOn[e.relic] = true;
+    for (int i = 0; i < 125; i++) g.updateAreas(1.0f / 60);
+    CHECK(std::fabs(g.enemies[0].hp - 950) < .01f && g.enemies[1].hp == 1000, "storm_caller strikes the nearest enemy in 280 px for 50 every 2 s");
+}
+int main() { testFire(); testBlackHole(); testShock(); testEvolutionHit(); testBounce(); testStorm();
     if (fails) { std::printf("%d failures\n", fails); return 1; }
     std::printf("areas_test OK\n"); return 0; }

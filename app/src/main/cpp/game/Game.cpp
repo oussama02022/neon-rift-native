@@ -268,6 +268,7 @@ void Game::update(float dt) {
         for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp -= dmg;
     }
     if (rb[RB_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + rb[RB_REGEN] * dt);
+    if (playerHp < 0) playerHp = 0;  // overkill damage (meteors/areas) never leaves negative HP; death is detected at the next frame
     {   // keep the fight with the player: units left far behind are recycled onto the spawn ring (unbounded world)
         const float far = std::max(width, height) * 1.5f * 2.0f / height, ring = (std::max(width, height) * .62f + 80) * 2.0f / height;
         auto recycle = [&](float& x, float& y) {
