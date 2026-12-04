@@ -246,7 +246,7 @@ class MainActivity : Activity() {
         frame.addView(hud, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(14) })
         hudText = hud
         hud.visibility = View.GONE
-        hudView = InGameHudView(this, selectedLanguage).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
         lastWaveEvent = -1
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {

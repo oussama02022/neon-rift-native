@@ -21,6 +21,9 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
     private var powers: FloatArray? = null
+    private var relicIcons: List<Pair<String, Int>> = emptyList()
+    /** Equipped relics shown as small icons (relicsHud). */
+    fun setRelics(items: List<Pair<String, Int>>) { relicIcons = items; invalidate() }
     private var idle = 0f
     private var lastT = 0L
     fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null) {
@@ -91,6 +94,15 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 NeonUi.label(c, icons[i], br.left + 14f, br.centerY() + 4f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.CENTER, 0f, p)
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
+            }
+        }
+        if (relicIcons.isNotEmpty()) {  // relicsHud: icons wrap right-to-left under the power badges
+            var py = 86f + (powers?.count { it > 0f } ?: 0) * 21f + 2f
+            var px = w - 10f - 9f; var col = 0
+            for ((icon, tint) in relicIcons.take(12)) {
+                EmojiIcons.draw(c, icon, px, py + 9f, 14f, p, tint)
+                px -= 19f; col++
+                if (col == 3) { col = 0; px = w - 10f - 9f; py += 19f }
             }
         }
         val n = near
