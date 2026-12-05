@@ -83,7 +83,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             c.drawRoundRect(RectF(bx - 1f, by - 1f, bx + bw + 1f, by + 9f), 5f, 5f, p)
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
-            NeonUi.label(c, "👑 " + ((if (b.size >= 5 && b[4] >= 0f) BossRanks.name(language, b[4].toInt()) else null) ?: "BOSS"), w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+            NeonUi.label(c, "👑 " + ((if (b.size >= 5) BossRanks.name(language, b[4].toInt()) else null) ?: "BOSS"), w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
         }
         // power badges (hud.js updatePowersHud, compact rim layout: icon + seconds, stacked under the kill pill)
         powers?.let { pw ->

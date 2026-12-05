@@ -1119,7 +1119,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
-        sprite(cell, ppx, ppy, 52, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+        // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
+        float spin = 0, st = 0;
+        if (g.dashT > 0) {
+            const float pr = std::clamp(1 - g.dashT / .36f, 0.0f, 1.0f);
+            const float io = pr < .5f ? 4 * pr * pr * pr : 1 - std::pow(-2 * pr + 2, 3.0f) / 2;
+            spin = io * 2 * kPi * (g.dashDx >= 0 ? 1.0f : -1.0f);
+            st = std::sin(pr * kPi) * .16f;
+        }
+        const float vis = (g.dashT > 0 || g.dashGrace > 0) ? .65f : 1.0f;
+        quad(ppx, ppy, 52 * (1 + st), 52 * (1 - st * .6f), aim + spin, 5.0f + (float)cell, hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis), false);
         lxAfter(g, fx, ppx, ppy, aim, pc);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));

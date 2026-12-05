@@ -220,7 +220,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     const float v[5] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase,
-                        g_game.boss.story ? -1.0f : (float)g_game.boss.id};  // [4]: endless boss index, -1 = chapter boss
+                        g_game.boss.story ? -1.0f - g_game.boss.id : (float)g_game.boss.id};  // [4]: endless boss index, or -1 - chapter boss index
     jfloatArray out = env->NewFloatArray(5);
     env->SetFloatArrayRegion(out, 0, 5, v);
     return out;
