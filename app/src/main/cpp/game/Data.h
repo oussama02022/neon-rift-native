@@ -145,6 +145,7 @@ inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  //
 namespace neon {
 inline constexpr float kRarityMult[4] = {1.0f, 1.03f, 1.06f, 1.10f};
 inline constexpr int kRecentUpgrades = 6;  // levelup.js RECENT_LIMIT
+inline constexpr int kLuckFreeRerollLevel = 4;  // LUCK_FREE_REROLL_LEVEL
 inline constexpr bool rarityScales(int id) {  // applyUpgrade: only these take the rarity bonus
     return id == UP_OVERCLOCK || id == UP_CALIBER || id == UP_REACTOR || id == UP_ARMOR || id == UP_MAGNET || id == UP_CRIT ||
            id == UP_CRITDMG || id == UP_ORBMAGNET || id == UP_LUCK;

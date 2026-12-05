@@ -30,5 +30,11 @@ int main() {
         }
     }
     assert(dp);
+    // rerolls: one free, then one for an ad; luck 4 adds a first free one; closing the screen resets them
+    g.start(); g.gainXp(g.xpNext);
+    assert(g.rerollState() == Game::REROLL_FREE && g.rerollLevelUp() && g.levelUpPending);
+    assert(g.rerollState() == Game::REROLL_AD && !g.rerollLevelUp() && g.rerollLevelUp(true) && g.rerollState() == Game::REROLL_USED && !g.rerollLevelUp(true));
+    g.upLevel[UP_LUCK] = 4; assert(g.rerollState() == Game::REROLL_LUCK && g.rerollLevelUp() && g.rerollState() == Game::REROLL_USED);
+    g.pickUpgrade(0); g.upLevel[UP_LUCK] = 0; assert(g.rerollState() == Game::REROLL_FREE && !g.rerollLevelUp());
     std::puts("rarity_test OK");
 }

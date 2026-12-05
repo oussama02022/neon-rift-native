@@ -162,6 +162,7 @@ void Game::start() {
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
     recentUp_.clear();
+    rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;
     streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;

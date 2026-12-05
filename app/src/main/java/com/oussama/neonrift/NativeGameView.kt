@@ -154,6 +154,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativePlayerStats(): FloatArray
     /** Pairs of (upgradeId, currentLevel); empty if no level-up is pending. */
     fun choices(): IntArray = nativeChoices()
+    fun rerollState(): Int = nativeRerollState()
+    fun reroll(adWatched: Boolean): Boolean = nativeReroll(adWatched)
     fun pick(slot: Int) = nativePick(slot)
 
     private external fun nativeDash(): Boolean
@@ -173,6 +175,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeRestart()
     private external fun nativeStats(): FloatArray
     private external fun nativeChoices(): IntArray
+    private external fun nativeRerollState(): Int
+    private external fun nativeReroll(adWatched: Boolean): Boolean
     private external fun nativePick(slot: Int)
     private external fun nativeTouch(x: Float, y: Float, action: Int)
 

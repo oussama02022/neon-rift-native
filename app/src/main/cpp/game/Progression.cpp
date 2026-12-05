@@ -85,9 +85,7 @@ void Game::rarityWeights(float luckPower, float out[4]) {
     }
 }
 
-void Game::openLevelUp() {
-    pendingLevels_--;
-    weaponShownThisLevel_ = false;
+bool Game::rollChoices() {
     int pool[kUpgradeCount], n = 0;
     for (int i = 0; i < kUpgradeCount; i++) {  // levelupIsAvailable: temp powers only drop from enemies; "duration" is retired
         if (kUpgrades[i].temp || i == UP_DURATION || upLevel[i] >= kUpgrades[i].maxLevel) continue;
@@ -95,7 +93,7 @@ void Game::openLevelUp() {
         if (i == UP_DOUBLEPICK && (level < 15 || level % 15 != 0)) continue;
         pool[n++] = i;
     }
-    if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
+    if (n == 0) return false;
     choiceCount = std::min(3, n);
     int fresh[kUpgradeCount], m = 0;  // _pickOptions: avoid the last 6 cards shown, unless too few remain
     for (int i = 0; i < n; i++) if (std::find(recentUp_.begin(), recentUp_.end(), pool[i]) == recentUp_.end()) fresh[m++] = pool[i];
@@ -117,8 +115,35 @@ void Game::openLevelUp() {
         if ((int)recentUp_.size() > kRecentUpgrades) recentUp_.erase(recentUp_.begin());
     }
     if (level % 5 == 0 && choiceCount > 0 && choiceRarity[0] == 0) choiceRarity[0] = 1;  // every 5th level: the first card is at least rare
+    return true;
+}
+
+void Game::openLevelUp() {
+    pendingLevels_--;
+    weaponShownThisLevel_ = false;
+    if (!rollChoices()) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
     levelUpPending = true;
     emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
+}
+
+// levelup.js _renderRerollButton: the luck reroll (luck level 4) comes first and does not use up the normal free one;
+// after both, one more for a rewarded ad. Flags reset when the level-up screen closes.
+int Game::rerollState() const {
+    if (upLevel[UP_LUCK] >= kLuckFreeRerollLevel && !rerollLuckUsed_) return REROLL_LUCK;
+    if (!rerollUsed_) return REROLL_FREE;
+    return rerollAdUsed_ ? REROLL_USED : REROLL_AD;
+}
+
+bool Game::rerollLevelUp(bool adWatched) {
+    if (!levelUpPending) return false;
+    switch (rerollState()) {
+        case REROLL_LUCK: rerollLuckUsed_ = true; break;
+        case REROLL_FREE: rerollUsed_ = true; break;
+        case REROLL_AD: if (!adWatched) return false; rerollAdUsed_ = true; break;
+        default: return false;
+    }
+    recentUp_.clear();
+    return rollChoices();
 }
 
 void Game::pickUpgrade(int slot) {
@@ -135,6 +160,7 @@ void Game::pickUpgrade(int slot) {
     }
     levelUpPending = false;
     choiceCount = 0;
+    if (id != UP_DOUBLEPICK) rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;  // closeLevelUp (a double pick reopens without closing)
     if (isWeaponLevel() && !weaponShownThisLevel_) { openWeaponOffer(); if (weaponPending) return; }  // levelup.js closeLevelUp -> openWeaponSelect
     if (pendingLevels_ > 0) openLevelUp();
 }

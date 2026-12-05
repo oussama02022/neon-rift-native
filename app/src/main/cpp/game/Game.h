@@ -334,6 +334,9 @@ public:
     void tankFire(Enemy& e, float ang, bool recoil);
     void tankShellImpact(const Bullet& b, bool expired);
     bool tooManyTanks();
+    enum { REROLL_LUCK, REROLL_FREE, REROLL_AD, REROLL_USED };
+    int rerollState() const;
+    bool rerollLevelUp(bool adWatched = false);  // new cards for the open level-up screen
     void pickUpgrade(int slot);  // slot in [0, choiceCount); resumes the game
     // levelup.js getRarityWeights(): weights of common/rare/epic/legendary (55/28/13/4) after the luck perk moves
     // 4% of the total per luck power from common to the higher rarities (in proportion to their weights; common keeps >= 1)
@@ -382,6 +385,8 @@ public:
     int level = 1;
     float xp = 0, xpNext = base::XP_BASE;
     int upLevel[kUpgradeCount] = {};
+    bool rollChoices();  // fills choices / rarities; false when everything is maxed
+    bool rerollUsed_ = false, rerollAdUsed_ = false, rerollLuckUsed_ = false;
     std::vector<int> recentUp_;  // last cards shown on level-up screens
     float upBonus[kUpgradeCount] = {};  // extra effective levels from card rarity
     int choiceRarity[3] = {0, 0, 0};    // 0 common .. 3 legendary

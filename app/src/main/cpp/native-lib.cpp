@@ -370,6 +370,16 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.equipRelics(v.data(), (int)n);
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRerollState(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.rerollState();
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeReroll(JNIEnv*, jobject, jboolean adWatched) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.rerollLevelUp(adWatched);
+}
+
 // Shop relic levels (1..3) in RelicData.kt order.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetRelicLevels(JNIEnv* env, jobject, jintArray levels) {
     std::lock_guard<std::mutex> lock(g_mu);

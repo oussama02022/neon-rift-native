@@ -515,6 +515,28 @@ class MainActivity : Activity() {
             card.addView(text("Lv $lvl → ${lvl + 1} / ${info.max}", 10f, Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
+        // reroll: luck (level 4) / free / rewarded ad / used up
+        val state = view.rerollState()
+        val key = arrayOf("levelup_reroll_luck", "levelup_reroll", "levelup_reroll_ad", "levelup_reroll_used")[state.coerceIn(0, 3)]
+        val icon = arrayOf("🍀 ", "🔄 ", "🎬 ", "✕ ")[state.coerceIn(0, 3)]
+        fun redraw(adWatched: Boolean) {
+            if (levelUpOverlay !== overlay || !view.reroll(adWatched)) return
+            root?.removeView(overlay); levelUpOverlay = null
+            val c = view.choices()
+            if (c.isNotEmpty()) showLevelUp(view, c, level)
+        }
+        var busy = false
+        val reroll = text(icon + RerollStrings.t(selectedLanguage, key), 15f, Color.WHITE, true)
+        reroll.background = panelBackground(Color.rgb(35, 55, 78), Color.argb(200, 10, 18, 36))
+        reroll.setPadding(dp(18), dp(12), dp(18), dp(12))
+        reroll.setOnClickListener {
+            when (state) {
+                0, 1 -> redraw(false)
+                2 -> if (!busy) { busy = true; AdsBridge.showRewarded(this) { ok, _ -> busy = false; if (ok) redraw(true) } }
+            }
+        }
+        if (state == 3) { reroll.isEnabled = false; reroll.alpha = .5f }
+        overlay.addView(reroll, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(4) })
         levelUpOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
