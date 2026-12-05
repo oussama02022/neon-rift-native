@@ -382,6 +382,7 @@ public:
     int level = 1;
     float xp = 0, xpNext = base::XP_BASE;
     int upLevel[kUpgradeCount] = {};
+    std::vector<int> recentUp_;  // last cards shown on level-up screens
     float upBonus[kUpgradeCount] = {};  // extra effective levels from card rarity
     int choiceRarity[3] = {0, 0, 0};    // 0 common .. 3 legendary
     float eff(int id) const { return (float)upLevel[id] + upBonus[id]; }

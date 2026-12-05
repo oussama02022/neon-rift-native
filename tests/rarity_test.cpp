@@ -1,0 +1,34 @@
+#include <cassert>
+#include <cmath>
+#include <cstdio>
+#include <algorithm>
+#include <string>
+#include <vector>
+#define private public  // gainXp drives the level-up screen
+#include "Game.h"
+using namespace neon;
+int main() {
+    Game g; g.resize(1080, 2400, 1.f); g.start();
+    auto pick = [&](int id, int rar) { g.levelUpPending = true; g.choiceCount = 1; g.choices[0] = id; g.choiceRarity[0] = rar; g.pickUpgrade(0); };
+    pick(UP_CALIBER, 3);  // legendary permanent: +10%
+    assert(std::fabs(g.damageMul() - (1 + base::DMG_STEP * 1.10f)) < 1e-4f);
+    pick(UP_MULTISHOT, 3);  // not rarity scaled
+    assert(g.multiShot() == 1);
+    // level-up pool: never "duration"; double pick only on levels 15, 30, ...
+    bool dp = false;
+    for (int run = 0; run < 400; run++) {
+        g.start(); g.gainXp(g.xpNext);
+        while (g.levelUpPending && g.level < 31) {
+            for (int i = 0; i < g.choiceCount; i++) {
+                assert(g.choices[i] != UP_DURATION);
+                if (g.choices[i] == UP_DOUBLEPICK) { assert(g.level % 15 == 0); dp = true; }
+            }
+            if (g.level % 5 == 0) assert(g.choiceRarity[0] >= 1);
+            g.pickUpgrade(0);
+            if (g.weaponPending) g.pickWeapon(0);
+            if (!g.levelUpPending) g.gainXp(g.xpNext);
+        }
+    }
+    assert(dp);
+    std::puts("rarity_test OK");
+}

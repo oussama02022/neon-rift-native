@@ -67,6 +67,10 @@ echo "== weaponprocs_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/weaponprocs_test.cpp $UNITS -o "$OUT/weaponprocs_test"
 "$OUT/weaponprocs_test"
 
+echo "== rarity_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/rarity_test.cpp $UNITS -o "$OUT/rarity_test"
+"$OUT/rarity_test"
+
 echo "== relics_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
 "$OUT/relics_test"

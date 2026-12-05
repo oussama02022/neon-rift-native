@@ -161,6 +161,7 @@ void Game::start() {
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
+    recentUp_.clear();
     streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
     gameOver = false; kills = 0;

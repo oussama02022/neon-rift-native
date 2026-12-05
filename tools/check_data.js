@@ -113,8 +113,9 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
     if (!u) { fail(`upgrade ${id}: not found in original UPGRADES`); return; }
     chk(`${id}.maxLevel`, num(r[1]), u.max); chk(`${id}.temp`, num(r[2]), u.kind === 'temp' ? 1 : 0);
   });
+  const RVB = vm.runInNewContext('(' + /RARITY_VALUE_BONUS = (\{[^}]*\})/.exec(fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'ui/levelup.js'), 'utf8'))[1] + ')');
   const rm = /kRarityMult\[4\]\s*=\s*\{([^}]*)\}/.exec(H)[1].split(',').map(num);
-  ['common', 'rare', 'epic', 'legendary'].forEach((k, i) => chk('rarity mult ' + k, rm[i], C.RARITY[k].mult));
+  ['common', 'rare', 'epic', 'legendary'].forEach((k, i) => chk('rarity mult ' + k, rm[i], 1 + RVB[k]));
 }
 // ---- story enemies, chapter rosters (storyConfig.js) and expansion enemies (expansion.js) ----  (from A4, aa0f7b4)
 {

@@ -89,9 +89,17 @@ void Game::openLevelUp() {
     pendingLevels_--;
     weaponShownThisLevel_ = false;
     int pool[kUpgradeCount], n = 0;
-    for (int i = 0; i < kUpgradeCount; i++) if (!kUpgrades[i].temp && upLevel[i] < kUpgrades[i].maxLevel && (i < UP_NUKE_DMG || i >= UP_THORNS || nukeUnlocked())) pool[n++] = i;  // temp powers only drop from enemies
+    for (int i = 0; i < kUpgradeCount; i++) {  // levelupIsAvailable: temp powers only drop from enemies; "duration" is retired
+        if (kUpgrades[i].temp || i == UP_DURATION || upLevel[i] >= kUpgrades[i].maxLevel) continue;
+        if (i >= UP_NUKE_DMG && i < UP_THORNS && !nukeUnlocked()) continue;
+        if (i == UP_DOUBLEPICK && (level < 15 || level % 15 != 0)) continue;
+        pool[n++] = i;
+    }
     if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
     choiceCount = std::min(3, n);
+    int fresh[kUpgradeCount], m = 0;  // _pickOptions: avoid the last 6 cards shown, unless too few remain
+    for (int i = 0; i < n; i++) if (std::find(recentUp_.begin(), recentUp_.end(), pool[i]) == recentUp_.end()) fresh[m++] = pool[i];
+    if (m >= choiceCount) { n = m; std::copy(fresh, fresh + m, pool); }
     for (int k = 0; k < choiceCount; k++) {
         const int j = k + (int)rnd(0, (float)(n - k)) % (n - k);
         std::swap(pool[k], pool[j]);
@@ -104,9 +112,11 @@ void Game::openLevelUp() {
         float t = rnd(0, rwTotal);
         int rolled = 0;
         for (int i = 0; i < 4; i++) { t -= rw[i]; if (t <= 0) { rolled = i; break; } }
-        choiceRarity[k] = choices[k] == UP_DOUBLEPICK ? 3 : kUpgrades[choices[k]].temp ? 0 : rolled;
+        choiceRarity[k] = choices[k] == UP_DOUBLEPICK ? 3 : rolled;
+        recentUp_.push_back(choices[k]);
+        if ((int)recentUp_.size() > kRecentUpgrades) recentUp_.erase(recentUp_.begin());
     }
-    if (level % 5 == 0 && choiceCount > 0 && choiceRarity[0] == 0 && !kUpgrades[choices[0]].temp) choiceRarity[0] = 1;  // every 5th level guarantees a rare card
+    if (level % 5 == 0 && choiceCount > 0 && choiceRarity[0] == 0) choiceRarity[0] = 1;  // every 5th level: the first card is at least rare
     levelUpPending = true;
     emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
 }
@@ -116,12 +126,12 @@ void Game::pickUpgrade(int slot) {
     const int id = choices[slot];
     upLevel[id]++;
     if (id == UP_DOUBLEPICK) pendingLevels_++;  // grants one more pick round right away
-    upBonus[id] += kRarityMult[choiceRarity[slot]] - 1.0f;
+    if (rarityScales(id)) upBonus[id] += kRarityMult[choiceRarity[slot]] - 1.0f;
     if (id == UP_BLADES) { tempTimer[id] = kBladeSeconds; bladeStartWave = wave; }
     else if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
     if (id == UP_ARMOR) {
         playerMaxHp = std::min(base::HP_CAP + rb[RB_MAXHP], base::HP + rb[RB_MAXHP] + base::HP_STEP * eff(UP_ARMOR));
-        playerHp = std::min(playerMaxHp, playerHp + base::HP_STEP);
+        playerHp = std::min(playerMaxHp, playerHp + std::round(base::HP_STEP * kRarityMult[choiceRarity[slot]]));
     }
     levelUpPending = false;
     choiceCount = 0;
