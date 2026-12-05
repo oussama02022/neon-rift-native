@@ -184,6 +184,15 @@ public:
     float evHp = 1, evSpeed = 1, evDmg = 1, evVal = 1, evGap = 1;
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
     float spawnRateMul = 1;
+    // difficulty.js: normal / hard / nightmare scale the enemies spawned in endless runs (hp x1/1.35/1.8, speed x1/1.07/1.14,
+    // damage x1/1.2/1.45). Story mode and the daily challenge run on their own scaling and ignore it. Kept across restarts.
+    int difficulty = 0;
+    float diffHp = 1, diffSpeed = 1, diffDmg = 1;
+    void setDifficulty(int d) {
+        static const float kT[3][3] = {{1.0f, 1.0f, 1.0f}, {1.35f, 1.07f, 1.2f}, {1.8f, 1.14f, 1.45f}};
+        difficulty = d < 0 ? 0 : (d > 2 ? 2 : d);
+        diffHp = kT[difficulty][0]; diffSpeed = kT[difficulty][1]; diffDmg = kT[difficulty][2];
+    }
     void startDaily(unsigned seed);
     // Daily challenge run (systems/dailyChallenge.js): own spawner + goals; ChallengeRun.cpp
     struct ChallengeRun {
