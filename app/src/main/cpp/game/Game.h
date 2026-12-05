@@ -56,6 +56,7 @@ struct Bullet {
     float blast = 0;             // shell blast radius (px)
     int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
     std::vector<int> bounceHit;  // uids already bounced off
+    float fireCd = 0;            // flame trail: seconds until the next fire patch (bullet.js leaveFire)
     bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
 };
 

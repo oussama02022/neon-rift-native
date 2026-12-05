@@ -64,6 +64,14 @@ void Game::updateBullets(float dt) {
                 b.vy = std::sin(cur + diff) * speed;
             }
         }
+        if (b.kind == KIND_WEAPON + 2 && !b.enemy && b.life > 0) {  // flame trail: a fire patch every 0.15 s while flying
+            b.fireCd -= dt;
+            if (b.fireCd <= 0) {
+                b.fireCd = .15f;
+                if (evolved(2)) spawnFirePatch(b.x, b.y, 90, 3.5f, 15);  // inferno_breath numbers
+                else spawnFirePatch(b.x, b.y, 55 * (1 + .12f * weaponUp[2][1]), 1.8f * (1 + .20f * weaponUp[2][0]), 5 * (1 + .20f * weaponUp[2][2]));
+            }
+        }
         // meta upgrades rocket_guidance (+0.15) / swarm_homing (+0.1) add homing strength: na = cur + diff * strength * dt * 4 (bullet.js)
         if (!b.enemy && b.life > 0 && (b.kind == KIND_WEAPON + 5 || swarm)) {
             const float hs = b.kind == KIND_WEAPON + 5 ? .15f * weaponUp[5][2] : .1f * weaponUp[8][1];
