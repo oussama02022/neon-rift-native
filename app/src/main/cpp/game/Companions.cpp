@@ -10,6 +10,7 @@ void Game::updateCompanion(float dt) {
     const float cx = playerX + std::cos(companionAngle) * comp.orbit * 2 / height;
     const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
     updateCompanionSkill(dt, cx, cy);
+    compFireAnim = std::max(0.0f, compFireAnim - dt);
     companionTimer_ -= dt;
     if (companionTimer_ > 0) return;
 
@@ -47,11 +48,11 @@ void Game::updateCompanion(float dt) {
             case 7: explode(t.x, t.y, 100, comp.damage * .7f); break;                    // mortar: shell blast
             default: break;
         }
-        companionTimer_ = comp.interval;
+        companionTimer_ = comp.interval; compFireAnim = .2f;
         if ((compOc_ > 0 || compFren_ > 0) && companionTimer_ > comp.interval * .3f) companionTimer_ = comp.interval * .3f;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
         playerHp = std::min(playerMaxHp, playerHp + 4);
-        companionTimer_ = comp.interval;
+        companionTimer_ = comp.interval; compFireAnim = .2f;
     }
 }
 
@@ -135,7 +136,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
     }
     if (!ready) return;
 
-    compCharge_ = 0; compUses_++; compSkCd_ = 3;
+    compCharge_ = 0; compUses_++; compSkCd_ = 3; compFireAnim = .3f;
     const float pw = 1 + .08f * std::min(5, compUses_ - 1);
     auto shot = [&](float a, float speedPx, float dmg, float rPx, float life, bool crit) {
         Bullet b{cx + std::cos(a) * 14 * k, cy + std::sin(a) * 14 * k, std::cos(a) * speedPx * k, std::sin(a) * speedPx * k, life, rPx, dmg, false, KIND_COMPANION};

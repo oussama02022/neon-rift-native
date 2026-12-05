@@ -320,6 +320,7 @@ public:
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
     int companionIndex = 1;
     float companionAngle = 0;
+    float compFireAnim = 0;  // companions.js _fireAnim: 0.2 s after an attack, 0.3 s after a skill (drives the launch scale/halo in Renderer)
     std::vector<Enemy> enemies;
     std::vector<Bullet> bullets;
     Boss boss;

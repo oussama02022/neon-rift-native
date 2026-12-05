@@ -952,7 +952,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             case 11: rot = face + std::sin(now / 350 + ph) * .12f; sx = sy = 1 + std::sin(now / 220 + ph) * .06f; break;
             default: break;
         }
+        const bool firing = g.compFireAnim > 0;  // _compAnim firing scale: drone 1.15, wolf 1.1, medic 1.2
+        if (firing) { if (g.companionIndex == 1) sx = sy = 1.15f; else if (g.companionIndex == 6) sx = sy = 1.1f; else if (g.companionIndex == 3) sx = sy = 1.2f; }
         quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, 1), false);
+        if (firing && g.companionIndex != 4) {  // launch halo: lineStyle(2, colour, min(1,a)*0.7) circle 22 -> 32 px
+            const float al = std::min(1.0f, g.compFireAnim / .3f);
+            strokeCircle(cx, cy, 22 + (1 - al) * 10, 2, C(cc, al * .7f));
+        }
     } else {
         glow(cx, cy, 24, C(cc, .5f));
         disc(cx, cy, 9, C(cc, 1));
