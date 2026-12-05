@@ -180,11 +180,11 @@ static std::vector<Layer> fitLayers(std::vector<Layer> v, float target) {
 // `./spritegen --enemies <outdir>` writes enemy_0..13.png (same names/order as assets/sprites) + enemies_sheet.png.
 static int mainEnemies(const std::string& dir) {
     std::vector<Layer> (*list[14])() = {designChaser, eSpeeder, eSwarm, designShooter, designTank, designBomber, eSplitter, eBerserker, eSniper, eOrbiter, eHealer, eGhost, eElite, eDasher};
-    const int N = 192, cols = 7, SW = N * cols, SH = N * 2;
+    const int N = 256, cols = 7, SW = N * cols, SH = N * 2;
     Image sheet(SW, SH);
     for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
     for (int i = 0; i < 14; i++) {
-        Image im = render(N, fitLayers(list[i](), 40.f));
+        Image im = render(N, fitLayers(list[i](), 40.f * N / 192.f));
         writePng(dir + "enemy_" + std::to_string(i) + ".png", N, N, toRgba8(im, true));
         int ox = (i % cols) * N, oy = (i / cols) * N;
         for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {

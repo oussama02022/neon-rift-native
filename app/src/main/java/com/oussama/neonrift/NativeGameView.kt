@@ -212,11 +212,15 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
-    /** Packs enemy_0..13, player, boss_0..19, comp_0..11 into one 11x11 texture (128px cells) so sprites batch with the shapes. */
+    /** Packs enemy_0..13, player, boss_0..19, comp_0..11 and the rest of the sprites into one 11x11 texture (128/192/256px cells by device) so sprites batch with the shapes. */
     private fun buildAtlas() {
         try {
-            val cell = 128
             val n = 11
+            // The sprites are 192-384px: a 128px cell threw away most of their detail. Use the largest cell that fits the
+            // GPU (256 > 192 > 128); low-RAM devices keep 128. Mipmaps below give clean minification on screen.
+            val maxTex = IntArray(1).also { GLES30.glGetIntegerv(GLES30.GL_MAX_TEXTURE_SIZE, it, 0) }[0]
+            val lowRam = (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.let { it.isLowRamDevice || it.memoryClass < 96 } ?: false
+            val cell = if (lowRam) 128 else listOf(256, 192).firstOrNull { it * n <= maxTex } ?: 128
             val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" } +
                 listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral").map { "skin_$it" } +
                 (0..19).map { "bossorn_$it" } +
@@ -238,11 +242,12 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
             val ids = IntArray(1)
             GLES30.glGenTextures(1, ids, 0)
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[0])
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
             GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, sheet, 0)
+            GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
             sheet.recycle()
             nativeSetAtlas(ids[0], n)
         } catch (e: Exception) {
