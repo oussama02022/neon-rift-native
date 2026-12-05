@@ -201,16 +201,33 @@ static void testWeapons() {
     run(g, 1);
     int primary = 0; for (auto& b : g.bullets) if (b.kind == neon::KIND_PRIMARY) primary++;
     CHECK(primary == 3, "multishot level 2 fires 3 primary bullets");
-    int shotgun = 0, smg = 0; bool order = true;
-    for (int i = 0; i < 900; i++) {
-        run(g, 1);
-        for (auto& e : g.events) if (e.type == neon::EvType::Shot) {
-            if (e.a == neon::KIND_WEAPON + 0) { shotgun++; if (smg) order = false; }
-            if (e.a == neon::KIND_WEAPON + 1) smg++;
-        }
-        if (smg) break;
+    {  // original weapon model: pistol only at the start, one weapon at a time, charges refill, empty secondary falls back to the pistol
+        neon::Game w = quiet(); w.enemies.push_back(dummy(neon::TANK, 1.0f, 0));
+        CHECK(!w.hasSecondary() && !w.secondaryActive(), "run starts with the pistol only");
+        int sec = 0; for (int i = 0; i < 120; i++) { run(w, 1); for (auto& e : w.events) if (e.type == neon::EvType::Shot && e.a >= neon::KIND_WEAPON) sec++; }
+        CHECK(sec == 0, "no secondary weapon shots without an equipped weapon");
+        w.equipWeapon(0);
+        CHECK(w.secondaryWeapon() == 0 && w.secondaryActive() && w.secondaryChargeCount() == (neon::kWeapons[0].charges + 1) / 2, "equip: current weapon, half the charges");
+        int shots = 0, primary = 0;
+        for (int i = 0; i < 400 && w.secondaryActive(); i++) { run(w, 1); for (auto& e : w.events) if (e.type == neon::EvType::Shot) { if (e.a == neon::KIND_WEAPON) shots++; else if (e.a == neon::KIND_PRIMARY) primary++; } }
+        CHECK(shots >= (neon::kWeapons[0].charges + 1) / 2 && shots <= (neon::kWeapons[0].charges + 1) / 2 + 2 && primary == 0, "only the secondary fires while it has charges (charges also refill while firing)");
+        CHECK(!w.secondaryActive() && w.secondaryExhausted() && w.secondaryChargeCount() == 0, "empty secondary falls back to the pistol");
+        CHECK(!w.switchWeapon(), "cannot switch to an empty secondary");
+        for (int i = 0; i < 400 && w.secondaryChargeCount() == 0; i++) run(w, 1);
+        CHECK(w.secondaryChargeCount() > 0 && w.switchWeapon() && w.secondaryActive() && w.switchWeapon() && !w.secondaryActive(), "charges refill over time; switch toggles pistol/secondary");
     }
-    CHECK(shotgun == neon::kWeapons[0].charges && smg > 0 && order, "secondary weapon rotates after its charges");
+    {
+        neon::Game w = quiet(); w.level = 5;  // endless level 5 reached: the upgrade cards come first
+        w.levelUpPending = true; w.choiceCount = 1; w.choices[0] = neon::UP_ARMOR; w.choiceRarity[0] = 0;
+        w.pickUpgrade(0);
+        CHECK(w.weaponPending && w.weaponChoiceCount == 3 && w.weaponChoices[0] != w.weaponChoices[1] && w.weaponChoices[1] != w.weaponChoices[2] && w.weaponChoices[0] != w.weaponChoices[2], "level 5: then 3 distinct weapons");
+        const float px = w.playerX; w.enemies.push_back(dummy(neon::TANK, 1.0f, 0)); run(w, 30);
+        CHECK(w.bullets.empty() && w.playerX == px, "the run is paused while the weapon choice is open");
+        const int chosen = w.weaponChoices[1]; w.pickWeapon(1);
+        CHECK(!w.weaponPending && w.secondaryWeapon() == chosen && w.secondaryActive(), "pickWeapon equips the chosen weapon");
+        neon::Game k = quiet(); k.level = 5; k.levelUpPending = true; k.choiceCount = 1; k.choices[0] = neon::UP_ARMOR; k.choiceRarity[0] = 0; k.pickUpgrade(0); k.pickWeapon(-1);
+        CHECK(!k.weaponPending && !k.hasSecondary(), "skip keeps the pistol");
+    }
     g = quiet(); run(g, 120);
     CHECK(g.bullets.empty(), "no firing when every enemy is out of range");
 }

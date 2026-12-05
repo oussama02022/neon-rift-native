@@ -233,7 +233,26 @@ public:
     void relicDropFromEnemy(int type);
     void relicsEndRun();
     float relicOfferT_ = 0;  // > 0: a choice is waiting to be shown
-    void setSecondary(int idx) { secondaryIndex_ = idx % kWeaponCount; secondaryCharges_ = maxCharges(secondaryIndex_); secondaryTimer_ = 0; }
+    // Weapon model of the original (player.js playerWeaponEquip / playerWeaponSwitch / _playerWeaponTickCharge + weaponSelect.js):
+    // the player starts with the pistol only; at endless levels 5, 10, 15… a choice of 3 weapons opens (weaponPending, run paused).
+    // Only one weapon fires at a time; the secondary spends charges that refill over time and falls back to the pistol when empty.
+    bool hasSecondary() const { return secondaryIndex_ >= 0; }
+    bool secondaryActive() const { return secondaryCurrent_ && secondaryIndex_ >= 0; }
+    int secondaryWeapon() const { return secondaryIndex_; }
+    int secondaryChargeCount() const { return secondaryCharges_; }
+    bool secondaryExhausted() const { return exhausted_; }
+    void equipWeapon(int idx) {  // playerWeaponEquip: charges = max(2, ceil(max / 2))
+        secondaryIndex_ = idx % kWeaponCount; secondaryCurrent_ = true; exhausted_ = false; chargeTimer_ = 0;
+        secondaryCharges_ = std::max(2, (maxCharges(secondaryIndex_) + 1) / 2);
+    }
+    void setSecondary(int idx) { equipWeapon(idx); secondaryCharges_ = maxCharges(secondaryIndex_); }  // tests / loadouts: full charges
+    bool switchWeapon();  // playerWeaponSwitch: pistol <-> secondary (false when there is no secondary or it is empty)
+    bool weaponPending = false;  // weaponSelect open: the run is paused until pickWeapon
+    int weaponChoices[3] = {0, 0, 0};
+    int weaponChoiceCount = 0;
+    bool weaponForced() const { return weaponForcePick_ && secondaryIndex_ >= 0; }
+    void pickWeapon(int slot);  // slot < 0 = skip / keep the current one
+    bool isWeaponLevel() const { return storyLevel == 0 && dailyMutator < 0 && !chal.active && level >= 5 && level % 5 == 0; }
     // Shop weapon upgrades (WeaponUpgrades.h); they persist across restarts until changed.
     int weaponUp[kWeaponCount][kWeaponUpSlots] = {};
     void setWeaponUpgrades(const int* levels, int n) {  // n = kWeaponCount * kWeaponUpSlots, weapon by weapon
@@ -388,8 +407,11 @@ private:
 
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;
-    int secondaryIndex_ = 0, secondaryCharges_ = 8;
-    float secondaryTimer_ = 2.0f, companionTimer_ = .6f;
+    int secondaryIndex_ = -1, secondaryCharges_ = 0;  // -1: pistol only
+    bool secondaryCurrent_ = false, exhausted_ = false, weaponForcePick_ = false, weaponShownThisLevel_ = false;
+    float chargeTimer_ = 0, companionTimer_ = .6f;
+    void tickWeaponCharge(float dt);
+    void openWeaponOffer();
     // companion skill state (companionSkills.js: _charge/_uses/_skCd and the per-skill timers)
     float compCharge_ = 0, compSkCd_ = 0, compOc_ = 0, compFren_ = 0, compRage_ = 0, compRegen_ = 0, compDome_ = 0, compSurge_ = 0;
     int compUses_ = 0;

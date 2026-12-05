@@ -6,7 +6,7 @@ namespace neon {
 
 void Game::updatePlayerWeapons(float dt, float aspect) {
     fireTimer_ -= dt;
-    secondaryTimer_ -= dt;
+    tickWeaponCharge(dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
 
     updateCompanion(dt);
@@ -40,9 +40,12 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY, multiShot() > 0 ? EV_BIG : 0);
         fireTimer_ = fireInterval();
     };
-    fireAt(tx, ty);
-
-    if (secondaryTimer_ <= 0 && secondaryCharges_ > 0) {
+    if (!(secondaryCurrent_ && secondaryIndex_ >= 0 && secondaryCharges_ > 0)) {  // pistol (or an empty secondary)
+        if (secondaryCurrent_) { secondaryCurrent_ = false; exhausted_ = true; }
+        fireAt(tx, ty);
+        return;
+    }
+    {  // only one weapon fires at a time: the secondary replaces the pistol while it has charges
         const WeaponDef& w = kWeapons[secondaryIndex_];
         const float aim = std::atan2(ty - playerY, tx - playerX);
         const bool evoNow = evolved(secondaryIndex_);
@@ -69,14 +72,58 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         weaponUpgradesPostFire(fresh, aim);
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
-        secondaryTimer_ = w.interval * (evoNow && secondaryIndex_ == 1 ? .5f : 1.0f);  // minigun_madness fireRateMul 0.5
-        if (secondaryCharges_ <= 0) {
-            secondaryIndex_ = (secondaryIndex_ + 1) % kWeaponCount;
-            secondaryCharges_ = maxCharges(secondaryIndex_);
-            secondaryTimer_ = kWeapons[secondaryIndex_].chargeTime /
-                              (1 + .20f * (secondaryIndex_ == 3 || secondaryIndex_ == 10 ? weaponUp[secondaryIndex_][2] : 0));  // railgun_capacitor / sniper_reload (player.js chargeSpeedBonus)
-        }
+        fireTimer_ = w.interval * (evoNow && secondaryIndex_ == 1 ? .5f : 1.0f);  // minigun_madness fireRateMul 0.5
+        if (secondaryCharges_ <= 0) { secondaryCurrent_ = false; exhausted_ = true; }  // weapon_out: back to the pistol until it recharges
     }
+}
+
+// player.js _playerWeaponTickCharge: one charge per chargeTime (railgun_capacitor / sniper_reload speed it up; story mode +50%).
+void Game::tickWeaponCharge(float dt) {
+    if (secondaryIndex_ < 0) return;
+    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; exhausted_ = false; return; }
+    const float bonus = 1 + .20f * (secondaryIndex_ == 3 || secondaryIndex_ == 10 ? weaponUp[secondaryIndex_][2] : 0);
+    const float interval = kWeapons[secondaryIndex_].chargeTime / (bonus * (storyLevel > 0 ? 1.5f : 1.0f));
+    chargeTimer_ += dt;
+    while (chargeTimer_ >= interval && secondaryCharges_ < maxCharges(secondaryIndex_)) { chargeTimer_ -= interval; secondaryCharges_++; }
+    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; exhausted_ = false; }
+}
+
+bool Game::switchWeapon() {
+    if (secondaryCurrent_) { secondaryCurrent_ = false; fireTimer_ = 0; return true; }
+    if (secondaryIndex_ < 0 || secondaryCharges_ <= 0) return false;
+    secondaryCurrent_ = true; fireTimer_ = 0;
+    return true;
+}
+
+// weaponSelect.js openWeaponSelect: 3 distinct weapons drawn by WEAPON_OFFER_WEIGHT (the current secondary is excluded unless fewer than 3 remain).
+void Game::openWeaponOffer() {
+    static const float kOfferWeight[kWeaponCount] = {14, 14, 12, 3, 12, 7, 11, 8, 8, 8, 3, 2};  // shotgun smg flame railgun cryo rocket disc chain swarm grenade sniper rift
+    int bag[kWeaponCount], n = 0;
+    for (int i = 0; i < kWeaponCount; i++) if (i != secondaryIndex_) bag[n++] = i;
+    if (n < 3 && secondaryIndex_ >= 0) bag[n++] = secondaryIndex_;
+    weaponChoiceCount = 0;
+    while (weaponChoiceCount < 3 && n > 0) {
+        float tot = 0;
+        for (int i = 0; i < n; i++) tot += kOfferWeight[bag[i]];
+        float r = rnd(0, tot); int pick = 0;
+        for (int i = 0; i < n; i++) { r -= kOfferWeight[bag[i]]; if (r <= 0) { pick = i; break; } }
+        weaponChoices[weaponChoiceCount++] = bag[pick];
+        bag[pick] = bag[--n];
+    }
+    weaponShownThisLevel_ = true;
+    weaponPending = weaponChoiceCount > 0;
+}
+
+void Game::pickWeapon(int slot) {
+    if (!weaponPending) return;
+    if (slot < 0 || slot >= weaponChoiceCount) {  // skip / keep
+        if (secondaryIndex_ >= 0) weaponForcePick_ = true;
+    } else if (weaponChoices[slot] != secondaryIndex_) {
+        weaponForcePick_ = false;
+        equipWeapon(weaponChoices[slot]);
+    }
+    weaponPending = false; weaponChoiceCount = 0;
+    if (pendingLevels_ > 0 && !levelUpPending) openLevelUp();
 }
 
 void Game::weaponUpgradesPostFire(size_t start, float aim) {

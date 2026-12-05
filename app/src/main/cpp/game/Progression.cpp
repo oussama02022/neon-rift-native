@@ -87,6 +87,7 @@ void Game::rarityWeights(float luckPower, float out[4]) {
 
 void Game::openLevelUp() {
     pendingLevels_--;
+    weaponShownThisLevel_ = false;
     int pool[kUpgradeCount], n = 0;
     for (int i = 0; i < kUpgradeCount; i++) if (!kUpgrades[i].temp && upLevel[i] < kUpgrades[i].maxLevel && (i < UP_NUKE_DMG || i >= UP_THORNS || nukeUnlocked())) pool[n++] = i;  // temp powers only drop from enemies
     if (n == 0) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
@@ -124,6 +125,7 @@ void Game::pickUpgrade(int slot) {
     }
     levelUpPending = false;
     choiceCount = 0;
+    if (isWeaponLevel() && !weaponShownThisLevel_) { openWeaponOffer(); if (weaponPending) return; }  // levelup.js closeLevelUp -> openWeaponSelect
     if (pendingLevels_ > 0) openLevelUp();
 }
 

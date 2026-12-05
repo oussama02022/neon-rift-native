@@ -175,6 +175,7 @@ class MainActivity : Activity() {
     private var screen = "loading"
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
+    private var weaponButton: TextView? = null
     private var hudView: InGameHudView? = null
     private var bannerView: BannerView? = null
     private var lastWaveEvent = -1
@@ -204,6 +205,12 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers())
+                weaponButton?.let { b ->
+                    val ws = view.weaponState()
+                    val w = ws?.let { WeaponData.list.getOrNull(it[0]) }
+                    if (ws == null || w == null) b.visibility = View.GONE
+                    else { b.visibility = View.VISIBLE; b.text = (if (ws[1] == 1) w.icon else "🔫") + "\n" + ws[2] + "/" + ws[3] }
+                }
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
@@ -222,6 +229,10 @@ class MainActivity : Activity() {
                 else if (levelUpOverlay == null && gameOverOverlay == null) {
                     val rc = view.relicChoices()
                     if (rc.isNotEmpty()) showRelicChoice(view, rc)
+                    else {
+                        val wo = view.weaponOffer()
+                        if (wo.isNotEmpty()) showWeaponSelect(view, wo)
+                    }
                 }
                 view.relicFound().let { i -> RelicData.list.getOrNull(i)?.let { r -> bannerView?.show("💎 " + RelicData.t(selectedLanguage, "relic_found_short"), r.icon + " " + RelicData.t(selectedLanguage, r.id + "_name"), r.color) } }
             }
@@ -266,6 +277,20 @@ class MainActivity : Activity() {
         }
         frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
         dashButton = dashBtn
+        // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
+        val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(Color.rgb(255, 209, 102), Color.argb(200, 30, 24, 10))
+            visibility = View.GONE
+            setOnClickListener {
+                val ok = view.switchWeapon()
+                val st = view.weaponState()
+                if (ok) audio?.click()
+                else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
+            }
+        }
+        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(60), dp(60), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(48); rightMargin = dp(118) })
+        weaponButton = wsBtn
         val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(Color.rgb(255, 80, 80), Color.argb(200, 30, 10, 20))
@@ -353,7 +378,7 @@ class MainActivity : Activity() {
         levelUpOverlay = null
         gameOverOverlay = null
         hudText = null; hudView = null; bannerView = null
-        dashButton = null
+        dashButton = null; weaponButton = null
         nukeButton = null
         root = null
         gameView?.onPause()
@@ -520,6 +545,44 @@ class MainActivity : Activity() {
                 card.addView(text(line, 11f, if (matches) Color.rgb(255, 209, 102) else Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             }
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        }
+        levelUpOverlay = overlay
+        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    /** weaponSelect.js openWeaponSelect; offer = [forced, w0, w1, w2]. Shares levelUpOverlay like the relic choice. */
+    private fun showWeaponSelect(view: NativeGameView, offer: IntArray) {
+        val ar = selectedLanguage == "ar"
+        val forced = offer[0] == 1
+        val cur = view.weaponState()?.get(0) ?: -1
+        val overlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            isClickable = true
+        }
+        fun close() { root?.removeView(overlay); levelUpOverlay = null }
+        overlay.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        for (slot in 0 until offer.size - 1) {
+            val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                setOnClickListener { view.weaponPick(slot); close() }
+            }
+            val g = if (ar) Gravity.END else Gravity.START
+            if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(text(w.icon + "  " + WeaponData.t(selectedLanguage, w.nameKey), 16f, Color.rgb(232, 244, 255), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(text(WeaponData.t(selectedLanguage, w.tagKey), 11f, w.color, true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
+            card.addView(text(WeaponData.t(selectedLanguage, w.descKey), 12f, Color.rgb(174, 185, 213)).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+        }
+        if (!forced) {
+            val label = if (cur >= 0) WeaponSelectStrings.t(selectedLanguage, "weaponSelect_keep") + " (" + WeaponData.t(selectedLanguage, WeaponData.list[cur].nameKey) + ")"
+                else WeaponSelectStrings.t(selectedLanguage, "weaponSelect_skip")
+            overlay.addView(text(label, 14f, Color.rgb(174, 185, 213), true).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { view.weaponPick(-1); close() } }, LinearLayout.LayoutParams(-2, -2))
         }
         levelUpOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))

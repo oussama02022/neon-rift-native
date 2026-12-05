@@ -136,6 +136,16 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** Seconds left of the six temporary powers [pierce, lifesteal, explosive, homing, regen, xp]; null before the core exposes it. */
     fun powers(): FloatArray? = try { nativePowers() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativePowers(): FloatArray
+    /** weaponSelect: [forced 0/1, w0, w1, w2] (kWeapons indices) while the choice is open, else empty. */
+    fun weaponOffer(): IntArray = try { nativeWeaponOffer() } catch (e: UnsatisfiedLinkError) { IntArray(0) }
+    fun weaponPick(slot: Int) = try { nativeWeaponPick(slot) } catch (e: UnsatisfiedLinkError) { }
+    /** [secondary weapon or -1, 1 = secondary in hand / 0 = pistol, charges, max charges, exhausted]. */
+    fun weaponState(): IntArray? = try { nativeWeaponState() } catch (e: UnsatisfiedLinkError) { null }
+    fun switchWeapon(): Boolean = try { nativeSwitchWeapon() } catch (e: UnsatisfiedLinkError) { false }
+    private external fun nativeWeaponOffer(): IntArray
+    private external fun nativeWeaponPick(slot: Int)
+    private external fun nativeWeaponState(): IntArray
+    private external fun nativeSwitchWeapon(): Boolean
     fun hazAlert(): Boolean = try { nativeHazAlert() } catch (e: UnsatisfiedLinkError) { false }
     private external fun nativeWaveEvent(): Int
     private external fun nativeHazAlert(): Boolean

@@ -176,9 +176,8 @@ void Game::start() {
     bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
     boss = Boss{};
     fireTimer_ = 0;
-    secondaryIndex_ = 0;
-    secondaryCharges_ = maxCharges(0);
-    secondaryTimer_ = 2.0f;
+    secondaryIndex_ = -1; secondaryCharges_ = 0; secondaryCurrent_ = exhausted_ = weaponForcePick_ = weaponShownThisLevel_ = false; chargeTimer_ = 0;
+    weaponPending = false; weaponChoiceCount = 0;
     companionTimer_ = .6f; compSpawnT = .8f;
     run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
@@ -211,7 +210,7 @@ void Game::cleanup() {
             relicDropFromEnemy(it->type);
             kills++;
             challengeOnKill(it->type, false);
-            run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_;  // enemy_kill: attributed to the equipped weapon
+            if (secondaryActive()) { run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_; }  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
@@ -278,7 +277,7 @@ void Game::cleanup() {
 }
 
 void Game::update(float dt) {
-    if (levelUpPending || relicPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
+    if (levelUpPending || relicPending || weaponPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
     const float hpBefore = playerHp;

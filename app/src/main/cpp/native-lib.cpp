@@ -125,7 +125,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     if (g_qualityAccum >= 1.0) {
         g_qualityAccum = 0;
         const double nowMs = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
-        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending || g_game.relicPending, nowMs);
+        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending || g_game.relicPending || g_game.weaponPending, nowMs);
     }
 }
 
@@ -223,6 +223,39 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     jfloatArray out = env->NewFloatArray(4);
     env->SetFloatArrayRegion(out, 0, 4, v);
     return out;
+}
+
+// weaponSelect.js: [forced(1 = no skip), w0, w1, w2] kWeapons indices while the choice is open, else empty.
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWeaponOffer(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const int n = g_game.weaponPending ? g_game.weaponChoiceCount : 0;
+    jintArray out = env->NewIntArray(n > 0 ? n + 1 : 0);
+    if (n > 0) {
+        jint v[4] = {g_game.weaponForced() ? 1 : 0, 0, 0, 0};
+        for (int i = 0; i < n; i++) v[i + 1] = g_game.weaponChoices[i];
+        env->SetIntArrayRegion(out, 0, n + 1, v);
+    }
+    return out;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWeaponPick(JNIEnv*, jobject, jint slot) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.pickWeapon(slot);
+}
+
+// [secondary kWeapons index or -1, active(1) / pistol(0), charges, max charges, exhausted]
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWeaponState(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const int w = g_game.secondaryWeapon();
+    const jint v[5] = {w, g_game.secondaryActive() ? 1 : 0, g_game.secondaryChargeCount(), w >= 0 ? g_game.maxCharges(w) : 0, g_game.secondaryExhausted() ? 1 : 0};
+    jintArray out = env->NewIntArray(5);
+    env->SetIntArrayRegion(out, 0, 5, v);
+    return out;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSwitchWeapon(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.switchWeapon() ? JNI_TRUE : JNI_FALSE;
 }
 
 // hud.js updatePowersHud: seconds left of the temporary upgrades [pierce, lifesteal, explosive, homing, regen, xpBoost] (0 = inactive)
