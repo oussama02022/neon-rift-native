@@ -116,11 +116,11 @@ static Image render(int N, const std::vector<Layer>& layers, int ss = 2) {
                         float d = L.sdf(x, y);
                         if (L.shadow) { float sh = clampf(L.glowK * std::exp(-std::max(d, 0.f) / L.glowR)); c = c * (1 - sh); continue; }
                         if (L.glow) {
-                            float g = std::exp(-std::max(d, 0.f) / L.glowR) * L.glowK;
+                            float win = 1 - smooth(half - 34, half - 2, std::max(std::fabs(x), std::fabs(y)));  // fade glow out before the sprite edge
+                            float g = std::exp(-std::max(d, 0.f) / L.glowR) * L.glowK * win;
                             c = c + L.m.emit * g; a = a + (1 - a) * clampf(g * .9f);
                         } else shade(L, x, y, d, c, a, half);
                     }
-                    { float f = 1 - smooth(.78f * half, .98f * half, std::hypot(x, y)); c = c * f; a *= f; }  // fade glow to 0 before the canvas edge (no visible quad border)
                     acc = acc + c; aacc += a;
                 }
             float k = 1.0f / (ss * ss); float* o = &img.p[(py * N + px) * 4];
@@ -156,110 +156,15 @@ static std::vector<uint8_t> toRgba8(const Image& im, bool straight) {
 }
 
 #include "designs.h"
-#include "designs_enemies.h"
-#include "designs_bosses.h"
-#include "designs_ships.h"
-
-// Scale a design so its body (everything except glow/shadow layers) has an area-equivalent radius of `target` px,
-// capped so the longest reach still fits the canvas. Ties visual size to the game's collision radius for any shape.
-static std::vector<Layer> fitLayers(std::vector<Layer> v, float target) {
-    float ext = 1; int cnt = 0;
-    for (int y = -128; y <= 128; y += 2) for (int x = -128; x <= 128; x += 2) {
-        bool in = false;
-        for (const Layer& l : v) if (!l.glow && !l.shadow && l.sdf((float)x, (float)y) < 0) { in = true; break; }
-        if (in) { cnt++; ext = std::max(ext, std::hypot((float)x, (float)y)); }
-    }
-    float req = std::sqrt(cnt * 4.f / 3.14159265f);
-    float k = std::min(target / req, 90.f / ext);
-    for (Layer& l : v) {
-        SDF a = l.sdf; l.sdf = [=](float x, float y) { return a(x / k, y / k) * k; };
-        l.m.bevel *= k; l.glowR *= k;
-    }
-    return v;
-}
-
-// `./spritegen --ships <outdir>` writes player.png + skin_{default,crimson,frost,emerald,golden,void,inferno,spectral}.png (384px, the size of the old
-// baked skins) + ships_sheet.png. The ship is scaled so its length is ~52% of the cell like the original art.
-static int mainShips(const std::string& dir) {
-    struct S { const char* name; std::vector<Layer> (*make)(); } list[] = {{"default", shipDefault}, {"crimson", shipCrimson}, {"frost", shipFrost}, {"emerald", shipEmerald},
-                                                                         {"golden", shipGolden}, {"void", shipVoid}, {"inferno", shipInferno}, {"spectral", shipSpectral}};
-    const int N = 384, cols = 4, SW = 192 * cols, SH = 192 * 2;
-    Image sheet(SW, SH);
-    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
-    int idx = 0;
-    for (auto& d : list) {
-        std::vector<Layer> v = d.make();
-        const float k = 1.47f * N / 384.0f;
-        for (Layer& l : v) { SDF a = l.sdf; l.sdf = [=](float x, float y) { return a(x / k, y / k) * k; }; l.m.bevel *= k; l.glowR *= k; }
-        Image im = render(N, v);
-        auto px = toRgba8(im, true);
-        writePng(dir + "skin_" + d.name + ".png", N, N, px);
-        if (idx == 0) writePng(dir + "player.png", N, N, px);
-        int ox = (idx % cols) * 192, oy = (idx / cols) * 192;  // half-size preview
-        for (int y = 0; y < 192; y++) for (int x = 0; x < 192; x++) {
-            float s[4] = {0, 0, 0, 0};
-            for (int j = 0; j < 4; j++) for (int c = 0; c < 4; c++) s[c] += im.p[(((y * 2 + j / 2) * N) + x * 2 + j % 2) * 4 + c] * .25f;
-            float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
-            for (int c = 0; c < 3; c++) o[c] = s[c] + o[c] * (1 - s[3]);
-        }
-        idx++;
-    }
-    writePng(dir + "ships_sheet.png", SW, SH, toRgba8(sheet, false));
-    std::printf("wrote 8 ships + player.png to %s\n", dir.c_str());
-    return 0;
-}
-
-// `./spritegen --enemies <outdir>` writes enemy_0..13.png (same names/order as assets/sprites) + enemies_sheet.png.
-static int mainEnemies(const std::string& dir) {
-    std::vector<Layer> (*list[14])() = {designChaser, eSpeeder, eSwarm, designShooter, designTank, designBomber, eSplitter, eBerserker, eSniper, eOrbiter, eHealer, eGhost, eElite, eDasher};
-    const int N = 256, cols = 7, SW = N * cols, SH = N * 2;
-    Image sheet(SW, SH);
-    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
-    for (int i = 0; i < 14; i++) {
-        Image im = render(N, fitLayers(list[i](), 40.f * N / 192.f));
-        writePng(dir + "enemy_" + std::to_string(i) + ".png", N, N, toRgba8(im, true));
-        int ox = (i % cols) * N, oy = (i / cols) * N;
-        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
-            const float* s = &im.p[(y * N + x) * 4]; float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
-            for (int c = 0; c < 3; c++) o[c] = s[c] + o[c] * (1 - s[3]);
-        }
-    }
-    writePng(dir + "enemies_sheet.png", SW, SH, toRgba8(sheet, false));
-    std::printf("wrote 14 enemy sprites to %s\n", dir.c_str());
-    return 0;
-}
-
-// `./spritegen --bosses <outdir>` writes boss_0..19.png + bossorn_0..19.png (256px; body radius ~80 so it matches 1.55 x boss.r) + bosses_sheet.png.
-static int mainBosses(const std::string& dir) {
-    std::vector<Layer> (*body[20])() = {boss0, boss1, boss2, boss3, boss4, boss5, boss6, boss7, boss8, boss9, boss10, boss11, boss12, boss13, boss14, boss15, boss16, boss17, boss18, boss19};
-    const int N = 256, T = 128, cols = 10, SW = T * cols, SH = T * 4;
-    Image sheet(SW, SH);
-    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
-    for (int i = 0; i < 20; i++) for (int k = 0; k < 2; k++) {
-        Image im = render(N, k ? orn(i) : body[i]());
-        writePng(dir + (k ? "bossorn_" : "boss_") + std::to_string(i) + ".png", N, N, toRgba8(im, true));
-        int ox = (i % cols) * T, oy = ((i / cols) * 2 + k) * T;
-        for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
-            float acc[4] = {0, 0, 0, 0};
-            for (int dy = 0; dy < 2; dy++) for (int dx = 0; dx < 2; dx++) { const float* s = &im.p[((y * 2 + dy) * N + x * 2 + dx) * 4]; for (int c = 0; c < 4; c++) acc[c] += s[c] * .25f; }
-            float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
-            for (int c = 0; c < 3; c++) o[c] = acc[c] + o[c] * (1 - acc[3]);
-        }
-    }
-    writePng(dir + "bosses_sheet.png", SW, SH, toRgba8(sheet, false));
-    std::printf("wrote 40 boss sprites to %s\n", dir.c_str());
-    return 0;
-}
+#include "designs2.h"
 
 int main(int argc, char** argv) {
-    if (argc > 2 && std::string(argv[1]) == "--bosses") return mainBosses(argv[2]);
-    if (argc > 2 && std::string(argv[1]) == "--ships") return mainShips(argv[2]);
-    if (argc > 2 && std::string(argv[1]) == "--enemies") return mainEnemies(argv[2]);
     std::string dir = argc > 1 ? argv[1] : "out/";
     const int N = 192;
     struct D { const char* name; std::vector<Layer> (*make)(); } list[] = {
-        {"player", designPlayer}, {"chaser", designChaser}, {"shooter", designShooter}, {"tank", designTank}, {"bomber", designBomber}, {"boss", designBoss}};
-    int cols = 3, rows = 2, SW = N * cols, SH = N * rows;
+        {"player", designPlayer}, {"chaser", designChaser}, {"shooter", designShooter}, {"tank", designTank}, {"bomber", designBomber}, {"boss", designBoss},
+        {"speeder", designSpeeder}, {"sniper", designSniper}, {"orbiter", designOrbiter}, {"healer", designHealer}, {"ghost", designGhost}, {"elite", designElite}};
+    int cols = 4, rows = 3, SW = N * cols, SH = N * rows;
     Image sheet(SW, SH);
     for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
     int idx = 0;
