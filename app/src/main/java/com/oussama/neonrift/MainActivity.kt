@@ -491,8 +491,8 @@ class MainActivity : Activity() {
         fun button(label: String, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
         }
-        if (!win) overlay.addView(button(if (ar) "إعادة المحاولة" else "RETRY") { stopGame(); startGame(challenge = item) }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(18) })
-        overlay.addView(button(if (ar) "القائمة" else "MENU") { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
+        if (!win) overlay.addView(button(MenuStrings.t(selectedLanguage, "retry").uppercase()) { stopGame(); startGame(challenge = item) }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(18) })
+        overlay.addView(button(MenuStrings.t(selectedLanguage, "backToMenu").uppercase()) { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }

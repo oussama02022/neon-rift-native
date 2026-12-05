@@ -74,9 +74,9 @@ class GameOverView(
         p.shader = android.graphics.LinearGradient(retryR.left, 0f, retryR.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
         c.drawRoundRect(retryR, 14f, 14f, p); p.shader = null
         NeonIcons.draw(c, "refresh", ww / 2f - 50f, retryR.centerY(), 20f, Color.rgb(8, 12, 24), p)
-        NeonUi.label(c, t("Try Again", "حاول مجدداً"), ww / 2f + 4f, retryR.centerY() + 6f, 16f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, StatsStrings.t(language, "story_tryAgain"), ww / 2f + 4f, retryR.centerY() + 6f, 16f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.CENTER, 0f, p)
         NeonUi.round(c, menuR, 14f, Color.rgb(8, 14, 28), Color.rgb(28, 40, 62), 1f, p)
-        NeonUi.label(c, t("Menu", "القائمة"), menuR.centerX(), menuR.centerY() + 6f, 16f, Color.rgb(150, 165, 190), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, MenuStrings.t(language, "backToMenu"), menuR.centerX(), menuR.centerY() + 6f, 16f, Color.rgb(150, 165, 190), NeonUi.black, Paint.Align.CENTER, 0f, p)
         c.restore(); c.restore()
     }
 
