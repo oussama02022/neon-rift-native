@@ -154,9 +154,15 @@ class MainActivity : Activity() {
         })
     }
 
+    /** story.js storyStartLevel: the loadout screen opens before every story level (start, retry, next). */
+    private fun showLoadout(lvl: Int) {
+        screen = "loadout"
+        setContentView(StoryLoadoutView(this, selectedLanguage, lvl, { startGame(lvl) }, { showStory() }))
+    }
+
     private fun showStory() {
         screen = "story"
-        setContentView(NativeStoryView(this, selectedLanguage, { lvl -> startGame(lvl) }, { showMainMenu() }))
+        setContentView(NativeStoryView(this, selectedLanguage, { lvl -> showLoadout(lvl) }, { showMainMenu() }))
     }
 
     private fun showShop() {
@@ -260,7 +266,7 @@ class MainActivity : Activity() {
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
-        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) view.startStory(story) else if (daily > 0) view.startDaily(daily) else view.startEndless()
+        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
@@ -392,7 +398,7 @@ class MainActivity : Activity() {
             val lvl = storyLevel
             val v = StoryResultView(this, selectedLanguage, lvl, win, if (win) s[11].toInt().coerceIn(1, 3) else 0,
                 MetaStore.storyReward(this, lvl), lvl < 200,
-                { stopGame(); startGame(lvl + 1) }, { stopGame(); startGame(lvl) }, { stopGame(); showMainMenu() })
+                { stopGame(); showLoadout(lvl + 1) }, { stopGame(); showLoadout(lvl) }, { stopGame(); showMainMenu() })
             gameOverOverlay = v
             root?.addView(v, FrameLayout.LayoutParams(-1, -1))
             return

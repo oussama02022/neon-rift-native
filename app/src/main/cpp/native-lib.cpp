@@ -225,6 +225,12 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// storyApplyWeaponToPlayer: playerWeaponEquip(kWeapons index) right after startStory.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEquipWeapon(JNIEnv*, jobject, jint idx) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    if (idx >= 0 && idx < 12) g_game.equipWeapon(idx);
+}
+
 // weaponSelect.js: [forced(1 = no skip), w0, w1, w2] kWeapons indices while the choice is open, else empty.
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWeaponOffer(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

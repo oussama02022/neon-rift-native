@@ -142,6 +142,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [secondary weapon or -1, 1 = secondary in hand / 0 = pistol, charges, max charges, exhausted]. */
     fun weaponState(): IntArray? = try { nativeWeaponState() } catch (e: UnsatisfiedLinkError) { null }
     fun switchWeapon(): Boolean = try { nativeSwitchWeapon() } catch (e: UnsatisfiedLinkError) { false }
+    fun equipWeapon(idx: Int) = try { nativeEquipWeapon(idx) } catch (e: UnsatisfiedLinkError) { }
+    private external fun nativeEquipWeapon(idx: Int)
     private external fun nativeWeaponOffer(): IntArray
     private external fun nativeWeaponPick(slot: Int)
     private external fun nativeWeaponState(): IntArray
