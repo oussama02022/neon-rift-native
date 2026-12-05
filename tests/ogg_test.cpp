@@ -92,7 +92,7 @@ int main() {
         }
         CHECK(energy > 1e-3, "mixer output carries the decoded shot");
         CHECK(m.trigger(Sfx::Hit, 5000), "decoded hit plays through the mixer");
-        CHECK(!m.trigger(Sfx::WeaponRift, 6000), "sound without a file is dropped, no crash");
+        CHECK(m.trigger(Sfx::WeaponRift, 6000), "sound without a file is filled in by SfxSynth (E3c), no crash");
     }
 
     std::printf(failures ? "FAILED (%d)\n" : "ogg_test OK\n", failures);
