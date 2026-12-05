@@ -765,6 +765,17 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
     rxBegin(g, fx);
+    {  // weaponProcs.js weaponProcsDraw: additive halo on afflicted enemies / boss (colour of the proc)
+        static const Rgb pc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.63f, .85f, 1}, {.30f, 1, .72f}, {1, .82f, .40f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
+        const float now = fx.time * 1000.0f;
+        auto halo = [&](const WpStatus& w, float wx, float wy, float r) {
+            if (!w.active() || w.color <= 0 || w.color > 7) return;
+            float hx, hy; toPx(g, wx, wy, hx, hy);
+            glow(hx, hy, (r + 10) * 1.41f * (1 + std::sin(now / 120 + wx * 1000) * .08f), C(pc[w.color], (.55f + std::sin(now / 90 + wy * 1000) * .2f) * .6f));
+        };
+        for (const Enemy& e : g.enemies) if (e.hp > 0) halo(e.wp, e.x, e.y, e.r);
+        if (g.boss.active && g.boss.hp > 0) halo(g.boss.wp, g.boss.x, g.boss.y, 40);
+    }
     rxDrawPuffs(g);
     {  // realismFX: damage smoke/sparks for the player and boss (JS px coordinates)
         const float H = (float)vh_ * .5f;

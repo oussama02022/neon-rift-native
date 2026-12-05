@@ -86,6 +86,23 @@ void Fx::update(float dt, Game& g) {
         shake = std::max(shake, b.shake);
         bossBursts.erase(bossBursts.begin() + i);
     }
+    // weaponProcs.js: pistol bullet trail per ship skin (45% per frame) + 1 particle / 0.12 s on every afflicted target
+    if (g.skin > 0 && g.skin < 8) {
+        static const Rgb tc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.84f, .94f, 1}, {.30f, 1, .72f}, {1, .91f, .63f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
+        static const float ts[8] = {0, 25, 35, 25, 30, 40, 45, 20};
+        for (const Bullet& b : g.bullets)
+            if (!b.enemy && b.kind == KIND_PRIMARY && frand() <= .45f) burst(g, b.x - b.vx * .012f, b.y - b.vy * .012f, 1, ts[g.skin], 3.0f, tc[g.skin], .3f);
+    }
+    if ((wpT -= dt) <= 0) {
+        wpT = .12f;
+        static const Rgb pc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.63f, .85f, 1}, {.30f, 1, .72f}, {1, .82f, .40f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
+        auto tick = [&](const WpStatus& w, float x, float y, float r) {
+            if (!w.active() || w.color <= 0 || w.color > 7) return;
+            burst(g, x + frand(-r, r) * .6f * k, y + frand(-r, r) * .6f * k, 1, 30, 3.0f, pc[w.color], .3f);
+        };
+        for (const Enemy& e : g.enemies) if (e.hp > 0) tick(e.wp, e.x, e.y, e.r);
+        if (g.boss.active && g.boss.hp > 0) tick(g.boss.wp, g.boss.x, g.boss.y, 40);
+    }
     // ---- events ----
     for (const Event& e : g.events) {
         const Rgb c{e.cr, e.cg, e.cb};
