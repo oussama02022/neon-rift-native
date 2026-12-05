@@ -155,8 +155,48 @@ static std::vector<uint8_t> toRgba8(const Image& im, bool straight) {
 }
 
 #include "designs.h"
+#include "designs_enemies.h"
+
+// Scale a design so its body (everything except glow/shadow layers) has an area-equivalent radius of `target` px,
+// capped so the longest reach still fits the canvas. Ties visual size to the game's collision radius for any shape.
+static std::vector<Layer> fitLayers(std::vector<Layer> v, float target) {
+    float ext = 1; int cnt = 0;
+    for (int y = -128; y <= 128; y += 2) for (int x = -128; x <= 128; x += 2) {
+        bool in = false;
+        for (const Layer& l : v) if (!l.glow && !l.shadow && l.sdf((float)x, (float)y) < 0) { in = true; break; }
+        if (in) { cnt++; ext = std::max(ext, std::hypot((float)x, (float)y)); }
+    }
+    float req = std::sqrt(cnt * 4.f / 3.14159265f);
+    float k = std::min(target / req, 90.f / ext);
+    for (Layer& l : v) {
+        SDF a = l.sdf; l.sdf = [=](float x, float y) { return a(x / k, y / k) * k; };
+        l.m.bevel *= k; l.glowR *= k;
+    }
+    return v;
+}
+
+// `./spritegen --enemies <outdir>` writes enemy_0..13.png (same names/order as assets/sprites) + enemies_sheet.png.
+static int mainEnemies(const std::string& dir) {
+    std::vector<Layer> (*list[14])() = {designChaser, eSpeeder, eSwarm, designShooter, designTank, designBomber, eSplitter, eBerserker, eSniper, eOrbiter, eHealer, eGhost, eElite, eDasher};
+    const int N = 192, cols = 7, SW = N * cols, SH = N * 2;
+    Image sheet(SW, SH);
+    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
+    for (int i = 0; i < 14; i++) {
+        Image im = render(N, fitLayers(list[i](), 40.f));
+        writePng(dir + "enemy_" + std::to_string(i) + ".png", N, N, toRgba8(im, true));
+        int ox = (i % cols) * N, oy = (i / cols) * N;
+        for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) {
+            const float* s = &im.p[(y * N + x) * 4]; float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
+            for (int c = 0; c < 3; c++) o[c] = s[c] + o[c] * (1 - s[3]);
+        }
+    }
+    writePng(dir + "enemies_sheet.png", SW, SH, toRgba8(sheet, false));
+    std::printf("wrote 14 enemy sprites to %s\n", dir.c_str());
+    return 0;
+}
 
 int main(int argc, char** argv) {
+    if (argc > 2 && std::string(argv[1]) == "--enemies") return mainEnemies(argv[2]);
     std::string dir = argc > 1 ? argv[1] : "out/";
     const int N = 192;
     struct D { const char* name; std::vector<Layer> (*make)(); } list[] = {
