@@ -4,6 +4,7 @@
 
 #include <GLES3/gl3.h>
 
+#include <unordered_map>
 #include <vector>
 
 #include "Fx.h"
@@ -60,6 +61,17 @@ private:
     float bgR() { bgSeed_ = (unsigned)(((unsigned long long)bgSeed_ * 16807ull) % 2147483647ull); return bgSeed_ / 2147483647.0f; }
     void buildBg(int scene);
     void drawBgLandmark(int idx, float t, float px, float py);
+    // realismFX.js: damage smoke + sparks under low HP (enemies, boss, player). Coordinates are JS-style px (y down), camera-independent.
+    struct RxPuff { float x, y, vx, vy, s, life, max; bool spark; };
+    struct RxTimer { float smoke = -1, spark = -1; };
+    std::vector<RxPuff> rxPuffs_;
+    std::unordered_map<int, RxTimer> rxTimers_;
+    float rxLast_ = -1, rxDt_ = .016f;
+    unsigned rxSeed_ = 88172645u;
+    float rxR() { rxSeed_ ^= rxSeed_ << 13; rxSeed_ ^= rxSeed_ >> 17; rxSeed_ ^= rxSeed_ << 5; return (rxSeed_ & 0xffffff) / 16777216.0f; }
+    void rxBegin(const Game& g, const Fx& fx);
+    void rxDamage(int key, float jx, float jy, float r, float pct);
+    void rxDrawPuffs(const Game& g);
     void ellipseStroke(float cx, float cy, float rx, float ry, float rot, float w, Col c);
     void drawWorld(const Game& g, const Fx& fx);
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
