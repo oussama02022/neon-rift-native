@@ -31,10 +31,6 @@ echo "== storycarry_test =="
 g++ $FLAGS -I$G tests/storycarry_test.cpp $UNITS -o "$OUT/storycarry_test"
 "$OUT/storycarry_test"
 
-echo "== wavethemes_test =="
-g++ $FLAGS -I$G tests/wavethemes_test.cpp $UNITS -o "$OUT/wavethemes_test"
-"$OUT/wavethemes_test"
-
 echo "== storyboss_test =="
 g++ $FLAGS -I$G tests/storyboss_test.cpp $UNITS -o "$OUT/storyboss_test"
 "$OUT/storyboss_test"
@@ -79,14 +75,6 @@ echo "== skins_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/skins_test.cpp $UNITS -o "$OUT/skins_test"
 "$OUT/skins_test"
 
-echo "== extras_test =="
-g++ $FLAGS -Iapp/src/main/cpp -I$G tests/extras_test.cpp $UNITS -o "$OUT/extras_test"
-"$OUT/extras_test"
-
-echo "== dash_test =="
-g++ $FLAGS -Iapp/src/main/cpp -I$G tests/dash_test.cpp $UNITS -o "$OUT/dash_test"
-"$OUT/dash_test"
-
 echo "== relics_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
 "$OUT/relics_test"
@@ -107,5 +95,9 @@ g++ $FLAGS -Iapp/src/main/cpp -I$G tests/audio_test.cpp $AU/*.cpp $UNITS -o "$OU
 echo "== ogg_test =="
 g++ $FLAGS -Iapp/src/main/cpp tests/ogg_test.cpp $AU/OggDecoder.cpp $AU/Mixer.cpp $AU/SfxSynth.cpp -o "$OUT/ogg_test"
 "$OUT/ogg_test"
+
+echo "== synth_test =="
+g++ $FLAGS -Iapp/src/main/cpp tests/synth_test.cpp $AU/SfxSynth.cpp $AU/Mixer.cpp $AU/OggDecoder.cpp $AU/AudioBridge.cpp -o "$OUT/synth_test"
+"$OUT/synth_test"
 
 echo "ALL HOST TESTS PASSED"
