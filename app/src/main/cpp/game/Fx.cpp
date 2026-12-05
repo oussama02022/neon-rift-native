@@ -77,6 +77,15 @@ void Fx::update(float dt, Game& g) {
     time += dt;
     const float k = 2.0f / g.height;
 
+    pFlash = std::max(0.0f, pFlash - dt);
+    for (size_t i = bossBursts.size(); i-- > 0;) {
+        BossBurst& b = bossBursts[i];
+        b.delay -= dt;
+        if (b.delay > 0) continue;
+        burst(g, b.x, b.y, b.n, b.speed, 3.0f, b.col, .6f);
+        shake = std::max(shake, b.shake);
+        bossBursts.erase(bossBursts.begin() + i);
+    }
     // ---- events ----
     for (const Event& e : g.events) {
         const Rgb c{e.cr, e.cg, e.cb};
@@ -118,6 +127,14 @@ void Fx::update(float dt, Game& g) {
                 ring(e.x, e.y, e.r * .2f, e.r * 12.0f, accent, 1.0f);
                 shake = .05f;
                 biomeFlash = std::max(biomeFlash, .6f);
+                {  // polish.js polishBossDeath
+                    pFlashCol = c; pFlash = .65f;
+                    const Rgb cols[4] = {c, Rgb{1, .82f, .4f}, Rgb{1, 1, 1}, Rgb{.32f, .97f, 1}};
+                    for (int i = 0; i < 9; i++) {
+                        const float a = frand(0, 6.2831853f), d = e.r * (.2f + frand() * 1.1f) * k;
+                        bossBursts.push_back({i * .13f, e.x + std::cos(a) * d, e.y - std::sin(a) * d, cols[i % 4], 18 + (i % 3) * 8, 200 + frand() * 160, .05f * (10 - i * .7f) / 18.0f});
+                    }
+                }
                 break;
             case EvType::OrbPickup:
                 sfx |= 1u<<3;

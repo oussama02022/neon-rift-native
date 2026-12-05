@@ -68,6 +68,11 @@ public:
     Rgb inner{}, outer{}, star{}, accent{}, moteColor{};
     MoteKind moteKind = MoteKind::Drift;
     float moteSpeed = .15f;
+    // polish.js polishBossDeath: coloured screen flash (650 ms) + 9 delayed bursts 130 ms apart with a decaying shake
+    struct BossBurst { float delay, x, y; Rgb col; int n; float speed, shake; };
+    std::vector<BossBurst> bossBursts;
+    Rgb pFlashCol{1, 1, 1};
+    float pFlash = 0;  // seconds left of the 0.65 s flash
     float biomeFlash = 0;    // 0..1 flash on biome change
 
     float shake = 0, shakeX = 0, shakeY = 0;  // NDC offset
