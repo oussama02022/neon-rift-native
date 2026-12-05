@@ -83,6 +83,7 @@ void Fx::update(float dt, Game& g) {
         switch (e.type) {
             case EvType::Shot: {
                 sfx |= 1u<<0;
+                lastShot = time;
                 const Rgb w = weaponColor(e.a, g);
                 burst(g, e.x, e.y, e.a >= KIND_WEAPON ? 5 : 2, e.a >= KIND_WEAPON ? 170.f : 90.f, 3.0f, w, .18f);
                 break;
