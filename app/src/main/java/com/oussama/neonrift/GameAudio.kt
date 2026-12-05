@@ -96,7 +96,7 @@ class GameAudio(private val context: Context) {
                 .build())
             context.assets.openFd("music/$name.ogg").use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
             isLooping = true
-            setVolume(musicVol, musicVol)
+            if (adHold) setVolume(0f, 0f) else setVolume(musicVol, musicVol)
             prepare()
             if (resumed && musicOn) start()
         }
@@ -110,10 +110,13 @@ class GameAudio(private val context: Context) {
         musicVol = SettingsStore.int(context, "musicVolume") / 100f
         NativeAudio.settings(soundOn, sfxVol)
         player?.let {
-            it.setVolume(musicVol, musicVol)
+            if (adHold) it.setVolume(0f, 0f) else it.setVolume(musicVol, musicVol)
             if (!musicOn && it.isPlaying) it.pause() else if (musicOn && resumed && !it.isPlaying) it.start()
         }
     }
+
+    private var adHold = false
+    init { NativeAudio.onHold = { h -> adHold = h; player?.let { p -> if (h) p.setVolume(0f, 0f) else p.setVolume(musicVol, musicVol) } } }
 
     fun pause() {
         resumed = false
@@ -134,6 +137,7 @@ class GameAudio(private val context: Context) {
 
     fun release() {
         abandonFocus()
+        if (NativeAudio.onHold != null) NativeAudio.onHold = null
         player?.release()
         player = null
         pool.release()

@@ -133,6 +133,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [found 0/1, distance in world units (1 = half the screen height), screen angle]; null before the core exposes it. */
     fun nearestEnemy(): FloatArray? = try { nativeNearestEnemy() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeNearestEnemy(): FloatArray
+    /** [shown 0/1, distance in world units, screen angle, seconds left] of the golden enemy. */
+    fun golden(): FloatArray? = try { nativeGolden() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeGolden(): FloatArray
     /** Seconds left of the six temporary powers [pierce, lifesteal, explosive, homing, regen, xp]; null before the core exposes it. */
     fun powers(): FloatArray? = try { nativePowers() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativePowers(): FloatArray
@@ -142,6 +145,17 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [secondary weapon or -1, 1 = secondary in hand / 0 = pistol, charges, max charges, exhausted]. */
     fun weaponState(): IntArray? = try { nativeWeaponState() } catch (e: UnsatisfiedLinkError) { null }
     fun switchWeapon(): Boolean = try { nativeSwitchWeapon() } catch (e: UnsatisfiedLinkError) { false }
+    fun eventsCleared(): Int = try { nativeEventsCleared() } catch (e: UnsatisfiedLinkError) { 0 }
+    private external fun nativeEventsCleared(): Int
+    fun extraBanner(): Int = try { nativeExtraBanner() } catch (e: UnsatisfiedLinkError) { 0 }
+    private external fun nativeExtraBanner(): Int
+    /** [seconds, bosses, top weapon index or -1, its kills, events cleared] of the current run. */
+    fun runSummary(): IntArray? = try { nativeRunSummary() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeRunSummary(): IntArray
+    fun setCompanion(idx: Int) = try { nativeSetCompanion(idx) } catch (e: UnsatisfiedLinkError) { }
+    fun companionHud(): FloatArray? = try { nativeCompanionHud() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeSetCompanion(idx: Int)
+    private external fun nativeCompanionHud(): FloatArray
     fun equipWeapon(idx: Int) = try { nativeEquipWeapon(idx) } catch (e: UnsatisfiedLinkError) { }
     private external fun nativeEquipWeapon(idx: Int)
     private external fun nativeWeaponOffer(): IntArray
@@ -237,6 +251,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
     fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetSkin(idx: Int)
+    fun setDashAuto(on: Boolean) = try { nativeSetDashAuto(on) } catch (e: UnsatisfiedLinkError) {}
+    private external fun nativeSetDashAuto(on: Boolean)
     private external fun nativeSetAtlas(tex: Int, cells: Int)
     private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)
     private external fun nativeInit()

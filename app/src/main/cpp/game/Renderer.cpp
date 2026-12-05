@@ -765,6 +765,28 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
     rxBegin(g, fx);
+    {   // flow.js: 18 parallax speed streaks sliding against the player's motion (only visible when moving fast)
+        constexpr int N = 18;
+        if (!flowInit_) { for (int i = 0; i < N; i++) { flowU_[i] = std::fmod(i * .618034f, 1.0f); flowV_[i] = std::fmod(i * .381966f + .25f, 1.0f); } flowInit_ = true; }
+        const float dt = std::clamp(lxDt_, .001f, .05f), vx = lxVx_, vy = lxVy_, sp = std::hypot(vx, vy);
+        const float tgt = std::clamp((sp - 120) / 360, 0.0f, 1.0f);
+        flowA_ += (tgt - flowA_) * std::min(1.0f, dt * 6);
+        if (flowA_ >= .02f && sp > 1) {
+            static const Rgb tints[4] = {{.749f, .965f, 1}, {.561f, .914f, 1}, {1, 1, 1}, {.851f, .784f, 1}};
+            const float nx = vx / sp, ny = vy / sp;
+            for (int i = 0; i < N; i++) {
+                const float d = .35f + (i % 6) * .13f;
+                flowU_[i] -= nx * sp * d * dt / vw_ * .9f; flowV_[i] -= ny * sp * d * dt / vh_ * .9f;
+                flowU_[i] -= std::floor(flowU_[i]); flowV_[i] -= std::floor(flowV_[i]);
+                const float hx = flowU_[i] * vw_, hy = flowV_[i] * vh_, len = 14 + sp * .12f * d, w = (.22f + d * .22f) * 8;
+                const float al = flowA_ * (.12f + d * .22f);
+                for (int s = 0; s < 3; s++) {  // tail -> head gradient (alpha 0 -> 1) in three segments
+                    const float a0 = s / 3.0f, a1 = (s + 1) / 3.0f;
+                    line(hx - nx * len * (1 - a0), hy - ny * len * (1 - a0), hx - nx * len * (1 - a1), hy - ny * len * (1 - a1), w * (.2f + .8f * a1), C(tints[i % 4], al * a1), true);
+                }
+            }
+        }
+    }
     {  // weaponProcs.js weaponProcsDraw: additive halo on afflicted enemies / boss (colour of the proc)
         static const Rgb pc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.63f, .85f, 1}, {.30f, 1, .72f}, {1, .82f, .40f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
         const float now = fx.time * 1000.0f;
@@ -804,6 +826,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
         glow(px, py, e.r * gl, C(halo, .28f * alpha));
         if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
+        if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
+            const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
+            glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));
+            ringShape(px, py, e.r + 7, C({1, .89f, .48f}, .9f * a));
+            ringShape(px, py, (e.r + 15) * std::max(0.0f, e.goldLife / 20), C({1, 1, 1}, .5f * a));
+        }
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
@@ -937,10 +965,71 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const Rgb cc = kCompanionColors[g.companionIndex];
     float ppx, ppy;
     toPx(g, g.playerX, g.playerY, ppx, ppy);
+    if (g.companionOn) {  // no companion equipped: nothing is drawn
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
+    {   // companionSkills.js drawFX: skill rings / flashes / lightning / pieces
+        auto jit = [&](float seed) { const float v = std::sin(seed * 12.9898f + t * 71.0f) * 43758.5453f; return (v - std::floor(v) - .5f) * 18.0f; };
+        for (const Game::SkFx& f : g.skFx) {
+            const float a = std::max(0.0f, f.t / f.max);
+            float fx, fy; toPx(g, f.x, f.y, fx, fy);
+            const Rgb col{f.cr, f.cg, f.cb};
+            if (f.k == 'r') strokeCircle(fx, fy, f.r0 + (f.r1 - f.r0) * (1 - a * a), f.w * (.4f + .6f * a), C(col, a * .85f), true);
+            else if (f.k == 'f') glow(fx, fy, f.s * (1.1f - a * .3f), C(col, a * .5f));
+            else if (f.k == 'b') {
+                for (int pass = 0; pass < 2; pass++)
+                    for (size_t j = 0; j + 1 < f.pts.size(); j++) {
+                        float x0, y0, x1, y1; toPx(g, f.pts[j].first, f.pts[j].second, x0, y0); toPx(g, f.pts[j + 1].first, f.pts[j + 1].second, x1, y1);
+                        const float mx = (x0 + x1) / 2 + jit((float)j), my = (y0 + y1) / 2 + jit((float)j + 50);
+                        const float w = pass == 0 ? 5.0f : 2.0f; const Col cc2 = pass == 0 ? C(col, a * .35f) : C({1, 1, 1}, a * .95f);
+                        line(x0, y0, mx, my, w, cc2, true); line(mx, my, x1, y1, w, cc2, true);
+                    }
+            } else {
+                const float s = f.s, cs = std::cos(f.rot), sn = std::sin(f.rot);
+                switch (f.kind) {
+                    case 0: line(fx, fy, fx + cs * s, fy + sn * s, 2, C(col, a), true); break;
+                    case 1: disc(fx, fy, s * (.4f + .6f * a), C(col, a), true); break;
+                    case 2: disc(fx, fy, s * .7f, C(col, a * (.5f + .5f * std::sin(f.t * 30))), true); break;
+                    case 3: line(fx - s * .5f, fy, fx + s * .5f, fy, 2, C(col, a), true); line(fx, fy - s * .5f, fx, fy + s * .5f, 2, C(col, a), true); break;
+                    case 4: line(fx, fy, fx + cs * s, fy + sn * s, 1.6f, C(col, a), true); break;
+                    case 5: line(fx + std::cos(f.rot - .9f) * s, fy + std::sin(f.rot - .9f) * s, fx, fy, 2, C(col, a), true); line(fx, fy, fx + std::cos(f.rot + .9f) * s, fy + std::sin(f.rot + .9f) * s, 2, C(col, a), true); break;
+                    case 6: for (int i = 0; i < 6; i++) { const float a0 = f.rot + i * kPi / 3, a1 = a0 + kPi / 3; line(fx + std::cos(a0) * s, fy + std::sin(a0) * s, fx + std::cos(a1) * s, fy + std::sin(a1) * s, 1.6f, C(col, a), true); } break;
+                    default: strokeCircle(fx, fy, s, 1.6f, C(col, a), true); break;
+                }
+            }
+        }
+    }
     const bool compAlive = g.compDeadT <= 0;
     float cx = ppx + std::cos(g.companionAngle) * comp.orbit, cy = ppy - std::sin(g.companionAngle) * comp.orbit;
     if (g.compPlaced) toPx(g, g.compX, g.compY, cx, cy);  // _compMove: free-roaming position
+    if (!g.compTrail.empty()) {  // companionSkills.js TRAIL
+        struct Tr { int n; float w, a; Rgb c1, c2; };
+        static const Tr kTr[12] = {{}, {10, 2.4f, .45f, {}, {}}, {}, {8, 2.6f, .35f, {.231f, 1, .604f}, {.231f, 1, .604f}}, {}, {10, 3.2f, .42f, {.541f, .294f, .816f}, {.541f, .294f, .816f}},
+            {8, 3.6f, .22f, {.812f, .902f, 1}, {.812f, .902f, 1}}, {9, 3.2f, .4f, {.749f, .949f, 1}, {.749f, .949f, 1}}, {8, 5.5f, .2f, {.604f, .604f, .533f}, {.604f, .604f, .533f}},
+            {9, 3.2f, .28f, {.937f, .89f, .769f}, {.937f, .89f, .769f}}, {}, {14, 5.5f, .55f, {1, .541f, .165f}, {1, .824f, .353f}}};
+        Tr tr = kTr[g.companionIndex];
+        if (g.companionIndex == 1) tr.c1 = tr.c2 = cc;  // drone: the companion's own colour
+        if (tr.n > 0) {
+            const size_t len = g.compTrail.size();
+            float lx = 0, ly = 0;
+            for (size_t j = 0; j < len; j++) {
+                float x, y; toPx(g, g.compTrail[j].first, g.compTrail[j].second, x, y);
+                if (j > 0) { const float k = (float)j / (float)len; line(lx, ly, x, y, tr.w * k, C(k > .6f ? tr.c2 : tr.c1, tr.a * k)); }
+                lx = x; ly = y;
+            }
+            line(lx, ly, cx, cy, tr.w, C(tr.c2, tr.a));
+        }
+    }
+
+    if (g.compDomeNow() > 0) {  // aegis dome around the player (radius 200 px)
+        const float pul = .5f + .5f * std::sin(t * 9), fade = std::min(1.0f, g.compDomeNow());
+        const Rgb dc = kCompanionColors[g.companionIndex];
+        disc(ppx, ppy, 200, C(dc, .07f * fade));
+        strokeCircle(ppx, ppy, 200, 2.6f, C(dc, (.45f + .25f * pul) * fade));
+        for (int hh = 0; hh < 6; hh++) {
+            const float a0 = t * .6f + hh * 2 * kPi / 6, a1 = t * .6f + (hh + 1) * 2 * kPi / 6;
+            line(ppx + std::cos(a0) * 190, ppy + std::sin(a0) * 190, ppx + std::cos(a1) * 190, ppy + std::sin(a1) * 190, 1.2f, C({1, 1, 1}, .3f * fade));
+        }
+    }
     if (!compAlive) {}
     else     if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
         // companions.js _compAnim (idle part): per-companion rotation/scale. "face" = toward the nearest enemy, else the orbit tangent.
@@ -982,6 +1071,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             line(cx - 12, cy + 17, cx + 12, cy + 17, 3, C({0, 0, 0}, .6f));
             line(cx - 12, cy + 17, cx - 12 + 24 * pct, cy + 17, 3, C(pct > .5f ? Rgb{.3f, 1, .72f} : Rgb{1, .3f, .43f}, .95f));
         }
+        if (g.compChargeNow() > 1) {  // skill charge ring (companionSkills.js): arc while charging, pulsing gold ring when ready
+            if (g.compChargeNow() >= 100) strokeCircle(cx, cy, 21, 2, C({1.0f, .902f, .427f}, .55f + .4f * std::sin(t * 8)));
+            else arc(cx, cy, 21, 1.8f, -kPi / 2, 2 * kPi * g.compChargeNow() / 100, C(cc, .5f));
+        }
+        if (g.compEmpowered()) strokeCircle(cx, cy, 17, 1.6f, C(g.compFrenzy() ? Rgb{1.0f, .2f, .267f} : cc, .5f + .3f * std::sin(t * 14)));  // overclock / frenzy / rage halo
         if (g.compSpawnT > 0) {  // companionSkills.js spawn ring: shrinking circle + inner ring + 8 spokes + final flash
             const float kk = 1 - g.compSpawnT / .8f, rr = 6 + 44 * (1 - kk) * (1 - kk);
             strokeCircle(cx, cy, rr, 2.4f, C(cc, .75f * kk));
@@ -1003,6 +1097,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     }
     if (comp.behavior == 4 && compAlive)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
+    }  // g.companionOn
 
     for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
         float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);
@@ -1024,7 +1119,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
-        sprite(cell, ppx, ppy, 52, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+        // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
+        float spin = 0, st = 0;
+        if (g.dashT > 0) {
+            const float pr = std::clamp(1 - g.dashT / .36f, 0.0f, 1.0f);
+            const float io = pr < .5f ? 4 * pr * pr * pr : 1 - std::pow(-2 * pr + 2, 3.0f) / 2;
+            spin = io * 2 * kPi * (g.dashDx >= 0 ? 1.0f : -1.0f);
+            st = std::sin(pr * kPi) * .16f;
+        }
+        const float vis = (g.dashT > 0 || g.dashGrace > 0) ? .65f : 1.0f;
+        quad(ppx, ppy, 52 * (1 + st), 52 * (1 - st * .6f), aim + spin, 5.0f + (float)cell, hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis), false);
         lxAfter(g, fx, ppx, ppy, aim, pc);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));

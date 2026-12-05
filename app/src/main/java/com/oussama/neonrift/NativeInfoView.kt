@@ -63,7 +63,7 @@ class NativeInfoView(context: Context, private val language: String, private val
         NeonUi.label(c, (if (tab == 0) s("info_endlessEnemies") else s("info_endlessBosses")) + "  (${list.size})", if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
         y += 26f
         for (e in list) {
-            val name = pick(e.names); val desc = pick(e.descs)
+            val name = if (tab == 1) pick(e.names) + " " + BossRanks.endless.getOrElse(e.id.removePrefix("boss_").toIntOrNull() ?: -1) { "" } else pick(e.names); val desc = pick(e.descs)
             val textW = 328f - 14f - 46f - 12f - 14f
             val lines = wrap(desc, textW, 11.5f)
             val pat = e.pattern?.let { val t = s("pattern_$it"); if (t == "pattern_$it") it.replace('_', ' ') else t }

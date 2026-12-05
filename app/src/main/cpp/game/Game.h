@@ -42,12 +42,18 @@ struct Enemy {
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
     int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
+    bool golden = false;     // extras.js golden enemy (Extras.cpp)
+    bool xDrop = false;      // titan hunt target: always drops a power-up
+    float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;
     float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
     WpStatus wp = WpStatus();
     float burnT = 0, burnD = 0, burnTick = 0;  // companionApplyBurn: 3 s, tick every 0.5 s
 };
+
+// extras.js wave events (Game::extraEvent / extraBannerId); XE_GOLDEN / XE_LOOT are banners only
+enum ExtraEventId : int { XE_FRENZY, XE_GOLD, XE_SUPPLY, XE_AMBUSH, XE_METEOR, XE_HUNT, XE_GOLDEN, XE_LOOT };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
 enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_SHELL = 6 /* tank cannon shell */, KIND_WEAPON = 100 /* + weapon index */ };
@@ -80,7 +86,9 @@ enum PickupKind { PK_OVERDRIVE, PK_SHIELD, PK_MAGNET, PK_NOVA, PK_HEAL, PK_FREEZ
 struct Pickup { int kind; float x, y, life, t; };
 
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
-enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath };
+enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath, Cue /* sound only: a = CueId */ };
+// Cue sounds the original plays directly with sfx(name)
+enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE };
 struct Event {
     EvType type;
     float x, y, r;     // position and radius (px)
@@ -88,7 +96,7 @@ struct Event {
     int a;             // type specific (wave number, bullet kind, ...)
     int flags = 0;     // EvFlag bits
 };
-enum EvFlag : int { EV_BIG = 1, EV_CRIT = 2, EV_POWERUP = 4 };  // multi-shot / critical hit / power-up (not an XP orb)
+enum EvFlag : int { EV_BIG = 1, EV_CRIT = 2, EV_POWERUP = 4, EV_SILENT = 8 /* visuals only */ };  // multi-shot / critical hit / power-up (not an XP orb)
 
 struct Boss {
     WpStatus wp;
@@ -122,7 +130,16 @@ public:
     void resize(int width, int height, float density);
     void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
     void update(float dt);
-    bool dash();  // short invulnerable burst along the move direction (original: 10 s cooldown)
+    bool dash();  // dash button (Dash.cpp): short burst without damage, 10 s cooldown
+    bool dashAuto = false;             // setting: dodge automatically (not reset by start())
+    float dashGrace = 0;
+    void updateDash(float dt);
+    bool dashTrigger(bool threat, float tx, float ty);
+    bool dashMoveDir(float& x, float& y) const;
+    bool dashNearest(float& x, float& y) const;
+    bool dashFindThreat(float& x, float& y) const;
+    void dashPickDir(bool threat, float tx, float ty, float& x, float& y);
+    void dashSmartDir(bool threat, float tx, float ty, float& x, float& y);
     // perks (ported from the original perks.js)
     int streakN = 0; float streakT = 0, bladeAngle = 0;
     int bladeCount() const { return upLevel[UP_BLADES] > 0 ? std::min(3, upLevel[UP_BLADES]) : 0; }
@@ -179,9 +196,20 @@ public:
     // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
     // Random wave events (waveEvents.js): -1 none, else index into kWaveEvents; multipliers apply to enemies spawned this wave
     int waveEvent = -1, lastEventWave = 0;
+    float runTime = 0;      // seconds of unpaused play this run (runSummary.js RS.sec)
+    int eventsCleared = 0;  // waveEventsOnClear count this run (the app shows the 'we_cleared' banner when it grows)
     float evHp = 1, evSpeed = 1, evDmg = 1, evVal = 1, evGap = 1;
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing
     float spawnRateMul = 1;
+    // difficulty.js: normal / hard / nightmare scale the enemies spawned in endless runs (hp x1/1.35/1.8, speed x1/1.07/1.14,
+    // damage x1/1.2/1.45). Story mode and the daily challenge run on their own scaling and ignore it. Kept across restarts.
+    int difficulty = 0;
+    float diffHp = 1, diffSpeed = 1, diffDmg = 1;
+    void setDifficulty(int d) {
+        static const float kT[3][3] = {{1.0f, 1.0f, 1.0f}, {1.35f, 1.07f, 1.2f}, {1.8f, 1.14f, 1.45f}};
+        difficulty = d < 0 ? 0 : (d > 2 ? 2 : d);
+        diffHp = kT[difficulty][0]; diffSpeed = kT[difficulty][1]; diffDmg = kT[difficulty][2];
+    }
     void startDaily(unsigned seed);
     // Daily challenge run (systems/dailyChallenge.js): own spawner + goals; ChallengeRun.cpp
     struct ChallengeRun {
@@ -367,11 +395,31 @@ public:
     bool touchActive = false;
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
     int companionIndex = 1;
+    bool companionOn = true;  // state.companions.active is non-empty (the app sets it from the equipped companion; tests keep the drone)
     float companionAngle = 0;
     // companions.js _compMove: free roaming inside a ring around the player (world units); compPlaced = position initialised
     float compX = 0, compY = 0, compVx = 0, compVy = 0, compGa = 0, compGr = 0, compGt = -1, compPan = 0, compDashCd = 0, compStrafeT = 0, compStrafeDir = 1;
     bool compPlaced = false;
     unsigned compRng_ = 12345u;
+    // read-only view of the companion skill state for Renderer (companionSkills.js draws charge ring / dome / state halos)
+    float compChargeNow() const { return compCharge_; }
+    float compDomeNow() const { return compDome_; }
+    bool compEmpowered() const { return compOc_ > 0 || compFren_ > 0 || compRage_ > 0; }
+    bool compFrenzy() const { return compFren_ > 0; }
+    // companionSkills.js FX layer (rings 'r', flashes 'f', lightning 'b', pieces 'p'); positions in world units, sizes in px; at most 220 live
+    struct SkFx {
+        char k = 'r'; int kind = 0;
+        float x = 0, y = 0, vx = 0, vy = 0, rot = 0, vr = 0, s = 0, t = 0, max = 1, drag = 2, r0 = 0, r1 = 0, w = 3, cr = 1, cg = 1, cb = 1;
+        std::vector<std::pair<float, float>> pts;
+    };
+    std::vector<SkFx> skFx;
+    void skRing(float x, float y, float r0, float r1, float t, int hex, float w = 3);
+    void skFlash(float x, float y, float r, float t, int hex);
+    void skBolt(const std::vector<std::pair<float, float>>& pts, float t, int hex);
+    void skPieces(float x, float y, int n, int kind, float sp, float life, float s, int hex, float drag = 2, float up = 0);
+    void companionSkillFx(int ci, float cx, float cy);
+    std::vector<std::pair<float, float>> compTrail;  // companionSkills.js _tr: recent positions while moving (>40 px/s), sampled every 0.03 s
+    float compTrailT = 0, compPrevX = 0, compPrevY = 0, compSpeed = 0;
     float compSpawnT = .8f;  // companions.js _spawnT: spawn scene (pop-in with bounce, spinning, ring burst) for 0.8 s at the start of a run
     // companions.js health model: contact damage (0.8 s cooldown), regen 2%/s after 3 s without a hit, death -> gone for 20 s then back at full health
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns
@@ -381,8 +429,13 @@ public:
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()
     std::vector<Orb> orbs;
-    struct Meteor { float x, y, r /*px*/, t; bool hit, fallSfx; float dirX, dirY; };  // hazards.js: warning circle until t = 1.3 s, then impact
+    struct Meteor { float x, y, r /*px*/, t; bool hit, fallSfx; float dirX, dirY; bool extra = false; };  // hazards.js: warning circle until t = 1.3 s, then impact
     std::vector<Meteor> meteors;
+    // extras.js (Extras.cpp): wave events + golden enemy
+    int extraEvent = -1, extraBannerId = -1, extraBannerSeq = 0;
+    int extraLastWave = 0;  // wave of the last extras event (never two in a row)
+    float goldTimer = 120;  // seconds of eligible play until the next golden enemy
+    void extrasOnWave(); void goldenSpawn(); void goldenReward(const Enemy& e);
     // Area effects of bullet.js (state.firePatches / state.blackHoles) + delayed shockwave. Radii are px, like the original.
     struct FirePatch { float x, y, r, life, max, dmg, tick; };
     struct BlackHole { float x, y, r, strength, life, max, dmg, tick, rot; };
@@ -435,6 +488,9 @@ private:
     void updatePlayer(float dt, float aspect);
     void updateCompanion(float dt);
     void updateAreas(float dt);
+    void extrasReset(); void extrasBanner(int id); void updateExtraMeteors(float dt); void extraMeteorImpact(const Meteor& m);
+    void goldenMove(Enemy& e, float dt); void updateGolden(float dt); void spawnPickup(float x, float y, int kind);
+    int extraMeteors_ = 0; float extraMeteorT_ = 0;
     void hazardsReset(); void hazardsOnWave(int w); void updateHazards(float dt); bool spawnMeteor(); void meteorImpact(Meteor& m);
     int hazNextWave_ = 6, hazLeft_ = 0; float hazAlert_ = 0, hazSpawnT_ = 0, hazGap_ = .9f, hazPvx_ = 0, hazPvy_ = 0, hazLx_ = 0, hazLy_ = 0;
     void moveCompanion(float dt);

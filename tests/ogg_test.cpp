@@ -1,6 +1,6 @@
 // Part E2 host tests: Ogg Vorbis decoding of the real game assets, loader, SFX bank, mixer integration. No audio device.
 // Build + run from the repo root (tests/run.sh does this):
-//   g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp tests/ogg_test.cpp app/src/main/cpp/audio/OggDecoder.cpp app/src/main/cpp/audio/Mixer.cpp -o ogg_test && ./ogg_test
+//   g++ -std=c++17 -O1 -Wall -Wextra -Iapp/src/main/cpp tests/ogg_test.cpp app/src/main/cpp/audio/OggDecoder.cpp app/src/main/cpp/audio/Mixer.cpp app/src/main/cpp/audio/SfxSynth.cpp -o ogg_test && ./ogg_test
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -92,7 +92,7 @@ int main() {
         }
         CHECK(energy > 1e-3, "mixer output carries the decoded shot");
         CHECK(m.trigger(Sfx::Hit, 5000), "decoded hit plays through the mixer");
-        CHECK(m.trigger(Sfx::WeaponRift, 6000), "sound without a file is filled in by SfxSynth (E3c), no crash");
+        CHECK(m.trigger(Sfx::WeaponRift, 6000), "sound without a file plays its synthesized original (E3c)");
     }
 
     std::printf(failures ? "FAILED (%d)\n" : "ogg_test OK\n", failures);

@@ -22,7 +22,7 @@ void Game::updateSkinAbility(float dt) {
     auto inRange = [&](float x, float y, float r, float rangePx) { return std::hypot(x - playerX, y - playerY) < (rangePx + r) * k; };
     switch (skin) {
         case SKIN_EMERALD:
-            if (!skinShield && (skinT += dt) >= 18) { skinShield = true; skinT = 0; emit(EvType::Heal, playerX, playerY, 20, .30f, 1.0f, .72f); }
+            if (!skinShield && (skinT += dt) >= 18) { skinShield = true; skinT = 0; emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_SHIELD); emit(EvType::Heal, playerX, playerY, 20, .30f, 1.0f, .72f); }
             break;
         case SKIN_FROST:
             if ((skinT += dt) < 10) break;
@@ -38,7 +38,8 @@ void Game::updateSkinAbility(float dt) {
             const float dmg = base::DMG * damageMul() * 3;
             for (auto& e : enemies) if (e.hp > 0 && inRange(e.x, e.y, e.r, 170)) e.hp -= dmg;
             if (boss.active && boss.hp > 0 && inRange(boss.x, boss.y, boss.r, 170)) boss.hp -= dmg;
-            emit(EvType::Explosion, playerX, playerY, 170, .61f, .42f, 1.0f);
+            emit(EvType::Explosion, playerX, playerY, 170, .61f, .42f, 1.0f, 0, EV_SILENT);
+            emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_PULSE);
             break;
         }
         default: break;
@@ -49,12 +50,14 @@ bool Game::skinAbsorbHit() {
     if (skin == SKIN_EMERALD && skinShield) {
         skinShield = false; skinT = 0;
         invuln = std::max(invuln, .6f);
+        emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_BLOCK);
         emit(EvType::Heal, playerX, playerY, 24, .30f, 1.0f, .72f);
         return true;
     }
     if (skin == SKIN_SPECTRAL && skinPhaseCd <= 0) {
         skinPhaseCd = 10; skinBoost = 1.5f;
         invuln = std::max(invuln, 1.5f);
+        emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_PHASE);
         emit(EvType::Teleport, playerX, playerY, 24, .88f, .88f, 1.0f);
         return true;
     }

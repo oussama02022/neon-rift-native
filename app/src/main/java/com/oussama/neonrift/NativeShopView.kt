@@ -22,6 +22,7 @@ class NativeShopView(
     private var scroll = 0f; private var maxScroll = 0f
     private var tabScroll = 0f; private var maxTabScroll = 0f
     private var tab = 0
+    private var shardSub = 0  // _shopV8Sub: 0 = iap (buy directly), 1 = ads (watch for shards)
     private var info: String? = null
     private var toast = ""; private var toastUntil = 0L
     private class Hit(val r: RectF, val kind: Int, val ref: Any?)
@@ -236,7 +237,7 @@ class NativeShopView(
                     val lab: String; val fill: Int; val fg: Int
                     if (eq) { lab = "✓ " + SkinData.t(language, "skin_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
                     else if (own) { lab = SkinData.t(language, "skin_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
-                    else if (sk.ad > 0) { lab = "▶ 0/${sk.ad}"; fill = Color.rgb(40, 34, 60); fg = dim }
+                    else if (sk.ad > 0) { lab = "▶ ${AdPackStore.skinWatched(context, sk.id)}/${sk.ad}"; fill = Color.rgb(40, 34, 60); fg = dim }
                     else { lab = sk.price.toString(); val can = MetaStore.shards(ctx) >= sk.price; fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
                     NeonUi.round(c, buy, 12f, fill, fg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
                     val priced = !own && sk.ad == 0
@@ -250,7 +251,40 @@ class NativeShopView(
         } else if (tab == 5) {
             val cl = card.left + 12f; val cr = card.right - 12f
             val icons = mapOf("shards_150" to "💎", "shards_300" to "💎💎", "shards_500" to "💎💎💎", "shards_1100" to "💎👑")
-            for (pr in BillingBridge.PRODUCTS) {
+            val subW = (cr - cl - 8f) / 2f
+            for (si in 0..1) {  // .shard-subtabs
+                val sx = if (rtl) cr - (si + 1) * subW - si * 8f else cl + si * (subW + 8f)
+                val sr = RectF(sx, y, sx + subW, y + 34f)
+                val on = si == shardSub
+                NeonUi.round(c, sr, 12f, if (on) Color.argb(60, 82, 247, 255) else Color.rgb(10, 20, 36), if (on) NeonUi.cyan else Color.rgb(30, 44, 70), 1.2f, p)
+                txt(c, (if (si == 0) "💎 " else "📺 ") + ShopAdsStrings.t(language, if (si == 0) "shards_buy_real" else "getShards").removePrefix("◆ "), sr.centerX(), sr.centerY() + 4f, 12f, if (on) NeonUi.cyan else NeonUi.text, NeonUi.bold, Paint.Align.CENTER)
+                hits.add(Hit(sr, 9, si))
+            }
+            y += 44f
+            if (shardSub == 1) for (pk in AdPackStore.packs) {
+                val r = RectF(cl, y, cr, y + 84f)
+                if (r.bottom > card.top && r.top < card.bottom) {
+                    val w = AdPackStore.watched(context, pk.id)
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), Color.rgb(30, 44, 70), 1.4f, p)
+                    val ix = if (rtl) r.right - 14f - 44f else r.left + 14f
+                    val tile = RectF(ix, r.top + 14f, ix + 44f, r.top + 58f)
+                    NeonUi.round(c, tile, 12f, Color.rgb(16, 30, 46), Color.argb(100, 82, 247, 255), 1f, p)
+                    EmojiIcons.draw(c, "📺", tile.centerX(), tile.centerY(), 22f, p)
+                    val tx = if (rtl) tile.left - 12f else tile.right + 12f
+                    txt(c, ShopAdsStrings.t(language, pk.nameKey), tx, r.top + 28f, 15f, NeonUi.text, NeonUi.black, al(true))
+                    txt(c, "💎 +" + pk.reward, tx, r.top + 48f, 13f, NeonUi.gold, NeonUi.mono, al(true))
+                    for (i in 0 until pk.ads) {  // progress pips
+                        val px = if (rtl) tx - 6f - i * 14f else tx + 6f + i * 14f
+                        NeonUi.round(c, RectF(px - 5f, r.top + 62f, px + 5f, r.top + 72f), 5f, if (i < w) NeonUi.cyan else Color.argb(60, 255, 255, 255), 0, 0f, p)
+                    }
+                    val bw = 84f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
+                    val btn = RectF(bx, r.top + 28f, bx + bw, r.top + 56f)
+                    NeonUi.round(c, btn, 12f, if (w > 0) Color.rgb(40, 70, 90) else Color.rgb(82, 247, 255), Color.argb(150, 160, 240, 255), 1f, p)
+                    txt(c, "📺 " + (if (w > 0) (pk.ads - w).toString() else ShopAdsStrings.t(language, "shardPackWatch").removePrefix("◆ ")), btn.centerX(), btn.centerY() + 4f, 12f, if (w > 0) NeonUi.text else Color.rgb(5, 15, 25), NeonUi.black, Paint.Align.CENTER)
+                    hits.add(Hit(btn, 10, pk))
+                }
+                y += 94f
+            } else for (pr in BillingBridge.PRODUCTS) {
                 val r = RectF(cl, y, cr, y + 84f)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val edge = if (pr.popular) NeonUi.cyan else if (pr.bestValue) NeonUi.gold else Color.rgb(30, 44, 70)
@@ -400,10 +434,32 @@ class NativeShopView(
                             invalidate()
                         }
                     }
+                    9 -> { shardSub = h.ref as Int; scroll = 0f }
+                    10 -> {
+                        val pk = h.ref as AdPackStore.Pack
+                        val act = context as? android.app.Activity
+                        if (act == null) say(IapStrings.t(language, "iap_not_available"))
+                        else AdsBridge.showRewarded(act) { ok, reason ->
+                            if (ok) {
+                                val got = AdPackStore.watchedOne(context, pk)
+                                say(if (got > 0) "🎉 💎 +" else "✅ " + AdPackStore.watched(context, pk.id) + " / " + pk.ads)
+                            } else say(if (language == "ar") "تعذّر عرض الإعلان" else "Ad not available" + (reason?.let { " ()" } ?: ""))
+                            invalidate()
+                        }
+                    }
                     7 -> {
                         val sk = h.ref as SkinData.Skin
                         if (SkinStore.owned(context, sk.id)) SkinStore.equip(context, sk.id)
-                        else if (sk.ad > 0) say(if (language == "ar") "قريباً" else "Coming soon")
+                        else if (sk.ad > 0) {
+                            val act = context as? android.app.Activity
+                            if (act == null) say(IapStrings.t(language, "iap_not_available"))
+                            else AdsBridge.showRewarded(act) { ok, _ ->
+                                if (!ok) say("❌ " + IapStrings.t(language, "iap_not_available"))
+                                else if (AdPackStore.skinAdWatched(context, sk)) say("🎨 ✓")
+                                else say("✅ " + AdPackStore.skinWatched(context, sk.id) + " / " + sk.ad)
+                                invalidate()
+                            }
+                        }
                         else if (SkinStore.buy(context, sk)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
                     }
                     6 -> {

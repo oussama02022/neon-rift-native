@@ -18,7 +18,14 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
         case EvType::EnemyKill: sfx = Sfx::EnemyDie; variant = e.a; return true;  // a = enemy type
         case EvType::PlayerHit: sfx = Sfx::PlayerHurt; return true;
         case EvType::BossKill: sfx = Sfx::BossDie; return true;
-        case EvType::Explosion: sfx = Sfx::Explode; return true;
+        case EvType::Explosion: if (e.flags & EV_SILENT) return false; sfx = Sfx::Explode; return true;
+        case EvType::Cue: {
+            static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse};
+            if (e.a < 0 || e.a > CUE_SKIN_PULSE) return false;
+            sfx = cue[e.a];
+            if (e.a == CUE_EXTRA_EVENT) variant = e.flags;
+            return true;
+        }
         case EvType::LevelUp: sfx = Sfx::Level; return true;
         case EvType::PlayerDeath: sfx = Sfx::Gameover; return true;
         case EvType::WaveStart: sfx = (e.a > 0 && e.a % 10 == 0) ? Sfx::BossSpawn : Sfx::WaveComplete; return true;

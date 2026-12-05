@@ -219,9 +219,49 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 // Boss HUD bar (plan request 25): [active, hp, maxHp, phase]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    const float v[4] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase};
-    jfloatArray out = env->NewFloatArray(4);
-    env->SetFloatArrayRegion(out, 0, 4, v);
+    const float v[5] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase,
+                        g_game.boss.story ? -1.0f - g_game.boss.id : (float)g_game.boss.id};  // [4]: endless boss index, or -1 - chapter boss index
+    jfloatArray out = env->NewFloatArray(5);
+    env->SetFloatArrayRegion(out, 0, 5, v);
+    return out;
+}
+
+// extras.js banner: (sequence << 8) | ExtraEventId; 0 = none yet
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeExtraBanner(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.extraBannerId < 0 ? 0 : (g_game.extraBannerSeq << 8) | g_game.extraBannerId;
+}
+
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEventsCleared(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.eventsCleared;
+}
+
+// runSummary.js: [seconds played, bosses killed, top weapon (kWeapons index or -1), its kills, events cleared]
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRunSummary(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    int best = -1, bk = 0;
+    for (int i = 0; i < neon::kWeaponCount; i++) if (g_game.run.weaponKills[i] > bk) { bk = g_game.run.weaponKills[i]; best = i; }
+    const jint v[5] = {(jint)g_game.runTime, g_game.run.bossKills, best, bk, g_game.eventsCleared};
+    jintArray out = env->NewIntArray(5);
+    env->SetIntArrayRegion(out, 0, 5, v);
+    return out;
+}
+
+// companions.js: the equipped companion (kCompanions index) or -1 for none.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetCompanion(JNIEnv*, jobject, jint idx) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.companionOn = idx >= 0 && idx < neon::kCompanionCount;
+    if (g_game.companionOn) g_game.companionIndex = idx;
+}
+
+// hud.js updateCompanionHud: [companion index or -1, hp 0..1 (0 while it is dead)]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeCompanionHud(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jfloat v[2] = {g_game.companionOn ? (float)g_game.companionIndex : -1.0f,
+                         (g_game.companionOn && g_game.compMaxHp > 0 && g_game.compDeadT <= 0) ? std::clamp(g_game.compHp / g_game.compMaxHp, 0.0f, 1.0f) : 0.0f};
+    jfloatArray out = env->NewFloatArray(2);
+    env->SetFloatArrayRegion(out, 0, 2, v);
     return out;
 }
 
@@ -291,6 +331,21 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// extras.js golden pointer: [shown, distance in world units, screen angle, seconds left]; hidden closer than 220 px
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeGolden(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    float v[4] = {0, 0, 0, 0};
+    for (const neon::Enemy& e : g_game.enemies) {
+        if (!e.golden || e.hp <= 0) continue;
+        const float dx = e.x - g_game.playerX, dy = e.y - g_game.playerY, d = std::sqrt(dx * dx + dy * dy);
+        if (d * g_game.height * .5f >= 220 && !g_game.gameOver) { v[0] = 1; v[1] = d; v[2] = std::atan2(-dy, dx); v[3] = e.goldLife; }
+        break;
+    }
+    jfloatArray out = env->NewFloatArray(4);
+    env->SetFloatArrayRegion(out, 0, 4, v);
+    return out;
+}
+
 // Player stats panel (plan request 25): damage, fireRate(/s), speed, magnet, multi, crit(0..1), critDmg(x), bulletSize,
 // thorns, powerDuration, pierce, lifesteal, explosive, homing, regen, xpBonus levels, enemiesLeft
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePlayerStats(JNIEnv* env, jobject) {
@@ -353,6 +408,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.dash() ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetDashAuto(JNIEnv*, jobject, jboolean on) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.dashAuto = on == JNI_TRUE;
 }
 
 // Seconds until the dash is ready again (0 = ready).

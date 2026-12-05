@@ -18,17 +18,19 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     init { isClickable = false; isFocusable = false }
 
     private var boss: FloatArray? = null
+    var golden: FloatArray? = null  // NativeGameView.golden(); set before update()
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
     private var powers: FloatArray? = null
+    private var comp: FloatArray? = null  // [companion index or -1, hp 0..1]
     private var relicIcons: List<Pair<String, Int>> = emptyList()
     /** Equipped relics shown as small icons (relicsHud). */
     fun setRelics(items: List<Pair<String, Int>>) { relicIcons = items; invalidate() }
     private var idle = 0f
     private var lastT = 0L
-    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null) {
+    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null, companion: FloatArray? = null) {
         if (stats.size < 9) return
-        s = stats; boss = bossInfo; near = nearest; powers = powersLeft
+        s = stats; boss = bossInfo; near = nearest; powers = powersLeft; comp = companion
         val now = android.os.SystemClock.uptimeMillis()
         val dt = if (lastT == 0L) 0f else ((now - lastT) / 1000f).coerceIn(0f, .1f)
         lastT = now
@@ -81,7 +83,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             c.drawRoundRect(RectF(bx - 1f, by - 1f, bx + bw + 1f, by + 9f), 5f, 5f, p)
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
-            NeonUi.label(c, "👑 BOSS", w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+            NeonUi.label(c, "👑 " + ((if (b.size >= 5) BossRanks.name(language, b[4].toInt()) else null) ?: "BOSS"), w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
         }
         // power badges (hud.js updatePowersHud, compact rim layout: icon + seconds, stacked under the kill pill)
         powers?.let { pw ->
@@ -96,6 +98,17 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 py += 21f
             }
         }
+        comp?.let { cp ->  // companionHud badge: icon + name + hp bar (bottom-left, above the joystick area)
+            val d = CompData.list.getOrNull(cp[0].toInt()) ?: return@let
+            val h = height / this.d
+            val br = RectF(10f, h - 250f, 118f, h - 226f)
+            NeonUi.round(c, br, 10f, Color.argb(153, 6, 12, 26), d.color, 1f, p)
+            NeonUi.label(c, d.icon, br.left + 14f, br.centerY() + 5f, 14f, d.color, NeonUi.black, Paint.Align.CENTER, 0f, p)
+            NeonUi.label(c, CompData.t(language, "comp_" + d.id + "_name"), br.left + 28f, br.top + 10f, 9f, Color.WHITE, NeonUi.black, Paint.Align.LEFT, 0f, p)
+            val bar = RectF(br.left + 28f, br.bottom - 8f, br.right - 8f, br.bottom - 4f)
+            NeonUi.round(c, bar, 2f, Color.argb(120, 255, 255, 255), 0, 0f, p)
+            NeonUi.round(c, RectF(bar.left, bar.top, bar.left + bar.width() * cp[1], bar.bottom), 2f, d.color, 0, 0f, p)
+        }
         if (relicIcons.isNotEmpty()) {  // relicsHud: icons wrap right-to-left under the power badges
             var py = 86f + (powers?.count { it > 0f } ?: 0) * 21f + 2f
             var px = w - 10f - 9f; var col = 0
@@ -104,6 +117,20 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 px -= 19f; col++
                 if (col == 3) { col = 0; px = w - 10f - 9f; py += 19f }
             }
+        }
+        golden?.let { g ->  // extras.js goldPointer
+            if (g.size < 4 || g[0] <= 0.5f) return@let
+            val h = height / d
+            val ang = g[2]; val R = minOf(w, h) * .30f
+            val cx = w / 2f + Math.cos(ang.toDouble()).toFloat() * R; val cy = h / 2f + Math.sin(ang.toDouble()).toFloat() * R
+            c.save(); c.translate(cx, cy); c.rotate(Math.toDegrees(ang.toDouble()).toFloat())
+            val path = android.graphics.Path().apply { moveTo(-16f, -14f); lineTo(18f, 0f); lineTo(-16f, 14f); lineTo(-7f, 0f); close() }
+            p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = Color.rgb(255, 209, 102); p.setShadowLayer(7f, 0f, 0f, Color.rgb(255, 209, 102))
+            c.drawPath(path, p); p.clearShadowLayer()
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.strokeJoin = Paint.Join.ROUND; p.color = Color.rgb(255, 246, 214)
+            c.drawPath(path, p)
+            c.restore()
+            NeonUi.label(c, Math.ceil(g[3].toDouble()).toInt().toString() + "s", cx, cy + 36f, 12f, Color.rgb(255, 241, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         val n = near
         if (n != null && n[0] > 0.5f && idle >= 1f) {

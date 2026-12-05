@@ -146,6 +146,7 @@ void Game::beginWave() {
     spawnTimer_ = .2f;
     rollWaveEvent();
     hazardsOnWave(wave);
+    extrasOnWave();
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) spawnBoss();  // Bosses.cpp: bossSpawn (endless order, hp scaling, entrance, guards)
@@ -158,7 +159,7 @@ void Game::start() {
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
     theme = WaveThemeState{};
     wave = 1;
-    waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
+    waveEvent = -1; lastEventWave = 0; eventsCleared = 0; runTime = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP] + skinBonus().maxHp;
@@ -175,7 +176,7 @@ void Game::start() {
     playerHp = playerMaxHp;  // a new run starts at full health, bonuses included
     hitTimer = 0;
     nukeCharge = 0; nukeReady = 0;
-    dashCd = dashT = invuln = 0;
+    dashCd = dashT = dashGrace = invuln = 0;
     enemies.clear();
     bullets.clear();
     bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
@@ -183,10 +184,10 @@ void Game::start() {
     fireTimer_ = 0;
     secondaryIndex_ = -1; secondaryCharges_ = 0; secondaryCurrent_ = exhausted_ = weaponForcePick_ = false; chargeTimer_ = 0;
     weaponPending = false; weaponChoiceCount = 0;
-    companionTimer_ = .6f; compSpawnT = .8f; compPlaced = false; compMaxHp = 0; compDeadT = compSinceHit = compTouchCd = compHitFlash = 0;
+    companionTimer_ = .6f; compSpawnT = .8f; skFx.clear(); compPlaced = false; compMaxHp = 0; compDeadT = compSinceHit = compTouchCd = compHitFlash = 0;
     run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
-    hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
+    extrasReset(); hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
     beginWave();
 }
@@ -209,6 +210,8 @@ void Game::cleanup() {
     for (auto it = enemies.begin(); it != enemies.end();) {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
+            if (extraEvent == XE_GOLD) it->val = (it->val >= 0 ? it->val : kEnemyDefs[it->type].val) * 2;
+            if (it->golden) goldenReward(*it);
             dropOrbs(*it);
             maybeDrop(*it);
             onEnemyKilled(*it);
@@ -273,7 +276,7 @@ void Game::cleanup() {
         if (waveEvent >= 0) {  // event cleared: small XP reward scaled with the risk
             const int id = waveEvent, n = (id == 1 || id == 3 || id == 0) ? 6 : 3;
             for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
-            waveEvent = -1;
+            waveEvent = -1; eventsCleared++;
         }
         if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
         waveHurt_ = false;
@@ -292,7 +295,9 @@ void Game::update(float dt) {
     if (levelUpPending || relicPending || weaponPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
+    runTime += dt;
     const float hpBefore = playerHp;
+    if (dashCd > 0 && dashCd <= dt) emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_DASH_READY);
     dashCd = std::max(0.0f, dashCd - dt);
     invuln = std::max(0.0f, invuln - dt);
     const float aspect = (float)width / height;
@@ -311,7 +316,9 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    updateExtraMeteors(dt);
     updateHazards(dt);
+    updateGolden(dt);
     updateAreas(dt);
     if (bullets.size() > 1400) {  // hard cap: drop the oldest hostile bullets first (keeps frame time bounded in bullet hells)
         size_t drop = bullets.size() - 1400;
@@ -337,7 +344,7 @@ void Game::update(float dt) {
         auto recycle = [&](float& x, float& y) {
             if (std::hypot(x - playerX, y - playerY) > far) { const float a = rnd(0, 2 * kPi); x = playerX + std::cos(a) * ring; y = playerY + std::sin(a) * ring; }
         };
-        for (auto& e : enemies) recycle(e.x, e.y);
+        for (auto& e : enemies) if (!e.golden) recycle(e.x, e.y);
         if (boss.active) recycle(boss.x, boss.y);
     }
     updateBlades(dt);

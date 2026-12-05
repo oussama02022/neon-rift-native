@@ -185,11 +185,15 @@ class MainActivity : Activity() {
     private var hudView: InGameHudView? = null
     private var bannerView: BannerView? = null
     private var lastWaveEvent = -1
+    private var lastEventsCleared = 0
+    private var lastExtraBanner = 0
+    private var lastDashCd = 0f
+    private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
     private val weIcons = arrayOf("⚡", "👑", "🌊", "🎯", "💰", "📦")
     private var audio: GameAudio? = null
-    private var dashButton: TextView? = null
+    private var dashButton: DashButtonView? = null
     private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
@@ -200,7 +204,9 @@ class MainActivity : Activity() {
             audio?.events(bits and 0xFF)
             audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
             val cd = view.dashCooldown()
-            dashButton?.apply { alpha = if (cd > 0) .45f else 1f; text = if (cd > 0) cd.toInt().plus(1).toString() else if (selectedLanguage == "ar") "اندفاع" else "DASH" }
+            if (lastDashCd > 0f && cd <= 0f && SettingsStore.bool(this@MainActivity, "vibration")) gameView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)  // dash ready
+            lastDashCd = cd
+            dashButton?.setCooldown(cd)
             val ns = view.nukeState()
             nukeButton?.apply {
                 visibility = if (ns[0] > 0) View.VISIBLE else View.GONE
@@ -210,7 +216,8 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers())
+                hudView?.golden = view.golden()
+                hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
                 weaponButton?.let { b ->
                     val ws = view.weaponState()
                     val w = ws?.let { WeaponData.list.getOrNull(it[0]) }
@@ -218,6 +225,8 @@ class MainActivity : Activity() {
                     else { b.visibility = View.VISIBLE; b.text = (if (ws[1] == 1) w.icon else "🔫") + "\n" + ws[2] + "/" + ws[3] }
                 }
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
+                view.eventsCleared().let { n -> if (n > lastEventsCleared) bannerView?.show("✔", BannerStrings.t(selectedLanguage, "we_cleared"), Color.rgb(82, 247, 160)); lastEventsCleared = n }
+                view.extraBanner().let { b -> if (b != 0 && b != lastExtraBanner) { lastExtraBanner = b; bannerView?.show(ExtraStrings.t(selectedLanguage, b and 255), "", Color.rgb(255, 209, 102)) } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
                     lastWaveEvent = we
@@ -257,7 +266,7 @@ class MainActivity : Activity() {
     private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null) {
-        extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
+        runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
@@ -265,6 +274,8 @@ class MainActivity : Activity() {
         view.setRelicLevels(RelicStore.levels(this))
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
+        view.setDashAuto(SettingsStore.bool(this, "dashAuto"))
+        view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
         if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
@@ -274,14 +285,14 @@ class MainActivity : Activity() {
         hudText = hud
         hud.visibility = View.GONE
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
-        lastWaveEvent = -1
+        lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
-        val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
-            setOnClickListener { if (view.dash()) audio?.click() }
+        val dashBtn = DashButtonView(this).apply {
+            contentDescription = "Dash"
+            setOnClickListener { view.dash() }  // the core plays the dash sound
         }
         frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
+        if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
         dashButton = dashBtn
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
         val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {
@@ -291,7 +302,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val ok = view.switchWeapon()
                 val st = view.weaponState()
-                if (ok) audio?.click()
+                if (ok) audio?.weaponSwap()
                 else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
             }
         }
@@ -404,10 +415,21 @@ class MainActivity : Activity() {
             return
         }
         val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
+        val L = selectedLanguage
+        val sum = view.runSummary()
+        val sumChips = ArrayList<Triple<String, String, String>>()
+        if (sum != null) {  // runSummary.js runSummaryRender
+            sumChips.add(Triple("⏱", RunSummaryStrings.t(L, "sumTime"), (sum[0] / 60).toString() + ":" + (sum[0] % 60).toString().padStart(2, '0')))
+            if (sum[1] > 0) sumChips.add(Triple("👑", RunSummaryStrings.t(L, "sumBosses"), sum[1].toString()))
+            WeaponData.list.getOrNull(sum[2])?.let { w -> sumChips.add(Triple("⚔", RunSummaryStrings.t(L, "sumWeapon"), WeaponData.t(L, w.nameKey) + " · " + sum[3])) }
+            if (sum[4] > 0) sumChips.add(Triple("🎯", RunSummaryStrings.t(L, "sumEvents"), sum[4].toString()))
+            val diff = SettingsStore.str(this, "difficulty")
+            if (challengeItem == null && diff != "normal" && diff.isNotEmpty()) sumChips.add(Triple(if (diff == "hard") "◆" else "☠", RunSummaryStrings.t(L, "difficulty"), RunSummaryStrings.t(L, "diff_")))
+        }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
-            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f)
+            { runPrevBest = prefs.getInt("best_wave", 1); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
@@ -598,7 +620,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
-                setOnClickListener { view.weaponPick(slot); close() }
+                setOnClickListener { view.weaponPick(slot); audio?.weaponSwap(); close() }
             }
             val g = if (ar) Gravity.END else Gravity.START
             if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
