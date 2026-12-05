@@ -397,6 +397,10 @@ public:
     int companionIndex = 1;
     bool companionOn = true;  // state.companions.active is non-empty (the app sets it from the equipped companion; tests keep the drone)
     float companionAngle = 0;
+    // companions.js _compMove: free roaming inside a ring around the player (world units); compPlaced = position initialised
+    float compX = 0, compY = 0, compVx = 0, compVy = 0, compGa = 0, compGr = 0, compGt = -1, compPan = 0, compDashCd = 0, compStrafeT = 0, compStrafeDir = 1;
+    bool compPlaced = false;
+    unsigned compRng_ = 12345u;
     // read-only view of the companion skill state for Renderer (companionSkills.js draws charge ring / dome / state halos)
     float compChargeNow() const { return compCharge_; }
     float compDomeNow() const { return compDome_; }
@@ -489,6 +493,7 @@ private:
     int extraMeteors_ = 0; float extraMeteorT_ = 0;
     void hazardsReset(); void hazardsOnWave(int w); void updateHazards(float dt); bool spawnMeteor(); void meteorImpact(Meteor& m);
     int hazNextWave_ = 6, hazLeft_ = 0; float hazAlert_ = 0, hazSpawnT_ = 0, hazGap_ = .9f, hazPvx_ = 0, hazPvy_ = 0, hazLx_ = 0, hazLy_ = 0;
+    void moveCompanion(float dt);
     void updateCompanionSkill(float dt, float cx, float cy);  // companionSkills.js: charge meter + special skill
     void updatePlayerWeapons(float dt, float aspect);
     void updateBoss(float dt);

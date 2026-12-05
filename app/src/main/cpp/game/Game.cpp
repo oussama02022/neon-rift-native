@@ -184,7 +184,7 @@ void Game::start() {
     fireTimer_ = 0;
     secondaryIndex_ = -1; secondaryCharges_ = 0; secondaryCurrent_ = exhausted_ = weaponForcePick_ = false; chargeTimer_ = 0;
     weaponPending = false; weaponChoiceCount = 0;
-    companionTimer_ = .6f; compSpawnT = .8f; skFx.clear(); compMaxHp = 0; compDeadT = compSinceHit = compTouchCd = compHitFlash = 0;
+    companionTimer_ = .6f; compSpawnT = .8f; skFx.clear(); compPlaced = false; compMaxHp = 0; compDeadT = compSinceHit = compTouchCd = compHitFlash = 0;
     run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     extrasReset(); hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();

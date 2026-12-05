@@ -999,6 +999,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
     }
     const bool compAlive = g.compDeadT <= 0;
+    float cx = ppx + std::cos(g.companionAngle) * comp.orbit, cy = ppy - std::sin(g.companionAngle) * comp.orbit;
+    if (g.compPlaced) toPx(g, g.compX, g.compY, cx, cy);  // _compMove: free-roaming position
     if (!g.compTrail.empty()) {  // companionSkills.js TRAIL
         struct Tr { int n; float w, a; Rgb c1, c2; };
         static const Tr kTr[12] = {{}, {10, 2.4f, .45f, {}, {}}, {}, {8, 2.6f, .35f, {.231f, 1, .604f}, {.231f, 1, .604f}}, {}, {10, 3.2f, .42f, {.541f, .294f, .816f}, {.541f, .294f, .816f}},
@@ -1014,8 +1016,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                 if (j > 0) { const float k = (float)j / (float)len; line(lx, ly, x, y, tr.w * k, C(k > .6f ? tr.c2 : tr.c1, tr.a * k)); }
                 lx = x; ly = y;
             }
-            float cx2 = ppx + std::cos(g.companionAngle) * comp.orbit, cy2 = ppy - std::sin(g.companionAngle) * comp.orbit;
-            line(lx, ly, cx2, cy2, tr.w, C(tr.c2, tr.a));
+            line(lx, ly, cx, cy, tr.w, C(tr.c2, tr.a));
         }
     }
 
@@ -1029,12 +1030,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             line(ppx + std::cos(a0) * 190, ppy + std::sin(a0) * 190, ppx + std::cos(a1) * 190, ppy + std::sin(a1) * 190, 1.2f, C({1, 1, 1}, .3f * fade));
         }
     }
-    const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
-    const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
     if (!compAlive) {}
     else     if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
         // companions.js _compAnim (idle part): per-companion rotation/scale. "face" = toward the nearest enemy, else the orbit tangent.
         float face = -g.companionAngle - kPi / 2, bestD = 1e9f;
+        if (g.compPlaced && std::hypot(g.compVx, g.compVy) * g.height * .5f > 60) face = std::atan2(-g.compVy, g.compVx);  // _compFace: heading of the flight
         for (const Enemy& e : g.enemies) {
             const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
             if (dd < bestD) { bestD = dd; face = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }

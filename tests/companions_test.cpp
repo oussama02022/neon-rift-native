@@ -91,14 +91,13 @@ static void testHealth() {  // companions.js: contact damage, death for 20 s, re
     g.update(kDt);
     const float hp0 = g.compHp;
     CHECK(hp0 > 0 && g.compMaxHp == hp0, "companion starts at full health");
-    const float orb = neon::kCompanions[1].orbit * kPx;
     neon::Enemy e = dummy(0, 0, 1);
-    e.x = g.playerX + std::cos(g.companionAngle) * orb; e.y = g.playerY + std::sin(g.companionAngle) * orb; e.speed = 0;
+    e.x = g.compX; e.y = g.compY; e.speed = 0;
     g.enemies.push_back(e);
     g.update(kDt);
     CHECK(g.compHp < hp0 && g.compTouchCd > 0, "contact hurts the companion and starts the 0.8 s cooldown");
     g.compHp = 1; g.compTouchCd = 0;
-    g.enemies[0].x = g.playerX + std::cos(g.companionAngle) * orb; g.enemies[0].y = g.playerY + std::sin(g.companionAngle) * orb;
+    g.enemies[0].x = g.compX; g.enemies[0].y = g.compY;
     g.update(kDt);
     CHECK(g.compDeadT > 0, "companion dies at 0 hp");
     g.enemies.clear();

@@ -12,14 +12,16 @@ void Game::updateCompanion(float dt) {
     if (compDeadT > 0) {  // companionDie -> _compUpdateRespawns: absent for 20 s, returns at full health
         if ((compDeadT -= dt) <= 0) {
             compDeadT = 0; compHp = compMaxHp; compSinceHit = 0; compSpawnT = .8f;
-            emit(EvType::Teleport, playerX + std::cos(companionAngle) * comp.orbit * k0, playerY + std::sin(companionAngle) * comp.orbit * k0, 16, comp.cr, comp.cg, comp.cb);
+            compPlaced = false; moveCompanion(0);
+            emit(EvType::Teleport, compX, compY, 16, comp.cr, comp.cg, comp.cb);
         }
         return;
     }
     compHitFlash = std::max(0.0f, compHitFlash - dt); compTouchCd = std::max(0.0f, compTouchCd - dt);
     if ((compSinceHit += dt) > 3 && compHp < compMaxHp) compHp = std::min(compMaxHp, compHp + compMaxHp * .02f * dt);
     {  // companionCheckContact
-        const float px = playerX + std::cos(companionAngle) * comp.orbit * k0, py = playerY + std::sin(companionAngle) * comp.orbit * k0;
+        moveCompanion(dt);
+        const float px = compX, py = compY;
         if (compTouchCd <= 0)
             for (const Enemy& e : enemies) {
                 if (e.hp <= 0) continue;
@@ -36,14 +38,13 @@ void Game::updateCompanion(float dt) {
                 }
             }
     }
-    const float cx = playerX + std::cos(companionAngle) * comp.orbit * 2 / height;
-    const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
+    const float cx = compX, cy = compY;
     updateCompanionSkill(dt, cx, cy);
     compFireAnim = std::max(0.0f, compFireAnim - dt);
     {   // trail sampling (TRAIL lengths per companion; none for pixie/firefly/aegis/tesla)
         static const int kTrailN[12] = {0, 10, 0, 8, 0, 10, 8, 9, 8, 9, 0, 14};
         const float kk = 2.0f / height;
-        const float mx = playerX + std::cos(companionAngle) * comp.orbit * kk, my = playerY + std::sin(companionAngle) * comp.orbit * kk;
+        const float mx = compX, my = compY;
         compSpeed = dt > 0 ? std::hypot(mx - compPrevX, my - compPrevY) / kk / dt : 0;
         compPrevX = mx; compPrevY = my;
         const int n = kTrailN[companionIndex];
@@ -129,6 +130,102 @@ void Game::updateCompanion(float dt) {
         playerHp = std::min(playerMaxHp, playerHp + 4);
         companionTimer_ = comp.interval; compFireAnim = .2f;
     }
+}
+
+// companions.js _compMove (+ _compPickGoal): wander inside a ring around the player, leash, dodge enemy bullets, keep away from enemies,
+// retreat at low health, kite/strafe for ranged companions, emergency dash. px quantities are converted with k (world units per px).
+void Game::moveCompanion(float dt) {
+    auto crnd = [&]() { compRng_ = compRng_ * 1664525u + 1013904223u; return (float)(compRng_ >> 8) / 16777216.0f; };  // own stream: roaming must not shift the gameplay RNG
+    const CompanionDef& comp = kCompanions[companionIndex];
+    const float k = 2.0f / height, R = comp.orbit * k, rMax = R * 1.7f;
+    if (!compPlaced) {
+        compPlaced = true; compGt = -1; compVx = compVy = 0;
+        const float a = crnd() * 6.2831853f;
+        compX = playerX + std::cos(a) * R; compY = playerY + std::sin(a) * R;
+    }
+    const float maxSp = std::max(170.0f, base::SPEED * speedMul() * 1.2f) * k;
+    if ((compGt -= dt) <= 0) { compGa = crnd() * 6.2831853f; compGr = R * (.5f + crnd() * 1.1f); compGt = .8f + crnd() * 1.6f; }
+    const bool melee = comp.behavior == 5;
+    // current target: nearest living enemy inside the weapon range
+    const Enemy* tg = nullptr; float tdd = comp.range * k; tdd *= tdd;
+    for (const Enemy& e : enemies) { const float dx = e.x - compX, dy = e.y - compY, dd = dx * dx + dy * dy; if (e.hp > 0 && dd <= tdd) { tdd = dd; tg = &e; } }
+    float gx = playerX + std::cos(compGa) * compGr, gy = playerY + std::sin(compGa) * compGr;
+    if (melee && tg && std::hypot(tg->x - playerX, tg->y - playerY) < R * 3.2f) {
+        const float stand = std::max(comp.range * .7f * k, (tg->r + 26) * k), ang = std::atan2(compY - tg->y, compX - tg->x);
+        gx = tg->x + std::cos(ang) * stand; gy = tg->y + std::sin(ang) * stand;
+    }
+    {  // leash
+        const float dpx = gx - playerX, dpy = gy - playerY, dp = std::hypot(dpx, dpy), leash = rMax * 1.5f;
+        if (dp > leash) { gx = playerX + dpx / dp * leash; gy = playerY + dpy / dp * leash; }
+    }
+    float dx = gx - compX, dy = gy - compY, d = std::hypot(dx, dy), dvx = 0, dvy = 0;
+    if (d > 4 * k) { const float s = std::min(1.0f, d / (70 * k)) * maxSp; dvx = dx / d * s; dvy = dy / d * s; }
+    const float cpx = compX - playerX, cpy = compY - playerY, cp = std::hypot(cpx, cpy);
+    if (cp > rMax * 2.2f) { dvx = -cpx / cp * maxSp * 1.6f; dvy = -cpy / cp * maxSp * 1.6f; }
+    int n = 0;
+    for (int i = (int)bullets.size() - 1; i >= 0 && n < 8; i--) {  // dodge enemy bullets
+        const Bullet& b = bullets[i];
+        if (!b.enemy || b.mine) continue;
+        const float rx = compX - b.x, ry = compY - b.y;
+        if (rx * rx + ry * ry > 22500 * k * k) continue;
+        const float vv = b.vx * b.vx + b.vy * b.vy;
+        if (vv < k * k) continue;
+        const float tt = (rx * b.vx + ry * b.vy) / vv;
+        if (tt < 0 || tt > .7f) continue;
+        const float qx = rx - b.vx * tt, qy = ry - b.vy * tt, dq = std::hypot(qx, qy), safe = (34 + b.r) * k;
+        if (dq > safe) continue;
+        n++;
+        float nx, ny;
+        if (dq < .001f * k) { nx = -b.vy; ny = b.vx; const float l = std::hypot(nx, ny); if (l > 0) { nx /= l; ny /= l; } }
+        else { nx = qx / dq; ny = qy / dq; }
+        const float w = (1 - tt / .7f) * 1.8f + .4f;
+        dvx += nx * maxSp * w; dvy += ny * maxSp * w;
+    }
+    for (const Enemy& e : enemies) {  // keep away from nearby enemies
+        if (e.hp <= 0) continue;
+        const float rx = compX - e.x, ry = compY - e.y, lim = (e.r + (melee ? 38 : 70)) * k, d2 = rx * rx + ry * ry;
+        if (d2 > lim * lim || d2 < .01f * k * k) continue;
+        const float dd = std::sqrt(d2), w = (1 - dd / lim) * 1.4f;
+        dvx += rx / dd * maxSp * w; dvy += ry / dd * maxSp * w;
+    }
+    compPan = std::max(0.0f, compPan - dt);
+    const float hpR = compHp / std::max(1.0f, compMaxHp);
+    if (hpR < .35f) {  // retreat behind the player, away from the nearest enemy
+        const Enemy* ne = nullptr; float nd = 1e12f;
+        for (const Enemy& e : enemies) { if (e.hp <= 0) continue; const float d2 = (e.x - compX) * (e.x - compX) + (e.y - compY) * (e.y - compY); if (d2 < nd) { nd = d2; ne = &e; } }
+        if (ne && nd < 360000 * k * k) {
+            const float ax = compX - ne->x, ay = compY - ne->y, al = std::max(1e-6f, std::hypot(ax, ay));
+            const float bx = playerX - compX, by = playerY - compY, bl = std::max(1e-6f, std::hypot(bx, by));
+            dvx = dvx * .3f + (ax / al * .7f + bx / bl * .5f) * maxSp * 1.3f;
+            dvy = dvy * .3f + (ay / al * .7f + by / bl * .5f) * maxSp * 1.3f;
+        }
+    }
+    if (!melee && tg && comp.range > 0) {  // kite at 65% of the range and strafe
+        const float tx = compX - tg->x, ty = compY - tg->y, td = std::max(1e-6f, std::hypot(tx, ty)), ideal = comp.range * .65f * k, kx = tx / td, ky = ty / td;
+        if (td < ideal) { dvx += kx * maxSp * (1 - td / ideal) * 1.2f; dvy += ky * maxSp * (1 - td / ideal) * 1.2f; }
+        if ((compStrafeT -= dt) <= 0) { compStrafeDir = crnd() < .5f ? -1.0f : 1.0f; compStrafeT = .7f + crnd() * 1.3f; }
+        dvx += -ky * compStrafeDir * maxSp * .45f; dvy += kx * compStrafeDir * maxSp * .45f;
+    }
+    if (compDashCd > 0) compDashCd -= dt;
+    if (compDashCd <= 0) {  // emergency dash when a bullet is very close
+        int n2 = 0;
+        for (int i = (int)bullets.size() - 1; i >= 0 && n2 < 10; i--) {
+            const Bullet& b = bullets[i];
+            if (!b.enemy || b.mine) continue;
+            const float rx = compX - b.x, ry = compY - b.y;
+            if (rx * rx + ry * ry > 3600 * k * k) continue;
+            n2++;
+            const float vl = std::max(1e-9f, std::hypot(b.vx, b.vy)), sgn = (rx * -b.vy + ry * b.vx) >= 0 ? 1.0f : -1.0f;
+            compVx += (-b.vy / vl) * sgn * maxSp * 1.6f; compVy += (b.vx / vl) * sgn * maxSp * 1.6f;
+            compDashCd = 1.1f; compPan = .25f;
+            break;
+        }
+    }
+    const float dm = std::hypot(dvx, dvy), cap = maxSp * 1.8f;
+    if (dm > cap) { dvx = dvx / dm * cap; dvy = dvy / dm * cap; }
+    const float sm = 1 - std::exp(-7 * dt);
+    compVx += (dvx - compVx) * sm; compVy += (dvy - compVy) * sm;
+    compX += compVx * dt; compY += compVy * dt;
 }
 
 int Game::compClear(float x, float y, float rPx) {
