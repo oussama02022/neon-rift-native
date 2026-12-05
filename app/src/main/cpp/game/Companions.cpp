@@ -59,7 +59,13 @@ void Game::updateCompanion(float dt) {
             case 6: for (auto& e : enemies)                                              // frost: chill nearby enemies
                         if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 130 * 2 / height) e.slow = 2.5f;
                     emit(EvType::Explosion, t.x, t.y, 30, .6f, .9f, 1.0f); break;
-            case 7: explode(t.x, t.y, 100, comp.damage * .7f); break;                    // mortar: shell blast
+            case 7: {  // mortar: slow shell (420 px/s, life min(1.6, d/420+.03)) that blasts on the first enemy or when it arrives (r 95)
+                Bullet& sh = bullets.back();
+                const float sp = 420.0f * 2 / height, dpx = std::max(30.0f, d * height / 2);
+                sh.vx = dx / d * sp; sh.vy = dy / d * sp; sh.r = 6; sh.damage = 4; sh.life = std::min(1.6f, dpx / 420.0f + .03f);
+                sh.exR = 95; sh.exDmg = comp.damage * (compRage_ > 0 ? 1.6f : 1.0f);
+                break;
+            }
             default: break;
         }
         if (companionIndex == 2 || companionIndex == 9) {  // companions.js burner (450 px/s, homing .4) / sniper (800 px/s, life 2, homing .6, 30% crit x2)
