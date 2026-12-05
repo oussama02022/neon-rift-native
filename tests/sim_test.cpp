@@ -217,15 +217,15 @@ static void testWeapons() {
         CHECK(w.secondaryChargeCount() > 0 && w.switchWeapon() && w.secondaryActive() && w.switchWeapon() && !w.secondaryActive(), "charges refill over time; switch toggles pistol/secondary");
     }
     {
-        neon::Game w = quiet(); w.level = 5;  // endless level 5 reached: the upgrade cards come first
-        w.levelUpPending = true; w.choiceCount = 1; w.choices[0] = neon::UP_ARMOR; w.choiceRarity[0] = 0;
+        neon::Game w = quiet(); w.level = 5;  // endless level 5: the weapon choice replaces the cards (a double pick opens the next screen)
+        w.levelUpPending = true; w.choiceCount = 1; w.choices[0] = neon::UP_DOUBLEPICK; w.choiceRarity[0] = 0;
         w.pickUpgrade(0);
-        CHECK(w.weaponPending && w.weaponChoiceCount == 3 && w.weaponChoices[0] != w.weaponChoices[1] && w.weaponChoices[1] != w.weaponChoices[2] && w.weaponChoices[0] != w.weaponChoices[2], "level 5: then 3 distinct weapons");
+        CHECK(w.weaponPending && w.weaponChoiceCount == 3 && w.weaponChoices[0] != w.weaponChoices[1] && w.weaponChoices[1] != w.weaponChoices[2] && w.weaponChoices[0] != w.weaponChoices[2], "level 5: 3 distinct weapons instead of upgrade cards");
         const float px = w.playerX; w.enemies.push_back(dummy(neon::TANK, 1.0f, 0)); run(w, 30);
         CHECK(w.bullets.empty() && w.playerX == px, "the run is paused while the weapon choice is open");
         const int chosen = w.weaponChoices[1]; w.pickWeapon(1);
-        CHECK(!w.weaponPending && w.secondaryWeapon() == chosen && w.secondaryActive(), "pickWeapon equips the chosen weapon");
-        neon::Game k = quiet(); k.level = 5; k.levelUpPending = true; k.choiceCount = 1; k.choices[0] = neon::UP_ARMOR; k.choiceRarity[0] = 0; k.pickUpgrade(0); k.pickWeapon(-1);
+        CHECK(!w.levelUpPending && !w.weaponPending && w.secondaryWeapon() == chosen && w.secondaryActive(), "pickWeapon equips the chosen weapon");
+        neon::Game k = quiet(); k.level = 5; k.levelUpPending = true; k.choiceCount = 1; k.choices[0] = neon::UP_DOUBLEPICK; k.choiceRarity[0] = 0; k.pickUpgrade(0); k.pickWeapon(-1);
         CHECK(!k.weaponPending && !k.hasSecondary(), "skip keeps the pistol");
     }
     g = quiet(); run(g, 120);
@@ -721,7 +721,7 @@ int main() {
         g.orbs.push_back({g.playerX, g.playerY, 600.0f, 0});  // several levels at once queue up
         g.update(1.0f / 60);
         int picks = 0;
-        while (g.levelUpPending && picks < 10) { g.pickUpgrade(0); picks++; }
+        while ((g.levelUpPending || g.weaponPending) && picks < 10) { if (g.weaponPending) g.pickWeapon(-1); else g.pickUpgrade(0); picks++; }
         CHECK(picks >= 3 && !g.levelUpPending, "queued level-ups are offered one after another");
     }
     // New enemies + temp upgrades + game over

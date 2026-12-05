@@ -264,7 +264,7 @@ public:
     int weaponChoiceCount = 0;
     bool weaponForced() const { return weaponForcePick_ && secondaryIndex_ >= 0; }
     void pickWeapon(int slot);  // slot < 0 = skip / keep the current one
-    bool isWeaponLevel() const { return storyLevel == 0 && dailyMutator < 0 && !chal.active && level >= 5 && level % 5 == 0; }
+    bool isWeaponLevel(int lv) const { return storyLevel == 0 && dailyMutator < 0 && !chal.active && lv >= 5 && lv % 5 == 0; }
     // Shop weapon upgrades (WeaponUpgrades.h); they persist across restarts until changed.
     int weaponUp[kWeaponCount][kWeaponUpSlots] = {};
     void setWeaponUpgrades(const int* levels, int n) {  // n = kWeaponCount * kWeaponUpSlots, weapon by weapon
@@ -426,7 +426,7 @@ private:
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;
     int secondaryIndex_ = -1, secondaryCharges_ = 0;  // -1: pistol only
-    bool secondaryCurrent_ = false, exhausted_ = false, weaponForcePick_ = false, weaponShownThisLevel_ = false;
+    bool secondaryCurrent_ = false, exhausted_ = false, weaponForcePick_ = false;
     float chargeTimer_ = 0, companionTimer_ = .6f;
     void tickWeaponCharge(float dt);
     void openWeaponOffer();

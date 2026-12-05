@@ -178,7 +178,7 @@ void Game::start() {
     bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
     boss = Boss{};
     fireTimer_ = 0;
-    secondaryIndex_ = -1; secondaryCharges_ = 0; secondaryCurrent_ = exhausted_ = weaponForcePick_ = weaponShownThisLevel_ = false; chargeTimer_ = 0;
+    secondaryIndex_ = -1; secondaryCharges_ = 0; secondaryCurrent_ = exhausted_ = weaponForcePick_ = false; chargeTimer_ = 0;
     weaponPending = false; weaponChoiceCount = 0;
     companionTimer_ = .6f; compSpawnT = .8f;
     run = RunStats{}; waveHurt_ = false;

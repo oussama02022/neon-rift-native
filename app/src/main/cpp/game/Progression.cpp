@@ -120,7 +120,10 @@ bool Game::rollChoices() {
 
 void Game::openLevelUp() {
     pendingLevels_--;
-    weaponShownThisLevel_ = false;
+    if (isWeaponLevel(level - pendingLevels_)) {  // levelup.js openLevelUp: the weapon choice replaces the cards
+        openWeaponOffer();
+        if (weaponPending) { emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level - pendingLevels_); return; }
+    }
     if (!rollChoices()) { playerHp = playerMaxHp; return; }  // everything maxed: just heal
     levelUpPending = true;
     emit(EvType::LevelUp, playerX, playerY, 16, 1.0f, .82f, .40f, level);
@@ -161,7 +164,6 @@ void Game::pickUpgrade(int slot) {
     levelUpPending = false;
     choiceCount = 0;
     if (id != UP_DOUBLEPICK) rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;  // closeLevelUp (a double pick reopens without closing)
-    if (isWeaponLevel() && !weaponShownThisLevel_) { openWeaponOffer(); if (weaponPending) return; }  // levelup.js closeLevelUp -> openWeaponSelect
     if (pendingLevels_ > 0) openLevelUp();
 }
 

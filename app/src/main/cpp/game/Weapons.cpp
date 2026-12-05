@@ -110,7 +110,6 @@ void Game::openWeaponOffer() {
         weaponChoices[weaponChoiceCount++] = bag[pick];
         bag[pick] = bag[--n];
     }
-    weaponShownThisLevel_ = true;
     weaponPending = weaponChoiceCount > 0;
 }
 

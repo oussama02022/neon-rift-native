@@ -14,10 +14,10 @@ int main() {
     assert(std::fabs(g.damageMul() - (1 + base::DMG_STEP * 1.10f)) < 1e-4f);
     pick(UP_MULTISHOT, 3);  // not rarity scaled
     assert(g.multiShot() == 1);
-    // level-up pool: never "duration"; double pick only on levels 15, 30, ...
+    // level-up pool: never "duration"; double pick only on levels 15, 30, ... (story: endless gives those levels to the weapon choice)
     bool dp = false;
     for (int run = 0; run < 400; run++) {
-        g.start(); g.gainXp(g.xpNext);
+        g.startStory(1); g.gainXp(g.xpNext);
         while (g.levelUpPending && g.level < 31) {
             for (int i = 0; i < g.choiceCount; i++) {
                 assert(g.choices[i] != UP_DURATION);
@@ -25,11 +25,18 @@ int main() {
             }
             if (g.level % 5 == 0) assert(g.choiceRarity[0] >= 1);
             g.pickUpgrade(0);
-            if (g.weaponPending) g.pickWeapon(0);
+            assert(!g.weaponPending);
             if (!g.levelUpPending) g.gainXp(g.xpNext);
         }
     }
     assert(dp);
+    // endless: levels 5, 10, 15... open the weapon choice instead of cards
+    g.start();
+    for (int lv = 2; lv <= 11; lv++) {
+        g.gainXp(g.xpNext);
+        assert(g.level == lv && g.weaponPending == (lv % 5 == 0) && g.levelUpPending == (lv % 5 != 0));
+        if (g.weaponPending) g.pickWeapon(0); else g.pickUpgrade(0);
+    }
     // rerolls: one free, then one for an ad; luck 4 adds a first free one; closing the screen resets them
     g.start(); g.gainXp(g.xpNext);
     assert(g.rerollState() == Game::REROLL_FREE && g.rerollLevelUp() && g.levelUpPending);
