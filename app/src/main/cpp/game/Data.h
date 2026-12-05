@@ -144,6 +144,12 @@ inline constexpr float kTempBaseDuration = 30.0f, kTempDurationStep = 10.0f;  //
 // levelup.js RARITY_VALUE_BONUS as a multiplier (config.js RARITY.mult is read by nothing in the original)
 namespace neon {
 inline constexpr float kRarityMult[4] = {1.0f, 1.03f, 1.06f, 1.10f};
+// config.js PLAYER_SKINS stat bonuses, SkinData.kt order: default crimson frost emerald golden void inferno spectral
+struct SkinBonus { float crit, fireRate, maxHp, xp, magnet, damage, speed, dodge; };
+inline constexpr int kSkinCount = 8;
+inline constexpr SkinBonus kSkinBonus[kSkinCount] = {{0, 0, 0, 0, 0, 0, 0, 0}, {.05f, 0, 0, 0, 0, 0, 0, 0}, {0, .06f, 0, 0, 0, 0, 0, 0}, {0, 0, 15, 0, 0, 0, 0, 0},
+    {0, 0, 0, .10f, 0, 0, 0, 0}, {0, 0, 0, 0, .15f, 0, 0, 0}, {0, 0, 0, 0, 0, .12f, 0, 0}, {0, 0, 0, 0, 0, 0, .12f, .04f}};
+enum { SKIN_DEFAULT, SKIN_CRIMSON, SKIN_FROST, SKIN_EMERALD, SKIN_GOLDEN, SKIN_VOID, SKIN_INFERNO, SKIN_SPECTRAL };
 inline constexpr int kRecentUpgrades = 6;  // levelup.js RECENT_LIMIT
 inline constexpr int kLuckFreeRerollLevel = 4;  // LUCK_FREE_REROLL_LEVEL
 inline constexpr bool rarityScales(int id) {  // applyUpgrade: only these take the rarity bonus

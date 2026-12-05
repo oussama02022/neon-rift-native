@@ -232,6 +232,15 @@ public:
     int relicFound = -1;  // last relic picked up; the UI clears it after showing the toast
     int relicCount() const { int n = 0; for (bool b : relicOn) n += b; return n; }
     int skin = 0;  // equipped ship skin (SkinData.kt order); decides the pistol proc, kept across runs
+    void setSkin(int i);
+    const SkinBonus& skinBonus() const { return kSkinBonus[skin >= 0 && skin < kSkinCount ? skin : 0]; }
+    // skinAbilities.js: the special ability of each ship skin
+    float skinT = 0, skinPhaseCd = 0, skinBoost = 0, skinBoomCd = 0;
+    bool skinShield = true;
+    void updateSkinAbility(float dt);
+    bool skinAbsorbHit();
+    void skinOnKill(const Enemy* e);  // nullptr: the boss
+    void resetSkinAbility() { skinT = skinPhaseCd = skinBoost = skinBoomCd = 0; skinShield = true; }
     void weaponProcOnHit(const Bullet& b, Enemy* e);  // e == nullptr: the boss
     void updateWeaponProcs(float dt);
     bool pickupRelic(int i);

@@ -16,6 +16,7 @@ void Game::spawnBlackHole(float x, float y, float rPx, float strengthPx, float d
 void Game::updateAreas(float dt) {
     const float k = 2.0f / height;
     updateWeaponProcs(dt);
+    updateSkinAbility(dt);
     for (size_t i = firePatches.size(); i-- > 0;) {
         FirePatch& f = firePatches[i];
         f.life -= dt; f.tick -= dt;

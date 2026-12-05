@@ -153,12 +153,13 @@ void Game::beginWave() {
 void Game::start() {
     if (chal.active) challengeEnd();
     relicsEndRun();
+    resetSkinAbility();
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
     wave = 1;
     waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
-    level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP];
+    level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP] + skinBonus().maxHp;
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
     recentUp_.clear();
@@ -169,7 +170,7 @@ void Game::start() {
     for (float& t : tempTimer) t = 0;
     orbs.clear(); pickups.clear(); tOverdrive = tShield = tMagnet = 0; sinceDrop = 0; shards = 0;
     playerX = playerY = 0;
-    playerHp = 100;
+    playerHp = playerMaxHp;  // a new run starts at full health, bonuses included
     hitTimer = 0;
     nukeCharge = 0; nukeReady = 0;
     dashCd = dashT = invuln = 0;
@@ -210,6 +211,7 @@ void Game::cleanup() {
             maybeDrop(*it);
             onEnemyKilled(*it);
             relicDropFromEnemy(it->type);
+            skinOnKill(&*it);
             kills++;
             challengeOnKill(it->type, false);
             if (secondaryActive()) { run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_; }  // enemy_kill: attributed to the equipped weapon
@@ -253,6 +255,7 @@ void Game::cleanup() {
         pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
         for (int i = 0; i < 15 && orbs.size() < 600; i++)
             orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, 50.0f, 0});
+        skinOnKill(nullptr);
         boss.active = false;
         offerRelicChoice();  // relicsTryDropFromEnemy: bossDropChance 1.0
         bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());

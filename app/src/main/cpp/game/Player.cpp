@@ -57,6 +57,8 @@ bool Game::dash() {
 
 bool Game::hurtPlayer(float damage) {
     if (invuln > 0 || tShield > 0) { playerHp = std::max(0.0f, playerHp - damage); return true; }  // update() gives it back
+    if (skinBonus().dodge > 0 && rnd(0, 1) < skinBonus().dodge) { invuln = std::max(invuln, .4f); return false; }
+    if (skinAbsorbHit()) return false;
     const float dodge = std::min(.5f, rb[RB_DODGE]);
     if (dodge > 0 && rnd(0, 1) < dodge) { invuln = std::max(invuln, .4f); return false; }
     if (rb[RB_DR] > 0) damage = std::max(1.0f, damage - rb[RB_DR]);

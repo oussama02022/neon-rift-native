@@ -11,12 +11,12 @@ constexpr float kMinFireInterval = .07f;  // GAME_LIMITS.MIN_FIRE_INTERVAL (floo
 float Game::damageMul() const {
     const float streak = streakN > 0 ? 1.0f + streakN * .012f * eff(UP_STREAK) : 1.0f;
     const float berserk = 1.0f + rb[RB_BERSERK] * (1.0f - std::clamp(playerHp / playerMaxHp, 0.0f, 1.0f));
-    return std::min(base::DMG_MUL_CAP + rb[RB_DAMAGE], 1.0f + base::DMG_STEP * eff(UP_CALIBER) + rb[RB_DAMAGE]) * streak * berserk;
+    return std::min(base::DMG_MUL_CAP + rb[RB_DAMAGE], 1.0f + base::DMG_STEP * eff(UP_CALIBER) + rb[RB_DAMAGE] + skinBonus().damage) * streak * berserk;
 }
-float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR) + rb[RB_SPEED]) * std::pow(0.6f, (float)sandstorm.size()); }  // sandstorm: p.speedMul *= 0.6
+float Game::speedMul() const { return std::min(base::SPEED_MUL_CAP, 1.0f + base::SPEED_STEP * eff(UP_REACTOR) + rb[RB_SPEED] + skinBonus().speed) * (skinBoost > 0 ? 1.25f : 1.0f) * std::pow(0.6f, (float)sandstorm.size()); }  // sandstorm: p.speedMul *= 0.6
 float Game::fireInterval() const {
     const float sps = std::min(5.0f, base::RATE_BASE_SPS + base::RATE_SPS_STEP * eff(UP_OVERCLOCK));
-    float iv = 1.0f / (sps * (1.0f + rb[RB_RATE]));
+    float iv = 1.0f / (sps * (1.0f + rb[RB_RATE] + skinBonus().fireRate));
     if (tOverdrive > 0) iv = std::max(.09f, iv / 1.6f);  // overdrive pickup
     iv = std::max(base::RATE_MIN, iv);                   // playerRate(): BASE.RATE_MIN floor
     // adrenaline (perks.js playerRate wrapper): applied after that floor, with its own floor GAME_LIMITS.MIN_FIRE_INTERVAL
@@ -26,10 +26,10 @@ float Game::fireInterval() const {
 }
 float Game::magnetRadius() const {
     if (tMagnet > 0) return 6000.0f;  // magnet pickup: everything flies to the player
-    const float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET));
+    const float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET) + skinBonus().magnet);
     return std::min(base::MAGNET * base::MAGNET_MUL_CAP, r * (1.0f + .25f * eff(UP_ORBMAGNET) + rb[RB_MAGNET]));
 }
-float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * eff(UP_CRIT) + rb[RB_CRIT]); }
+float Game::critChance() const { return std::min(base::CRIT_CAP, base::CRIT + base::CRIT_STEP * eff(UP_CRIT) + rb[RB_CRIT] + skinBonus().crit); }
 float Game::critMul() const { return std::min(base::CRITDMG_CAP, base::CRITDMG + base::CRITDMG_STEP * eff(UP_CRITDMG) + rb[RB_CRITDMG]); }
 
 // perks.js _orbMagnetUpdate, level 5: every 20 s a 1 s pulse pulls every orb on screen to the player at 700 px/s.
@@ -60,7 +60,7 @@ void Game::updateOrbMagnetPulse(float dt) {
 }
 
 void Game::gainXp(float v) {
-    xp += v * (1.0f + rb[RB_XP]) * (1.0f + .3f * eff(UP_XPBOOST)) * (1.0f + .08f * eff(UP_BRAINCHIP));
+    xp += v * (1.0f + skinBonus().xp) * (1.0f + rb[RB_XP]) * (1.0f + .3f * eff(UP_XPBOOST)) * (1.0f + .08f * eff(UP_BRAINCHIP));
     while (xp >= xpNext) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
@@ -158,7 +158,7 @@ void Game::pickUpgrade(int slot) {
     if (id == UP_BLADES) { tempTimer[id] = kBladeSeconds; bladeStartWave = wave; }
     else if (kUpgrades[id].temp) tempTimer[id] = kTempBaseDuration + kTempDurationStep * upLevel[UP_DURATION];
     if (id == UP_ARMOR) {
-        playerMaxHp = std::min(base::HP_CAP + rb[RB_MAXHP], base::HP + rb[RB_MAXHP] + base::HP_STEP * eff(UP_ARMOR));
+        playerMaxHp = std::min(base::HP_CAP + rb[RB_MAXHP] + skinBonus().maxHp, base::HP + rb[RB_MAXHP] + skinBonus().maxHp + base::HP_STEP * eff(UP_ARMOR));
         playerHp = std::min(playerMaxHp, playerHp + std::round(base::HP_STEP * kRarityMult[choiceRarity[slot]]));
     }
     levelUpPending = false;
