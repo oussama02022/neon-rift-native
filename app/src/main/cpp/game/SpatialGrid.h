@@ -1,84 +1,61 @@
-// Uniform spatial grid for circle-vs-circle broad phase (A6). Replaces O(n*m) scans (bullets x enemies) with
-// near-neighbour queries. Header-only, no allocation after warm-up (buffers are reused every frame), deterministic:
-// candidates come back ordered by cell then insertion id, never by hash order.
-//
-// Usage per frame:   grid.clear(); for each enemy: grid.insert(i, x, y, r);  grid.build();
-//                    grid.query(bx, by, br, [&](int id) { exact circle test here; });
-// `ids` are caller-chosen non-negative integers (typically indices into a vector). Candidates are a SUPERSET of the
-// true overlaps (every circle whose bounding cells touch the query's cells); always finish with the exact test.
-//
-// NOT wired into Game yet (no behaviour change): wiring it into updateBullets changes the order in which a bullet
-// meets overlapping enemies, so it must be done together with running `bash tests/run.sh` (see CONVERSION_PLAN A6).
-// Measured on the host (tests/spatial_grid_test.cpp): 1400 bullets x 120 enemies, 200 frames: brute force 115 ms, grid 19 ms (-O2).
+// Hashed uniform grid for "first overlapping circle" queries (A6). It returns exactly what a linear scan in
+// index order would return, so using it never changes simulation results. Storage is reused between builds.
 #pragma once
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 #include <vector>
 
 namespace neon {
 
 class SpatialGrid {
 public:
-    explicit SpatialGrid(float cellSize = .25f) : inv_(1.0f / cellSize) {}
-
-    void setCellSize(float cellSize) { inv_ = 1.0f / cellSize; }
-
-    void clear() { items_.clear(); cells_.clear(); built_ = false; }
-
-    void insert(int id, float x, float y, float r) { items_.push_back({id, x, y, r}); built_ = false; }
-
-    // Sorts the (cell, id) pairs once; call after the last insert of the frame.
-    void build() {
-        cells_.clear();
-        int maxId = -1;
-        for (const Item& it : items_) {
-            maxId = std::max(maxId, it.id);
-            const int x0 = cell(it.x - it.r), x1 = cell(it.x + it.r), y0 = cell(it.y - it.r), y1 = cell(it.y + it.r);
-            for (int cy = y0; cy <= y1; cy++)
-                for (int cx = x0; cx <= x1; cx++) cells_.push_back({key(cx, cy), it.id});
+    // items need .x .y .r; radiusScale converts r to world units. cell: cell size in world units.
+    template <class T>
+    void build(const std::vector<T>& items, float cell, float radiusScale) {
+        inv_ = 1.0f / cell;
+        maxR_ = 0;
+        count_ = (int)items.size();
+        std::fill(head_, head_ + kBuckets, -1);
+        next_.resize(items.size());
+        for (int i = count_ - 1; i >= 0; i--) {
+            const int h = bucket(coord(items[i].x), coord(items[i].y));
+            next_[i] = head_[h];
+            head_[h] = i;
+            maxR_ = std::max(maxR_, items[i].r * radiusScale);
         }
-        std::sort(cells_.begin(), cells_.end(), [](const Entry& a, const Entry& b) { return a.key != b.key ? a.key < b.key : a.id < b.id; });
-        if ((int)stamp_.size() <= maxId) stamp_.resize(maxId + 1, 0);
-        built_ = true;
     }
 
-    // Calls fn(id) once per candidate whose cells touch the query circle's cells.
-    template <class F>
-    void query(float x, float y, float r, F&& fn) const {
-        if (!built_) return;
-        if (++cur_ == 0) { std::fill(stamp_.begin(), stamp_.end(), 0u); cur_ = 1; }  // wrap-around guard
-        const int x0 = cell(x - r), x1 = cell(x + r), y0 = cell(y - r), y1 = cell(y + r);
-        for (int cy = y0; cy <= y1; cy++)
-            for (int cx = x0; cx <= x1; cx++) {
-                const std::int64_t k = key(cx, cy);
-                auto lo = std::lower_bound(cells_.begin(), cells_.end(), k, [](const Entry& e, std::int64_t v) { return e.key < v; });
-                for (; lo != cells_.end() && lo->key == k; ++lo) {
-                    if (stamp_[lo->id] == cur_) continue;  // already reported (circle spans several cells)
-                    stamp_[lo->id] = cur_;
-                    fn(lo->id);
-                }
-            }
+    // Lowest index accepted by pred among items whose circle may reach a circle of radius r at (x, y); -1 if none.
+    // pred must be false for items that do not overlap that circle.
+    template <class Pred>
+    int first(float x, float y, float r, Pred pred) const {
+        const float reach = r + maxR_;
+        const int x0 = coord(x - reach), x1 = coord(x + reach), y0 = coord(y - reach), y1 = coord(y + reach);
+        if ((long long)(x1 - x0 + 1) * (y1 - y0 + 1) >= count_) {  // wider than the population: scan directly
+            for (int i = 0; i < count_; i++) if (pred(i)) return i;
+            return -1;
+        }
+        int best = count_;
+        for (int cx = x0; cx <= x1; cx++)
+            for (int cy = y0; cy <= y1; cy++)
+                for (int i = head_[bucket(cx, cy)]; i >= 0 && i < best; i = next_[i])  // chains are in index order
+                    if (pred(i)) { best = i; break; }
+        return best < count_ ? best : -1;
     }
-
-    int size() const { return (int)items_.size(); }
 
 private:
-    struct Item { int id; float x, y, r; };
-    struct Entry { std::int64_t key; int id; };
-
-    int cell(float v) const { return (int)std::floor(v * inv_); }
-    static std::int64_t key(int cx, int cy) {  // unsigned arithmetic: shifting negative values is undefined behaviour
-        return (std::int64_t)(((std::uint64_t)(std::uint32_t)cx << 32) | (std::uint64_t)(std::uint32_t)cy);
+    static constexpr int kBuckets = 256;
+    int coord(float v) const {
+        const float c = std::floor(v * inv_);
+        return c > -1e6f && c < 1e6f ? (int)c : 0;
     }
+    static int bucket(int x, int y) { return (int)(((unsigned)x * 73856093u ^ (unsigned)y * 19349663u) % kBuckets); }
 
-    float inv_;
-    std::vector<Item> items_;
-    std::vector<Entry> cells_;
-    mutable std::vector<std::uint32_t> stamp_;
-    mutable std::uint32_t cur_ = 0;
-    bool built_ = false;
+    int head_[kBuckets] = {};
+    std::vector<int> next_;
+    float inv_ = 1, maxR_ = 0;
+    int count_ = 0;
 };
 
 }  // namespace neon
