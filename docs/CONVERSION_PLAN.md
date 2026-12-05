@@ -246,6 +246,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-05 | Claude (B، لصالح D) | D5: حركة المرافق الحرّة | سجل git: `[D5] companion roaming` | ✅ `tests/run.sh` | ⏳ CI | `Game::moveCompanion` + الرسم من `compX/compY`. **أثر توازن:** المرافق لم يعد مداراً ثابتاً فصار اختبار القصة بصحة 1200 بدل 400 |
 | 2026-12-05 | Claude (B، لصالح D) | D5 (إغلاق) | سجل git: `[D5] close` | — (توثيق) | ⏳ | لا كود: مرافق واحد في الأصل فلا تعدّد |
 | 2026-12-05 | Claude (B، لصالح D) | D3 (إغلاق): قوس برق ARC | سجل git: `[D3] arc lightning` | ✅ `tests/run.sh` + ترجمة harness | ⏳ CI | `wpArcs` في `WeaponProcs.cpp`، رسم في `Renderer` (دون لقطة) |
+| 2026-12-05 | Claude (B، لصالح E) | E5 (جزئي): أصوات صحة المرافق | سجل git: `[E5] companion hurt/down cues` | ✅ `tests/run.sh` | ⏳ CI | `CUE_COMP_HIT/DOWN` ← `Sfx::CompanionHit/Down` (مصنَّعان موجودان). **متبقٍ في E5:** أصوات الإطلاق/المهارات لكل مرافق (`drone_shot`…`skill_*`) تحتاج ملفات/تخليق وأحداثاً من الـcore |
 | 2026-12-05 | Claude (B) | B5 (إغلاق بالتدقيق) | سجل git: `[B5] close` | — (توثيق فقط) | ⏳ | لا كود: حلقة healer منجزة من F؛ المتبقي في B: B3/B4 (إشارات من الـcore) |
 | 2026-12-05 | Claude (B) | B7 polish + إغلاق | سجل git: `[B7] polish boss death` | ✅ `tests/run.sh` | ⏳ CI | وميض/انفجارات موت الزعيم في `Fx` و`Renderer` |
 | 2026-12-05 | Claude (B) | B7 realismFX (جزء) | سجل git: `[B7] realismFX damage smoke` | ✅ `tests/run.sh` + رسم مضيف (مشهد `damaged`، `boss7`) | ⏳ CI | دخان/شرر الأضرار وهج المفاعل وهالة الزعيم |
