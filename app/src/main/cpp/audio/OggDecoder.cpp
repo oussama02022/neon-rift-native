@@ -1,5 +1,7 @@
 #include "OggDecoder.h"
 
+#include "SfxSynth.h"
+
 #include <cstdlib>
 #include <memory>
 
@@ -57,6 +59,7 @@ int loadSfxBank(const AssetReader& read, Mixer& mixer, const std::string& dir) {
         mixer.setSample(id, -1, s);
         loaded++;
     }
+    synthMissingSfx(mixer);  // E3c: fill every gap with the original's procedural render
     return loaded;
 }
 

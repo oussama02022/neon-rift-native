@@ -22,7 +22,9 @@ using AssetReader = std::function<bool(const std::string& name, std::vector<uint
 bool loadOggAsset(const AssetReader& read, const std::string& name, Sample& out);
 
 // Loads "<dir><sfx name>.ogg" (e.g. "sfx/shoot.ogg") for every Sfx that has a file and registers it as that Sfx's
-// default sample (variant -1). Sounds without a file are left alone. Returns how many were loaded.
+// default sample (variant -1). Every sound still without a sample is then rendered with the original's procedural
+// generator (SfxSynth, E3c), so after this call the whole sound table can be played. Returns how many were loaded
+// from files (the synthesized ones are not counted).
 int loadSfxBank(const AssetReader& read, Mixer& mixer, const std::string& dir = "sfx/");
 
 }  // namespace neon::audio
