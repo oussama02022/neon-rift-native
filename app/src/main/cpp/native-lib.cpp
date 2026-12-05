@@ -347,6 +347,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetSkin(JNIEnv*, jobject, jint idx) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_renderer.setSkin(idx);
+    g_game.skin = idx;  // weaponProcs: the skin picks the pistol proc
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDash(JNIEnv*, jobject) {

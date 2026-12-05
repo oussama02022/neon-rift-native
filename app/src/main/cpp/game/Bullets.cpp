@@ -129,12 +129,14 @@ void Game::updateBullets(float dt) {
                 if (rnd(0, 1) < rb[RB_LIFESTEAL]) playerHp = std::min(playerMaxHp, playerHp + 2.0f);
                 const int ex = upLevel[UP_EXPLOSIVE];
                 if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
+                weaponProcOnHit(b, &e);
                 hitWith(b, e.x, e.y, e.uid);
                 if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
                 else b.life = 0;
             }
             if (b.life > 0 && boss.active && std::hypot(b.x - boss.x, b.y - boss.y) < (b.r + boss.r) * 2 / height) {
                 boss.hp -= b.damage * (b.kind >= KIND_WEAPON ? .35f : 1.0f);
+                weaponProcOnHit(b, nullptr);
                 hitWith(b, boss.x, boss.y, -2);
                 b.life = 0;
                 emit(EvType::BossHit, b.x, b.y, b.r, 1.0f, .3f, .55f);

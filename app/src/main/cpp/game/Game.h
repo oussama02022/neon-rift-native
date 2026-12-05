@@ -14,6 +14,13 @@
 
 namespace neon {
 
+// weaponProcs.js status on a target hit by a ship-skin pistol proc
+struct WpStatus {
+    float dotT = 0, dps = 0, tick = .5f, slowT = 0, base = 0, applied = 0;
+    int color = 0;  // skin index that applied it (for visuals)
+    bool active() const { return dotT > 0 || slowT > 0; }
+};
+
 struct Enemy {
     int type;
     float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
@@ -37,6 +44,7 @@ struct Enemy {
     float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
+    WpStatus wp = WpStatus();
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -78,6 +86,7 @@ struct Event {
 enum EvFlag : int { EV_BIG = 1, EV_CRIT = 2, EV_POWERUP = 4 };  // multi-shot / critical hit / power-up (not an XP orb)
 
 struct Boss {
+    WpStatus wp;
     bool active = false;
     float x = 0, y = 0, hp = 0, maxHp = 0, r = 52, speed = 58, shot = 1.5f, spiral = 0, touchCd = 0;
     int phase = 1, id = 0;
@@ -222,6 +231,9 @@ public:
     int relicChoiceCount = 0;
     int relicFound = -1;  // last relic picked up; the UI clears it after showing the toast
     int relicCount() const { int n = 0; for (bool b : relicOn) n += b; return n; }
+    int skin = 0;  // equipped ship skin (SkinData.kt order); decides the pistol proc, kept across runs
+    void weaponProcOnHit(const Bullet& b, Enemy* e);  // e == nullptr: the boss
+    void updateWeaponProcs(float dt);
     bool pickupRelic(int i);
     static int relicEvolution(int relic) {  // relicsEvolutionFor: kEvos index of the first evolution this relic enables, or -1
         for (int e = 0; e < kEvoCount; e++) if (kEvos[e].relic == relic) return e;
