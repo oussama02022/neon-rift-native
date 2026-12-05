@@ -72,6 +72,7 @@ public:
     struct BossBurst { float delay, x, y; Rgb col; int n; float speed, shake; };
     std::vector<BossBurst> bossBursts;
     Rgb pFlashCol{1, 1, 1};
+    float wpT = 0;     // weaponProcs.js status particle timer (s.fx, 0.12 s)
     float pFlash = 0;  // seconds left of the 0.65 s flash
     float biomeFlash = 0;    // 0..1 flash on biome change
 
