@@ -11,6 +11,7 @@ void Game::updateCompanion(float dt) {
     const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
     updateCompanionSkill(dt, cx, cy);
     compFireAnim = std::max(0.0f, compFireAnim - dt);
+    compSpawnT = std::max(0.0f, compSpawnT - dt);
     companionTimer_ -= dt;
     if (companionTimer_ > 0) return;
 

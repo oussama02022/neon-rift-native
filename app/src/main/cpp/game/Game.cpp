@@ -179,7 +179,7 @@ void Game::start() {
     secondaryIndex_ = 0;
     secondaryCharges_ = maxCharges(0);
     secondaryTimer_ = 2.0f;
-    companionTimer_ = .6f;
+    companionTimer_ = .6f; compSpawnT = .8f;
     run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();

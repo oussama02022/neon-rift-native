@@ -954,7 +954,24 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         const bool firing = g.compFireAnim > 0;  // _compAnim firing scale: drone 1.15, wolf 1.1, medic 1.2
         if (firing) { if (g.companionIndex == 1) sx = sy = 1.15f; else if (g.companionIndex == 6) sx = sy = 1.1f; else if (g.companionIndex == 3) sx = sy = 1.2f; }
-        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, 1), false);
+        float spA = 1;
+        if (g.compSpawnT > 0) {  // spawn: grows with a back-ease bounce, spins, fades in
+            const float sk = std::clamp(1 - g.compSpawnT / .8f, 0.0f, 1.0f), e1 = sk - 1;
+            const float ease = std::max(.05f, 1 + 2.70158f * e1 * e1 * e1 + 1.70158f * e1 * e1);
+            sx *= ease; sy *= ease; rot += (1 - sk) * 6;
+            spA = std::min(1.0f, sk * 1.8f);
+        }
+        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, spA), false);
+        if (g.compSpawnT > 0) {  // companionSkills.js spawn ring: shrinking circle + inner ring + 8 spokes + final flash
+            const float kk = 1 - g.compSpawnT / .8f, rr = 6 + 44 * (1 - kk) * (1 - kk);
+            strokeCircle(cx, cy, rr, 2.4f, C(cc, .75f * kk));
+            strokeCircle(cx, cy, rr * .62f, 1.4f, C({1, 1, 1}, .5f * kk));
+            for (int q = 0; q < 8; q++) {
+                const float an = q * 2 * kPi / 8 + kk * 3;
+                line(cx + std::cos(an) * rr * 1.35f, cy + std::sin(an) * rr * 1.35f, cx + std::cos(an) * rr * .7f, cy + std::sin(an) * rr * .7f, 1.6f, C(cc, .6f * kk));
+            }
+            if (kk > .8f) disc(cx, cy, 18, C({1, 1, 1}, (kk - .8f) * 2.2f * (1 - (kk - .8f))), true);
+        }
         if (firing && g.companionIndex != 4) {  // launch halo: lineStyle(2, colour, min(1,a)*0.7) circle 22 -> 32 px
             const float al = std::min(1.0f, g.compFireAnim / .3f);
             strokeCircle(cx, cy, 22 + (1 - al) * 10, 2, C(cc, al * .7f));
