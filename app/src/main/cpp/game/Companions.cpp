@@ -7,6 +7,35 @@ namespace neon {
 void Game::updateCompanion(float dt) {
     const CompanionDef& comp = kCompanions[companionIndex];
     companionAngle += dt * 1.2f;
+    if (compMaxHp != comp.hp) { compMaxHp = compHp = comp.hp; compDeadT = 0; }  // (re)equipped: full health
+    const float k0 = 2.0f / height;
+    if (compDeadT > 0) {  // companionDie -> _compUpdateRespawns: absent for 20 s, returns at full health
+        if ((compDeadT -= dt) <= 0) {
+            compDeadT = 0; compHp = compMaxHp; compSinceHit = 0; compSpawnT = .8f;
+            emit(EvType::Teleport, playerX + std::cos(companionAngle) * comp.orbit * k0, playerY + std::sin(companionAngle) * comp.orbit * k0, 16, comp.cr, comp.cg, comp.cb);
+        }
+        return;
+    }
+    compHitFlash = std::max(0.0f, compHitFlash - dt); compTouchCd = std::max(0.0f, compTouchCd - dt);
+    if ((compSinceHit += dt) > 3 && compHp < compMaxHp) compHp = std::min(compMaxHp, compHp + compMaxHp * .02f * dt);
+    {  // companionCheckContact
+        const float px = playerX + std::cos(companionAngle) * comp.orbit * k0, py = playerY + std::sin(companionAngle) * comp.orbit * k0;
+        if (compTouchCd <= 0)
+            for (const Enemy& e : enemies) {
+                if (e.hp <= 0) continue;
+                const float rr = (e.r + 14) * k0;
+                if ((px - e.x) * (px - e.x) + (py - e.y) * (py - e.y) < rr * rr) {
+                    compHp -= kEnemyDefs[e.type].touch; compHitFlash = .3f; compTouchCd = .8f; compSinceHit = 0;
+                    emit(EvType::EnemyHit, px, py, 10, 1.0f, .30f, .43f);
+                    if (compHp <= 0) {
+                        compHp = 0; compDeadT = 20; compFireAnim = 0;
+                        emit(EvType::Explosion, px, py, 30, 1.0f, .30f, .43f);
+                        return;
+                    }
+                    break;
+                }
+            }
+    }
     const float cx = playerX + std::cos(companionAngle) * comp.orbit * 2 / height;
     const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
     updateCompanionSkill(dt, cx, cy);

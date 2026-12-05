@@ -938,9 +938,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     float ppx, ppy;
     toPx(g, g.playerX, g.playerY, ppx, ppy);
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
+    const bool compAlive = g.compDeadT <= 0;
     const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
     const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
-    if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
+    if (!compAlive) {}
+    else     if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
         // companions.js _compAnim (idle part): per-companion rotation/scale. "face" = toward the nearest enemy, else the orbit tangent.
         float face = -g.companionAngle - kPi / 2, bestD = 1e9f;
         for (const Enemy& e : g.enemies) {
@@ -973,7 +975,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             sx *= ease; sy *= ease; rot += (1 - sk) * 6;
             spA = std::min(1.0f, sk * 1.8f);
         }
-        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, spA), false);
+        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, spA * ((g.compHitFlash > 0 && (int)(g.compHitFlash * 20) % 2) ? .4f : 1.0f)), false);
+        if (g.compHp < g.compMaxHp) {  // companions.js hp bar
+            const float pct = std::max(0.0f, g.compHp / g.compMaxHp);
+            line(cx - 12, cy + 17, cx + 12, cy + 17, 3, C({0, 0, 0}, .6f));
+            line(cx - 12, cy + 17, cx - 12 + 24 * pct, cy + 17, 3, C(pct > .5f ? Rgb{.3f, 1, .72f} : Rgb{1, .3f, .43f}, .95f));
+        }
         if (g.compSpawnT > 0) {  // companionSkills.js spawn ring: shrinking circle + inner ring + 8 spokes + final flash
             const float kk = 1 - g.compSpawnT / .8f, rr = 6 + 44 * (1 - kk) * (1 - kk);
             strokeCircle(cx, cy, rr, 2.4f, C(cc, .75f * kk));
@@ -993,7 +1000,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         disc(cx, cy, 9, C(cc, 1));
         disc(cx, cy, 4, C({1, 1, 1}, .95f), true);
     }
-    if (comp.behavior == 4)  // aegis shield bubble
+    if (comp.behavior == 4 && compAlive)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
 
     for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
