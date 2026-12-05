@@ -36,6 +36,7 @@ static void arm(neon::Game& g, int pat, int phase) {
     g.boss.pat = pat; g.boss.phase = phase; g.boss.aggression = 1 + (phase - 1) * .5f;
     g.boss.hp = g.boss.maxHp * (phase == 1 ? .9f : phase == 2 ? .5f : .2f);
     g.boss.delayed.clear();
+    g.ai.enabled = false;  // boss.js patterns alone: the AI director (enemyai_test) would swap in counter patterns
     g.enemies.clear();
 }
 static int bossBullets(const neon::Game& g) { int n = 0; for (auto& b : g.bullets) if (b.enemy && b.kind == neon::KIND_BOSS) n++; return n; }
@@ -221,7 +222,18 @@ static void testHomingBullet() {
     CHECK(near(a1, a0 + diff * .5f * kDt * 3, 2e-3f), "homing law: cur + diff * 0.5 * dt * 3");
 }
 
+// request 29: with no normal enemies left the player still shoots the boss
+static void testPlayerTargetsBoss() {
+    neon::Game g = withBoss(10);
+    arm(g, 0, 1);
+    g.boss.x = .6f; g.boss.y = 0; g.playerX = g.playerY = 0;
+    bool shot = false;
+    for (int i = 0; i < 90 && !shot; i++) { g.enemies.clear(); step(g); for (auto& b : g.bullets) shot |= !b.enemy && b.kind == neon::KIND_PRIMARY && b.vx > 0; }
+    CHECK(shot, "player fires at a boss that is alone");
+}
+
 int main() {
+    testPlayerTargetsBoss();
     testSpawn();
     testEntranceAndTelegraph();
     testPhases();

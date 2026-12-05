@@ -11,7 +11,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
     updateCompanion(dt);
 
-    if (!(fireTimer_ <= 0 && !enemies.empty())) return;
+    if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
 
     int best = -1;
     float bd = 1e9f;
@@ -21,6 +21,11 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         const float d = dx * dx + dy * dy;
         if (d < bd) { bd = d; best = i; }
     }
+    // the original keeps the boss inside state.enemies, so it competes as the nearest target
+    const float bdx = boss.x - playerX, bdy = boss.y - playerY;
+    const bool atBoss = boss.active && (best < 0 || bdx * bdx + bdy * bdy < bd);
+    if (best < 0 && !atBoss) return;
+    const float tx = atBoss ? boss.x : enemies[best].x, ty = atBoss ? boss.y : enemies[best].y;
     const float sp = 650 * (1.0f + rb[RB_BSPEED]) * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
         const float aim = std::atan2(ty - playerY, tx - playerX);
@@ -35,12 +40,10 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY, multiShot() > 0 ? EV_BIG : 0);
         fireTimer_ = fireInterval();
     };
-    if (best >= 0) fireAt(enemies[best].x, enemies[best].y);
-    else if (boss.active) fireAt(boss.x, boss.y);
+    fireAt(tx, ty);
 
-    if (secondaryTimer_ <= 0 && secondaryCharges_ > 0 && (best >= 0 || boss.active)) {
+    if (secondaryTimer_ <= 0 && secondaryCharges_ > 0) {
         const WeaponDef& w = kWeapons[secondaryIndex_];
-        const float tx = best >= 0 ? enemies[best].x : boss.x, ty = best >= 0 ? enemies[best].y : boss.y;
         const float aim = std::atan2(ty - playerY, tx - playerX);
         const bool evoNow = evolved(secondaryIndex_);
         const int count = evoNow && secondaryIndex_ == 1 ? 2 : evoNow && secondaryIndex_ == 8 ? 10 : w.pellets;  // minigun_madness 2, apocalypse 10
