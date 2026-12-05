@@ -579,15 +579,28 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : accent;  // '#ff2040' from phase 3
     const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
     glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
+    // boss.js bossDrawUnique: entrance grows 0.3 -> 1 over 2.5s with a +-3px tremble; the attack wind-up shakes the body +-4px
+    const float entScale = g.boss.entrance > 0 ? .3f + (1.0f - g.boss.entrance / 2.5f) * .7f : 1.0f;
+    float jx = bx, jy = by;
+    if (g.boss.entrance > 0) { jx += std::sin(t * 131.0f) * 3.0f; jy += std::cos(t * 117.0f) * 3.0f; }
+    if (g.boss.telegraph > 0) { const float sh = std::sin(t * 33.0f) * 4.0f; jx += std::sin(t * 151.0f) * sh; jy += std::cos(t * 139.0f) * sh; }
+    if (g.boss.postTeleport > 0) {  // blink cooldown: translucent body + mint progress ring
+        const float prog = 1.0f - g.boss.postTeleport / 2.0f;
+        ringShape(bx, by, r * 1.5f, C(hexRgb(0x4dffb8), .5f));
+        for (int i = 0, n = (int)(prog * 40); i < n; i++) {
+            const float a = -kPi / 2 + (float)i / 40 * 2 * kPi;
+            disc(bx + std::cos(a) * r * 1.5f, by + std::sin(a) * r * 1.5f, 2.5f, C(hexRgb(0x4dffb8), .95f), true);
+        }
+    }
     if (atlas_ && atlasN_ >= 9) {  // rotating ornament layer (bossRealistic.js `orn`, spin per design; speeds up 45% per phase)
         static const float kSpin[20] = {.4f, -.3f, .55f, -.35f, .3f, .5f, -.5f, .25f, -.3f, .35f, .4f, .3f, .6f, -.45f, .5f, -.4f, .5f, .35f, .6f, -.4f};
         float dtv = t - bossSpinT_; bossSpinT_ = t;
         if (!(dtv > 0) || dtv > .1f) dtv = .016f;
         bossSpin_ += dtv * kSpin[g.boss.id % 20] * (1 + .45f * (phase - 1));
-        sprite(55 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), bossSpin_);
+        sprite(55 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), bossSpin_);
     }
     if (atlas_) {
-        sprite(15 + g.boss.id % 20, bx, by, r * 1.55f, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
+        sprite(15 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
         disc(bx, by, r, C(col, 1));
         disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
