@@ -122,7 +122,16 @@ public:
     void resize(int width, int height, float density);
     void touch(float x, float y, int action);       // action: 0 down, 1 move, 2 up
     void update(float dt);
-    bool dash();  // short invulnerable burst along the move direction (original: 10 s cooldown)
+    bool dash();  // dash button (Dash.cpp): short burst without damage, 10 s cooldown
+    bool dashAuto = false;             // setting: dodge automatically (not reset by start())
+    float dashGrace = 0;
+    void updateDash(float dt);
+    bool dashTrigger(bool threat, float tx, float ty);
+    bool dashMoveDir(float& x, float& y) const;
+    bool dashNearest(float& x, float& y) const;
+    bool dashFindThreat(float& x, float& y) const;
+    void dashPickDir(bool threat, float tx, float ty, float& x, float& y);
+    void dashSmartDir(bool threat, float tx, float ty, float& x, float& y);
     // perks (ported from the original perks.js)
     int streakN = 0; float streakT = 0, bladeAngle = 0;
     int bladeCount() const { return upLevel[UP_BLADES] > 0 ? std::min(3, upLevel[UP_BLADES]) : 0; }

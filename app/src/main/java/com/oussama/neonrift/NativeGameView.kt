@@ -246,6 +246,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
     fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetSkin(idx: Int)
+    fun setDashAuto(on: Boolean) = try { nativeSetDashAuto(on) } catch (e: UnsatisfiedLinkError) {}
+    private external fun nativeSetDashAuto(on: Boolean)
     private external fun nativeSetAtlas(tex: Int, cells: Int)
     private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)
     private external fun nativeInit()

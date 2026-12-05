@@ -398,7 +398,7 @@ static void testAbilities() {
     run(g, 1);
     CHECK(near(g.playerHp, 100), "dash gives invulnerability");
     run(g, 40);
-    CHECK(near(g.playerY, 210 * kPx, .002f) && near(g.dashCd, 10 - 41 * kDt, .01f), "dash covers 210px, 10s cooldown");
+    CHECK(near(std::hypot(g.playerX, g.playerY), 210 * kPx, .002f) && near(g.dashCd, 10 - 41 * kDt, .01f), "dash covers 210px, 10s cooldown");
     g = quiet(); g.nukeReady = 1;
     CHECK(!g.nuke(), "nuke is locked below level 10");
     g.level = 10;

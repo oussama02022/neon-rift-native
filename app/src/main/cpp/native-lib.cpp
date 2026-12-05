@@ -388,6 +388,11 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
     return g_game.dash() ? JNI_TRUE : JNI_FALSE;
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetDashAuto(JNIEnv*, jobject, jboolean on) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.dashAuto = on == JNI_TRUE;
+}
+
 // Seconds until the dash is ready again (0 = ready).
 extern "C" JNIEXPORT jfloat JNICALL Java_com_oussama_neonrift_NativeGameView_nativeDashCooldown(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

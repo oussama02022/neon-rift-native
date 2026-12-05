@@ -268,6 +268,7 @@ class MainActivity : Activity() {
         view.setRelicLevels(RelicStore.levels(this))
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
+        view.setDashAuto(SettingsStore.bool(this, "dashAuto"))
         view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
         if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
@@ -286,6 +287,7 @@ class MainActivity : Activity() {
             setOnClickListener { if (view.dash()) audio?.click() }
         }
         frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
+        if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
         dashButton = dashBtn
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
         val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {

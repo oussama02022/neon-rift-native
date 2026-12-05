@@ -175,7 +175,7 @@ void Game::start() {
     playerHp = playerMaxHp;  // a new run starts at full health, bonuses included
     hitTimer = 0;
     nukeCharge = 0; nukeReady = 0;
-    dashCd = dashT = invuln = 0;
+    dashCd = dashT = dashGrace = invuln = 0;
     enemies.clear();
     bullets.clear();
     bullets.reserve(1024);  // object pool: slots are reused without reallocating during play

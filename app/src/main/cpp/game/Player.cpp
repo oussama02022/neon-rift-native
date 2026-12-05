@@ -5,7 +5,7 @@
 namespace neon {
 
 void Game::updatePlayer(float dt, float aspect) {
-    if (touchActive) {
+    if (touchActive && dashT <= 0) {  // dash.js: movement input is ignored while dashing
         const JoystickGeometry joy = joystick();
         float dx = (touchX - joy.cx) / joy.maxTravel;
         float dy = (joy.cy - touchY) / joy.maxTravel;
@@ -16,12 +16,7 @@ void Game::updatePlayer(float dt, float aspect) {
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
     }
-    if (dashT > 0) {  // dash: 210 px over .36 s
-        const float step = std::min(dt, dashT);
-        playerX += dashDx * (210.0f / .36f) * step * 2.0f / height;
-        playerY += dashDy * (210.0f / .36f) * step * 2.0f / height;
-        dashT -= step;
-    }
+    updateDash(dt);
     (void)aspect;  // unbounded world: the camera follows the player (as in the original)
 }
 
@@ -46,16 +41,9 @@ bool Game::nuke() {
     return true;
 }
 
-bool Game::dash() {
-    if (dashCd > 0 || dashT > 0 || levelUpPending || gameOver) return false;
-    const float m = std::max(.001f, std::hypot(moveDx, moveDy));
-    dashDx = moveDx / m; dashDy = moveDy / m;
-    dashT = .36f; dashCd = 10.0f; invuln = 2.0f;
-    emit(EvType::Teleport, playerX, playerY, 16, .3f, .9f, 1.0f);
-    return true;
-}
-
 bool Game::hurtPlayer(float damage) {
+    if (dashT > 0 || dashGrace > 0) return false;  // dash.js: no damage during the dash and its grace time
+    if (dashAuto && dashCd <= 0 && !gameOver) { float x = 0, y = 0; const bool threat = dashNearest(x, y); if (dashTrigger(threat, x, y)) return false; }
     if (invuln > 0 || tShield > 0) { playerHp = std::max(0.0f, playerHp - damage); return true; }  // update() gives it back
     if (skinBonus().dodge > 0 && rnd(0, 1) < skinBonus().dodge) { invuln = std::max(invuln, .4f); return false; }
     if (skinAbsorbHit()) return false;
