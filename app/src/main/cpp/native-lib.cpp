@@ -219,9 +219,10 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 // Boss HUD bar (plan request 25): [active, hp, maxHp, phase]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
-    const float v[4] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase};
-    jfloatArray out = env->NewFloatArray(4);
-    env->SetFloatArrayRegion(out, 0, 4, v);
+    const float v[5] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase,
+                        g_game.boss.story ? -1.0f : (float)g_game.boss.id};  // [4]: endless boss index, -1 = chapter boss
+    jfloatArray out = env->NewFloatArray(5);
+    env->SetFloatArrayRegion(out, 0, 5, v);
     return out;
 }
 
@@ -327,6 +328,21 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     }
     jfloatArray out = env->NewFloatArray(3);
     env->SetFloatArrayRegion(out, 0, 3, v);
+    return out;
+}
+
+// extras.js golden pointer: [shown, distance in world units, screen angle, seconds left]; hidden closer than 220 px
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeGolden(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    float v[4] = {0, 0, 0, 0};
+    for (const neon::Enemy& e : g_game.enemies) {
+        if (!e.golden || e.hp <= 0) continue;
+        const float dx = e.x - g_game.playerX, dy = e.y - g_game.playerY, d = std::sqrt(dx * dx + dy * dy);
+        if (d * g_game.height * .5f >= 220 && !g_game.gameOver) { v[0] = 1; v[1] = d; v[2] = std::atan2(-dy, dx); v[3] = e.goldLife; }
+        break;
+    }
+    jfloatArray out = env->NewFloatArray(4);
+    env->SetFloatArrayRegion(out, 0, 4, v);
     return out;
 }
 

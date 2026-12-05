@@ -133,6 +133,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [found 0/1, distance in world units (1 = half the screen height), screen angle]; null before the core exposes it. */
     fun nearestEnemy(): FloatArray? = try { nativeNearestEnemy() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeNearestEnemy(): FloatArray
+    /** [shown 0/1, distance in world units, screen angle, seconds left] of the golden enemy. */
+    fun golden(): FloatArray? = try { nativeGolden() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeGolden(): FloatArray
     /** Seconds left of the six temporary powers [pierce, lifesteal, explosive, homing, regen, xp]; null before the core exposes it. */
     fun powers(): FloatArray? = try { nativePowers() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativePowers(): FloatArray

@@ -18,6 +18,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     init { isClickable = false; isFocusable = false }
 
     private var boss: FloatArray? = null
+    var golden: FloatArray? = null  // NativeGameView.golden(); set before update()
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
     private var powers: FloatArray? = null
@@ -82,7 +83,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             c.drawRoundRect(RectF(bx - 1f, by - 1f, bx + bw + 1f, by + 9f), 5f, 5f, p)
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
-            NeonUi.label(c, "👑 BOSS", w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+            NeonUi.label(c, "👑 " + ((if (b.size >= 5 && b[4] >= 0f) BossRanks.name(language, b[4].toInt()) else null) ?: "BOSS"), w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
         }
         // power badges (hud.js updatePowersHud, compact rim layout: icon + seconds, stacked under the kill pill)
         powers?.let { pw ->
@@ -116,6 +117,20 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 px -= 19f; col++
                 if (col == 3) { col = 0; px = w - 10f - 9f; py += 19f }
             }
+        }
+        golden?.let { g ->  // extras.js goldPointer
+            if (g.size < 4 || g[0] <= 0.5f) return@let
+            val h = height / d
+            val ang = g[2]; val R = minOf(w, h) * .30f
+            val cx = w / 2f + Math.cos(ang.toDouble()).toFloat() * R; val cy = h / 2f + Math.sin(ang.toDouble()).toFloat() * R
+            c.save(); c.translate(cx, cy); c.rotate(Math.toDegrees(ang.toDouble()).toFloat())
+            val path = android.graphics.Path().apply { moveTo(-16f, -14f); lineTo(18f, 0f); lineTo(-16f, 14f); lineTo(-7f, 0f); close() }
+            p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = Color.rgb(255, 209, 102); p.setShadowLayer(7f, 0f, 0f, Color.rgb(255, 209, 102))
+            c.drawPath(path, p); p.clearShadowLayer()
+            p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.strokeJoin = Paint.Join.ROUND; p.color = Color.rgb(255, 246, 214)
+            c.drawPath(path, p)
+            c.restore()
+            NeonUi.label(c, Math.ceil(g[3].toDouble()).toInt().toString() + "s", cx, cy + 36f, 12f, Color.rgb(255, 241, 184), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         val n = near
         if (n != null && n[0] > 0.5f && idle >= 1f) {

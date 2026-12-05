@@ -213,6 +213,7 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
+                hudView?.golden = view.golden()
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
                 weaponButton?.let { b ->
                     val ws = view.weaponState()
