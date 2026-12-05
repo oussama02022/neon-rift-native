@@ -368,6 +368,10 @@ public:
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
     int companionIndex = 1;
     float companionAngle = 0;
+    // companions.js _compMove: free roaming inside a ring around the player (world units); compPlaced = position initialised
+    float compX = 0, compY = 0, compVx = 0, compVy = 0, compGa = 0, compGr = 0, compGt = -1, compPan = 0, compDashCd = 0, compStrafeT = 0, compStrafeDir = 1;
+    bool compPlaced = false;
+    unsigned compRng_ = 12345u;
     float compSpawnT = .8f;  // companions.js _spawnT: spawn scene (pop-in with bounce, spinning, ring burst) for 0.8 s at the start of a run
     // companions.js health model: contact damage (0.8 s cooldown), regen 2%/s after 3 s without a hit, death -> gone for 20 s then back at full health
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns
@@ -433,6 +437,7 @@ private:
     void updateAreas(float dt);
     void hazardsReset(); void hazardsOnWave(int w); void updateHazards(float dt); bool spawnMeteor(); void meteorImpact(Meteor& m);
     int hazNextWave_ = 6, hazLeft_ = 0; float hazAlert_ = 0, hazSpawnT_ = 0, hazGap_ = .9f, hazPvx_ = 0, hazPvy_ = 0, hazLx_ = 0, hazLy_ = 0;
+    void moveCompanion(float dt);
     void updateCompanionSkill(float dt, float cx, float cy);  // companionSkills.js: charge meter + special skill
     void updatePlayerWeapons(float dt, float aspect);
     void updateBoss(float dt);

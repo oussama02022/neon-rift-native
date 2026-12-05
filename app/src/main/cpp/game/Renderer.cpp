@@ -939,12 +939,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     toPx(g, g.playerX, g.playerY, ppx, ppy);
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
     const bool compAlive = g.compDeadT <= 0;
-    const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
-    const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
+    float cx = ppx + std::cos(g.companionAngle) * comp.orbit, cy = ppy - std::sin(g.companionAngle) * comp.orbit;
+    if (g.compPlaced) toPx(g, g.compX, g.compY, cx, cy);  // _compMove: free-roaming position
     if (!compAlive) {}
     else     if (atlas_) {  // companionArt.js sprite (100 px texture, art ~44 px across); drifts with a slow bob
         // companions.js _compAnim (idle part): per-companion rotation/scale. "face" = toward the nearest enemy, else the orbit tangent.
         float face = -g.companionAngle - kPi / 2, bestD = 1e9f;
+        if (g.compPlaced && std::hypot(g.compVx, g.compVy) * g.height * .5f > 60) face = std::atan2(-g.compVy, g.compVx);  // _compFace: heading of the flight
         for (const Enemy& e : g.enemies) {
             const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
             if (dd < bestD) { bestD = dd; face = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }

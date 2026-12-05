@@ -794,9 +794,9 @@ int main() {
     }
     // Story mode: level 1 is winnable by auto-fire, boss levels spawn the matching boss, restart replays the level
     {
-        neon::Game g(21); g.resize(1920, 1080, 2); g.startStory(1); g.playerMaxHp = g.playerHp = 400;  // an idle player: grunts (touch 5) outdamage the starting HP
+        neon::Game g(21); g.resize(1920, 1080, 2); g.startStory(1); g.playerMaxHp = g.playerHp = 1200;  // an idle player: grunts (touch 5) outdamage the starting HP; 1200 since the companion roams and kites (_compMove) instead of orbiting
         CHECK(g.storyLevel == 1 && g.spawnLeft == 12, "story level 1 has 12 enemies");
-        for (int i = 0; i < 60 * 120 && !g.storyWon && !g.gameOver; i++) g.update(1.f / 60);
+        for (int i = 0; i < 60 * 120 && !g.storyWon && !g.gameOver; i++) { if (g.levelUpPending) g.pickUpgrade(0); g.update(1.f / 60); }  // a companion that roams and kills sooner can level the idle player up: pick the card
         CHECK(g.storyWon && g.storyStars >= 1, "story level 1 can be cleared");
         {   // storyPersistent: the player's level / upgrades / max HP carry from a won level into the next one
             const int calibre = g.upLevel[neon::UP_CALIBER], lv = g.level;
