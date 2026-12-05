@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT=${1:-/tmp/hostrender}; mkdir -p "$OUT"
 CPP=app/src/main/cpp
-g++ -std=c++17 -O1 -Itools/hostrender -I$CPP/game tools/hostrender/harness.cpp $CPP/game/*.cpp $CPP/game/render/*.cpp \
+g++ -std=c++17 -O1 -Itools/hostrender -I$CPP/game tools/hostrender/harness.cpp $CPP/game/*.cpp $CPP/game/render/*.cpp $CPP/game/art/*.cpp \
     -L/usr/lib/x86_64-linux-gnu -l:libEGL.so.1 -l:libGLESv2.so.2 -o "$OUT/hostrender"
 python3 tools/hostrender/pack_atlas.py app/src/main/assets/sprites "$OUT/atlas.rgba"
 for s in start mid boss late; do

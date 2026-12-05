@@ -1,4 +1,5 @@
 // JNI bridge only. Game logic lives in game/Game.*, drawing in game/Renderer.*.
+#include "game/art/ArtAtlas.h"
 #include <GLES3/gl3.h>
 #include <android/asset_manager.h>
 #include <android/asset_manager_jni.h>
@@ -440,6 +441,12 @@ extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAtlas(JNIEnv*, jobject, jint tex, jint cells) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_renderer.setAtlas((GLuint)tex, cells);
+}
+
+// Draws the C++-generated sprites (game/art) over the atlas bitmap that Kotlin assembled (direct RGBA buffer, premultiplied).
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeArtOverlay(JNIEnv* env, jobject, jobject buf, jint cell, jint cells) {
+    auto* p = static_cast<uint8_t*>(env->GetDirectBufferAddress(buf));
+    if (p) art::renderAtlasCells(p, cell, cells, true);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetSkin(JNIEnv*, jobject, jint idx) {

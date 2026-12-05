@@ -1,5 +1,6 @@
 // Host render harness: runs the real Game + Fx + Renderer on Mesa software GLES and writes screenshots (PPM).
 // Usage: hostrender <scene> <out.ppm> [width height density] ; scenes: start, mid, boss, late
+#include "art/ArtAtlas.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -41,6 +42,7 @@ int main(int argc, char** argv) {
     if (atlasPath) {
         std::vector<unsigned char> px(1408 * 1408 * 4);
         if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
+        art::renderAtlasCells(px.data(), 128, 11, false);  // sprites drawn by C++ code
         GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
