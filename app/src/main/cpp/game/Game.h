@@ -390,6 +390,8 @@ public:
     RunStats run;
     bool waveHurt_ = false;  // damage taken during the current wave (currentRun.damageTaken)
     bool gameOver = false;
+    bool endlessVictory = false;            // endless.js endlessVictory(): wave 200 cleared (gameOver is also set)
+    static constexpr int kEndlessMaxWave = 200;  // ENDLESS_MAX_WAVE
     float tempTimer[kUpgradeCount] = {};  // seconds left for temporary upgrades
     float playerMaxHp = base::HP;
     int level = 1;

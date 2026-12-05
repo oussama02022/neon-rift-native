@@ -167,7 +167,7 @@ void Game::start() {
     rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;
     streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
-    gameOver = false; kills = 0;
+    gameOver = false; endlessVictory = false; kills = 0;
     for (float& t : tempTimer) t = 0;
     orbs.clear(); pickups.clear(); tOverdrive = tShield = tMagnet = 0; sinceDrop = 0; shards = 0;
     playerX = playerY = 0;
@@ -277,6 +277,11 @@ void Game::cleanup() {
         if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
         waveHurt_ = false;
         wave++;
+        if (storyLevel == 0 && wave > kEndlessMaxWave) {  // endlessVictory: clearing the last wave ends the run as a win
+            wave = kEndlessMaxWave; endlessVictory = true; gameOver = true;
+            emit(EvType::LevelUp, playerX, playerY, 24, .4f, 1.0f, .6f, wave);
+            return;
+        }
         if (storyLevel == 0 && wave % kRelicMilestoneEvery == 0) offerRelicChoice();  // endlessStartWave: milestone drop
         beginWave();
     }

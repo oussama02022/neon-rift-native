@@ -66,6 +66,16 @@ int main() {
     // start() forgets the plan
     g.start(); CHECK(g.theme.wave == -1 && !g.theme.active, "a new run resets the formation memory");
 
+    // endlessVictory: clearing wave 200 wins the run
+    {
+        neon::Game v(2); v.resize(1920, 1080, 2); v.start(); v.playerHp = v.playerMaxHp = 1e9f;
+        v.wave = 200; v.spawnLeft = 0; v.enemies.clear(); v.boss.active = false;
+        v.update(1.f / 60);
+        CHECK(v.endlessVictory && v.gameOver && v.wave == 200, "clearing wave 200 is a victory");
+        v.start(); CHECK(!v.endlessVictory && !v.gameOver, "a new run clears the victory flag");
+        v.wave = 199; v.spawnLeft = 0; v.enemies.clear(); v.boss.active = false; v.update(1.f / 60);
+        CHECK(!v.endlessVictory && v.wave == 200, "wave 199 just advances");
+    }
     std::puts(fails ? "FAILED" : "wavethemes_test OK");
     return fails ? 1 : 0;
 }
