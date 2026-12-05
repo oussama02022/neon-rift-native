@@ -86,8 +86,27 @@ static void testSkillPower() {
     }
     CHECK(heal3 > heal1 * 1.1f, "each use strengthens the skill by 8%");
 }
+static void testHealth() {  // companions.js: contact damage, death for 20 s, return at full health, regen
+    neon::Game g = quiet(1);
+    g.update(kDt);
+    const float hp0 = g.compHp;
+    CHECK(hp0 > 0 && g.compMaxHp == hp0, "companion starts at full health");
+    const float orb = neon::kCompanions[1].orbit * kPx;
+    neon::Enemy e = dummy(0, 0, 1);
+    e.x = g.playerX + std::cos(g.companionAngle) * orb; e.y = g.playerY + std::sin(g.companionAngle) * orb; e.speed = 0;
+    g.enemies.push_back(e);
+    g.update(kDt);
+    CHECK(g.compHp < hp0 && g.compTouchCd > 0, "contact hurts the companion and starts the 0.8 s cooldown");
+    g.compHp = 1; g.compTouchCd = 0;
+    g.enemies[0].x = g.playerX + std::cos(g.companionAngle) * orb; g.enemies[0].y = g.playerY + std::sin(g.companionAngle) * orb;
+    g.update(kDt);
+    CHECK(g.compDeadT > 0, "companion dies at 0 hp");
+    g.enemies.clear();
+    for (int i = 0; i < 60 * 21; i++) { g.playerHp = g.playerMaxHp; g.update(kDt); }
+    CHECK(g.compDeadT == 0 && g.compHp == g.compMaxHp, "companion returns at full health after 20 s");
+}
 int main() {
-    testCharge(); testMedic(); testNotReady(); testFrost(); testWolfKnockback(); testAegisClearsBullets(); testSkillPower();
+    testCharge(); testMedic(); testNotReady(); testFrost(); testWolfKnockback(); testAegisClearsBullets(); testSkillPower(); testHealth();
     if (fails) { std::printf("%d failures\n", fails); return 1; }
     std::printf("companions_test OK\n");
     return 0;
