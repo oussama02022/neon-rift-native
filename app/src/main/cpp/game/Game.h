@@ -456,7 +456,7 @@ private:
     // companion skill state (companionSkills.js: _charge/_uses/_skCd and the per-skill timers)
     float compCharge_ = 0, compSkCd_ = 0, compOc_ = 0, compFren_ = 0, compRage_ = 0, compRegen_ = 0, compDome_ = 0, compSurge_ = 0;
     int compUses_ = 0;
-    struct CompStrike { float x, y, t, r, dmg; };  // delayed mortar shell
+    struct CompStrike { float x, y, t, r, dmg; float fireR = 55, fireDur = 2, fireDmg = 6; };  // delayed mortar shell
     std::vector<CompStrike> compStrikes_;
     int compClear(float x, float y, float rPx);    // removes enemy bullets (not mines) within rPx; returns count
 };

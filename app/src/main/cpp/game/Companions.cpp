@@ -36,9 +36,22 @@ void Game::updateCompanion(float dt) {
                     std::hypot(enemies[j].x - t.x, enemies[j].y - t.y) < 180 * 2 / height)
                     enemies[j].hp -= comp.damage * .65f;
         }
-        if (comp.behavior == 9) {  // phoenix: area burst
-            for (auto& e : enemies)
-                if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 115 * 2 / height) e.hp -= comp.damage * .8f;
+        if (comp.behavior == 9) {  // phoenix (companions.js 'meteor'): no bolt; a strike 0.65 s later on the densest cluster, explode r120 + fire patch r85 / 3 s / 10
+            bullets.pop_back();
+            const float R2 = (120 * .9f * 2 / height) * (120 * .9f * 2 / height), rg2 = range * range;
+            int best = -1, bestN = -1; float bestD = 1e18f;
+            for (int i = 0; i < (int)enemies.size(); i++) {  // _compBestCluster
+                if (enemies[i].hp <= 0) continue;
+                const float ex = enemies[i].x - cx, ey = enemies[i].y - cy, dc = ex * ex + ey * ey;
+                if (dc > rg2) continue;
+                int n = 0;
+                for (const Enemy& o : enemies) { const float ox = o.x - enemies[i].x, oy = o.y - enemies[i].y; if (o.hp > 0 && ox * ox + oy * oy < R2) n++; }
+                if (n > bestN || (n == bestN && dc < bestD)) { bestN = n; bestD = dc; best = i; }
+            }
+            const Enemy& tg = enemies[best >= 0 ? best : target];
+            CompStrike st{tg.x, tg.y, .65f, 120, comp.damage * (compRage_ > 0 ? 1.6f : 1.0f)};
+            st.fireR = 85; st.fireDur = 3; st.fireDmg = 10;
+            compStrikes_.push_back(st);
         }
         switch (comp.behavior) {
             case 2: bullets.back().pierce = 1; if (rnd(0, 1) < .30f) bullets.back().burnD = 6; break;  // firefly: piercing bolt, 30% burn 6/tick (config burnChance/burnDamage)
@@ -99,7 +112,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
     }
     for (size_t i = compStrikes_.size(); i-- > 0;) {  // mortar shells
         compStrikes_[i].t -= dt;
-        if (compStrikes_[i].t <= 0) { const CompStrike s = compStrikes_[i]; compStrikes_.erase(compStrikes_.begin() + i); explode(s.x, s.y, s.r, s.dmg); spawnFirePatch(s.x, s.y, 55, 2, 6); }
+        if (compStrikes_[i].t <= 0) { const CompStrike s = compStrikes_[i]; compStrikes_.erase(compStrikes_.begin() + i); explode(s.x, s.y, s.r, s.dmg); spawnFirePatch(s.x, s.y, s.fireR, s.fireDur, s.fireDmg); }
     }
 
     // --- charge
