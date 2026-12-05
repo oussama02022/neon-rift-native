@@ -1172,6 +1172,10 @@ void Renderer::drawOverlays(const Game& g, const Fx& fx) {
         rect(0, 0, W, w, e, e, z, z, false);            // top
         rect(0, H - w, W, H, z, z, e, e, false);        // bottom
     }
+    if (fx.pFlash > .001f) {  // #polishFlash: radial colour, opacity .85 -> 0 (ease-out), screen blend
+        const float u = 1 - fx.pFlash / .65f, op = .85f * (1 - u * (2 - u));
+        glow(vw_ * .5f, vh_ * .5f, std::hypot((float)vw_, (float)vh_) * .38f, C(fx.pFlashCol, op * 2.2f));
+    }
     if (fx.biomeFlash > .01f) {
         const Col f = C(fx.accent, fx.biomeFlash * .4f);  // BIOME_CONFIG.flashAlpha
         rect(0, 0, W, H, f, f, f, f, true);
