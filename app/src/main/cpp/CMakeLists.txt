@@ -19,6 +19,7 @@ add_library(neonrift SHARED
     game/Hazards.cpp
     game/Challenges.cpp
     game/ChallengeRun.cpp
+    game/RunSave.cpp
     game/Areas.cpp
     game/Fx.cpp
     game/Renderer.cpp

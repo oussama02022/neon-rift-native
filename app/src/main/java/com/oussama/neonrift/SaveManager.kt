@@ -13,7 +13,7 @@ import java.io.File
  */
 object SaveManager {
     private const val SCHEMA = 1
-    private val FILES = listOf("neon_rift", "neon_settings", "neon_meta", "neon_ach", "neon_comps", "neon_relics", "neon_story", "neon_daily", "neon_challenge", "neon_storystate", "neon_ngplus")
+    private val FILES = listOf("neon_rift", "neon_settings", "neon_meta", "neon_ach", "neon_comps", "neon_relics", "neon_story", "neon_daily", "neon_challenge", "neon_storystate", "neon_ngplus", "neon_runsave")
     private fun dir(c: Context) = File(c.filesDir, "saves").apply { mkdirs() }
     private fun cur(c: Context) = File(dir(c), "backup.json")
     private fun prev(c: Context) = File(dir(c), "backup.prev.json")

@@ -208,6 +208,24 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
     return g_game.revive() ? JNI_TRUE : JNI_FALSE;
 }
 
+// Endless run snapshot (save.js saveGame/loadGame). nativeRunSave returns "" when the run is not saveable; the seq grows at every wave start.
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRunSaveSeq(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.saveable() ? g_game.runSaveSeq : -1;
+}
+extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRunSave(JNIEnv* env, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return env->NewStringUTF(g_game.saveable() ? g_game.saveRun().c_str() : "");
+}
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRunLoad(JNIEnv* env, jclass, jstring text) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const char* c = env->GetStringUTFChars(text, nullptr);
+    const bool ok = g_game.loadRun(c);
+    env->ReleaseStringUTFChars(text, c);
+    if (ok) { g_fx.reset(g_game); g_step.reset(); }
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
 // Meteor-shower banner flag (plan request 24): returns true once, then clears hazAlertPending
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeHazAlert(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

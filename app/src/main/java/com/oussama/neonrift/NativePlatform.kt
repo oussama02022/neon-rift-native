@@ -23,4 +23,8 @@ object NativePlatform {
 
     /** Revives the dead player (full HP, 3 s invulnerability, clears the area). False when the run cannot be revived. */
     @JvmStatic external fun nativeRevive(): Boolean
+    /** Wave-start counter of a saveable endless run (-1 when the run is not saveable). */
+    @JvmStatic external fun nativeRunSaveSeq(): Int
+    @JvmStatic external fun nativeRunSave(): String
+    @JvmStatic external fun nativeRunLoad(text: String): Boolean
 }

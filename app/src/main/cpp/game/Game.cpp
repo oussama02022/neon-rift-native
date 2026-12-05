@@ -150,6 +150,7 @@ void Game::beginWave() {
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) spawnBoss();  // Bosses.cpp: bossSpawn (endless order, hp scaling, entrance, guards)
+    if (saveable()) runSaveSeq++;  // endlessStartWave -> saveGame
 }
 
 void Game::start() {

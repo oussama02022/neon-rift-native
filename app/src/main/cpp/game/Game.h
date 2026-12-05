@@ -2,6 +2,7 @@
 // World units: x spans [-aspect, aspect], y spans [-1, 1] (y up). Pixel/"dp" constants from
 // the original JS game are converted with `px * 2 / height`.
 #pragma once
+#include <string>
 
 #include <random>
 #include <vector>
@@ -228,6 +229,11 @@ public:
     void challengeEnd();                       // undoes the relic-bonus changes of the modifiers
     double challengeProgress(const ChallengeGoal& g) const;
     void finishStory();
+    // save.js saveGame/loadGame (endless only): a snapshot of the player taken at the start of every wave; Kotlin keeps the text.
+    int runSaveSeq = 0;               // grows each time a wave starts in a plain endless run (the app persists saveRun() when it changes)
+    bool saveable() const { return storyLevel == 0 && !chal.active && dailyMutator < 0 && !gameOver && playerHp > 0; }
+    std::string saveRun() const;
+    bool loadRun(const std::string& text);  // false (state untouched) when the text is invalid
     void restart() { if (storyLevel > 0) startStory(storyLevel, ngPlus); else start(); }
     // Relics: indices into kRelics. Bonuses persist across restarts until changed.
     float rb[kRelicStatCount] = {};

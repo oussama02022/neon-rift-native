@@ -134,7 +134,11 @@ class MainActivity : Activity() {
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
             when (action) {
-                NativeMenuView.Action.ENDLESS -> startGame()
+                NativeMenuView.Action.ENDLESS -> if (RunSaveStore.has(this)) {
+                    android.app.AlertDialog.Builder(this).setCancelable(true)
+                        .setPositiveButton(ContinueStrings.t(selectedLanguage)) { _, _ -> startGame(resume = true) }
+                        .setNegativeButton(MenuStrings.t(selectedLanguage, "start")) { _, _ -> RunSaveStore.clear(this); startGame() }.show()
+                } else startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> if (NgPlus.current(this) > 0 || NgPlus.unlocked(this) > 0) { screen = "ngplus"; setContentView(NgPlusView(this, selectedLanguage, { showMainMenu() }, { showStory() })) } else showStory()
@@ -188,6 +192,7 @@ class MainActivity : Activity() {
     private var lastEventsCleared = 0
     private var lastExtraBanner = 0
     private var lastDashCd = 0f
+    private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -213,6 +218,10 @@ class MainActivity : Activity() {
                 alpha = if (ns[1] > 0) 1f else .45f
                 text = if (ns[1] > 0) "☢${ns[1].toInt()}" else "${ns[2].toInt()}%"
             }
+            if (storyLevel == 0 && challengeItem == null && dailySeed == 0) {  // endlessStartWave -> saveGame
+                val q = NativePlatform.nativeRunSaveSeq()
+                if (q >= 0 && q != lastSaveSeq) { lastSaveSeq = q; RunSaveStore.save(this@MainActivity, NativePlatform.nativeRunSave()) }
+            }
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
@@ -236,7 +245,7 @@ class MainActivity : Activity() {
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
-                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
+                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null && dailySeed == 0) RunSaveStore.clear(this@MainActivity); if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -265,7 +274,8 @@ class MainActivity : Activity() {
     private var adUsed = 0
     private var reviveBusy = false
 
-    private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null) {
+    private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
+        lastSaveSeq = -1
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
@@ -277,7 +287,7 @@ class MainActivity : Activity() {
         view.setDashAuto(SettingsStore.bool(this, "dashAuto"))
         view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
-        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story, NgPlus.current(this)); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
+        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story, NgPlus.current(this)); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else if (resume && NativePlatform.nativeRunLoad(RunSaveStore.text(this) ?: "")) { /* save.js loadGame: wave and build restored */ } else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
