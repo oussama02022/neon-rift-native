@@ -291,7 +291,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val ok = view.switchWeapon()
                 val st = view.weaponState()
-                if (ok) audio?.click()
+                if (ok) audio?.weaponSwap()
                 else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
             }
         }
@@ -598,7 +598,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
-                setOnClickListener { view.weaponPick(slot); close() }
+                setOnClickListener { view.weaponPick(slot); audio?.weaponSwap(); close() }
             }
             val g = if (ar) Gravity.END else Gravity.START
             if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
