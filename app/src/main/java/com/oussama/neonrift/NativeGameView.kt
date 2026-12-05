@@ -131,6 +131,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativeBoss(): FloatArray
     fun waveEvent(): Int = try { nativeWaveEvent() } catch (e: UnsatisfiedLinkError) { -1 }
     /** [found 0/1, distance in world units (1 = half the screen height), screen angle]; null before the core exposes it. */
+    fun yieldPoints(): FloatArray? = try { nativeYieldPoints() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeYieldPoints(): FloatArray
     fun nearestEnemy(): FloatArray? = try { nativeNearestEnemy() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeNearestEnemy(): FloatArray
     /** [shown 0/1, distance in world units, screen angle, seconds left] of the golden enemy. */

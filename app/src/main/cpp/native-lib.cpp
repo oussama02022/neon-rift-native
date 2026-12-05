@@ -349,6 +349,31 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// hudRim.js yieldTick: screen points (dp) the HUD must not cover: [x, y, radius, ...] for the player (centre), up to 90 enemies and 60 hostile bullets
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeYieldPoints(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    std::vector<float> v;
+    const float W = (float)g_game.width, H = (float)g_game.height, cx = W / 2, cy = H / 2, k = H * .5f;
+    v.insert(v.end(), {cx, cy, 34.0f});
+    int n = 0;
+    for (const neon::Enemy& e : g_game.enemies) {
+        if (e.hp <= 0) continue;
+        const float x = cx + (e.x - g_game.playerX) * k, y = cy - (e.y - g_game.playerY) * k;
+        if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+        v.insert(v.end(), {x, y, e.r + 4}); if (++n >= 90) break;
+    }
+    n = 0;
+    for (const neon::Bullet& b : g_game.bullets) {
+        if (!b.enemy) continue;
+        const float x = cx + (b.x - g_game.playerX) * k, y = cy - (b.y - g_game.playerY) * k;
+        if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+        v.insert(v.end(), {x, y, b.r + 6}); if (++n >= 60) break;
+    }
+    jfloatArray out = env->NewFloatArray((jsize)v.size());
+    env->SetFloatArrayRegion(out, 0, (jsize)v.size(), v.data());
+    return out;
+}
+
 // extras.js golden pointer: [shown, distance in world units, screen angle, seconds left]; hidden closer than 220 px
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeGolden(JNIEnv* env, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

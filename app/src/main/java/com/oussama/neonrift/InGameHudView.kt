@@ -17,6 +17,28 @@ class InGameHudView(context: Context, private val language: String) : View(conte
 
     init { isClickable = false; isFocusable = false }
 
+    // hudRim.js smart yield: a HUD element the player / an enemy / an enemy bullet comes near drops to 12% opacity, then returns 450 ms later
+    private var yieldPts: FloatArray? = null
+    private val yieldHits = LongArray(8)
+    fun setYieldPoints(a: FloatArray?) { yieldPts = a }
+    private fun yielding(i: Int, r: RectF): Boolean {
+        val now = android.os.SystemClock.uptimeMillis(); val a = yieldPts
+        if (a != null) {
+            var k = 0
+            while (k + 2 < a.size) {
+                val nx = a[k].coerceIn(r.left, r.right); val ny = a[k + 1].coerceIn(r.top, r.bottom)
+                val dx = a[k] - nx; val dy = a[k + 1] - ny
+                if (dx * dx + dy * dy < a[k + 2] * a[k + 2]) { yieldHits[i] = now; break }
+                k += 3
+            }
+        }
+        return yieldHits[i] != 0L && now - yieldHits[i] <= 450
+    }
+    private inline fun fade(c: Canvas, i: Int, r: RectF, body: () -> Unit) {
+        if (yielding(i, r)) c.saveLayerAlpha(r.left - 4f, r.top - 4f, r.right + 4f, r.bottom + 4f, 31) else c.save()
+        body(); c.restore()
+    }
+
     private var boss: FloatArray? = null
     var golden: FloatArray? = null  // NativeGameView.golden(); set before update()
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
@@ -60,35 +82,46 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         val red = if (hp > .5f) Color.rgb(255, 107, 107) else Color.rgb(255, 60, 80)
         // HP (left)
         val x0 = 10f
+        fade(c, 0, RectF(x0 - 2f, 8f, x0 + colW + 2f, 32f)) {
         NeonUi.label(c, "HP", x0, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.LEFT, .06f, p)
         NeonUi.label(c, "${s[4].toInt()}/${s[5].toInt()}", x0 + colW, 20f, 11f, Color.WHITE, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         bar(c, x0, 25f, colW, hp, red)
+        }
         // WAVE + XP (center)
+        fade(c, 1, RectF(w / 2f - 70f, 8f, w / 2f + 70f, 30f)) {
         val wave = (if (ar) "موجة " else "WAVE ") + s[3].toInt()
         NeonUi.label(c, wave, w / 2f - 6f, 22f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.RIGHT, .08f, p)
         NeonUi.label(c, "${s[1].toInt()} XP", w / 2f + 1f, 22f, 10f, NeonUi.gold, NeonUi.black, Paint.Align.LEFT, 0f, p)
+        }
         // LEVEL (right)
         val x1 = w - 10f - colW
+        fade(c, 2, RectF(x1 - 2f, 8f, x1 + colW + 2f, 32f)) {
         NeonUi.label(c, (if (ar) "المستوى" else "LEVEL"), x1 + colW, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.RIGHT, .06f, p)
         NeonUi.label(c, "${s[0].toInt()}", x1 + colW - 46f, 20f, 12f, Color.WHITE, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         bar(c, x1, 25f, colW, xp, NeonUi.cyan)
+        }
         // enemy-count pill (right, under bar)
         val r = RectF(w - 10f - 56f, 62f, w - 10f, 80f)
+        fade(c, 3, r) {
         NeonUi.round(c, r, 9f, Color.argb(128, 5, 8, 20), Color.argb(150, 255, 107, 134), 1f, p)
         NeonUi.label(c, "☠ " + s[8].toInt(), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        }
         val b = boss
         if (b != null && b.size >= 3 && b[0] > 0.5f && b[2] > 0f) {
             val bw = w - 80f; val bx = 40f; val by = 50f
+            fade(c, 4, RectF(bx, by - 2f, bx + bw, by + 30f)) {
             p.reset(); p.isAntiAlias = true; p.color = Color.argb(150, 20, 4, 10)
             c.drawRoundRect(RectF(bx - 1f, by - 1f, bx + bw + 1f, by + 9f), 5f, 5f, p)
             p.shader = android.graphics.LinearGradient(bx, 0f, bx + bw, 0f, Color.rgb(255, 77, 109), Color.rgb(255, 159, 67), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(bx, by, bx + bw * (b[1] / b[2]).coerceIn(0f, 1f), by + 8f), 4f, 4f, p); p.shader = null
             NeonUi.label(c, "👑 " + ((if (b.size >= 5) BossRanks.name(language, b[4].toInt()) else null) ?: "BOSS"), w / 2f, by + 22f, 10f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, .1f, p)
+            }
         }
         // power badges (hud.js updatePowersHud, compact rim layout: icon + seconds, stacked under the kill pill)
         powers?.let { pw ->
             val icons = arrayOf("⋙", "♥", "✹", "◉", "✚", "✧")
             var py = 86f
+            fade(c, 5, RectF(w - 66f, 84f, w - 8f, 84f + 21f * pw.count { it > 0f })) {
             for (i in 0 until minOf(6, pw.size)) {
                 if (pw[i] <= 0f) continue
                 val br = RectF(w - 10f - 56f, py, w - 10f, py + 18f)
@@ -97,17 +130,20 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
             }
+            }
         }
         comp?.let { cp ->  // companionHud badge: icon + name + hp bar (bottom-left, above the joystick area)
             val d = CompData.list.getOrNull(cp[0].toInt()) ?: return@let
             val h = height / this.d
             val br = RectF(10f, h - 250f, 118f, h - 226f)
+            fade(c, 6, br) {
             NeonUi.round(c, br, 10f, Color.argb(153, 6, 12, 26), d.color, 1f, p)
             NeonUi.label(c, d.icon, br.left + 14f, br.centerY() + 5f, 14f, d.color, NeonUi.black, Paint.Align.CENTER, 0f, p)
             NeonUi.label(c, CompData.t(language, "comp_" + d.id + "_name"), br.left + 28f, br.top + 10f, 9f, Color.WHITE, NeonUi.black, Paint.Align.LEFT, 0f, p)
             val bar = RectF(br.left + 28f, br.bottom - 8f, br.right - 8f, br.bottom - 4f)
             NeonUi.round(c, bar, 2f, Color.argb(120, 255, 255, 255), 0, 0f, p)
             NeonUi.round(c, RectF(bar.left, bar.top, bar.left + bar.width() * cp[1], bar.bottom), 2f, d.color, 0, 0f, p)
+            }
         }
         if (relicIcons.isNotEmpty()) {  // relicsHud: icons wrap right-to-left under the power badges
             var py = 86f + (powers?.count { it > 0f } ?: 0) * 21f + 2f
