@@ -765,6 +765,28 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
     rxBegin(g, fx);
+    {   // flow.js: 18 parallax speed streaks sliding against the player's motion (only visible when moving fast)
+        constexpr int N = 18;
+        if (!flowInit_) { for (int i = 0; i < N; i++) { flowU_[i] = std::fmod(i * .618034f, 1.0f); flowV_[i] = std::fmod(i * .381966f + .25f, 1.0f); } flowInit_ = true; }
+        const float dt = std::clamp(lxDt_, .001f, .05f), vx = lxVx_, vy = lxVy_, sp = std::hypot(vx, vy);
+        const float tgt = std::clamp((sp - 120) / 360, 0.0f, 1.0f);
+        flowA_ += (tgt - flowA_) * std::min(1.0f, dt * 6);
+        if (flowA_ >= .02f && sp > 1) {
+            static const Rgb tints[4] = {{.749f, .965f, 1}, {.561f, .914f, 1}, {1, 1, 1}, {.851f, .784f, 1}};
+            const float nx = vx / sp, ny = vy / sp;
+            for (int i = 0; i < N; i++) {
+                const float d = .35f + (i % 6) * .13f;
+                flowU_[i] -= nx * sp * d * dt / vw_ * .9f; flowV_[i] -= ny * sp * d * dt / vh_ * .9f;
+                flowU_[i] -= std::floor(flowU_[i]); flowV_[i] -= std::floor(flowV_[i]);
+                const float hx = flowU_[i] * vw_, hy = flowV_[i] * vh_, len = 14 + sp * .12f * d, w = (.22f + d * .22f) * 8;
+                const float al = flowA_ * (.12f + d * .22f);
+                for (int s = 0; s < 3; s++) {  // tail -> head gradient (alpha 0 -> 1) in three segments
+                    const float a0 = s / 3.0f, a1 = (s + 1) / 3.0f;
+                    line(hx - nx * len * (1 - a0), hy - ny * len * (1 - a0), hx - nx * len * (1 - a1), hy - ny * len * (1 - a1), w * (.2f + .8f * a1), C(tints[i % 4], al * a1), true);
+                }
+            }
+        }
+    }
     {  // weaponProcs.js weaponProcsDraw: additive halo on afflicted enemies / boss (colour of the proc)
         static const Rgb pc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.63f, .85f, 1}, {.30f, 1, .72f}, {1, .82f, .40f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
         const float now = fx.time * 1000.0f;
