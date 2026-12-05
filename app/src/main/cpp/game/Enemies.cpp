@@ -16,10 +16,13 @@ int Game::maxRanged() const {
 
 Enemy Game::makeEnemy(int type, float x, float y) {
     const EnemyDef& d = kEnemyDefs[type];
-    const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul * evHp;
-    // endless: capped at wave 40 / 196 px/s; story (storySpawnEnemy): (speed + level * spW) * speedMult, no cap
-    const float speed = storyLevel > 0 ? (d.speed + wave * d.spW) * storySpeedMul : std::min(d.speed * 1.0f + std::min(wave, 40) * d.spW, 196.0f) * storySpeedMul * evSpeed;
-    Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul * evDmg, d.bullet * storyDmgMul * storyEliteMul * evDmg, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
+    // difficulty.js mods(): only endless enemies; the daily challenge and story mode use their own scaling (enemy.js: hpMult/spMult/dmg * _df)
+    const bool diffOn = storyLevel == 0 && !chal.active && dailyMutator < 0;
+    const float dHp = diffOn ? diffHp : 1.0f, dSp = diffOn ? diffSpeed : 1.0f, dDm = diffOn ? diffDmg : 1.0f;
+    const float hp = (d.hp + wave * d.hpW) * storyHpMul * storyEliteMul * evHp * dHp;
+    // endless: capped at wave 40 / 196 px/s (the difficulty speed multiplier applies before the cap); story (storySpawnEnemy): (speed + level * spW) * speedMult, no cap
+    const float speed = storyLevel > 0 ? (d.speed + wave * d.spW) * storySpeedMul : std::min((d.speed * 1.0f + std::min(wave, 40) * d.spW) * dSp, 196.0f) * storySpeedMul * evSpeed;
+    Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul * evDmg * dDm, d.bullet * storyDmgMul * storyEliteMul * evDmg * dDm, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
     e.maxHp = hp;
     e.timer = type == HEALER ? 3.0f : (type == HEALER2 ? 2.5f : (type == GHOST ? 3.5f : (type == WRAITH ? 3.0f : 0.0f)));
