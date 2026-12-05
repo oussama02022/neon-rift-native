@@ -46,6 +46,7 @@ struct Enemy {
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
     WpStatus wp = WpStatus();
+    float burnT = 0, burnD = 0, burnTick = 0;  // companionApplyBurn: 3 s, tick every 0.5 s
 };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
@@ -67,6 +68,7 @@ struct Bullet {
     std::vector<int> bounceHit;  // uids already bounced off
     float fireCd = 0;            // flame trail: seconds until the next fire patch (bullet.js leaveFire)
     bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
+    float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
 };
 
 struct Orb { float x, y, v; int kind; };  // kind 0 = XP

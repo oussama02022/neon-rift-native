@@ -60,7 +60,17 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
 }
 
 void Game::updateWeaponProcs(float dt) {
-    for (auto& e : enemies) tickStatus(e.wp, e.hp, e.speed, dt);
+    for (auto& e : enemies) {  // _compUpdateBurning (firefly burn)
+        if (e.burnT > 0) {
+            if (e.hp <= 0) { e.burnT = 0; e.burnD = 0; }
+            else {
+                e.burnT -= dt; e.burnTick -= dt;
+                if (e.burnTick <= 0) { e.burnTick = .5f; e.hp -= e.burnD; if (rnd(0, 1) < .5f) emit(EvType::EnemyHit, e.x, e.y, 4, 1.0f, .62f, .26f); }
+                if (e.burnT <= 0) e.burnD = 0;
+            }
+        }
+        tickStatus(e.wp, e.hp, e.speed, dt);
+    }
     if (boss.active) tickStatus(boss.wp, boss.hp, boss.speed, dt);
 }
 
