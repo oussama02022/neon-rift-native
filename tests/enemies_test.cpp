@@ -409,6 +409,22 @@ static void testStoryEnemies() {
     }
 }
 
+static void testStorySpawnPacing() {
+    {   // storyUpdate pacing: gap max(0.25, 0.7 - chapter*0.02), 30 live enemies at most
+        neon::Game q(5); q.resize(1920, 1080, 2); q.startStory(95); q.playerHp = q.playerMaxHp = 1e9f;  // chapter 10: gap 0.5s
+        int spawned = 0; const int left0 = q.spawnLeft;
+        for (int i = 0; i < 60 * 3; i++) { q.update(1.f / 60); q.playerHp = q.playerMaxHp = 1e9f; spawned = left0 - q.spawnLeft; }
+        CHECK(spawned >= 5 && spawned <= 6, "story chapter 10 spawns every 0.5s after a 0.5s lead-in");
+        neon::Game w(6); w.resize(1920, 1080, 2); w.startStory(5); w.playerHp = w.playerMaxHp = 1e9f;
+        neon::Enemy d = w.makeEnemy(neon::GRUNT, w.playerX + 50.0f, w.playerY + 50.0f); d.hp = d.maxHp = 1e9f;
+        w.enemies.assign(30, d); w.spawnLeft = 5; w.spawnTimer_ = 0;
+        w.update(1.f / 60);
+        CHECK(w.spawnLeft == 5, "story spawner waits while 30 enemies are alive");
+        w.enemies.resize(29); w.spawnTimer_ = 0; w.update(1.f / 60);
+        CHECK(w.spawnLeft == 4, "story spawner resumes below 30");
+    }
+}
+
 int main() {
     testMinelayer();
     testMine();
@@ -424,6 +440,7 @@ int main() {
     testTankLimits();
     testGuardTank();
     testStoryEnemies();
+    testStorySpawnPacing();
     std::puts(fails ? "FAILED" : "enemies_test OK");
     return fails ? 1 : 0;
 }

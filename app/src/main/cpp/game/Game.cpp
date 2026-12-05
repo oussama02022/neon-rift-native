@@ -250,10 +250,11 @@ void Game::update(float dt) {
 
     updateChallenge(dt);
     spawnTimer_ -= dt;
-    if (spawnLeft > 0 && spawnTimer_ <= 0 && (int)enemies.size() < kMaxEnemies) {
+    if (spawnLeft > 0 && spawnTimer_ <= 0 && (int)enemies.size() < (storyLevel > 0 ? 30 : kMaxEnemies)) {
         spawnEnemy();
         spawnLeft--;
-        spawnTimer_ = std::max(.1f, .6f - wave * .008f) * evGap / spawnRateMul;
+        // storyUpdate: gap max(0.25, 0.7 - chapter * 0.02) and a cap of 30 live enemies (endless: kMaxEnemies, wave-based gap)
+        spawnTimer_ = storyLevel > 0 ? std::max(.25f, .7f - (float)((storyLevel + 9) / 10) * .02f) : std::max(.1f, .6f - wave * .008f) * evGap / spawnRateMul;
     }
 
     updatePlayerWeapons(dt, aspect);
