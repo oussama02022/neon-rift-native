@@ -13,7 +13,7 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
             if (e.a >= KIND_WEAPON && e.a - KIND_WEAPON < kWeaponCount) sfx = (Sfx)((int)Sfx::WeaponShotgun + (e.a - KIND_WEAPON));
             else sfx = (e.flags & EV_BIG) ? Sfx::ShootBig : Sfx::Shoot;  // player.js: multi > 0
             return true;
-        case EvType::EnemyHit: sfx = (e.flags & EV_CRIT) ? Sfx::Crit : Sfx::Hit; return true;
+        case EvType::EnemyHit: if (e.flags & EV_SILENT) return false; sfx = (e.flags & EV_CRIT) ? Sfx::Crit : Sfx::Hit; return true;
         case EvType::BossHit: sfx = Sfx::BossHit; return true;
         case EvType::EnemyKill: sfx = Sfx::EnemyDie; variant = e.a; return true;  // a = enemy type
         case EvType::PlayerHit: sfx = Sfx::PlayerHurt; return true;
@@ -21,6 +21,12 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
         case EvType::Explosion: if (e.flags & EV_SILENT) return false; sfx = Sfx::Explode; return true;
         case EvType::Cue: {
             static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse, Sfx::CompanionHit, Sfx::CompanionDown};
+            if (e.a == CUE_PROC) {  // weaponProcs.js sfx('proc_' + type)
+                static const Sfx proc[] = {Sfx::ProcBleed, Sfx::ProcSlow, Sfx::ProcPoison, Sfx::ProcArc, Sfx::ProcPull, Sfx::ProcBurn, Sfx::ProcStun};
+                if (e.flags < 1 || e.flags > 7) return false;
+                sfx = proc[e.flags - 1];
+                return true;
+            }
             if (e.a < 0 || e.a > CUE_COMP_DOWN) return false;
             sfx = cue[e.a];
             if (e.a == CUE_EXTRA_EVENT) variant = e.flags;

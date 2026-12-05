@@ -51,12 +51,13 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
                 if (&o != e && o.hp > 0 && d < best) { best = d; hp = &o.hp; ax = o.x; ay = o.y; }
             }
             if (e && boss.active && boss.hp > 0 && std::hypot(boss.x - x, boss.y - y) < best) { hp = &boss.hp; ax = boss.x; ay = boss.y; }
-            if (hp) { *hp -= b.damage * p.power; emit(EvType::EnemyHit, ax, ay, 8, p.r, p.g, p.b); wpArcs.push_back({x, y, ax, ay, .18f, p.r, p.g, p.b}); }
+            if (hp) { *hp -= b.damage * p.power; emit(EvType::EnemyHit, ax, ay, 8, p.r, p.g, p.b, 0, EV_SILENT); wpArcs.push_back({x, y, ax, ay, .18f, p.r, p.g, p.b}); }
             break;
         }
         default: break;
     }
-    emit(EvType::EnemyHit, x, y, 10, p.r, p.g, p.b);
+    emit(EvType::EnemyHit, x, y, 10, p.r, p.g, p.b, 0, EV_SILENT);
+    emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_PROC, p.type);
 }
 
 void Game::updateWeaponProcs(float dt) {
@@ -66,7 +67,7 @@ void Game::updateWeaponProcs(float dt) {
             if (e.hp <= 0) { e.burnT = 0; e.burnD = 0; }
             else {
                 e.burnT -= dt; e.burnTick -= dt;
-                if (e.burnTick <= 0) { e.burnTick = .5f; e.hp -= e.burnD; if (rnd(0, 1) < .5f) emit(EvType::EnemyHit, e.x, e.y, 4, 1.0f, .62f, .26f); }
+                if (e.burnTick <= 0) { e.burnTick = .5f; e.hp -= e.burnD; if (rnd(0, 1) < .5f) emit(EvType::EnemyHit, e.x, e.y, 4, 1.0f, .62f, .26f, 0, EV_SILENT); }
                 if (e.burnT <= 0) e.burnD = 0;
             }
         }

@@ -21,5 +21,7 @@ int main() {
     reset(7); hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen > .3f);
     reset(7); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
     reset(7); Bullet w = b; w.kind = KIND_WEAPON + 1; hit(g, w, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
+    reset(4); g.enemies.push_back(dummy(.05f)); g.events.clear(); hit(g, b, &g.enemies[0]);
+    { int cue = 0; for (const Event& ev : g.events) cue += ev.type == EvType::Cue && ev.a == CUE_PROC && ev.flags == 4; assert(cue > 0); }  // proc_arc
     std::puts("weaponprocs_test OK");
 }
