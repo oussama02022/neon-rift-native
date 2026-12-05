@@ -158,7 +158,7 @@ void Game::start() {
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
     theme = WaveThemeState{};
     wave = 1;
-    waveEvent = -1; lastEventWave = 0; eventsCleared = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
+    waveEvent = -1; lastEventWave = 0; eventsCleared = 0; runTime = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP] + skinBonus().maxHp;
@@ -292,6 +292,7 @@ void Game::update(float dt) {
     if (levelUpPending || relicPending || weaponPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
+    runTime += dt;
     const float hpBefore = playerHp;
     dashCd = std::max(0.0f, dashCd - dt);
     invuln = std::max(0.0f, invuln - dt);

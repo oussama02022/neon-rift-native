@@ -14,7 +14,9 @@ class GameOverView(
     private val kills: Int, private val waves: Int, private val level: Int,
     private val runShards: Int, private val totalShards: Int,
     private val onRetry: () -> Unit, private val onMenu: () -> Unit,
-    private val won: Boolean = false  // endless: all 200 waves cleared (state._endlessVictory)
+    private val won: Boolean = false,  // endless: all 200 waves cleared (state._endlessVictory)
+    private val summary: List<Triple<String, String, String>> = emptyList(),  // runSummary chips: icon, label, value
+    private val record: String? = null  // 'New best wave!' line
 ) : View(context) {
     private val d = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -55,8 +57,19 @@ class GameOverView(
         NeonIcons.draw(c, "trophy", tr.left + 56f, tr.centerY(), 20f, Color.rgb(255, 209, 102), p)
         NeonUi.label(c, t("TOTAL SHARDS", "إجمالي الشظايا"), tr.left + 80f, tr.centerY() + 4f, 11f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.LEFT, .06f, p)
         NeonUi.label(c, "$totalShards", tr.right - 40f, tr.centerY() + 7f, 20f, Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.RIGHT, 0f, p)
-        retryR.set(20f, top + 372f, ww - 20f, top + 426f)
-        menuR.set(20f, top + 440f, ww - 20f, top + 494f)
+        var sy = top + 350f  // goSummary chips
+        for (ch in summary) {
+            val r = RectF(20f, sy, ww - 20f, sy + 24f)
+            NeonUi.round(c, r, 10f, Color.rgb(8, 14, 28), Color.rgb(28, 40, 62), 1f, p)
+            EmojiIcons.draw(c, ch.first, if (ar) r.right - 20f else r.left + 20f, r.centerY(), 13f, p)
+            NeonUi.label(c, ch.second, if (ar) r.right - 38f else r.left + 38f, r.centerY() + 4f, 10f, Color.rgb(122, 136, 165), NeonUi.black, if (ar) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)
+            NeonUi.label(c, ch.third, if (ar) r.left + 12f else r.right - 12f, r.centerY() + 4f, 12f, Color.rgb(232, 244, 255), NeonUi.mono, if (ar) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)
+            sy += 28f
+        }
+        if (record != null) { NeonUi.label(c, "🏆 ", ww / 2f, sy + 14f, 13f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.CENTER, 0f, p); sy += 26f }
+        val shift = if (summary.isEmpty() && record == null) 0f else sy - (top + 350f) + 6f
+        retryR.set(20f, top + 372f + shift, ww - 20f, top + 426f + shift)
+        menuR.set(20f, top + 440f + shift, ww - 20f, top + 494f + shift)
         p.reset(); p.isAntiAlias = true
         p.shader = android.graphics.LinearGradient(retryR.left, 0f, retryR.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
         c.drawRoundRect(retryR, 14f, 14f, p); p.shader = null

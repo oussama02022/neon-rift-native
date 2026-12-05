@@ -230,6 +230,17 @@ extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     return g_game.eventsCleared;
 }
 
+// runSummary.js: [seconds played, bosses killed, top weapon (kWeapons index or -1), its kills, events cleared]
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRunSummary(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    int best = -1, bk = 0;
+    for (int i = 0; i < neon::kWeaponCount; i++) if (g_game.run.weaponKills[i] > bk) { bk = g_game.run.weaponKills[i]; best = i; }
+    const jint v[5] = {(jint)g_game.runTime, g_game.run.bossKills, best, bk, g_game.eventsCleared};
+    jintArray out = env->NewIntArray(5);
+    env->SetIntArrayRegion(out, 0, 5, v);
+    return out;
+}
+
 // companions.js: the equipped companion (kCompanions index) or -1 for none.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetCompanion(JNIEnv*, jobject, jint idx) {
     std::lock_guard<std::mutex> lock(g_mu);

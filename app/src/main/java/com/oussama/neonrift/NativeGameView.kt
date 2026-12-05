@@ -144,6 +144,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun switchWeapon(): Boolean = try { nativeSwitchWeapon() } catch (e: UnsatisfiedLinkError) { false }
     fun eventsCleared(): Int = try { nativeEventsCleared() } catch (e: UnsatisfiedLinkError) { 0 }
     private external fun nativeEventsCleared(): Int
+    /** [seconds, bosses, top weapon index or -1, its kills, events cleared] of the current run. */
+    fun runSummary(): IntArray? = try { nativeRunSummary() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeRunSummary(): IntArray
     fun setCompanion(idx: Int) = try { nativeSetCompanion(idx) } catch (e: UnsatisfiedLinkError) { }
     fun companionHud(): FloatArray? = try { nativeCompanionHud() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeSetCompanion(idx: Int)

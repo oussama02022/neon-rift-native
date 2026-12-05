@@ -179,6 +179,7 @@ public:
     // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
     // Random wave events (waveEvents.js): -1 none, else index into kWaveEvents; multipliers apply to enemies spawned this wave
     int waveEvent = -1, lastEventWave = 0;
+    float runTime = 0;      // seconds of unpaused play this run (runSummary.js RS.sec)
     int eventsCleared = 0;  // waveEventsOnClear count this run (the app shows the 'we_cleared' banner when it grows)
     float evHp = 1, evSpeed = 1, evDmg = 1, evVal = 1, evGap = 1;
     int dailyMutator = -1;  // -1 none; 0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail healing

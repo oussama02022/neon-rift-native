@@ -186,6 +186,7 @@ class MainActivity : Activity() {
     private var bannerView: BannerView? = null
     private var lastWaveEvent = -1
     private var lastEventsCleared = 0
+    private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
     private val weIcons = arrayOf("⚡", "👑", "🌊", "🎯", "💰", "📦")
@@ -259,7 +260,7 @@ class MainActivity : Activity() {
     private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null) {
-        extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
+        runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
@@ -407,10 +408,21 @@ class MainActivity : Activity() {
             return
         }
         val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
+        val L = selectedLanguage
+        val sum = view.runSummary()
+        val sumChips = ArrayList<Triple<String, String, String>>()
+        if (sum != null) {  // runSummary.js runSummaryRender
+            sumChips.add(Triple("⏱", RunSummaryStrings.t(L, "sumTime"), (sum[0] / 60).toString() + ":" + (sum[0] % 60).toString().padStart(2, '0')))
+            if (sum[1] > 0) sumChips.add(Triple("👑", RunSummaryStrings.t(L, "sumBosses"), sum[1].toString()))
+            WeaponData.list.getOrNull(sum[2])?.let { w -> sumChips.add(Triple("⚔", RunSummaryStrings.t(L, "sumWeapon"), WeaponData.t(L, w.nameKey) + " · " + sum[3])) }
+            if (sum[4] > 0) sumChips.add(Triple("🎯", RunSummaryStrings.t(L, "sumEvents"), sum[4].toString()))
+            val diff = SettingsStore.str(this, "difficulty")
+            if (challengeItem == null && diff != "normal" && diff.isNotEmpty()) sumChips.add(Triple(if (diff == "hard") "◆" else "☠", RunSummaryStrings.t(L, "difficulty"), RunSummaryStrings.t(L, "diff_")))
+        }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
-            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f)
+            { runPrevBest = prefs.getInt("best_wave", 1); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
