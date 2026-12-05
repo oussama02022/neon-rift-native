@@ -34,7 +34,7 @@ void Game::spawnStoryBoss(int level) {
     const float chapterMult = 1 + (chapter - 1) * 0.15f;
     const float hpBase = std::floor((7500.0f + (chapter - 1) * 6000.0f) * def.hpMult * chapterMult);
     const float dmg = std::floor((20.0f + (chapter - 1) * 4.0f) * (def.bulletDmg / 22.0f));
-    const float ngHp = 1.0f + .5f * ngPlus, ngSpeed = 1.0f + .1f * ngPlus;
+    const float ngHp = ngPlus > 0 ? 2.0f : 1.0f, ngSpeed = ngPlus > 0 ? 1.15f : 1.0f;  // getNGPlusMultipliers
     const float a = rnd(0, 2 * kPiB), reach = std::max(width, height) * 0.55f * 2.0f / height;
     boss = Boss{};
     boss.active = true;

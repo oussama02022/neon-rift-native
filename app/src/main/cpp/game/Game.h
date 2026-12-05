@@ -170,7 +170,7 @@ public:
     } storyCarry;
     void resetStoryCarry() { storyCarry = StoryCarry{}; }
     float storyHpMul = 1, storyDmgMul = 1, storySpeedMul = 1, storyEliteMul = 1;
-    void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (+50% enemy stats per cycle)
+    void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (HP x2, damage x1.5, speed x1.15, XP x1.5 (fixed, not per cycle))
     int ngPlus = 0;
     // Daily challenge: same seed = same mutator and spawn pattern for everyone that day
     // Random wave events (waveEvents.js): -1 none, else index into kWaveEvents; multipliers apply to enemies spawned this wave

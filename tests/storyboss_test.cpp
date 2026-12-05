@@ -45,10 +45,10 @@ static void testSpawn() {
     CHECK(h.boss.id == 19 && near(h.boss.maxHp, hp, 1), "level 200 hp = floor((7500+19*6000) * 7.0 * 3.85)");
     CHECK(near(h.boss.bulletDmg, std::floor((20.0f + 19 * 4) * (68.0f / 22.0f))), "level 200 dmg = floor(96 * 68/22)");
     CHECK(h.boss.pat == neon::P_FINAL && near(h.boss.speed, 100), "final boss: pattern final, speed 100");
-    // NG+: hp x1.5, speed x1.1, damage unchanged
+    // NG+: hp x2, speed x1.15 (getNGPlusMultipliers, fixed), damage unchanged
     neon::Game n(5); n.resize(1920, 1080, 1); n.startStory(30, 1);
     neon::Game m = bossLevel(30);
-    CHECK(near(n.boss.maxHp, m.boss.maxHp * 1.5f, 1) && near(n.boss.speed, m.boss.speed * 1.1f, .01f) && near(n.boss.bulletDmg, m.boss.bulletDmg), "NG+1: hp x1.5, speed x1.1, damage x1");
+    CHECK(near(n.boss.maxHp, m.boss.maxHp * 2.0f, 1) && near(n.boss.speed, m.boss.speed * 1.15f, .01f) && near(n.boss.bulletDmg, m.boss.bulletDmg), "NG+1: hp x2, speed x1.15, damage x1");
     // elite guards arrive after 0.8 s
     neon::Game e(5); e.resize(1920, 1080, 1); e.startStory(10, 0); e.ai.enabled = false; e.playerX = e.playerY = 0;
     frames(e, 30);

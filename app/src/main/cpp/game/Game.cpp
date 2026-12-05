@@ -60,7 +60,7 @@ void Game::startStory(int level, int ng) {
     storySpeedMul = 1 + l * .008f;
     const bool bossLevel = level % 10 == 0, elite = level % 10 == 9;
     storyEliteMul = elite ? 1.5f : 1.0f;
-    storyHpMul *= 1.0f + .5f * ngPlus; storyDmgMul *= 1.0f + .3f * ngPlus; storySpeedMul *= 1.0f + .1f * ngPlus;
+    if (ngPlus > 0) { storyHpMul *= 2.0f; storyDmgMul *= 1.5f; storySpeedMul *= 1.15f; }  // getNGPlusMultipliers: fixed for any NG+ level
     spawnTimer_ = .5f;
     if (storyCarry.valid) {  // playerCreateFromPersistent
         const StoryCarry& c = storyCarry;
@@ -101,6 +101,7 @@ void Game::finishStory() {
     for (const Orb& o : orbs) orbXp += o.v;
     orbs.clear();
     if (orbXp > 0) {
+        if (ngPlus > 0) orbXp *= 1.5f;  // storyLevelComplete: ngMult.xp
         xp += orbXp * (1.0f + rb[RB_XP]) * (1.0f + .3f * eff(UP_XPBOOST)) * (1.0f + .08f * eff(UP_BRAINCHIP));
         while (xp >= xpNext) {
             xp -= xpNext;

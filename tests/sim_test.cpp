@@ -858,6 +858,9 @@ int main() {
         neon::Game a(1), b(1); a.resize(1920, 1080, 2); b.resize(1920, 1080, 2);
         a.startStory(5, 0); b.startStory(5, 2);
         CHECK(b.storyHpMul > a.storyHpMul * 1.9f, "NG+ makes enemies tougher");
+        neon::Game c(1); c.resize(1920, 1080, 2); c.startStory(5, 1);
+        CHECK(std::abs(c.storyHpMul - a.storyHpMul * 2.0f) < 1e-4f && std::abs(c.storyDmgMul - a.storyDmgMul * 1.5f) < 1e-4f &&
+              std::abs(c.storySpeedMul - a.storySpeedMul * 1.15f) < 1e-5f && c.storyHpMul == b.storyHpMul, "NG+ multipliers are fixed: HP x2, damage x1.5, speed x1.15 for any NG+ level");
         b.restart(); CHECK(b.ngPlus == 2 && b.storyLevel == 5, "restart keeps NG+");
     }
     // Nuke upgrades raise capacity and only appear once unlocked
