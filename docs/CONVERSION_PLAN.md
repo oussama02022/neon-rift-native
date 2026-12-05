@@ -224,6 +224,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-05 | Claude (F) | F7: فحص weaponSelect | (هذا الدمج) | — | — | لم أنفّذ الشاشة: النواة تستعمل نموذج دوران أسلحة مختلف عن الأصل (انظر ملاحظة F7). لا تعديل كود. |
 | 2026-12-05 | Claude (B) | B7 lifeFX اللاعب | سجل git: `[B7] lifeFX player` | ✅ `tests/run.sh` + رسم مضيف (مشهد `fly`) | ⏳ CI | `Renderer::lxBefore/lxAfter`، و`Fx::lastShot` |
 | 2026-12-05 | Claude (B، لصالح D) | D3 مرئيات weaponProcs | سجل git: `[D3] weaponProcs visuals` | ✅ `tests/run.sh` (ترجمة harness؛ دون لقطة) | ⏳ CI | `Fx`: أثر رصاصة المسدس لكل سكن + جسيم كل 0.12s على المصاب؛ `Renderer`: هالة إضافية. **غير منقول:** قوس البرق المرئي (ARC يحتاج نقطتي القوس من الـcore) |
+| 2026-12-05 | Claude (B، مراجعة G7) | فحص CI على main | — | — | ملاحظة | آخر بناء مكتمل ناجح (F)؛ فشل واحد سابق (D6: اختبار ogg «sound without a file») أصلحه E3c؛ بناءات #34–#37 ألغاها التزامن (concurrency) فلا نتيجة CI لأكواد B/D3 بعد |
 | 2026-12-05 | Claude (B، لصالح D) | D2 (إغلاق بالتدقيق) | سجل git: `[D2] close` | — (توثيق؛ المنطق موجود مع اختبار) | ⏳ | لا كود |
 | 2026-12-05 | Claude (B) | B5 (إغلاق بالتدقيق) | سجل git: `[B5] close` | — (توثيق فقط) | ⏳ | لا كود: حلقة healer منجزة من F؛ المتبقي في B: B3/B4 (إشارات من الـcore) |
 | 2026-12-05 | Claude (B) | B7 polish + إغلاق | سجل git: `[B7] polish boss death` | ✅ `tests/run.sh` | ⏳ CI | وميض/انفجارات موت الزعيم في `Fx` و`Renderer` |
