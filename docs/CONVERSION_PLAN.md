@@ -121,7 +121,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [ ] **D6** الأوضاع: لانهائي (`endless`, `waveEvents`, `waveThemes`, `difficulty`, `rebalance`) ثم القصة (`story`, `storyConfig`). *(D1, C4)*
 - [ ] **D7** الحفظ (`save`, `meta`, `ngplus`) في ملفات التطبيق + ترحيل الإصدارات + نسخة احتياطية. *(A7)* — جزئي (G نفّذ طبقة الحفظ: `SaveManager.kt` = نسخة احتياطية دوّارة + استرجاع تلقائي + رقم مخطط؛ المتاجر `Meta/Ach/Comp/Relic/...Store` من F موجودة). متبقٍ لـ D: `ngplus` وحفظ حالة الجولة، وإضافة أي ملف prefs جديد إلى قائمة `FILES` في `SaveManager`
 - [ ] **D8** الإنجازات والتحديات اليومية (`achievements`, `dailyChallenge`, `challenges`). *(D7)* — جزئي (G ساعد 2026-12-04): تتبّع الإنجازات الـ86 كاملةً: النواة تعدّ أثناء الجولة (`Game::run`: زعماء، نيوك، موجات بلا ضرر، قتلى كل سلاح، أسلحة مستخدمة) وتصدّرها `nativeRunStats()`؛ `AchStore.addRun` يجمعها للأبد عند نهاية الجولة، وتقدّم فئات boss/weapon/skins/daily/special (كانت 0) من الأصل `stateAchGetProgress`؛ عدّادا المشتريات (`SkinStore/MetaStore.buy`) والإعلانات (`AdsBridge` عند المكافأة). غير مُتتبَّع كما في الأصل: `sp_speed_wave`, `sp_combo_50` (لا يضبطهما الأصل أصلاً). فتح Play Games عند الاكتمال ✅ (`AchStore.syncUnlocks` بعد كل جولة). متبقٍ لـ D: التحديات اليومية (`dailyChallenge.js` 1292 سطراً) وإشعار «اكتمل الإنجاز»
-- [ ] **D9** `dash, skinAbilities, expansion, extras, flow, runSummary`. *(D3)*
+- [ ] **D9** `dash, skinAbilities, expansion, extras, flow, runSummary`. *(D3)* — جزئي (A بإذن المستخدم، 8509b60): `skinAbilities` + مكافآت إحصائيات الأسطح منقولة (`SkinAbilities.cpp` + `skins_test`). متبقٍ: مرئيات القدرات (B) وأصوات `skin_*` (E)، وبقية ملفات المهمة.
 
 ### الجزء E — الصوت
 - [x] **E1** محرك الصوت (Oboe/AAudio) + Mixer + جسر لأحداث `Event`. *(G لـ CMake)* ✅ Claude (E) | 2026-12-03 | b66adb7 + 4a376c5 (الوحدة مدموجة ومختبرة على المضيف؛ **ربطها بالبناء وJNI ينتظر G: طلب 7**)
@@ -213,6 +213,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-05 | Claude (A، بإذن المستخدم) | D9 (أسطح المركبة) | 8509b60 | ✅ `tests/run.sh` + `check_data.sh` | ⏳ CI | مكافآت وقدرات الأسطح الثمانية؛ وإصلاح: الجولة كانت تبدأ بـ100 HP حتى مع زيادة الحد الأقصى (أثر/سطح). |
 | 2026-12-05 | Claude (A، بإذن المستخدم) | D2 (مستويات السلاح) | c9f5833 | ✅ `tests/run.sh` | ⏳ CI | اختيار السلاح يحل محل البطاقات في المستويات 5/10/15 (يعدّل سلوك F7/D3 ليطابق `levelup.js`). |
 | 2026-12-05 | Claude (A، بإذن المستخدم) | D2 (إعادة العرض) | 7aa8db5 | ✅ `tests/run.sh` | ⏳ CI | زر إعادة عرض البطاقات (`rerollLevelUp` + `RerollStrings.kt`؛ المفتاحان luck/ad غير المترجمين في الأصل يرجعان للإنجليزية). |
 | 2026-12-05 | Claude (A، بإذن المستخدم) | D2 | 219e723 | ✅ `tests/run.sh` + `check_data.sh` (942، 0 اختلاف) | ⏳ CI | ندرة البطاقات كالأصل. يغيّر التوازن: البطاقات النادرة أضعف بكثير من السابق. |
