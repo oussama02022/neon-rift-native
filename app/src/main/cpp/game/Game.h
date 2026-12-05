@@ -10,6 +10,7 @@
 #include "Data.h"
 #include "EnemyAI.h"
 #include "BulletGrid.h"
+#include "WaveThemes.h"
 #include "WeaponUpgrades.h"
 
 namespace neon {
@@ -407,6 +408,14 @@ public:
 private:
     float rnd(float a, float b);
     int maxRanged() const;
+    // waveThemes.js (endless, wave >= 6): planned formations
+    WaveThemeState theme;
+    bool themeUnlocked(int type) const;
+    std::vector<int> themeAvail(int role) const;
+    float themeGeoAngle(int geo, int k, int n, float c, float mir);
+    void themeBuildPlan(int total);
+    int themePick();
+    bool themesOn() const { return storyLevel == 0 && !chal.active; }
     Enemy makeEnemy(int type, float x, float y);
     void spawnOne(int type, float angle, float extra = 0);
     void spawnEnemy();

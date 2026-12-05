@@ -155,6 +155,7 @@ void Game::start() {
     relicsEndRun();
     resetSkinAbility();
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
+    theme = WaveThemeState{};
     wave = 1;
     waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
@@ -297,7 +298,7 @@ void Game::update(float dt) {
         spawnEnemy();
         spawnLeft--;
         // storyUpdate: gap max(0.25, 0.7 - chapter * 0.02) and a cap of 30 live enemies (endless: kMaxEnemies, wave-based gap)
-        spawnTimer_ = storyLevel > 0 ? std::max(.25f, .7f - (float)((storyLevel + 9) / 10) * .02f) : std::max(.1f, .6f - wave * .008f) * evGap / spawnRateMul;
+        spawnTimer_ = storyLevel > 0 ? std::max(.25f, .7f - (float)((storyLevel + 9) / 10) * .02f) : std::max(.1f, .6f - wave * .008f) * evGap / spawnRateMul * (themesOn() && theme.active && theme.hasCur ? theme.cur.gap : 1.0f);
     }
 
     updatePlayerWeapons(dt, aspect);

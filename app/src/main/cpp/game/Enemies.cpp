@@ -5,11 +5,13 @@
 namespace neon {
 
 int Game::maxRanged() const {
-    if (wave < 4) return 0;
-    if (wave < 10) return 1;
-    if (wave < 22) return 2;
-    if (wave < 40) return 3;
-    return 3 + (wave - 40) / 12;
+    int b;
+    if (wave < 4) b = 0;
+    else if (wave < 10) b = 1;
+    else if (wave < 22) b = 2;
+    else if (wave < 40) b = 3;
+    else b = 3 + (wave - 40) / 12;
+    return (themesOn() && theme.active && b > 0) ? b + 2 : b;  // waveThemes: more guns at once during a formation
 }
 
 Enemy Game::makeEnemy(int type, float x, float y) {
@@ -61,8 +63,9 @@ void Game::spawnEnemy() {
     }
     int rangedCount = 0;
     for (auto& e : enemies) if (kEnemyDefs[e.type].ranged) rangedCount++;
-    int chosen = -1;
-    if (rangedCount < maxRanged() && rnd(0, 1) < .15f) {
+    int chosen = themesOn() ? themePick() : -1;
+    const bool themed = chosen >= 0;
+    if (!themed && rangedCount < maxRanged() && rnd(0, 1) < .15f) {
         std::vector<int> av;
         for (int i = 0; i < kEnemyTypeCount; i++)
             if (kEnemyDefs[i].ranged && kEnemyDefs[i].unlock <= wave) av.push_back(i);
@@ -83,13 +86,15 @@ void Game::spawnEnemy() {
         chosen = pool.empty() ? (int)CHASER : pool[(int)rnd(0, (float)pool.size()) % pool.size()];
     }
     if (chosen == TANK && tooManyTanks()) chosen = CHASER;
-    const float a = rnd(0, 2 * kPi);
+    // enemySpawn: angle/radius come from the formation while one is running (waveThemesAngle / waveThemesRadiusAdd)
+    const bool useCur = themesOn() && theme.active && theme.hasCur;
+    const float a = useCur ? theme.cur.ang : rnd(0, 2 * kPi), radAdd = useCur ? theme.cur.rad : 0.0f;
     if (chosen == SWARM) {
         const int n = 3 + wave / 10;
         for (int i = 0; i < n && (int)enemies.size() < kMaxEnemies; i++)
-            spawnOne(chosen, a + rnd(-.5f, .5f), rnd(-40, 40));
+            spawnOne(chosen, a + rnd(-.5f, .5f), radAdd + rnd(-40, 40));
     } else {
-        spawnOne(chosen, a);
+        spawnOne(chosen, a, radAdd);
     }
 }
 
