@@ -107,6 +107,7 @@ void Fx::update(float dt, Game& g) {
     for (const Event& e : g.events) {
         const Rgb c{e.cr, e.cg, e.cb};
         switch (e.type) {
+            case EvType::Cue: break;  // audio only
             case EvType::Shot: {
                 sfx |= 1u<<0;
                 lastShot = time;

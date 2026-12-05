@@ -276,6 +276,7 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::BossShoot: { const float v = s.rv(.05f); T(Tone(330 * v).to(120 * v).dur(.15f).saw().vol(.08f).lp(1500)); T(Tone(90).to(50).dur(.13f).vol(.11f)); break; }
         case Sfx::Lifesteal: T(Tone(E5).to(A5).dur(.12f).vol(.12f)); T(Tone(A5).at(.06f).dur(.1f).vol(.09f)); break;
         case Sfx::Dash: N(Noise(.15f, .12f, BP, 600).to(3200).q(.9f).atk(.02f)); T(Tone(1100).to(450).dur(.12f).vol(.07f)); break;
+        case Sfx::DashReady: T(Tone(880).dur(.16f).vol(.14f)); T(Tone(1318.5f).at(.075f).dur(.16f).vol(.14f)); break;  // dash.js _dashReadyFeedback
         case Sfx::Power: s.arp({E5, A5, E6}, .06f, .15f, .15f, Wave::Triangle); break;
         // ---- skin abilities ----
         case Sfx::SkinShield: T(Tone(500).to(900).dur(.16f).vol(.14f)); T(Tone(E6).at(.08f).dur(.14f).tri().vol(.1f)); break;
@@ -385,6 +386,8 @@ int synthMissingSfx(Mixer& mixer) {
     for (int i = 0; i < (int)Sfx::Count; i++) put((Sfx)i, -1, "");
     for (int t = 0; t < 18; t++) put(Sfx::EnemyDie, t, kEnemyNames[t]);
     for (int k = 0; k < kPickupKinds; k++) put(Sfx::ExtraPickup, k, kPickupNames[k]);
+    const char* const events[] = {"frenzy", "gold", "supply", "ambush", "meteor", "hunt"};  // extras.js sfx('extra_event', id)
+    for (int i = 0; i < 6; i++) put(Sfx::ExtraEvent, i, events[i]);
     return added;
 }
 

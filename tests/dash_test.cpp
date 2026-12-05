@@ -33,5 +33,10 @@ int main() {
     g.enemies.push_back(Enemy{CHASER, 20 * k, 0, 100, 14, 0, 0, 0, 0, 0, 0});
     g.updateDash(.016f);
     CHECK(g.dashT == 0);
+    g = fresh();  // sounds: dash, then "ready" once the cooldown ends
+    auto cues = [&](int id) { int n = 0; for (const Event& e : g.events) n += e.type == EvType::Cue && e.a == id; return n; };
+    CHECK(g.dash() && cues(CUE_DASH) == 1);
+    g.dashCd = .01f; g.events.clear(); g.update(1.f / 60); g.update(1.f / 60);
+    CHECK(cues(CUE_DASH_READY) == 1);
     std::puts("dash_test OK");
 }

@@ -297,6 +297,7 @@ void Game::update(float dt) {
     dt = std::clamp(dt, 0.0f, .05f);
     runTime += dt;
     const float hpBefore = playerHp;
+    if (dashCd > 0 && dashCd <= dt) emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_DASH_READY);
     dashCd = std::max(0.0f, dashCd - dt);
     invuln = std::max(0.0f, invuln - dt);
     const float aspect = (float)width / height;

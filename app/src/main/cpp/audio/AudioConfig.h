@@ -22,7 +22,7 @@ namespace neon::audio {
     X(ProcPoison, "proc_poison", 150, 0) X(ProcKnock, "proc_knock", 150, 0)                                           \
     X(Hit, "hit", 80, 1) X(Crit, "crit", 90, 1) X(BossHit, "boss_hit", 100, 1) X(EnemyDie, "enemy_die", 85, 1)        \
     X(Explode, "explode", 130, 1) X(EnemyShoot, "enemy_shoot", 160, 0) X(BossShoot, "boss_shoot", 180, 0)             \
-    X(Xp, "xp", 75, 0) X(Coin, "coin", 75, 0) X(CompanionHit, "companion_hit", 140, 0) X(Dash, "dash", 100, 1)        \
+    X(Xp, "xp", 75, 0) X(Coin, "coin", 75, 0) X(CompanionHit, "companion_hit", 140, 0) X(Dash, "dash", 100, 1) X(DashReady, "dash_ready", 0, 2) \
     X(Heal, "heal", 90, 1) X(Lifesteal, "lifesteal", 150, 0)                                                          \
     X(SkinShield, "skin_shield", 80, 1) X(SkinBlock, "skin_block", 80, 1) X(SkinPhase, "skin_phase", 80, 1) X(SkinPulse, "skin_pulse", 80, 2) \
     X(ExtraPickup, "extra_pickup", 0, 2) X(ExtraEvent, "extra_event", 0, 2) X(PlayerHurt, "player_hurt", 140, 2)       \

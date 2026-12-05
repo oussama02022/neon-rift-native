@@ -116,6 +116,7 @@ bool Game::dashTrigger(bool threat, float tx, float ty) {
     dashDx = x; dashDy = y;
     dashT = kTime; dashCd = kCooldown; dashGrace = invuln = kGrace;
     emit(EvType::Teleport, playerX, playerY, 16, .3f, .9f, 1.0f);
+    emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_DASH);
     return true;
 }
 

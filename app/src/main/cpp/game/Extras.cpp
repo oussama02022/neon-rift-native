@@ -56,6 +56,8 @@ void Game::extrasOnWave() {
         }
     }
     extrasBanner(extraEvent);
+    if (extraEvent == XE_GOLD) emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_COIN);
+    else emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_EXTRA_EVENT, extraEvent);
 }
 
 // _updateMeteors: the shower only schedules rocks; they fall and are drawn like the hazards.js ones (same 1.3 s fuse)
@@ -91,6 +93,7 @@ void Game::goldenSpawn() {
     e.goldDir = rnd(0, 1) < .5f ? 1.0f : -1.0f;
     enemies.push_back(e);
     extrasBanner(XE_GOLDEN);
+    emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_COIN);
 }
 
 // extrasGoldenMove: flees, circles when far

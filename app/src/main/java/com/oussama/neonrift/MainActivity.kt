@@ -187,6 +187,7 @@ class MainActivity : Activity() {
     private var lastWaveEvent = -1
     private var lastEventsCleared = 0
     private var lastExtraBanner = 0
+    private var lastDashCd = 0f
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -203,6 +204,8 @@ class MainActivity : Activity() {
             audio?.events(bits and 0xFF)
             audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
             val cd = view.dashCooldown()
+            if (lastDashCd > 0f && cd <= 0f && SettingsStore.bool(this@MainActivity, "vibration")) gameView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)  // dash ready
+            lastDashCd = cd
             dashButton?.apply { alpha = if (cd > 0) .45f else 1f; text = if (cd > 0) cd.toInt().plus(1).toString() else if (selectedLanguage == "ar") "اندفاع" else "DASH" }
             val ns = view.nukeState()
             nukeButton?.apply {
@@ -282,12 +285,12 @@ class MainActivity : Activity() {
         hudText = hud
         hud.visibility = View.GONE
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
-        lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0
+        lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36))
-            setOnClickListener { if (view.dash()) audio?.click() }
+            setOnClickListener { view.dash() }  // the core plays the dash sound
         }
         frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
         if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
