@@ -679,6 +679,88 @@ void Renderer::rxDrawPuffs(const Game& g) {
     }
 }
 
+// ------------------------------------------------------------------ lifeFX.js (player part)
+// JS px <-> screen: the camera follows the player, so the player is always at (ppx, ppy). Positions kept in JS world px (y down).
+void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float aim, int cell, Rgb pc) {
+    const float H = vh_ * .5f, jx = g.playerX * H, jy = -g.playerY * H, t = fx.time;
+    float dt = t - lxLast_;
+    lxLast_ = t;
+    if (!(dt > 0) || dt > .1f) dt = .016f;
+    lxDt_ = dt;
+    // velocity from the camera movement (the original reads p._lastVx/_lastVy)
+    if (lxHavePos_) { lxVx_ = (jx - lxPX_) / dt; lxVy_ = (jy - lxPY_) / dt; } else { lxVx_ = lxVy_ = 0; }
+    lxPX_ = jx; lxPY_ = jy; lxHavePos_ = true;
+    const float cs = std::cos(aim), sn = std::sin(aim), sp = std::hypot(lxVx_, lxVy_), vmax = base::SPEED;
+    float tgt = 0;
+    if (sp > 5) { const float n = std::clamp(sp / vmax - .05f, 0.0f, 1.0f), c = (lxVx_ * cs + lxVy_ * sn) / sp; tgt = n * (c >= 0 ? .3f + .7f * c : .3f * (1 + c)); }
+    lxPw_ += (tgt - lxPw_) * std::min(1.0f, dt * (tgt > lxPw_ ? 10.0f : 5.0f));
+    if (fx.lastShot > lxLastShot_) { lxLastShot_ = fx.lastShot; lxKick_ = 1; lxFlash_ = 1; }
+    lxKick_ *= std::exp(-dt * 16); lxFlash_ = std::max(0.0f, lxFlash_ - dt * 14);
+    const float alt = .5f + .5f * std::sin(t * 2.3f);
+    const bool dashing = g.dashT > 0;
+    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = 52.0f;
+    quad(ppx + off * .62f, ppy + off, half * 1.1f, half * 1.1f, aim, 5.0f + (float)cell, C({0, 0, 0}, .3f * vis * (1 - alt * .2f)), false);
+    quad(ppx + off * .5f, ppy + off * .82f, half * 1.02f, half * 1.02f, aim, 5.0f + (float)cell, C({0, 0, 0}, .2f * vis), false);
+    if (dashing) {
+        lxGhostT_ -= dt;
+        if (lxGhostT_ <= 0) { lxGhostT_ = .028f; lxGhosts_.push_back({jx, jy, aim, 0}); if (lxGhosts_.size() > 12) lxGhosts_.erase(lxGhosts_.begin()); }
+    }
+    for (size_t i = lxGhosts_.size(); i-- > 0;) {
+        lxGhosts_[i].life += dt;
+        if (lxGhosts_[i].life >= .32f) lxGhosts_.erase(lxGhosts_.begin() + i);
+    }
+    for (const LxGhost& gh : lxGhosts_) {  // additive tinted copies fading out
+        const float u = gh.life / .32f;
+        quad(vw_ * .5f + (gh.x - jx), vh_ * .5f + (gh.y - jy), half * (1 + u * .12f), half * (1 + u * .12f), gh.rot, 5.0f + (float)cell, C(pc, .38f * (1 - u) * (1 - u)), true);
+    }
+    for (size_t i = lxStreaks_.size(); i-- > 0;) {  // wing-tip streaks (stepParts)
+        LxStreak& q = lxStreaks_[i];
+        q.life += dt;
+        if (q.life >= q.max) { lxStreaks_.erase(lxStreaks_.begin() + i); continue; }
+        q.x += q.vx * dt; q.y += q.vy * dt;
+        const float d = std::max(0.0f, 1 - 1.5f * dt); q.vx *= d; q.vy *= d;
+    }
+    for (const LxStreak& q : lxStreaks_) {
+        const float u = q.life / q.max;
+        quad(vw_ * .5f + (q.x - jx), vh_ * .5f + (q.y - jy), 64 * q.len * (1 - u * .3f), 1.0f * (1 - u * .5f) + .4f, q.rot, 3, C({.875f, .965f, 1}, q.a * (1 - u) * (1 - u * .4f)), true);
+    }
+}
+
+void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float aim, Rgb pc) {
+    const float t = fx.time, cs = std::cos(aim), sn = std::sin(aim), pw = lxPw_, kx = -cs * lxKick_ * 2.4f, ky = -sn * lxKick_ * 2.4f;
+    const float H = vh_ * .5f, jx = g.playerX * H, jy = -g.playerY * H;
+    auto ov = [&](float x, float y, float rad, float a) { glow(x, y, rad, C(pc, a * 2.2f)); };
+    if (pw > .04f) {  // engine glow on the hull
+        const float fl = .85f + .15f * std::sin(t * 64) * std::sin(t * 23);
+        ov(ppx - cs * 15 + kx, ppy - sn * 15 + ky, 32 * (.42f + pw * .38f), (.16f + .34f * pw) * fl);
+    }
+    if (lxFlash_ > .02f) {  // muzzle flash: glow + crossed sparks
+        ov(ppx + cs * 28 + kx, ppy + sn * 28 + ky, 32 * (.3f + .35f * lxFlash_), .85f * lxFlash_);
+        const float mx = ppx + cs * 27 + kx, my = ppy + sn * 27 + ky, l = 22 * (.55f * lxFlash_ + .15f), l2 = 22 * (.4f * lxFlash_ + .1f);
+        quad(mx, my, l, 1.4f, aim, 4, C({1, 1, 1}, lxFlash_), true);
+        quad(mx, my, l2, 1.4f, aim + 1.5707963f, 4, C({1, 1, 1}, lxFlash_), true);
+    }
+    {  // metallic glint lit from the upper left
+        const float LA = -2.35f, k = std::pow(std::max(0.0f, std::cos(aim - LA)), 7.0f), k2 = std::pow(std::max(0.0f, std::cos(aim - LA - 1.5707963f)), 7.0f), kk = std::max(k, k2 * .7f);
+        if (kk > .03f) {
+            const float PVS = .8f, lx1 = 9 * PVS, ly1 = (k >= k2 ? -1.0f : 1.0f) * 8 * PVS, gx = ppx + cs * lx1 - sn * ly1 + kx, gy = ppy + sn * lx1 + cs * ly1 + ky;
+            const float l = 22 * (.34f * kk + .08f);
+            quad(gx, gy, l, 1.2f, aim + .6f, 4, C({1, 1, 1}, .55f * kk), true);
+            quad(gx, gy, l, 1.2f, aim + .6f + 1.5707963f, 4, C({1, 1, 1}, .55f * kk), true);
+        }
+    }
+    if (pw > .3f) {  // swirl streaks from the wing tips
+        lxAcc_ += lxDt_ * (24 + pw * 26);
+        while (lxAcc_ >= 1) {
+            lxAcc_ -= 1;
+            for (int sd = -1; sd <= 1; sd += 2) {
+                const float PVS = .8f, lx = -14 * PVS, ly = sd * 28 * PVS, mx = (rxR() * .5f) + .34f;
+                lxStreaks_.push_back({jx + cs * lx - sn * ly, jy + sn * lx + cs * ly, -cs * 10, -sn * 10, aim, .26f + pw * .3f, .2f + pw * .14f, 0, mx});
+            }
+        }
+    }
+}
+
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
     rxBegin(g, fx);
@@ -897,7 +979,10 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
             if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
         }
-        sprite(atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14, ppx, ppy, 52, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+        const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
+        lxBefore(g, fx, ppx, ppy, aim, cell, pc);
+        sprite(cell, ppx, ppy, 52, hit ? C({1, .35f, .6f}, 1) : C({1, 1, 1}, g.hitTimer > 0 ? .8f : 1), aim);
+        lxAfter(g, fx, ppx, ppy, aim, pc);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
     disc(ppx, ppy, 12, C(pc, 1));

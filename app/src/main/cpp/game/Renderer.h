@@ -69,6 +69,15 @@ private:
     float rxLast_ = -1, rxDt_ = .016f;
     unsigned rxSeed_ = 88172645u;
     float rxR() { rxSeed_ ^= rxSeed_ << 13; rxSeed_ ^= rxSeed_ >> 17; rxSeed_ ^= rxSeed_ << 5; return (rxSeed_ & 0xffffff) / 16777216.0f; }
+    // lifeFX.js (player): drop shadow, dash after-images, engine glow, muzzle flash, metallic glint, wing-tip streaks
+    struct LxGhost { float x, y, rot, life; };
+    struct LxStreak { float x, y, vx, vy, rot, len, a, life, max; };
+    std::vector<LxGhost> lxGhosts_;
+    std::vector<LxStreak> lxStreaks_;
+    float lxPw_ = 0, lxKick_ = 0, lxFlash_ = 0, lxGhostT_ = 0, lxAcc_ = 0, lxLast_ = -1, lxDt_ = .016f, lxLastShot_ = -10, lxPX_ = 0, lxPY_ = 0, lxVx_ = 0, lxVy_ = 0;
+    bool lxHavePos_ = false;
+    void lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float aim, int cell, Rgb pc);
+    void lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float aim, Rgb pc);
     void rxBegin(const Game& g, const Fx& fx);
     void rxDamage(int key, float jx, float jy, float r, float pct);
     void rxDrawPuffs(const Game& g);

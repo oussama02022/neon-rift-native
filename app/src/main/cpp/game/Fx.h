@@ -54,6 +54,7 @@ public:
 
     // --- read by Renderer ---
     float time = 0;
+    float lastShot = -10;                     // fx.time of the latest Shot event (lifeFX muzzle flash / recoil)
     unsigned sfx = 0;  // sound bits (shoot,hit,die,xp,level,hurt,bossSpawn,bossDie); polled by Kotlin
     std::vector<Particle> particles;
     std::vector<BgStar> stars;
