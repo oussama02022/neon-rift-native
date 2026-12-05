@@ -28,10 +28,10 @@ void Game::updateCompanion(float dt) {
                 const float rr = (e.r + 14) * k0;
                 if ((px - e.x) * (px - e.x) + (py - e.y) * (py - e.y) < rr * rr) {
                     compHp -= kEnemyDefs[e.type].touch; compHitFlash = .3f; compTouchCd = .8f; compSinceHit = 0;
-                    emit(EvType::EnemyHit, px, py, 10, 1.0f, .30f, .43f);
+                    emit(EvType::Cue, px, py, 0, 1, 1, 1, CUE_COMP_HIT);  // companion_hit (companionSfx comp_hurt)
                     if (compHp <= 0) {
                         compHp = 0; compDeadT = 20; compFireAnim = 0;
-                        emit(EvType::Explosion, px, py, 30, 1.0f, .30f, .43f);
+                        emit(EvType::Explosion, px, py, 30, 1.0f, .30f, .43f, 0, EV_SILENT); emit(EvType::Cue, px, py, 0, 1, 1, 1, CUE_COMP_DOWN);  // companion_down
                         return;
                     }
                     break;

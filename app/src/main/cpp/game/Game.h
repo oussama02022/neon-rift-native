@@ -88,7 +88,7 @@ struct Pickup { int kind; float x, y, life, t; };
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
 enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath, Cue /* sound only: a = CueId */ };
 // Cue sounds the original plays directly with sfx(name)
-enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE };
+enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE, CUE_COMP_HIT, CUE_COMP_DOWN };
 struct Event {
     EvType type;
     float x, y, r;     // position and radius (px)
