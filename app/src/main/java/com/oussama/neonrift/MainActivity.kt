@@ -204,7 +204,7 @@ class MainActivity : Activity() {
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers())
-                challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, ar)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
+                challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
                     lastWaveEvent = we
@@ -389,7 +389,7 @@ class MainActivity : Activity() {
         if (extraUsed < MetaStore.level(this, "extraLife")) {
             if (!NativePlatform.nativeRevive()) return false
             extraUsed++
-            android.widget.Toast.makeText(this, (if (ar) "💖 حياة إضافية " else "💖 Extra life ") + extraUsed + "/" + MetaStore.level(this, "extraLife"), android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, ("💖 " + ChallengeStrings.t(selectedLanguage, "extraLife") + " ") + extraUsed + "/" + MetaStore.level(this, "extraLife"), android.widget.Toast.LENGTH_SHORT).show()
             return true
         }
         if (adUsed >= 3) return false
@@ -405,15 +405,15 @@ class MainActivity : Activity() {
         fun btn(label: String, strokeCol: Int, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
             background = panelBackground(strokeCol, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
         }
-        box.addView(text(if (ar) "💖 تريد الاستمرار؟" else "💖 CONTINUE?", 26f, Color.rgb(77, 255, 184), true), LinearLayout.LayoutParams(-1, -2))
-        box.addView(text((if (ar) "إحياء بمشاهدة إعلان  " else "Revive by watching an ad  ") + (3 - adUsed) + "/3", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        box.addView(btn(if (ar) "أحيِني (إعلان)" else "REVIVE (AD)", cyan) {
+        box.addView(text("💖 " + ChallengeStrings.t(selectedLanguage, "revive_failed"), 26f, Color.rgb(77, 255, 184), true), LinearLayout.LayoutParams(-1, -2))
+        box.addView(text(ChallengeStrings.t(selectedLanguage, "revive_chance_left") + "  " + (3 - adUsed) + "/3", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        box.addView(btn(ChallengeStrings.t(selectedLanguage, "revive_watch_ad"), cyan) {
             AdsBridge.showRewarded(this) { ok, _ ->
                 if (ok && NativePlatform.nativeRevive()) { adUsed++; finish() }
                 else { adUsed = 3; finish() }  // ad failed: no more revive offers, the normal game-over follows
             }
         }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(18) })
-        box.addView(btn(if (ar) "لا، شكراً" else "NO THANKS", Color.rgb(35, 55, 78)) { adUsed = 3; finish() }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(12) })
+        box.addView(btn(ChallengeStrings.t(selectedLanguage, "revive_give_up"), Color.rgb(35, 55, 78)) { adUsed = 3; finish() }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(12) })
         root?.addView(box, FrameLayout.LayoutParams(-1, -1))
         return true
     }
@@ -432,8 +432,8 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
-        overlay.addView(text(if (win) (if (ar) "🏆 اكتمل التحدي" else "🏆 CHALLENGE COMPLETE") else (if (ar) "💀 فشل التحدي" else "💀 CHALLENGE FAILED"), 28f, if (win) cyan else Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(DailyText.title(item, ar), 14f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        overlay.addView(text(if (win) "🏆 " + ChallengeStrings.t(selectedLanguage, "dc_completed_msg") else "💀 " + ChallengeStrings.t(selectedLanguage, "revive_failed"), 28f, if (win) cyan else Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(DailyText.title(item, selectedLanguage), 14f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         if (win) overlay.addView(text("💎 +$paid", 22f, Color.rgb(255, 209, 102), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         fun button(label: String, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
             background = panelBackground(cyan, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }

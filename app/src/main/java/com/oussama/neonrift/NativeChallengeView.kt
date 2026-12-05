@@ -75,24 +75,16 @@ object DailyChallenges {
 }
 
 object DailyText {
-    private val types = mapOf(
-        "survival" to ("Survival" to "البقاء"), "kills" to ("Kills" to "القتل"), "boss_rush" to ("Boss Rush" to "سباق الزعماء"),
-        "rounds" to ("Rounds" to "الجولات"), "no_damage" to ("No Damage" to "بلا ضرر"), "shards" to ("Shards" to "الشظايا"))
     private val icons = mapOf("survival" to "⏱️", "kills" to "⚔️", "boss_rush" to "👑", "rounds" to "🌊", "no_damage" to "🛡️", "shards" to "💎")
-    private val mods = mapOf(
-        "xp_boost" to ("📚 XP boost" to "📚 مضاعف الخبرة"), "shard_boost" to ("💎 Shard boost" to "💎 مضاعف الشظايا"),
-        "fast_enemies" to ("💨 Fast enemies" to "💨 أعداء سريعون"), "tank_enemies" to ("🛡️ Tough enemies" to "🛡️ أعداء أقوياء"),
-        "rush" to ("⚡ Rush" to "⚡ هجوم متواصل"), "glass_cannon" to ("🔴 Glass cannon" to "🔴 مدفع زجاجي"),
-        "bonus_shards" to ("🎁 Bonus shards" to "🎁 شظايا إضافية"), "one_life" to ("💀 One life" to "💀 حياة واحدة"))
-    private val goals = mapOf(
-        "time" to ("Survive %d s" to "نجُ لمدة %d ث"), "kills" to ("Kill %d enemies" to "اقتل %d عدواً"), "bosses" to ("Defeat %d bosses" to "اهزم %d زعماء"),
-        "rounds" to ("Clear %d rounds" to "أكمل %d جولات"), "no_damage_rounds" to ("%d rounds without damage" to "%d جولات بلا ضرر"), "shards" to ("Earn %d shards" to "اجمع %d شظية"))
+    private val modIcons = mapOf("xp_boost" to "📚", "shard_boost" to "💎", "fast_enemies" to "💨", "tank_enemies" to "🛡️", "rush" to "⚡", "glass_cannon" to "🔴", "bonus_shards" to "🎁", "one_life" to "💀")
+    private val goalKeys = mapOf("time" to "dc_seconds", "kills" to "dc_kills", "bosses" to "dc_bosses", "rounds" to "dc_rounds", "no_damage_rounds" to "dc_rounds_no_damage", "shards" to "dc_diff_easy")
     fun icon(t: String) = icons[t] ?: "🎯"
-    fun typeName(t: String, ar: Boolean) = types[t]?.let { if (ar) it.second else it.first } ?: t
-    fun title(i: DailyItem, ar: Boolean) = if (i.isDouble) (if (ar) "تحدٍّ مزدوج: " else "Double: ") + typeName(i.type, ar) + " + " + typeName(i.secondary, ar) else typeName(i.type, ar)
-    fun modifier(m: String, ar: Boolean) = mods[m]?.let { if (ar) it.second else it.first } ?: ""
-    fun goal(g: Pair<String, Int>, ar: Boolean) = goals[g.first]?.let { (if (ar) it.second else it.first).format(g.second) } ?: "${g.first} ${g.second}"
-    fun diffName(d: String, ar: Boolean) = when (d) { "easy" -> if (ar) "سهل" else "EASY"; "medium" -> if (ar) "متوسط" else "MEDIUM"; else -> if (ar) "صعب" else "HARD" }
+    fun typeName(t: String, lang: String) = ChallengeStrings.t(lang, "dct_$t")
+    fun title(i: DailyItem, lang: String) = if (i.isDouble) ChallengeStrings.t(lang, "dct_double") + ": " + typeName(i.type, lang) + " + " + typeName(i.secondary, lang) else typeName(i.type, lang)
+    fun modifier(m: String, lang: String) = if (m.isEmpty()) "" else (modIcons[m] ?: "") + " " + ChallengeStrings.t(lang, "mod_$m")
+    /** "60 sec" / "50 kills" / "3 bosses" / "5 rounds" ... (units from the original dc_* keys). */
+    fun goal(g: Pair<String, Int>, lang: String) = if (g.first == "shards") "💎 ${g.second}" else "${g.second} " + ChallengeStrings.t(lang, goalKeys[g.first] ?: "dc_kills")
+    fun diffName(d: String, lang: String) = ChallengeStrings.t(lang, "dc_diff_$d").uppercase()
     fun diffColor(d: String) = when (d) { "easy" -> Color.rgb(77, 255, 184); "medium" -> Color.rgb(255, 209, 102); else -> Color.rgb(255, 77, 109) }
 }
 
@@ -127,7 +119,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
-        NeonUi.gradientTitle(c, if (ar) "التحدي اليومي" else "DAILY CHALLENGE", 180f, 52f, 22f, .06f, p)
+        NeonUi.gradientTitle(c, ChallengeStrings.t(language, "dc_title").uppercase(), 180f, 52f, 22f, .06f, p)
         val d = DailyChallenges.today()
         NeonUi.label(c, "%04d-%02d-%02d  •  %d/3".format(d / 10000, d / 100 % 100, d % 100, DailyChallenges.doneCount(context)), 180f, 86f, 12f, NeonUi.slate, NeonUi.mono, Paint.Align.CENTER, .1f, p)
         for (i in 0 until 3) {
@@ -138,15 +130,15 @@ class NativeChallengeView(context: Context, private val language: String, privat
             val col = DailyText.diffColor(it.difficulty)
             NeonUi.round(c, r, 18f, Color.rgb(10, 20, 36), if (done) Color.rgb(77, 255, 184) else col, 1.6f, p)
             EmojiIcons.draw(c, if (it.isDouble) "✨" else DailyText.icon(it.type), 44f, top + 34f, 30f, p)
-            NeonUi.label(c, DailyText.diffName(it.difficulty, ar), 44f, top + 66f, 10f, col, NeonUi.black, Paint.Align.CENTER, .06f, p)
+            NeonUi.label(c, DailyText.diffName(it.difficulty, language), 44f, top + 66f, 10f, col, NeonUi.black, Paint.Align.CENTER, .06f, p)
             var y = top + 24f
-            for (ln in wrap(DailyText.title(it, ar), 230f, 14f).take(2)) { NeonUi.label(c, ln, 74f, y, 14f, NeonUi.text, NeonUi.black, Paint.Align.LEFT, 0f, p); y += 17f }
-            for (g in it.goals) { NeonUi.label(c, "• " + DailyText.goal(g, ar), 74f, y, 11.5f, NeonUi.slate, NeonUi.bold, Paint.Align.LEFT, 0f, p); y += 15f }
-            val m = DailyText.modifier(it.modifier, ar)
+            for (ln in wrap(DailyText.title(it, language), 230f, 14f).take(2)) { NeonUi.label(c, ln, 74f, y, 14f, NeonUi.text, NeonUi.black, Paint.Align.LEFT, 0f, p); y += 17f }
+            for (g in it.goals) { NeonUi.label(c, "• " + DailyText.goal(g, language), 74f, y, 11.5f, NeonUi.slate, NeonUi.bold, Paint.Align.LEFT, 0f, p); y += 15f }
+            val m = DailyText.modifier(it.modifier, language)
             if (m.isNotEmpty()) NeonUi.label(c, m, 74f, top + 100f, 10.5f, NeonUi.cyan, NeonUi.bold, Paint.Align.LEFT, 0f, p)
             NeonUi.label(c, if (done) "✓" else "💎 ${it.reward}", 332f, top + 24f, 13f, if (done) Color.rgb(77, 255, 184) else NeonUi.gold, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         }
-        NeonUi.label(c, (if (ar) "إكمال الثلاثة: +30 💎" else "Complete all 3: +30 💎") + "   " + (if (ar) "السلسلة: " else "Streak: ") + DailyChallenges.streak(context), 180f, 470f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, (if (ar) "إكمال الثلاثة: +30 💎" else "Complete all 3: +30 💎") + "   " + (ChallengeStrings.t(language, "dc_streak") + ": ") + DailyChallenges.streak(context), 180f, 470f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
         c.restore()
     }
 
