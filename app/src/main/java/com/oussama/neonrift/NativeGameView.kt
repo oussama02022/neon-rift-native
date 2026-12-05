@@ -97,14 +97,21 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         return true
     }
 
-    fun restart() = nativeRestart()
+    /** difficulty.js: the saved choice (normal / hard / nightmare) scales the enemies of the next endless run; no effect on story or the daily challenge. */
+    fun applyDifficulty() {
+        val level = when (SettingsStore.str(context, "difficulty")) { "hard" -> 1; "nightmare" -> 2; else -> 0 }
+        try { nativeSetDifficulty(level) } catch (e: UnsatisfiedLinkError) { }
+    }
+    private external fun nativeSetDifficulty(level: Int)
+
+    fun restart() { applyDifficulty(); nativeRestart() }
     fun nuke(): Boolean = nativeNuke()
     /** [unlocked 0/1, ready 0..3, charge 0..100] */
     fun nukeState(): FloatArray = nativeNukeState()
     fun startStory(level: Int, ngPlus: Int = 0) = nativeStartStory(level, ngPlus)
     /** seed e.g. yyyymmdd; mutator = seed % 5 (0 glass cannon, 1 swarm, 2 armored, 3 fast, 4 frail+regen) */
     fun startDaily(seed: Int) = nativeStartDaily(seed)
-    fun startEndless() = nativeStartEndless()
+    fun startEndless() { applyDifficulty(); nativeStartEndless() }
     /** Indices into the native relic table (kRelics in Data.h). */
     fun setRelics(ids: IntArray) = nativeSetRelics(ids)
     fun setRelicLevels(levels: IntArray) = nativeSetRelicLevels(levels)
