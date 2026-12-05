@@ -225,6 +225,11 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEventsCleared(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.eventsCleared;
+}
+
 // companions.js: the equipped companion (kCompanions index) or -1 for none.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetCompanion(JNIEnv*, jobject, jint idx) {
     std::lock_guard<std::mutex> lock(g_mu);

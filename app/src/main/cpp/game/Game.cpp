@@ -158,7 +158,7 @@ void Game::start() {
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
     theme = WaveThemeState{};
     wave = 1;
-    waveEvent = -1; lastEventWave = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
+    waveEvent = -1; lastEventWave = 0; eventsCleared = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
     level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP] + skinBonus().maxHp;
@@ -273,7 +273,7 @@ void Game::cleanup() {
         if (waveEvent >= 0) {  // event cleared: small XP reward scaled with the risk
             const int id = waveEvent, n = (id == 1 || id == 3 || id == 0) ? 6 : 3;
             for (int i = 0; i < n; i++) { const float a = rnd(0, 2 * kPi), r = rnd(50, 120) * 2.0f / height; orbs.push_back({playerX + std::cos(a) * r, playerY + std::sin(a) * r, 12, 0}); }
-            waveEvent = -1;
+            waveEvent = -1; eventsCleared++;
         }
         if (!waveHurt_) run.noDamageWaves++;  // wave_complete without taking damage
         waveHurt_ = false;
