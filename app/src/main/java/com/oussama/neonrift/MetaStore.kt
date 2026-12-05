@@ -28,7 +28,7 @@ object MetaStore {
         var sum = 0.0
         for (w in 2..wave) sum += 0.5
         var w = 5; while (w < wave) { sum += 4 + w * 0.25; w += 5 }
-        return (sum * (1 + 0.05 * level(c, "lootShard")) * RelicStore.shardMul(c) * skinShardMul(c)).toInt()
+        return (sum * (1 + 0.05 * level(c, "lootShard")) * RelicStore.shardMul(c) * skinShardMul(c) * NgPlus.shardMul(c)).toInt()  // storyLevelComplete: ngMult.shards
     }
 
     /** skinAbilities.js "midas": the golden skin earns 25% more shards. */

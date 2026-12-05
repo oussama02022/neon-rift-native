@@ -137,7 +137,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.ENDLESS -> startGame()
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
-                NativeMenuView.Action.STORY -> showStory()
+                NativeMenuView.Action.STORY -> if (NgPlus.current(this) > 0 || NgPlus.unlocked(this) > 0) { screen = "ngplus"; setContentView(NgPlusView(this, selectedLanguage, { showMainMenu() }, { showStory() })) } else showStory()
                 NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { item -> startGame(challenge = item) }, { showMainMenu() })) }
                 NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
@@ -233,7 +233,7 @@ class MainActivity : Activity() {
                     if (we in weIds.indices) bannerView?.show(weIcons[we] + " " + BannerStrings.t(selectedLanguage, "we_" + weIds[we]), BannerStrings.t(selectedLanguage, "we_" + weIds[we] + "_s").let { if (it.startsWith("we_")) "" else it }, weColors[we])
                 }
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
-                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); StoryStateStore.persist(this@MainActivity); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
                 else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
@@ -277,7 +277,7 @@ class MainActivity : Activity() {
         view.setDashAuto(SettingsStore.bool(this, "dashAuto"))
         view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
-        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
+        if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story, NgPlus.current(this)); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)
         frame.addView(view, FrameLayout.LayoutParams(-1, -1))
         val hud = text("", 12f, Color.WHITE, true).apply { gravity = Gravity.END }
