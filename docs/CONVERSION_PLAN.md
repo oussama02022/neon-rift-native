@@ -213,6 +213,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-05 | E6/G3 | طلب 17: موسيقى `MediaPlayer` تُكتم أثناء إعلان ملء الشاشة وتعود بعده (`NativeAudio.onHold` ← `GameAudio`) | NativeAudio.kt، GameAudio.kt | بانتظار CI | لم يُجرَّب على جهاز | - |
 | 2026-12-05 | F5/G3 | أسطح الإعلانات (بدل «قريباً»): مشاهدة N إعلان مكافأة تفتح السطح، التقدّم محفوظ ويظهر على الزر (`AdPackStore.skinAdWatched`) | NativeShopView.kt، ShopAdsStrings.kt، SkinStore.kt | بانتظار CI (لم يُجرَّب على جهاز) | لا toast صوت/اهتزاز كالأصل | - |
 | 2026-12-05 | F5 | تبويب الشظايا: تبويبان فرعيان (شراء مباشر / إعلانات) + باقات الإعلانات الخمس (1..5 إعلانات → 20/50/90/140/200 شظية) بمؤشرات تقدّم محفوظة (`AdPackStore`) عبر `AdsBridge.showRewarded` | NativeShopView.kt، ShopAdsStrings.kt | بانتظار CI (لم يُجرَّب على جهاز) | شريط تقدّم الباقة السفلي (shop-pack-progress) غير مرسوم؛ أسطح الإعلانات ما زالت «قريباً» | - |
 | 2026-12-05 | F3/D5 | المرافق المجهّز من المتجر يصل للنواة (كان الدرون دائماً): `Game::companionOn` + JNI `nativeSetCompanion` (-1 = بلا مرافق → لا تحديث/رسم/درع) + شارة المرافق في الـHUD (أيقونة/اسم/شريط صحة، `nativeCompanionHud`). شارة التطور لا تُنفَّذ: الأصل يخفي `evoHud` صراحةً | Game.h، Weapons/Bullets/Enemies.cpp، Renderer.cpp، native-lib.cpp، NativeGameView/MainActivity/InGameHudView.kt | host tests ✅؛ Kotlin/JNI بانتظار CI | ملاحظة لمسار A/D: الافتراضي `companionOn=true` للاختبارات؛ مكان الشارة تقديري ولم يُقارَن بالأصل | - |

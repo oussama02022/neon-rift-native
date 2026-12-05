@@ -35,7 +35,10 @@ object NativeAudio {
     }
 
     /** Ads (AdsBridge): true silences new sounds and pauses the stream while a full-screen ad is shown; false restores. */
+    /** GameAudio registers here so the MediaPlayer music is muted during ads too (request 17). */
+    @Volatile var onHold: ((Boolean) -> Unit)? = null
     fun hold(hold: Boolean) {
+        onHold?.invoke(hold)
         if (loaded) try { nativeHold(hold) } catch (e: UnsatisfiedLinkError) { }
     }
 }
