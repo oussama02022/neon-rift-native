@@ -34,6 +34,7 @@ void Game::storyEnemyShoot(const Enemy& e, float angle, bool homing) {
              homing ? 4.0f : 3.0f, homing ? 7.0f : 6.0f, homing ? e.bullet * 1.2f : e.bullet, true, KIND_ENEMY};
     if (homing) b.homing = 0.4f;
     bullets.push_back(b);
+    playCue(CUE_ENEMY_SHOOT);
 }
 
 // shifter death: children are plain chasers ('shifter_mini' is not in enemyAI's kind tables)

@@ -89,7 +89,9 @@ struct Pickup { int kind; float x, y, life, t; };
 // Gameplay events consumed by Fx (particles, shake, audio later). Game never reads them back.
 enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHit, BossKill, WaveStart, LevelUp, OrbPickup, Heal, Teleport, Explosion, PlayerDeath, Cue /* sound only: a = CueId */ };
 // Cue sounds the original plays directly with sfx(name)
-enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE, CUE_COMP_HIT, CUE_COMP_DOWN, CUE_PROC /* flags = proc type: bleed, slow, poison, arc, pull, burn, stun = 1..7 */ };
+enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE, CUE_COMP_HIT, CUE_COMP_DOWN, CUE_PROC /* flags = proc type: bleed, slow, poison, arc, pull, burn, stun = 1..7 */,
+                   CUE_ENEMY_SHOOT, CUE_BOSS_SHOOT, CUE_BOSS_PHASE, CUE_NUKE_FIRE, CUE_NUKE_READY, CUE_METEOR_WARN, CUE_METEOR_FALL, CUE_METEOR_ALERT,
+                   CUE_WEAPON_CHARGE, CUE_WEAPON_OUT, CUE_POWER, kCueCount };
 struct Event {
     EvType type;
     float x, y, r;     // position and radius (px)
@@ -331,6 +333,7 @@ public:
     void weaponUpgradesPostFire(size_t start, float aim);
     // damagePlayer (player.js): relic dodge, flat damage reduction and reflect. False when the hit was dodged.
     bool hurtPlayer(float damage);
+    void playCue(int id) { emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, id); }
     void relicChain(const Enemy& first, float damage);
     void weaponHit(Bullet& b, float x, float y, int uid);  // secondary-weapon on-hit effects
     // --- enemyAI.js (EnemyAI.cpp): tactical layer. ai.style = what the reader thinks of the player's movement.

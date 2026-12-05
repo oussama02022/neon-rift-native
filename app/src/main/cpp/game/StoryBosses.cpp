@@ -63,6 +63,7 @@ void Game::storyBossShoot(float angle, float speedPx) {
     const float v = std::min(speedPx * spdMul, 400.0f) * k;
     bullets.push_back({boss.x + std::cos(angle) * boss.r * 0.7f * k, boss.y + std::sin(angle) * boss.r * 0.7f * k, std::cos(angle) * v, std::sin(angle) * v,
                        3.5f, 7.0f, dmg, true, KIND_BOSS});
+    playCue(CUE_BOSS_SHOOT);
 }
 void Game::storyBossRadial(int count) {
     for (int i = 0; i < count; i++) storyBossShoot(kTauB / count * i + boss.angle * 0.3f, 260);
@@ -121,7 +122,8 @@ void Game::storyRunDelayed(const Boss::Delayed& d) {
 void Game::storyBossSpecial() {
     const float k = 2.0f / height;
     auto at = [&](float t, int kind, float a = 0, float b = 0, int n = 0) { boss.delayed.push_back({t, kind, a, b, n}); };
-    emit(EvType::Explosion, boss.x, boss.y, boss.r * 1.4f, 1, 1, 1);
+    emit(EvType::Explosion, boss.x, boss.y, boss.r * 1.4f, 1, 1, 1, 0, EV_SILENT);
+    playCue(CUE_BOSS_PHASE);
     switch (boss.id) {
         case 0: storyBossRadial(16); at(0.4f, DS_RADIAL, 0, 0, 16); break;                                  // shield_burst
         case 1:                                                                                              // sandstorm
@@ -210,7 +212,8 @@ void Game::updateStoryBoss(float dt) {
     if (newPhase > e.phase) {
         e.phase = newPhase;
         e.phaseFlash = .8f;
-        emit(EvType::Explosion, e.x, e.y, e.r * 2, 1, 1, 1);
+        emit(EvType::Explosion, e.x, e.y, e.r * 2, 1, 1, 1, 0, EV_SILENT);
+        playCue(CUE_BOSS_PHASE);
     }
 
     e.specialT -= dt;

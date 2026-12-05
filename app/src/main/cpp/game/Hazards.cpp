@@ -47,6 +47,7 @@ bool Game::spawnMeteor() {
     if (!placed) { tx = playerX + rnd(-aspect * .9f, aspect * .9f); ty = playerY + rnd(-.9f, .9f); }  // random on screen (W*0.45 each side)
     Meteor m{tx, ty, rnd(58, 78), 0, false, false, (rnd(0, 1) < .5f ? -1.0f : 1.0f) * rnd(.35f, .6f), -1.0f};
     meteors.push_back(m);
+    playCue(CUE_METEOR_WARN);
     return true;
 }
 
@@ -79,7 +80,7 @@ void Game::updateHazards(float dt) {
         if (std::fabs(playerX - hazLx_) > 300 * 2.0f / height || std::fabs(playerY - hazLy_) > 300 * 2.0f / height) hazPvx_ = hazPvy_ = 0;
         hazLx_ = playerX; hazLy_ = playerY;
     }
-    if (hazAlert_ > 0) { hazAlert_ -= dt; if (hazAlert_ <= 0) hazAlertPending = true; }  // UI shows "METEOR SHOWER!" then clears the flag
+    if (hazAlert_ > 0) { hazAlert_ -= dt; if (hazAlert_ <= 0) { hazAlertPending = true; playCue(CUE_METEOR_ALERT); } }  // UI shows "METEOR SHOWER!" then clears the flag
     if (hazLeft_ > 0) {
         hazSpawnT_ -= dt;
         if (hazSpawnT_ <= 0) {
@@ -90,7 +91,7 @@ void Game::updateHazards(float dt) {
     for (size_t i = meteors.size(); i-- > 0;) {
         Meteor& m = meteors[i];
         m.t += dt;
-        if (!m.fallSfx && m.t >= kWarnTime - kFallTime) m.fallSfx = true;
+        if (!m.fallSfx && m.t >= kWarnTime - kFallTime) { m.fallSfx = true; if (!m.extra) playCue(CUE_METEOR_FALL); }
         if (!m.hit && m.t >= kWarnTime) meteorImpact(m);
         if (m.hit && m.t >= kWarnTime + kImpactFx) meteors.erase(meteors.begin() + i);
     }

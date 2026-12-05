@@ -202,7 +202,8 @@ bool Game::revive() {
     const float rad = 450 * 2.0f / height;
     for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp = 0;
     bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
-    emit(EvType::Explosion, playerX, playerY, 450, .3f, 1.0f, .72f);
+    emit(EvType::Explosion, playerX, playerY, 450, .3f, 1.0f, .72f, 0, EV_SILENT);
+    playCue(CUE_NUKE_FIRE);
     return true;
 }
 
@@ -223,7 +224,7 @@ void Game::cleanup() {
             if (secondaryActive()) { run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_; }  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
                 nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
-                while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; }
+                while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; playCue(CUE_NUKE_READY); }
                 if (nukeReady >= nukeMaxReady()) nukeCharge = 0;
             }
             if (upLevel[UP_STREAK] > 0) { streakN = std::min(10, streakN + 1); streakT = 3; }

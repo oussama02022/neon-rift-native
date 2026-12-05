@@ -74,6 +74,7 @@ void Game::bossShoot(float angle, float speedPx) {
     const float sp = std::min(speedPx * spdMul, 400.0f) * k;
     bullets.push_back({boss.x + std::cos(angle) * boss.r * .7f * k, boss.y + std::sin(angle) * boss.r * .7f * k,
                        std::cos(angle) * sp, std::sin(angle) * sp, 3.5f, 6, dmg, true, KIND_BOSS});
+    playCue(CUE_BOSS_SHOOT);
 }
 
 void Game::bossRadial(int count) {
@@ -137,6 +138,7 @@ void Game::bossRunDelayed(const Boss::Delayed& d) {
 
 // ------------------------------------------------------------------ special attacks (bossSpecialAttack, one per boss id)
 void Game::bossSpecial() {
+    playCue(CUE_BOSS_PHASE);
     Boss& b = boss;
     const float k = 2.0f / height;
     auto at = [&](float t, int kind, float a = 0, float bb = 0, int n = 0) { b.delayed.push_back({t, kind, a, bb, n}); };
@@ -477,6 +479,7 @@ void Game::updateBoss(float dt) {
     const int newPhase = hpRatio > .66f ? 1 : (hpRatio > .33f ? 2 : 3);
     if (newPhase > boss.phase) {
         boss.phase = newPhase;
+        playCue(CUE_BOSS_PHASE);
         boss.phaseFlash = .8f;  // phaseFlashUntil = now + 800
         boss.aggression = 1 + (newPhase - 1) * .5f;
     }

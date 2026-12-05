@@ -41,7 +41,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         fireTimer_ = fireInterval();
     };
     if (!(secondaryCurrent_ && secondaryIndex_ >= 0 && secondaryCharges_ > 0)) {  // pistol (or an empty secondary)
-        if (secondaryCurrent_) { secondaryCurrent_ = false; exhausted_ = true; }
+        if (secondaryCurrent_) { secondaryCurrent_ = false; exhausted_ = true; playCue(CUE_WEAPON_OUT); }
         fireAt(tx, ty);
         return;
     }
@@ -73,19 +73,19 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
         fireTimer_ = w.interval * (evoNow && secondaryIndex_ == 1 ? .5f : 1.0f);  // minigun_madness fireRateMul 0.5
-        if (secondaryCharges_ <= 0) { secondaryCurrent_ = false; exhausted_ = true; }  // weapon_out: back to the pistol until it recharges
+        if (secondaryCharges_ <= 0) { secondaryCurrent_ = false; exhausted_ = true; playCue(CUE_WEAPON_OUT); }  // weapon_out: back to the pistol until it recharges
     }
 }
 
 // player.js _playerWeaponTickCharge: one charge per chargeTime (railgun_capacitor / sniper_reload speed it up; story mode +50%).
 void Game::tickWeaponCharge(float dt) {
     if (secondaryIndex_ < 0) return;
-    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; exhausted_ = false; return; }
+    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; if (exhausted_) playCue(CUE_WEAPON_CHARGE); exhausted_ = false; return; }
     const float bonus = 1 + .20f * (secondaryIndex_ == 3 || secondaryIndex_ == 10 ? weaponUp[secondaryIndex_][2] : 0);
     const float interval = kWeapons[secondaryIndex_].chargeTime / (bonus * (storyLevel > 0 ? 1.5f : 1.0f));
     chargeTimer_ += dt;
-    while (chargeTimer_ >= interval && secondaryCharges_ < maxCharges(secondaryIndex_)) { chargeTimer_ -= interval; secondaryCharges_++; }
-    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; exhausted_ = false; }
+    while (chargeTimer_ >= interval && secondaryCharges_ < maxCharges(secondaryIndex_)) { chargeTimer_ -= interval; secondaryCharges_++; playCue(CUE_WEAPON_CHARGE); }
+    if (secondaryCharges_ >= maxCharges(secondaryIndex_)) { chargeTimer_ = 0; if (exhausted_) playCue(CUE_WEAPON_CHARGE); exhausted_ = false; }
 }
 
 bool Game::switchWeapon() {
@@ -231,7 +231,7 @@ void Game::weaponHit(Bullet& b, float x, float y, int uid) {
             case 8: explode(x, y, 150, 80); return;                                                                   // apocalypse (homing not modelled)
             case 9: spawnBlackHole(x, y, 220, 400, 3.0f, 20); return;                                                 // black_hole
             case 10: for (auto& e : enemies) if (e.uid == uid && e.hp < e.maxHp * .3f) e.hp = 0; break;              // headhunter: execute <30%
-            case 11: explode(x, y, 600, 800); shocks.push_back({x, y, .5f, 80}); spawnBlackHole(x, y, 500, 800, 5.0f, 100); return;  // singularity
+            case 11: playCue(CUE_NUKE_FIRE); explode(x, y, 600, 800); shocks.push_back({x, y, .5f, 80}); spawnBlackHole(x, y, 500, 800, 5.0f, 100); return;  // singularity
             default: break;
         }
     }

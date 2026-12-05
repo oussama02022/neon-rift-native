@@ -20,14 +20,17 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
         case EvType::BossKill: sfx = Sfx::BossDie; return true;
         case EvType::Explosion: if (e.flags & EV_SILENT) return false; sfx = Sfx::Explode; return true;
         case EvType::Cue: {
-            static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse, Sfx::CompanionHit, Sfx::CompanionDown};
+            static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse, Sfx::CompanionHit, Sfx::CompanionDown, Sfx::Default /* CUE_PROC */,
+                                      Sfx::EnemyShoot, Sfx::BossShoot, Sfx::BossPhase, Sfx::NukeFire, Sfx::NukeReady, Sfx::MeteorWarn, Sfx::MeteorFall, Sfx::MeteorAlert,
+                                      Sfx::WeaponCharge, Sfx::WeaponOut, Sfx::Power};
+            static_assert(sizeof(cue) / sizeof(cue[0]) == kCueCount, "one sound per CueId");
             if (e.a == CUE_PROC) {  // weaponProcs.js sfx('proc_' + type)
                 static const Sfx proc[] = {Sfx::ProcBleed, Sfx::ProcSlow, Sfx::ProcPoison, Sfx::ProcArc, Sfx::ProcPull, Sfx::ProcBurn, Sfx::ProcStun};
                 if (e.flags < 1 || e.flags > 7) return false;
                 sfx = proc[e.flags - 1];
                 return true;
             }
-            if (e.a < 0 || e.a > CUE_COMP_DOWN) return false;
+            if (e.a < 0 || e.a >= kCueCount) return false;
             sfx = cue[e.a];
             if (e.a == CUE_EXTRA_EVENT) variant = e.flags;
             return true;

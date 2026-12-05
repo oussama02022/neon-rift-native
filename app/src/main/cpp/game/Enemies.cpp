@@ -237,6 +237,7 @@ void Game::updateEnemies(float dt) {
                 const float v = bs * k;
                 bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
                 bullets.back().seek = e.type == SORCERER;
+                playCue(CUE_ENEMY_SHOOT);
             }
         } else if (bt == HEALER) {
             if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
@@ -330,6 +331,7 @@ void Game::updateEnemies(float dt) {
                     e.timer = .09f;
                     const float ca = std::cos(e.phase), sa = std::sin(e.phase), v = 760 * k;
                     bullets.push_back({e.x + ca * e.r * k, e.y + sa * e.r * k, ca * v, sa * v, 1.4f, 5, e.bullet, true, KIND_LANCER});
+                    if (e.burst == 3) playCue(CUE_BOSS_SHOOT);  // enemyExtra.js lancer: first shot of the burst
                     if (--e.burst <= 0) { e.state = 0; e.shot = 2.4f; }
                 }
             }
@@ -365,6 +367,7 @@ void Game::updateExpansionEnemy(Enemy& e, float dt, float dpx, float a) {
     auto move = [&](float dx, float dy, float mul) { e.x += dx * sp * mul * dt; e.y += dy * sp * mul * dt; };
     auto shoot = [&](float ang, float speedPx, float life = 3.0f) {
         bullets.push_back({e.x, e.y, std::cos(ang) * speedPx * k, std::sin(ang) * speedPx * k, life, 5, e.bullet > 0 ? e.bullet : 12.0f, true, KIND_ENEMY});
+        playCue(CUE_ENEMY_SHOOT);
     };
     switch (e.type) {
         case REAPER:  // chase, wind up, lunge, back off

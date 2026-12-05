@@ -161,6 +161,7 @@ void Game::pickUpgrade(int slot) {
         playerMaxHp = std::min(base::HP_CAP + rb[RB_MAXHP] + skinBonus().maxHp, base::HP + rb[RB_MAXHP] + skinBonus().maxHp + base::HP_STEP * eff(UP_ARMOR));
         playerHp = std::min(playerMaxHp, playerHp + std::round(base::HP_STEP * kRarityMult[choiceRarity[slot]]));
     }
+    if (id >= UP_NUKE_DMG && id <= UP_NUKE_CHARGES) playCue(CUE_POWER);  // levelup.js: nuke upgrades
     levelUpPending = false;
     choiceCount = 0;
     if (id != UP_DOUBLEPICK) rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;  // closeLevelUp (a double pick reopens without closing)
