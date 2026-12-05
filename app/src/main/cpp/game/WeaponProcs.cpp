@@ -51,7 +51,7 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
                 if (&o != e && o.hp > 0 && d < best) { best = d; hp = &o.hp; ax = o.x; ay = o.y; }
             }
             if (e && boss.active && boss.hp > 0 && std::hypot(boss.x - x, boss.y - y) < best) { hp = &boss.hp; ax = boss.x; ay = boss.y; }
-            if (hp) { *hp -= b.damage * p.power; emit(EvType::EnemyHit, ax, ay, 8, p.r, p.g, p.b); }
+            if (hp) { *hp -= b.damage * p.power; emit(EvType::EnemyHit, ax, ay, 8, p.r, p.g, p.b); wpArcs.push_back({x, y, ax, ay, .18f, p.r, p.g, p.b}); }
             break;
         }
         default: break;
@@ -60,6 +60,7 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
 }
 
 void Game::updateWeaponProcs(float dt) {
+    for (size_t i = wpArcs.size(); i-- > 0;) if ((wpArcs[i].t -= dt) <= 0) wpArcs.erase(wpArcs.begin() + i);
     for (auto& e : enemies) {  // _compUpdateBurning (firefly burn)
         if (e.burnT > 0) {
             if (e.hp <= 0) { e.burnT = 0; e.burnD = 0; }
