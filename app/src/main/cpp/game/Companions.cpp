@@ -41,6 +41,12 @@ void Game::updateCompanion(float dt) {
     updateCompanionSkill(dt, cx, cy);
     compFireAnim = std::max(0.0f, compFireAnim - dt);
     compSpawnT = std::max(0.0f, compSpawnT - dt);
+    for (size_t i = skFx.size(); i-- > 0;) {  // companionSkills.js tick: expire + move/drag pieces
+        SkFx& f = skFx[i];
+        f.t -= dt;
+        if (f.t <= 0) { skFx.erase(skFx.begin() + (long)i); continue; }
+        if (f.k == 'p') { f.x += f.vx * dt; f.y += f.vy * dt; const float dr = std::max(0.0f, 1 - f.drag * dt); f.vx *= dr; f.vy *= dr; f.rot += f.vr * dt; }
+    }
     companionTimer_ -= dt;
     if (companionTimer_ > 0) return;
 
@@ -243,8 +249,9 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
                 if (ch == 0) { float bd = 1e9f; for (int i : list) { const float d = std::hypot(enemies[i].x - cx, enemies[i].y - cy); if (d < bd) { bd = d; cur = i; } } }
                 else cur = list[(size_t)rnd(0, (float)list.size() - .001f)];
                 std::vector<int> hit; float d = baseDmg * pw * 2.2f;
+                std::vector<std::pair<float, float>> bpts{{cx, cy}};
                 for (int j = 0; j < 9 && cur >= 0; j++) {
-                    enemies[cur].hp -= d; hit.push_back(cur); d *= .92f;
+                    enemies[cur].hp -= d; hit.push_back(cur); d *= .92f; bpts.push_back({enemies[cur].x, enemies[cur].y});
                     int nxt = -1; float bd = 1e9f;  // nearest not yet hit within 220px of the current target
                     for (int i : near(enemies[cur].x, enemies[cur].y, 220)) {
                         if (std::find(hit.begin(), hit.end(), i) != hit.end()) continue;
@@ -253,6 +260,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
                     }
                     cur = nxt;
                 }
+                skBolt(bpts, .5f, 0xffe66d);
             }
             break;
         case 11:
@@ -262,7 +270,54 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
             playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .2f * pw);
             break;
     }
+    companionSkillFx(ci, cx, cy);
     emit(EvType::Explosion, cx, cy, 40, comp.cr, comp.cg, comp.cb);
+}
+
+// ---- companionSkills.js FX layer ---------------------------------------------------------------------------------
+namespace {
+void hexRgb(int hex, float& r, float& g, float& b) { r = ((hex >> 16) & 255) / 255.0f; g = ((hex >> 8) & 255) / 255.0f; b = (hex & 255) / 255.0f; }
+}  // namespace
+void Game::skRing(float x, float y, float r0, float r1, float t, int hex, float w) {
+    if (skFx.size() >= 220) return;
+    SkFx f; f.k = 'r'; f.x = x; f.y = y; f.r0 = r0; f.r1 = r1; f.t = f.max = t; f.w = w; hexRgb(hex, f.cr, f.cg, f.cb); skFx.push_back(f);
+}
+void Game::skFlash(float x, float y, float r, float t, int hex) {
+    if (skFx.size() >= 220) return;
+    SkFx f; f.k = 'f'; f.x = x; f.y = y; f.s = r; f.t = f.max = t; hexRgb(hex, f.cr, f.cg, f.cb); skFx.push_back(f);
+}
+void Game::skBolt(const std::vector<std::pair<float, float>>& pts, float t, int hex) {
+    if (skFx.size() >= 220) return;
+    SkFx f; f.k = 'b'; f.pts = pts; f.t = f.max = t; hexRgb(hex, f.cr, f.cg, f.cb); skFx.push_back(f);
+}
+void Game::skPieces(float x, float y, int n, int kind, float sp, float life, float s, int hex, float drag, float up) {
+    const float k = 2.0f / height;
+    for (int i = 0; i < n && skFx.size() < 220; i++) {
+        SkFx f; f.k = 'p'; f.kind = kind;
+        const float a = rnd(0, 2 * kPi), v = rnd(sp * .35f, sp);
+        f.x = x; f.y = y; f.vx = std::cos(a) * v * k; f.vy = (std::sin(a) * v + up) * k;
+        f.rot = rnd(0, 2 * kPi); f.vr = rnd(-6, 6); f.s = s * rnd(.7f, 1.3f); f.t = life * rnd(.7f, 1.15f); f.max = life; f.drag = drag;
+        hexRgb(hex, f.cr, f.cg, f.cb); skFx.push_back(f);
+    }
+}
+// piece kinds: 0 shard 1 dot 2 spark 3 plus 4 feather 5 bat 6 hex 7 circ
+void Game::companionSkillFx(int ci, float cx, float cy) {
+    const float px = playerX, py = playerY;
+    switch (ci) {
+        case 0: skRing(px, py, 20, 360, .7f, 0x7dffb0, 3); skRing(px, py, 10, 240, .5f, 0xffffff, 2); skPieces(px, py, 24, 2, 200, .9f, 3, 0xbaffd8); break;
+        case 1: skRing(cx, cy, 8, 90, .4f, 0x52f7ff, 3); skFlash(cx, cy, 40, .25f, 0x52f7ff); break;
+        case 2: skRing(cx, cy, 6, 80, .45f, 0xffd166, 3); skPieces(cx, cy, 18, 2, 150, .8f, 3, 0xffd166); break;
+        case 3: skRing(px, py, 20, 300, .7f, 0xff5c9a, 4); skRing(px, py, 10, 200, .5f, 0xffffff, 2); skPieces(px, py, 10, 3, 90, 1.2f, 7, 0xff9ac0, 1, -50); break;
+        case 4: skRing(px, py, 30, 210, .5f, 0x4d9fff, 4); skFlash(px, py, 210, .35f, 0x4d9fff); break;
+        case 5: skRing(cx, cy, 8, 100, .45f, 0xff3344, 3); skPieces(cx, cy, 10, 5, 160, .9f, 6, 0xb05cff); break;
+        case 6: skRing(cx, cy, 10, 260, .6f, 0xa0d8ff, 5); skRing(cx, cy, 10, 180, .45f, 0xffffff, 3); skPieces(cx, cy, 16, 1, 220, .7f, 3, 0xcfe6ff); break;
+        case 7: skRing(cx, cy, 10, 520, .8f, 0x9be7ff, 6); skRing(cx, cy, 10, 360, .6f, 0xffffff, 3); skFlash(cx, cy, 180, .35f, 0x9be7ff); skPieces(cx, cy, 26, 0, 380, .9f, 12, 0xdff6ff); break;
+        case 8: skRing(cx, cy, 6, 70, .4f, 0xff9f43, 3); break;
+        case 9: skRing(cx, cy, 6, 70, .4f, 0xc77dff, 3); skPieces(cx, cy, 12, 4, 140, .9f, 9, 0xe9d4ff); break;
+        case 10: skRing(cx, cy, 6, 110, .4f, 0xffe66d, 3); skFlash(cx, cy, 50, .25f, 0xffffff); break;
+        case 11: skRing(cx, cy, 10, 280, .8f, 0xff6a2b, 7); skRing(cx, cy, 10, 200, .6f, 0xffd25a, 4); skFlash(cx, cy, 220, .5f, 0xff8a2a); skPieces(cx, cy, 30, 1, 300, 1.1f, 3.5f, 0xffd25a, 1.5f); break;
+        default: break;
+    }
 }
 
 }  // namespace neon

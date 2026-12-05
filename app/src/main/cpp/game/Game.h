@@ -373,6 +373,18 @@ public:
     float compDomeNow() const { return compDome_; }
     bool compEmpowered() const { return compOc_ > 0 || compFren_ > 0 || compRage_ > 0; }
     bool compFrenzy() const { return compFren_ > 0; }
+    // companionSkills.js FX layer (rings 'r', flashes 'f', lightning 'b', pieces 'p'); positions in world units, sizes in px; at most 220 live
+    struct SkFx {
+        char k = 'r'; int kind = 0;
+        float x = 0, y = 0, vx = 0, vy = 0, rot = 0, vr = 0, s = 0, t = 0, max = 1, drag = 2, r0 = 0, r1 = 0, w = 3, cr = 1, cg = 1, cb = 1;
+        std::vector<std::pair<float, float>> pts;
+    };
+    std::vector<SkFx> skFx;
+    void skRing(float x, float y, float r0, float r1, float t, int hex, float w = 3);
+    void skFlash(float x, float y, float r, float t, int hex);
+    void skBolt(const std::vector<std::pair<float, float>>& pts, float t, int hex);
+    void skPieces(float x, float y, int n, int kind, float sp, float life, float s, int hex, float drag = 2, float up = 0);
+    void companionSkillFx(int ci, float cx, float cy);
     float compSpawnT = .8f;  // companions.js _spawnT: spawn scene (pop-in with bounce, spinning, ring burst) for 0.8 s at the start of a run
     // companions.js health model: contact damage (0.8 s cooldown), regen 2%/s after 3 s without a hit, death -> gone for 20 s then back at full health
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns

@@ -938,6 +938,37 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     float ppx, ppy;
     toPx(g, g.playerX, g.playerY, ppx, ppy);
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
+    {   // companionSkills.js drawFX: skill rings / flashes / lightning / pieces
+        auto jit = [&](float seed) { const float v = std::sin(seed * 12.9898f + t * 71.0f) * 43758.5453f; return (v - std::floor(v) - .5f) * 18.0f; };
+        for (const Game::SkFx& f : g.skFx) {
+            const float a = std::max(0.0f, f.t / f.max);
+            float fx, fy; toPx(g, f.x, f.y, fx, fy);
+            const Rgb col{f.cr, f.cg, f.cb};
+            if (f.k == 'r') strokeCircle(fx, fy, f.r0 + (f.r1 - f.r0) * (1 - a * a), f.w * (.4f + .6f * a), C(col, a * .85f), true);
+            else if (f.k == 'f') glow(fx, fy, f.s * (1.1f - a * .3f), C(col, a * .5f));
+            else if (f.k == 'b') {
+                for (int pass = 0; pass < 2; pass++)
+                    for (size_t j = 0; j + 1 < f.pts.size(); j++) {
+                        float x0, y0, x1, y1; toPx(g, f.pts[j].first, f.pts[j].second, x0, y0); toPx(g, f.pts[j + 1].first, f.pts[j + 1].second, x1, y1);
+                        const float mx = (x0 + x1) / 2 + jit((float)j), my = (y0 + y1) / 2 + jit((float)j + 50);
+                        const float w = pass == 0 ? 5.0f : 2.0f; const Col cc2 = pass == 0 ? C(col, a * .35f) : C({1, 1, 1}, a * .95f);
+                        line(x0, y0, mx, my, w, cc2, true); line(mx, my, x1, y1, w, cc2, true);
+                    }
+            } else {
+                const float s = f.s, cs = std::cos(f.rot), sn = std::sin(f.rot);
+                switch (f.kind) {
+                    case 0: line(fx, fy, fx + cs * s, fy + sn * s, 2, C(col, a), true); break;
+                    case 1: disc(fx, fy, s * (.4f + .6f * a), C(col, a), true); break;
+                    case 2: disc(fx, fy, s * .7f, C(col, a * (.5f + .5f * std::sin(f.t * 30))), true); break;
+                    case 3: line(fx - s * .5f, fy, fx + s * .5f, fy, 2, C(col, a), true); line(fx, fy - s * .5f, fx, fy + s * .5f, 2, C(col, a), true); break;
+                    case 4: line(fx, fy, fx + cs * s, fy + sn * s, 1.6f, C(col, a), true); break;
+                    case 5: line(fx + std::cos(f.rot - .9f) * s, fy + std::sin(f.rot - .9f) * s, fx, fy, 2, C(col, a), true); line(fx, fy, fx + std::cos(f.rot + .9f) * s, fy + std::sin(f.rot + .9f) * s, 2, C(col, a), true); break;
+                    case 6: for (int i = 0; i < 6; i++) { const float a0 = f.rot + i * kPi / 3, a1 = a0 + kPi / 3; line(fx + std::cos(a0) * s, fy + std::sin(a0) * s, fx + std::cos(a1) * s, fy + std::sin(a1) * s, 1.6f, C(col, a), true); } break;
+                    default: strokeCircle(fx, fy, s, 1.6f, C(col, a), true); break;
+                }
+            }
+        }
+    }
     const bool compAlive = g.compDeadT <= 0;
     if (g.compDomeNow() > 0) {  // aegis dome around the player (radius 200 px)
         const float pul = .5f + .5f * std::sin(t * 9), fade = std::min(1.0f, g.compDomeNow());
