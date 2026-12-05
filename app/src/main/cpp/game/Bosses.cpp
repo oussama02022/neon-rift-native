@@ -403,6 +403,7 @@ void Game::guardMove(Enemy& g, float dt) {
 
 // ------------------------------------------------------------------ per-frame update (bossUpdate / bossUpdateMovement)
 void Game::updateBoss(float dt) {
+    boss.phaseFlash = std::max(0.0f, boss.phaseFlash - dt);
     aiTick(dt);  // enemyAI.js: player reader + hit detection (runs from bulletsUpdate in the original)
     for (float& t : sandstorm) t -= dt;  // sandstorm special: the 0.6x speed ends after 2 s even if the boss is gone
     sandstorm.erase(std::remove_if(sandstorm.begin(), sandstorm.end(), [](float t) { return t <= 0; }), sandstorm.end());
@@ -476,6 +477,7 @@ void Game::updateBoss(float dt) {
     const int newPhase = hpRatio > .66f ? 1 : (hpRatio > .33f ? 2 : 3);
     if (newPhase > boss.phase) {
         boss.phase = newPhase;
+        boss.phaseFlash = .8f;  // phaseFlashUntil = now + 800
         boss.aggression = 1 + (newPhase - 1) * .5f;
     }
 

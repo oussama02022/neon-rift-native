@@ -209,6 +209,7 @@ void Game::updateStoryBoss(float dt) {
     const int newPhase = hpRatio > 0.66f ? 1 : (hpRatio > 0.33f ? 2 : 3);
     if (newPhase > e.phase) {
         e.phase = newPhase;
+        e.phaseFlash = .8f;
         emit(EvType::Explosion, e.x, e.y, e.r * 2, 1, 1, 1);
     }
 

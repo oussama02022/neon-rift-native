@@ -45,6 +45,14 @@ static void testSpawn() {
     CHECK(h.boss.id == 19 && near(h.boss.maxHp, hp, 1), "level 200 hp = floor((7500+19*6000) * 7.0 * 3.85)");
     CHECK(near(h.boss.bulletDmg, std::floor((20.0f + 19 * 4) * (68.0f / 22.0f))), "level 200 dmg = floor(96 * 68/22)");
     CHECK(h.boss.pat == neon::P_FINAL && near(h.boss.speed, 100), "final boss: pattern final, speed 100");
+    {   // phase change: 800 ms flash (phaseFlashUntil)
+        neon::Game f = bossLevel(30); f.playerHp = f.playerMaxHp = 1e9f;
+        CHECK(f.boss.phaseFlash == 0, "no flash at the start");
+        f.boss.hp = f.boss.maxHp * .6f; f.update(1.f / 60);
+        CHECK(f.boss.phase == 2 && f.boss.phaseFlash > .7f, "crossing 66% starts the phase flash");
+        for (int i = 0; i < 60; i++) { f.playerHp = f.playerMaxHp; f.update(1.f / 60); }
+        CHECK(f.boss.phaseFlash == 0, "the flash lasts 0.8 s");
+    }
     // NG+: hp x2, speed x1.15 (getNGPlusMultipliers, fixed), damage unchanged
     neon::Game n(5); n.resize(1920, 1080, 1); n.startStory(30, 1);
     neon::Game m = bossLevel(30);

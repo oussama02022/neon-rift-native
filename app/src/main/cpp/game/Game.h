@@ -97,7 +97,7 @@ struct Boss {
     // --- part C: boss.js state machine (Bosses.cpp). All times in seconds, positions in world units.
     bool ready = false, chargeActive = false;
     int pat = 0, strafeDir = 1, rank = 1;
-    float entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
+    float phaseFlash = 0, entrance = 0, telegraph = 0, specialT = 4, chargeT = 0, chargeX = 0, chargeY = 0;
     float strafeT = 0, postTeleport = 0, attackMotion = 0, aggression = 1, angle = 0, clock = 0;
     float touchDmg = 7, bulletDmg = 12, prevPX = 0, prevPY = 0, pvx = 0, pvy = 0;  // pv: player velocity (world/s)
     bool story = false;   // chapter boss of story mode (storyBoss.js, StoryBosses.cpp); id = index into kStoryBosses

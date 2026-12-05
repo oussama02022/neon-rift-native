@@ -546,6 +546,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const int phase = std::max(1, g.boss.phase);
     if (g.boss.story) {  // storyBoss.js storyBossDraw: one baked 20-shape texture (3r square), shape-specific spin, phase ring + dots
         const int si = ((g.boss.id % 20) + 20) % 20;
+        const float flashA = g.boss.phaseFlash > 0 ? .5f + .5f * std::sin(t * 33.3f) : 1.0f;  // sin(now / 30)
         const StoryBossDef& sd = kStoryBosses[si];
         const Rgb col = g.boss.frozen > 0 ? hexRgb(0xa0d8ff) : hexRgb(sd.color);
         const float tj = t * 2.0f;  // JS: t = now / 500
@@ -558,7 +559,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
         else if (sh == "star_big") rot = tj * .4f;
         else if (sh == "portal") rot = tj * .5f;
         else if (sh == "heart") rot = tj * .2f;
-        if (atlas_ && atlasN_ >= 11) sprite(88 + si, bx, by, r * 1.5f, g.boss.frozen > 0 ? C(col, 1) : C({1, 1, 1}, 1), rot);
+        if (atlas_ && atlasN_ >= 11) sprite(88 + si, bx, by, r * 1.5f, g.boss.frozen > 0 ? C(col, flashA) : C({1, 1, 1}, flashA), rot);
         else { disc(bx, by, r, C(col, .13f)); ringShape(bx, by, r, C(col, 1)); disc(bx, by, r * .3f, C(col, 1), true); }
         if (phase >= 2) {
             const float pulseR = r * (1.5f + .1f * std::sin(t * 5.0f));  // sin(now / 200)
@@ -600,7 +601,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
         sprite(55 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), bossSpin_);
     }
     if (atlas_) {
-        sprite(15 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
+        sprite(15 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, g.boss.phaseFlash > 0 ? .5f + .5f * std::sin(t * 33.3f) : 1.0f), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
         disc(bx, by, r, C(col, 1));
         disc(bx, by, r * .72f, C({.22f, .04f, .24f}, 1));
