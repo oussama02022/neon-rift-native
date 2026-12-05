@@ -105,6 +105,7 @@ void Game::updateBullets(float dt) {
     enemyGrid_.build(enemies, cell, 2.0f / height);
     // black hole / singularity evolutions move enemies from inside weaponHit: the grid must follow them
     auto hitWith = [&](Bullet& b, float x, float y, int uid) {
+        if (b.exR > 0 && !b.enemy) { explode(b.x, b.y, b.exR, b.exDmg); b.exR = 0; }  // mortar shell blast on first hit
         const int w = b.kind - KIND_WEAPON;
         const bool pulls = (w == 9 || w == 11) && evolved(w);
         weaponHit(b, x, y, uid);
@@ -112,6 +113,7 @@ void Game::updateBullets(float dt) {
     };
     for (auto& b : bullets) {
         if (b.life <= 0) {
+            if (b.exR > 0 && !b.enemy) { explode(b.x, b.y, b.exR, b.exDmg); b.exR = 0; }  // mortar shell reached its target
             if (b.shell && b.enemy) { tankShellImpact(b, true); b.shell = false; }  // ran out of range: blast (tankShellImpact in tankCannon.js)
             continue;
         }
