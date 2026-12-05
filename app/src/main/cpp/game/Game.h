@@ -368,6 +368,11 @@ public:
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
     int companionIndex = 1;
     float companionAngle = 0;
+    // read-only view of the companion skill state for Renderer (companionSkills.js draws charge ring / dome / state halos)
+    float compChargeNow() const { return compCharge_; }
+    float compDomeNow() const { return compDome_; }
+    bool compEmpowered() const { return compOc_ > 0 || compFren_ > 0 || compRage_ > 0; }
+    bool compFrenzy() const { return compFren_ > 0; }
     float compSpawnT = .8f;  // companions.js _spawnT: spawn scene (pop-in with bounce, spinning, ring burst) for 0.8 s at the start of a run
     // companions.js health model: contact damage (0.8 s cooldown), regen 2%/s after 3 s without a hit, death -> gone for 20 s then back at full health
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns

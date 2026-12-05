@@ -939,6 +939,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     toPx(g, g.playerX, g.playerY, ppx, ppy);
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
     const bool compAlive = g.compDeadT <= 0;
+    if (g.compDomeNow() > 0) {  // aegis dome around the player (radius 200 px)
+        const float pul = .5f + .5f * std::sin(t * 9), fade = std::min(1.0f, g.compDomeNow());
+        const Rgb dc = kCompanionColors[g.companionIndex];
+        disc(ppx, ppy, 200, C(dc, .07f * fade));
+        strokeCircle(ppx, ppy, 200, 2.6f, C(dc, (.45f + .25f * pul) * fade));
+        for (int hh = 0; hh < 6; hh++) {
+            const float a0 = t * .6f + hh * 2 * kPi / 6, a1 = t * .6f + (hh + 1) * 2 * kPi / 6;
+            line(ppx + std::cos(a0) * 190, ppy + std::sin(a0) * 190, ppx + std::cos(a1) * 190, ppy + std::sin(a1) * 190, 1.2f, C({1, 1, 1}, .3f * fade));
+        }
+    }
     const float cx = ppx + std::cos(g.companionAngle) * comp.orbit;
     const float cy = ppy - std::sin(g.companionAngle) * comp.orbit;
     if (!compAlive) {}
@@ -981,6 +991,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             line(cx - 12, cy + 17, cx + 12, cy + 17, 3, C({0, 0, 0}, .6f));
             line(cx - 12, cy + 17, cx - 12 + 24 * pct, cy + 17, 3, C(pct > .5f ? Rgb{.3f, 1, .72f} : Rgb{1, .3f, .43f}, .95f));
         }
+        if (g.compChargeNow() > 1) {  // skill charge ring (companionSkills.js): arc while charging, pulsing gold ring when ready
+            if (g.compChargeNow() >= 100) strokeCircle(cx, cy, 21, 2, C({1.0f, .902f, .427f}, .55f + .4f * std::sin(t * 8)));
+            else arc(cx, cy, 21, 1.8f, -kPi / 2, 2 * kPi * g.compChargeNow() / 100, C(cc, .5f));
+        }
+        if (g.compEmpowered()) strokeCircle(cx, cy, 17, 1.6f, C(g.compFrenzy() ? Rgb{1.0f, .2f, .267f} : cc, .5f + .3f * std::sin(t * 14)));  // overclock / frenzy / rage halo
         if (g.compSpawnT > 0) {  // companionSkills.js spawn ring: shrinking circle + inner ring + 8 spokes + final flash
             const float kk = 1 - g.compSpawnT / .8f, rr = 6 + 44 * (1 - kk) * (1 - kk);
             strokeCircle(cx, cy, rr, 2.4f, C(cc, .75f * kk));
