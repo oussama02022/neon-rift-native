@@ -129,6 +129,10 @@ void Game::updateBullets(float dt) {
                 if (rnd(0, 1) < rb[RB_LIFESTEAL]) playerHp = std::min(playerMaxHp, playerHp + 2.0f);
                 const int ex = upLevel[UP_EXPLOSIVE];
                 if (ex > 0) explode(b.x, b.y, 55.0f + 8.0f * ex, b.damage * (.3f + .1f * ex));
+                if (b.burnD > 0 && e.hp > 0) {  // companionApplyBurn
+                    if (e.burnT <= 0) e.burnTick = .5f;
+                    e.burnT = 3.0f; e.burnD = std::max(e.burnD, b.burnD);
+                }
                 weaponProcOnHit(b, &e);
                 hitWith(b, e.x, e.y, e.uid);
                 if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }

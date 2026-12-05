@@ -41,7 +41,7 @@ void Game::updateCompanion(float dt) {
                 if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 115 * 2 / height) e.hp -= comp.damage * .8f;
         }
         switch (comp.behavior) {
-            case 2: bullets.back().pierce = 1; break;                                   // firefly: piercing bolt
+            case 2: bullets.back().pierce = 1; if (rnd(0, 1) < .30f) bullets.back().burnD = 6; break;  // firefly: piercing bolt, 30% burn 6/tick (config burnChance/burnDamage)
             case 5: playerHp = std::min(playerMaxHp, playerHp + (comp.hp >= 100 ? 1.5f : .8f)); break;  // bat/wolf: bite heals
             case 6: for (auto& e : enemies)                                              // frost: chill nearby enemies
                         if (e.hp > 0 && std::hypot(e.x - t.x, e.y - t.y) < 130 * 2 / height) e.slow = 2.5f;
