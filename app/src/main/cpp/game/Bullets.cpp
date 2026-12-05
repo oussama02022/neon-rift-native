@@ -45,6 +45,18 @@ void Game::updateBullets(float dt) {
             const float na = cur + std::clamp(diff, -1.8f * dt, 1.8f * dt);
             b.vx = std::cos(na) * sp2; b.vy = std::sin(na) * sp2;
         }
+        if (b.pHoming > 0 && !b.enemy && b.life > 0) {  // bullet.js homingStrength towards the nearest enemy
+            int best = -1; float bd = 1e9f;
+            for (int i = 0; i < (int)enemies.size(); i++) {
+                const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
+                if (enemies[i].hp > 0 && dd < bd) { bd = dd; best = i; }
+            }
+            if (best >= 0) {
+                const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
+                const float na = cur + std::remainder(std::atan2(enemies[best].y - b.y, enemies[best].x - b.x) - cur, 2 * kPi) * b.pHoming * dt * 4;
+                b.vx = std::cos(na) * speed; b.vy = std::sin(na) * speed;
+            }
+        }
         const bool swarm = b.kind == KIND_WEAPON + 8;
         if ((homing > 0 || swarm || rb[RB_HOMING] > 0) && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
             int best = -1;
