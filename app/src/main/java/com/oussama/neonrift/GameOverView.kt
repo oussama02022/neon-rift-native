@@ -13,7 +13,8 @@ class GameOverView(
     context: Context, private val language: String,
     private val kills: Int, private val waves: Int, private val level: Int,
     private val runShards: Int, private val totalShards: Int,
-    private val onRetry: () -> Unit, private val onMenu: () -> Unit
+    private val onRetry: () -> Unit, private val onMenu: () -> Unit,
+    private val won: Boolean = false  // endless: all 200 waves cleared (state._endlessVictory)
 ) : View(context) {
     private val d = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -32,7 +33,8 @@ class GameOverView(
         c.save(); c.scale(scale, scale)
         val ww = w / scale; val hh = h / scale
         val top = (hh - 640f) / 2f
-        NeonUi.label(c, t("RIFT COLLAPSED", "انهار الصدع"), ww / 2f, top + 36f, 26f, Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
+        val title = if (won) "\uD83C\uDFC6 " + (WIN_TITLES[language] ?: WIN_TITLES.getValue("en")) else t("RIFT COLLAPSED", "انهار الصدع")
+        NeonUi.label(c, title, ww / 2f, top + 36f, if (won) 22f else 26f, if (won) Color.rgb(255, 209, 102) else Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
         val tiles = listOf(
             Triple("bolt", Color.rgb(82, 247, 255), t("KILLS", "القتلى") to "$kills"),
             Triple("chart", Color.rgb(77, 255, 184), t("WAVES", "الموجات") to "$waves"),
@@ -73,3 +75,9 @@ class GameOverView(
         return true
     }
 }
+
+/** gameover.js _ENDLESS_WIN_TITLE */
+private val WIN_TITLES = mapOf(
+    "ar" to "أكملت الـ 200 موجة!", "en" to "ALL 200 WAVES CLEARED!", "hi" to "सभी 200 वेव पूरी!", "tr" to "200 DALGANIN TAMAMI TEMİZLENDİ!",
+    "fr" to "200 VAGUES TERMINÉES !", "zh" to "已通关全部 200 波！", "es" to "¡200 OLEADAS COMPLETADAS!", "ja" to "全200ウェーブ制覇！",
+    "pt" to "200 ONDAS CONCLUÍDAS!", "ru" to "ВСЕ 200 ВОЛН ПРОЙДЕНЫ!", "de" to "ALLE 200 WELLEN GESCHAFFT!", "id" to "SEMUA 200 GELOMBANG SELESAI!")

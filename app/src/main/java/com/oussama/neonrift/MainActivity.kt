@@ -407,7 +407,7 @@ class MainActivity : Activity() {
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
             { view.restart(); root?.removeView(overlay); gameOverOverlay = null },
-            { stopGame(); showMainMenu() })
+            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
     }
