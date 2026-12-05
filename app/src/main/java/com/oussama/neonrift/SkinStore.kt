@@ -8,6 +8,7 @@ object SkinStore {
     fun owned(c: Context, id: String): Boolean = id == "default" || p(c).getBoolean("skin_$id", false)
     fun equipped(c: Context): String = p(c).getString("skin_equipped", "default") ?: "default"
     fun equip(c: Context, id: String) { if (owned(c, id)) p(c).edit().putString("skin_equipped", id).apply() }
+    fun unlockByAds(c: Context, id: String) { p(c).edit().putBoolean("skin_$id", true).apply(); AchStore.purchase(c) }
     fun buy(c: Context, s: SkinData.Skin): Boolean {
         if (s.ad > 0 || MetaStore.shards(c) < s.price) return false
         MetaStore.addShards(c, -s.price)

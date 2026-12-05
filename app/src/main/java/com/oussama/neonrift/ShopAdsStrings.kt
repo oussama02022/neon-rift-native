@@ -153,4 +153,11 @@ object AdPackStore {
         if (n >= pk.ads) { p(c).edit().putInt("w_" + pk.id, 0).apply(); MetaStore.addShards(c, pk.reward); return pk.reward }
         p(c).edit().putInt("w_" + pk.id, n).apply(); return 0
     }
+    /** shop.js _shopWatchSkinAds: progress key skin_<id>; true when the Nth ad unlocks the skin. */
+    fun skinWatched(c: Context, id: String) = p(c).getInt("w_skin_$id", 0)
+    fun skinAdWatched(c: Context, s: SkinData.Skin): Boolean {
+        val n = skinWatched(c, s.id) + 1
+        if (n >= s.ad) { p(c).edit().putInt("w_skin_${s.id}", 0).apply(); SkinStore.unlockByAds(c, s.id); return true }
+        p(c).edit().putInt("w_skin_${s.id}", n).apply(); return false
+    }
 }

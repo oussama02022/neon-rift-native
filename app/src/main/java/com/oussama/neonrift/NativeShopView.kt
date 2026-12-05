@@ -237,7 +237,7 @@ class NativeShopView(
                     val lab: String; val fill: Int; val fg: Int
                     if (eq) { lab = "✓ " + SkinData.t(language, "skin_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
                     else if (own) { lab = SkinData.t(language, "skin_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
-                    else if (sk.ad > 0) { lab = "▶ 0/${sk.ad}"; fill = Color.rgb(40, 34, 60); fg = dim }
+                    else if (sk.ad > 0) { lab = "▶ ${AdPackStore.skinWatched(context, sk.id)}/${sk.ad}"; fill = Color.rgb(40, 34, 60); fg = dim }
                     else { lab = sk.price.toString(); val can = MetaStore.shards(ctx) >= sk.price; fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
                     NeonUi.round(c, buy, 12f, fill, fg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
                     val priced = !own && sk.ad == 0
@@ -450,7 +450,16 @@ class NativeShopView(
                     7 -> {
                         val sk = h.ref as SkinData.Skin
                         if (SkinStore.owned(context, sk.id)) SkinStore.equip(context, sk.id)
-                        else if (sk.ad > 0) say(if (language == "ar") "قريباً" else "Coming soon")
+                        else if (sk.ad > 0) {
+                            val act = context as? android.app.Activity
+                            if (act == null) say(IapStrings.t(language, "iap_not_available"))
+                            else AdsBridge.showRewarded(act) { ok, _ ->
+                                if (!ok) say("❌ " + IapStrings.t(language, "iap_not_available"))
+                                else if (AdPackStore.skinAdWatched(context, sk)) say("🎨 ✓")
+                                else say("✅ " + AdPackStore.skinWatched(context, sk.id) + " / " + sk.ad)
+                                invalidate()
+                            }
+                        }
                         else if (SkinStore.buy(context, sk)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
                     }
                     6 -> {
