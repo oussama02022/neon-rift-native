@@ -970,6 +970,26 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
     }
     const bool compAlive = g.compDeadT <= 0;
+    if (!g.compTrail.empty()) {  // companionSkills.js TRAIL
+        struct Tr { int n; float w, a; Rgb c1, c2; };
+        static const Tr kTr[12] = {{}, {10, 2.4f, .45f, {}, {}}, {}, {8, 2.6f, .35f, {.231f, 1, .604f}, {.231f, 1, .604f}}, {}, {10, 3.2f, .42f, {.541f, .294f, .816f}, {.541f, .294f, .816f}},
+            {8, 3.6f, .22f, {.812f, .902f, 1}, {.812f, .902f, 1}}, {9, 3.2f, .4f, {.749f, .949f, 1}, {.749f, .949f, 1}}, {8, 5.5f, .2f, {.604f, .604f, .533f}, {.604f, .604f, .533f}},
+            {9, 3.2f, .28f, {.937f, .89f, .769f}, {.937f, .89f, .769f}}, {}, {14, 5.5f, .55f, {1, .541f, .165f}, {1, .824f, .353f}}};
+        Tr tr = kTr[g.companionIndex];
+        if (g.companionIndex == 1) tr.c1 = tr.c2 = cc;  // drone: the companion's own colour
+        if (tr.n > 0) {
+            const size_t len = g.compTrail.size();
+            float lx = 0, ly = 0;
+            for (size_t j = 0; j < len; j++) {
+                float x, y; toPx(g, g.compTrail[j].first, g.compTrail[j].second, x, y);
+                if (j > 0) { const float k = (float)j / (float)len; line(lx, ly, x, y, tr.w * k, C(k > .6f ? tr.c2 : tr.c1, tr.a * k)); }
+                lx = x; ly = y;
+            }
+            float cx2 = ppx + std::cos(g.companionAngle) * comp.orbit, cy2 = ppy - std::sin(g.companionAngle) * comp.orbit;
+            line(lx, ly, cx2, cy2, tr.w, C(tr.c2, tr.a));
+        }
+    }
+
     if (g.compDomeNow() > 0) {  // aegis dome around the player (radius 200 px)
         const float pul = .5f + .5f * std::sin(t * 9), fade = std::min(1.0f, g.compDomeNow());
         const Rgb dc = kCompanionColors[g.companionIndex];

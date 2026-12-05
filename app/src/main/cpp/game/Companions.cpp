@@ -40,6 +40,20 @@ void Game::updateCompanion(float dt) {
     const float cy = playerY + std::sin(companionAngle) * comp.orbit * 2 / height;
     updateCompanionSkill(dt, cx, cy);
     compFireAnim = std::max(0.0f, compFireAnim - dt);
+    {   // trail sampling (TRAIL lengths per companion; none for pixie/firefly/aegis/tesla)
+        static const int kTrailN[12] = {0, 10, 0, 8, 0, 10, 8, 9, 8, 9, 0, 14};
+        const float kk = 2.0f / height;
+        const float mx = playerX + std::cos(companionAngle) * comp.orbit * kk, my = playerY + std::sin(companionAngle) * comp.orbit * kk;
+        compSpeed = dt > 0 ? std::hypot(mx - compPrevX, my - compPrevY) / kk / dt : 0;
+        compPrevX = mx; compPrevY = my;
+        const int n = kTrailN[companionIndex];
+        compTrailT -= dt;
+        if (compTrailT <= 0) {
+            compTrailT = .03f;
+            if (n > 0 && compSpeed > 40 && compDeadT <= 0) { compTrail.push_back({mx, my}); if ((int)compTrail.size() > n) compTrail.erase(compTrail.begin()); }
+            else if (!compTrail.empty()) compTrail.erase(compTrail.begin());
+        }
+    }
     compSpawnT = std::max(0.0f, compSpawnT - dt);
     for (size_t i = skFx.size(); i-- > 0;) {  // companionSkills.js tick: expire + move/drag pieces
         SkFx& f = skFx[i];

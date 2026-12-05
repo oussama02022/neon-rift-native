@@ -385,6 +385,8 @@ public:
     void skBolt(const std::vector<std::pair<float, float>>& pts, float t, int hex);
     void skPieces(float x, float y, int n, int kind, float sp, float life, float s, int hex, float drag = 2, float up = 0);
     void companionSkillFx(int ci, float cx, float cy);
+    std::vector<std::pair<float, float>> compTrail;  // companionSkills.js _tr: recent positions while moving (>40 px/s), sampled every 0.03 s
+    float compTrailT = 0, compPrevX = 0, compPrevY = 0, compSpeed = 0;
     float compSpawnT = .8f;  // companions.js _spawnT: spawn scene (pop-in with bounce, spinning, ring burst) for 0.8 s at the start of a run
     // companions.js health model: contact damage (0.8 s cooldown), regen 2%/s after 3 s without a hit, death -> gone for 20 s then back at full health
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns
