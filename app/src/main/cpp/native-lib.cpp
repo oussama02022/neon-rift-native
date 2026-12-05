@@ -20,6 +20,7 @@
 #include "game/FixedStep.h"
 #include "game/Game.h"
 #include "game/GameState.h"
+#include "game/StoryCarryIO.h"
 #include "game/Quality.h"
 #include "game/Renderer.h"
 
@@ -455,6 +456,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeHo
 // ---- story save text (request 14): native line-based text from GameState.h; Kotlin stores it (StoryStateStore) ----
 extern "C" JNIEXPORT jstring JNICALL Java_com_oussama_neonrift_NativePlatform_nativeStorySave(JNIEnv* env, jclass) {
     std::lock_guard<std::mutex> lock(g_mu);
+    neon::storyCarryToState(g_game, g_story);  // the carried player rides in StoryPlayer
     return env->NewStringUTF(neon::saveStory(g_story).c_str());
 }
 
@@ -465,5 +467,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
     const std::string t(c);
     env->ReleaseStringUTFChars(text, c);
     std::lock_guard<std::mutex> lock(g_mu);
-    return neon::loadStory(t, g_story) ? JNI_TRUE : JNI_FALSE;
+    const bool ok = neon::loadStory(t, g_story);
+    if (ok) neon::storyCarryFromState(g_game, g_story);
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
