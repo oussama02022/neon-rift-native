@@ -158,6 +158,7 @@ static std::vector<uint8_t> toRgba8(const Image& im, bool straight) {
 #include "designs.h"
 #include "designs_enemies.h"
 #include "designs_bosses.h"
+#include "designs_ships.h"
 
 // Scale a design so its body (everything except glow/shadow layers) has an area-equivalent radius of `target` px,
 // capped so the longest reach still fits the canvas. Ties visual size to the game's collision radius for any shape.
@@ -175,6 +176,37 @@ static std::vector<Layer> fitLayers(std::vector<Layer> v, float target) {
         l.m.bevel *= k; l.glowR *= k;
     }
     return v;
+}
+
+// `./spritegen --ships <outdir>` writes player.png + skin_{default,crimson,frost,emerald,golden,void,inferno,spectral}.png (384px, the size of the old
+// baked skins) + ships_sheet.png. The ship is scaled so its length is ~52% of the cell like the original art.
+static int mainShips(const std::string& dir) {
+    struct S { const char* name; std::vector<Layer> (*make)(); } list[] = {{"default", shipDefault}, {"crimson", shipCrimson}, {"frost", shipFrost}, {"emerald", shipEmerald},
+                                                                         {"golden", shipGolden}, {"void", shipVoid}, {"inferno", shipInferno}, {"spectral", shipSpectral}};
+    const int N = 384, cols = 4, SW = 192 * cols, SH = 192 * 2;
+    Image sheet(SW, SH);
+    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
+    int idx = 0;
+    for (auto& d : list) {
+        std::vector<Layer> v = d.make();
+        const float k = 1.47f * N / 384.0f;
+        for (Layer& l : v) { SDF a = l.sdf; l.sdf = [=](float x, float y) { return a(x / k, y / k) * k; }; l.m.bevel *= k; l.glowR *= k; }
+        Image im = render(N, v);
+        auto px = toRgba8(im, true);
+        writePng(dir + "skin_" + d.name + ".png", N, N, px);
+        if (idx == 0) writePng(dir + "player.png", N, N, px);
+        int ox = (idx % cols) * 192, oy = (idx / cols) * 192;  // half-size preview
+        for (int y = 0; y < 192; y++) for (int x = 0; x < 192; x++) {
+            float s[4] = {0, 0, 0, 0};
+            for (int j = 0; j < 4; j++) for (int c = 0; c < 4; c++) s[c] += im.p[(((y * 2 + j / 2) * N) + x * 2 + j % 2) * 4 + c] * .25f;
+            float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
+            for (int c = 0; c < 3; c++) o[c] = s[c] + o[c] * (1 - s[3]);
+        }
+        idx++;
+    }
+    writePng(dir + "ships_sheet.png", SW, SH, toRgba8(sheet, false));
+    std::printf("wrote 8 ships + player.png to %s\n", dir.c_str());
+    return 0;
 }
 
 // `./spritegen --enemies <outdir>` writes enemy_0..13.png (same names/order as assets/sprites) + enemies_sheet.png.
@@ -221,6 +253,7 @@ static int mainBosses(const std::string& dir) {
 
 int main(int argc, char** argv) {
     if (argc > 2 && std::string(argv[1]) == "--bosses") return mainBosses(argv[2]);
+    if (argc > 2 && std::string(argv[1]) == "--ships") return mainShips(argv[2]);
     if (argc > 2 && std::string(argv[1]) == "--enemies") return mainEnemies(argv[2]);
     std::string dir = argc > 1 ? argv[1] : "out/";
     const int N = 192;
