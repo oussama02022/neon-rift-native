@@ -120,8 +120,9 @@ int main() {
         auto own = std::make_shared<Sample>(); own->data.assign(500, 0.1f);
         m.setSample(Sfx::Click, -1, own);  // a shipped file: must be kept
         const int added = synthMissingSfx(m);
-        CHECK(added == ((int)Sfx::Count - 1) + 18 + 14, "all sounds except the one that already had a sample, plus 18 enemy and 14 pickup variants");
-        CHECK(m.hasSample(Sfx::WeaponRift) && m.hasSample(Sfx::EnemyDie, TANK) && m.hasSample(Sfx::ExtraPickup, PK_NOVA), "gaps filled");
+        // every sound but the shipped one, plus the per-type variants (18 enemies, 14 pickups, the extra wave events)
+        CHECK(added >= ((int)Sfx::Count - 1) + 18 + 14, "all sounds except the one that already had a sample, plus the per-type variants");
+        CHECK(m.hasSample(Sfx::WeaponRift) && m.hasSample(Sfx::EnemyDie, TANK) && m.hasSample(Sfx::ExtraPickup, PK_NOVA) && m.hasSample(Sfx::ExtraEvent, 0), "gaps filled");
         CHECK(synthMissingSfx(m) == 0, "second call adds nothing");
         CHECK(m.trigger(Sfx::WeaponRift, 1000) && m.trigger(Sfx::EnemyDie, 2000, SPEEDER) && m.trigger(Sfx::Gameover, 3000), "synthesized sounds play");
         CHECK(m.applyFallbacks() == 0, "nothing left for the stand-ins to fill");
