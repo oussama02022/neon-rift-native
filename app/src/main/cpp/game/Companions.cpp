@@ -49,6 +49,12 @@ void Game::updateCompanion(float dt) {
             case 7: explode(t.x, t.y, 100, comp.damage * .7f); break;                    // mortar: shell blast
             default: break;
         }
+        if (companionIndex == 2 || companionIndex == 9) {  // companions.js burner (450 px/s, homing .4) / sniper (800 px/s, life 2, homing .6, 30% crit x2)
+            Bullet& cb = bullets.back();
+            const float sp = (companionIndex == 2 ? 450.0f : 800.0f) * 2 / height;
+            cb.vx = dx / d * sp; cb.vy = dy / d * sp; cb.pHoming = companionIndex == 2 ? .4f : .6f;
+            if (companionIndex == 9) { cb.life = 2.0f; if (rnd(0, 1) < .30f) { cb.crit = true; cb.damage *= 2; } }
+        }
         companionTimer_ = comp.interval; compFireAnim = .2f;
         if ((compOc_ > 0 || compFren_ > 0) && companionTimer_ > comp.interval * .3f) companionTimer_ = comp.interval * .3f;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic

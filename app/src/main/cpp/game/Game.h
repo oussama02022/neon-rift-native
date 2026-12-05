@@ -68,6 +68,7 @@ struct Bullet {
     std::vector<int> bounceHit;  // uids already bounced off
     float fireCd = 0;            // flame trail: seconds until the next fire patch (bullet.js leaveFire)
     bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
+    float pHoming = 0;           // companion bolts (firefly 0.4 / owl 0.6): na = cur + diff * pHoming * dt * 4 towards the nearest enemy
     float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
 };
 
