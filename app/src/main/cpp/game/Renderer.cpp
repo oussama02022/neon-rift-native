@@ -621,11 +621,73 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
         for (int k = 0; k < phase; k++) {
             const float aa = -kPi / 2 + k * (2 * kPi / 3) + t * .5f;
             disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, r * .035f, C({1, 1, 1}, 1), true);
+        }    // realismFX.bossExtras: two pulsing energy layers over the body and a heat ring (now = ms)
+    glow(bx, by, r * 2.1f * (1 + std::sin(t * 1000 / 700) * .04f), C(auraCol, (.2f + std::sin(t * 1000 / 420) * .08f) * 2.2f));
+    glow(bx, by, r * .85f, C({1, 1, 1}, (.1f + std::sin(t * 1000 / 190 + 1) * .05f) * 2.2f));
+    strokeCircle(bx, by, r * (1.32f + std::sin(t * 1000 / 520) * .04f), 1.6f, C(auraCol, .22f + std::sin(t * 1000 / 520) * .08f));
+}
+
+// ------------------------------------------------------------------ realismFX.js
+void Renderer::rxBegin(const Game& g, const Fx& fx) {
+    float dt = fx.time - rxLast_;
+    rxLast_ = fx.time;
+    if (!(dt > 0) || dt > .05f) dt = .016f;
+    rxDt_ = dt;
+    for (size_t i = rxPuffs_.size(); i-- > 0;) {
+        RxPuff& q = rxPuffs_[i];
+        q.life += dt;
+        if (q.life >= q.max) { rxPuffs_.erase(rxPuffs_.begin() + i); continue; }
+        q.x += q.vx * dt; q.y += q.vy * dt;
+        const float d = q.spark ? .92f : .97f; q.vx *= d; q.vy *= d;
+    }
+    if (rxTimers_.size() > 400) rxTimers_.clear();  // uids of dead enemies
+    (void)g;
+}
+
+void Renderer::rxDamage(int key, float jx, float jy, float r, float pct) {
+    if (pct >= .55f || rxDt_ <= 0) return;
+    const float sev = 1 - pct / .55f, dt = rxDt_, TAU = 6.2831853f;
+    RxTimer& tm = rxTimers_[key];
+    if (tm.smoke < 0 && tm.spark < 0) { tm.smoke = rxR() * .2f; tm.spark = rxR() * .4f; }
+    tm.smoke -= dt;
+    if (tm.smoke <= 0) {
+        tm.smoke = .25f - sev * .19f;
+        const float a = rxR() * TAU, d = rxR() * r * .5f, vx = (rxR() - .5f) * 18, vy = -14 - rxR() * 16, mx = 1.1f + rxR() * .8f;
+        if (rxPuffs_.size() < 160) rxPuffs_.push_back({jx + std::cos(a) * d, jy + std::sin(a) * d, vx, vy, std::max(.5f, r / 20), 0, mx, false});
+    }
+    if (pct < .28f) {
+        tm.spark -= dt;
+        if (tm.spark <= 0) {
+            tm.spark = .18f + rxR() * .4f;
+            const float b = rxR() * TAU, sp = 60 + rxR() * 90, mx = .3f + rxR() * .3f;
+            if (rxPuffs_.size() < 160) rxPuffs_.push_back({jx, jy, std::cos(b) * sp, std::sin(b) * sp, .32f + rxR() * .2f, 0, mx, true});
         }
+    }
+}
+
+void Renderer::rxDrawPuffs(const Game& g) {
+    const float H = (float)vh_, pjx = g.playerX * H * .5f, pjy = -g.playerY * H * .5f;
+    for (const RxPuff& q : rxPuffs_) {
+        const float t = q.life / q.max, sx = vw_ * .5f + (q.x - pjx), sy = vh_ * .5f + (q.y - pjy);
+        if (sx < -60 || sx > vw_ + 60 || sy < -60 || sy > vh_ + 60) continue;
+        if (q.spark) {
+            glow(sx, sy, 32 * q.s * (1 - t * .6f), C(t < .4f ? hexRgb(0xffe9a0) : hexRgb(0xff8a3a), (1 - t) * 2.2f * .9f));
+        } else {
+            const Rgb col = t < .15f ? hexRgb(0xffb070) : (t < .5f ? hexRgb(0x8a93a8) : hexRgb(0x5c6578));
+            { const float rr = 32 * q.s * (.7f + t * 1.5f); quad(sx, sy, rr, rr, 0, 1, C(col, .8f * (1 - t) * std::min(1.0f, t * 8) * 1.1f), false); }
+        }
+    }
 }
 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
+    rxBegin(g, fx);
+    rxDrawPuffs(g);
+    {  // realismFX: damage smoke/sparks for the player and boss (JS px coordinates)
+        const float H = (float)vh_ * .5f;
+        if (g.playerMaxHp > 0 && g.playerHp > 0) rxDamage(-1, g.playerX * H, -g.playerY * H, 16, g.playerHp / g.playerMaxHp);
+        if (g.boss.active && g.boss.maxHp > 0) rxDamage(-2, g.boss.x * H, -g.boss.y * H, g.boss.r, g.boss.hp / g.boss.maxHp);
+    }
     drawBoss(g, fx);
 
     for (const Enemy& e : g.enemies) {
@@ -633,6 +695,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const int bt = behaviorOf(e.type);
         float px, py;
         toPx(g, e.x, e.y, px, py);
+        if (e.maxHp > 0) rxDamage(e.uid, e.x * vh_ * .5f, -e.y * vh_ * .5f, e.r, e.hp / e.maxHp);
+        if (e.r >= 14 && bt != GHOST) {  // realismFX reactor glow: pulsing, scale r/14 of the 64px glow texture
+            const Rgb rc = e.frozen > 0 ? hexRgb(0xa0d8ff) : Rgb{d.cr, d.cg, d.cb};
+            glow(px, py, 32 * e.r / 14, C(rc, (.16f + std::sin(t * 1000 / 340 + e.phase) * .07f) * 2.2f));
+        }
         Rgb c{d.cr, d.cg, d.cb};
         if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
         float gl = 2.4f;

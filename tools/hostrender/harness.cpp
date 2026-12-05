@@ -66,6 +66,13 @@ int main(int argc, char** argv) {
             g.enemies.push_back(e);
         }
     }
+    else if (scene == "damaged") {  // realismFX: wounded enemies, boss-free arena, player at low HP
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 3; g.playerHp = 20;
+        for (int i = 0; i < 6; i++) {
+            neon::Enemy e{}; e.type = i % 3 ? neon::TANK : neon::CHASER; e.uid = 100 + i; e.x = g.playerX + (i - 2.5f) * .3f; e.y = g.playerY + (i % 2 ? .3f : -.3f);
+            e.r = neon::kEnemyDefs[e.type].r; e.maxHp = 100; e.hp = i < 3 ? 12.0f : 40.0f; e.speed = 0; g.enemies.push_back(e);
+        }
+    }
     else if (scene == "hazards") {  // requests 22/23: meteor warning/falling/impact, fire patches, black holes
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
         const float px = g.playerX, py = g.playerY;
@@ -106,6 +113,7 @@ int main(int argc, char** argv) {
         g.update(dt); fx.update(dt, g);
         if (g.gameOver) { g.restart(); fx.reset(g); }
         g.playerHp = std::max(g.playerHp, g.playerMaxHp * .6f);
+        if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); glViewport(0, 0, W, H); r.render(g, fx); }  // realismFX needs frames to emit puffs
     }
     glViewport(0, 0, W, H);
     r.render(g, fx); glFinish();
