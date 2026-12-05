@@ -787,6 +787,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             }
         }
     }
+    for (const Game::WpArc& a : g.wpArcs) {  // weaponProcs.js: 3 jagged segments (+-9 px jitter on the inner points), alpha min(1, t/0.1)
+        float x1, y1, x2, y2; toPx(g, a.x1, a.y1, x1, y1); toPx(g, a.x2, a.y2, x2, y2);
+        float px = x1, py = y1;
+        for (int j = 1; j <= 3; j++) {
+            const float f = j / 3.0f, sd = a.x1 * 9173.0f + a.y2 * 5471.0f + j * 3.7f;
+            const float nx = x1 + (x2 - x1) * f + (j < 3 ? std::sin(sd) * 9 : 0), ny = y1 + (y2 - y1) * f + (j < 3 ? std::cos(sd * 1.7f) * 9 : 0);
+            line(px, py, nx, ny, 3.6f, C({a.r, a.g, a.b}, std::min(1.0f, a.t / .1f)), true);
+            px = nx; py = ny;
+        }
+    }
     {  // weaponProcs.js weaponProcsDraw: additive halo on afflicted enemies / boss (colour of the proc)
         static const Rgb pc[8] = {{1, 1, 1}, {1, .30f, .43f}, {.63f, .85f, 1}, {.30f, 1, .72f}, {1, .82f, .40f}, {.61f, .42f, 1}, {1, .62f, .26f}, {.88f, .88f, 1}};
         const float now = fx.time * 1000.0f;

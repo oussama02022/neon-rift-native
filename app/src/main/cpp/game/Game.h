@@ -400,6 +400,8 @@ public:
     // companions.js _compMove: free roaming inside a ring around the player (world units); compPlaced = position initialised
     float compX = 0, compY = 0, compVx = 0, compVy = 0, compGa = 0, compGr = 0, compGt = -1, compPan = 0, compDashCd = 0, compStrafeT = 0, compStrafeDir = 1;
     bool compPlaced = false;
+    struct WpArc { float x1, y1, x2, y2, t, r, g, b; };  // weaponProcs.js _wpArcs: visible lightning of the ARC proc (0.18 s)
+    std::vector<WpArc> wpArcs;
     unsigned compRng_ = 12345u;
     // read-only view of the companion skill state for Renderer (companionSkills.js draws charge ring / dome / state halos)
     float compChargeNow() const { return compCharge_; }
