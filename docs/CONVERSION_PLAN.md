@@ -139,7 +139,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **F4** شاشات داخل اللعبة: اختيار الترقية بنصوص، game over بالإحصائيات. *(F1, D2)* ✅ Claude (F) | 2026-12-03 | af6f705 (بطاقات الندرة + `GameOverView`)
 - [ ] **F5** المتجر (`shop`) والإعدادات (`settings`) واللغة. *(F2, D7)* — جزئي: اللغة والإعدادات والمتجر (الترقيات/الآثار/المرافقون) منجزة؛ تبويب الأسلحة (ترقيات 12 سلاحاً × 3 × 5 مستويات، `WeaponData/WeaponStore`) منجز؛ تأثيرها داخل اللعب يحتاج من A/D قراءة `wu_<weapon>_<key>` من SharedPreferences `neon_meta`؛ تبويب الأسطح (8 أسطح، شراء/تجهيز، `SkinData/SkinStore`؛ مفتاح `skin_equipped` في `neon_meta` ليقرأه A؛ أسطح الإعلانات تنتظر ربط G3) منجز؛ تبويب الشظايا (شراء Play Billing عبر `BillingBridge`) منجز
 - [ ] **F6** معلومات/إنجازات/ريليكس/مرافقون/إحصائيات (`info, achievementsUI, relicsUI, companionsUI, stats`). *(F2)* — جزئي: المعلومات والإنجازات والآثار والمرافقون منجزة؛ شاشة الإحصائيات (`NativeStatsView` + زر 📊 في الـHUD) منجزة شكلاً؛ القيم عدا المستوى/HP تظهر «—» حتى يوفّر A دالة JNI `nativePlayerStats` (ضرر، معدل، سرعة، مغناطيس، multi، crit، critDmg، حجم الرصاصة، thorns، مدة القدرات، مستويات القدرات المؤقتة)
-- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)* — جزئي: لوحة القصة والمكافآت اليومية والتحدي اليومي منجزة؛ storyResult منجزة (`StoryResultView`: نجوم + مكافأة + التالي/إعادة/القائمة)؛ متبقٍ: weaponSelect, storyLoadout (يحتاجان نظام الأسلحة في النواة)
+- [ ] **F7** الأوضاع: weaponSelect, storyLoadout, storyPanel, storyResult, daily UI. *(D6, D8)* — جزئي: لوحة القصة والمكافآت اليومية والتحدي اليومي منجزة؛ storyResult منجزة (`StoryResultView`: نجوم + مكافأة + التالي/إعادة/القائمة)؛ متبقٍ: weaponSelect, storyLoadout — **عائق (F، 2026-12-05):** نموذج السلاح الثانوي في النواة (`Weapons.cpp`) يبدأ بـshotgun ويدور تلقائياً بين الأسلحة عند نفاد الشحنات، بينما الأصل يبدأ بمسدس فقط (`secondaryId=null`) ويُختار السلاح عند المستويات 5/10/15… (endless) بـ`weaponSelect` ويُجدَّد بشحنات تتجدّد؛ تنفيذ الشاشة يتطلب أن يعيد D3 نموذج `playerWeaponEquip`/الشحنات في النواة (JNI المطلوب: `weaponOffer()` ثلاثة أسلحة موزونة بـWEAPON_OFFER_WEIGHT، `pickWeapon(idx|-1)`)
 - [ ] **F8** تحكّم اللمس المتقدم (`input, controls`) + شاشة المساعدة. *(—)* — جزئي: شاشة مساعدة أزرار اللمس (`NativeControlsView`، من الإعدادات > عام) منجزة؛ خرائط الكمبيوتر/التلفاز/اليد غير لازمة لوضع portrait على الهاتف؛ تحكم اللمس المتقدم (joystick/أزرار قابلة للسحب) يتبع الجزء A/E
 
 ### الجزء G — المنصة والدمج
@@ -212,6 +212,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-05 | Claude (F) | F7: فحص weaponSelect | (هذا الدمج) | — | — | لم أنفّذ الشاشة: النواة تستعمل نموذج دوران أسلحة مختلف عن الأصل (انظر ملاحظة F7). لا تعديل كود. |
 | 2026-12-05 | Claude (B) | B7 lifeFX اللاعب | سجل git: `[B7] lifeFX player` | ✅ `tests/run.sh` + رسم مضيف (مشهد `fly`) | ⏳ CI | `Renderer::lxBefore/lxAfter`، و`Fx::lastShot` |
 | 2026-12-05 | Claude (B) | B5 (إغلاق بالتدقيق) | سجل git: `[B5] close` | — (توثيق فقط) | ⏳ | لا كود: حلقة healer منجزة من F؛ المتبقي في B: B3/B4 (إشارات من الـcore) |
 | 2026-12-05 | Claude (B) | B7 polish + إغلاق | سجل git: `[B7] polish boss death` | ✅ `tests/run.sh` | ⏳ CI | وميض/انفجارات موت الزعيم في `Fx` و`Renderer` |
