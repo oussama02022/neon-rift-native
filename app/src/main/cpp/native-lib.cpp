@@ -551,6 +551,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_step.reset();
 }
 
+// difficulty.js: 0 normal, 1 hard, 2 nightmare (the app passes SettingsStore "difficulty" before each endless start / restart).
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetDifficulty(JNIEnv*, jobject, jint level) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.setDifficulty(level);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNuke(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.nuke() ? JNI_TRUE : JNI_FALSE;
