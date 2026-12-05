@@ -186,6 +186,7 @@ class MainActivity : Activity() {
     private var bannerView: BannerView? = null
     private var lastWaveEvent = -1
     private var lastEventsCleared = 0
+    private var lastExtraBanner = 0
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -221,6 +222,7 @@ class MainActivity : Activity() {
                 }
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 view.eventsCleared().let { n -> if (n > lastEventsCleared) bannerView?.show("✔", BannerStrings.t(selectedLanguage, "we_cleared"), Color.rgb(82, 247, 160)); lastEventsCleared = n }
+                view.extraBanner().let { b -> if (b != 0 && b != lastExtraBanner) { lastExtraBanner = b; bannerView?.show(ExtraStrings.t(selectedLanguage, b and 255), "", Color.rgb(255, 209, 102)) } }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
                     lastWaveEvent = we
@@ -279,7 +281,7 @@ class MainActivity : Activity() {
         hudText = hud
         hud.visibility = View.GONE
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
-        lastWaveEvent = -1; lastEventsCleared = 0
+        lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val dashBtn = text(if (selectedLanguage == "ar") "اندفاع" else "DASH", 14f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER

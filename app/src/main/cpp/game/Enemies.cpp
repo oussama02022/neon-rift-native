@@ -63,7 +63,8 @@ void Game::spawnEnemy() {
     }
     int rangedCount = 0;
     for (auto& e : enemies) if (kEnemyDefs[e.type].ranged) rangedCount++;
-    int chosen = themesOn() ? themePick() : -1;
+    const bool frenzy = extraEvent == XE_FRENZY && rnd(0, 1) < .7f;  // extras.js pickEnemyType wrapper (outermost)
+    int chosen = frenzy ? (rnd(0, 1) < .6f ? (int)SWARM : (int)SPEEDER) : (themesOn() ? themePick() : -1);
     const bool themed = chosen >= 0;
     if (!themed && rangedCount < maxRanged() && rnd(0, 1) < .15f) {
         std::vector<int> av;
@@ -87,7 +88,7 @@ void Game::spawnEnemy() {
     }
     if (chosen == TANK && tooManyTanks()) chosen = CHASER;
     // enemySpawn: angle/radius come from the formation while one is running (waveThemesAngle / waveThemesRadiusAdd)
-    const bool useCur = themesOn() && theme.active && theme.hasCur;
+    const bool useCur = !frenzy && themesOn() && theme.active && theme.hasCur;
     const float a = useCur ? theme.cur.ang : rnd(0, 2 * kPi), radAdd = useCur ? theme.cur.rad : 0.0f;
     if (chosen == SWARM) {
         const int n = 3 + wave / 10;
@@ -191,6 +192,7 @@ void Game::updateEnemies(float dt) {
         e.slow = std::max(0.0f, e.slow - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
+        if (e.golden) { goldenMove(e, dt); continue; }  // extras.js: replaces enemyUpdate
         if (storyLevel > 0 && !e.guard && isStoryType(e.type)) { updateStoryEnemy(e, dt, damageMul); continue; }  // storyEnemyUpdate replaces enemyUpdate
         if (e.frozen > 0) {  // frozen solid: no move, no shot, no touch
             e.frozen = std::max(0.0f, e.frozen - dt);

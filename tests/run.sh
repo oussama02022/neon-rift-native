@@ -79,6 +79,10 @@ echo "== skins_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/skins_test.cpp $UNITS -o "$OUT/skins_test"
 "$OUT/skins_test"
 
+echo "== extras_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/extras_test.cpp $UNITS -o "$OUT/extras_test"
+"$OUT/extras_test"
+
 echo "== dash_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/dash_test.cpp $UNITS -o "$OUT/dash_test"
 "$OUT/dash_test"

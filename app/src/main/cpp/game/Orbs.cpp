@@ -13,21 +13,29 @@ void Game::maybeDrop(const Enemy& e) {
     sinceDrop++;
     float chance = .04f + sinceDrop * .0012f;  // pity timer, as in the original
     if (e.type == ELITE) chance = .28f;
+    else if (e.xDrop) chance = 1;
     else if (e.type == TANK || e.type == HIVE) chance = std::max(chance, .14f);
     chance = std::min(1.0f, chance * (1.0f + .25f * upLevel[UP_SCAVENGER]));
     if (rnd(0, 1) >= chance) return;
-    const float hpR = playerHp / std::max(1.0f, playerMaxHp);
-    float w[kPickupKinds], total = 0;
-    for (int i = 0; i < kPickupKinds; i++) {
-        w[i] = kPkWeight[i];
-        if (i == PK_HEAL) w[i] = hpR < .4f ? w[i] * 3 : (hpR > .9f ? 0 : w[i]);
-        total += w[i];
+    spawnPickup(e.x, e.y, -1);
+}
+
+// _spawnPickup: kind < 0 = weighted random
+void Game::spawnPickup(float x, float y, int kind) {
+    if (kind < 0) {
+        const float hpR = playerHp / std::max(1.0f, playerMaxHp);
+        float w[kPickupKinds], total = 0;
+        for (int i = 0; i < kPickupKinds; i++) {
+            w[i] = kPkWeight[i];
+            if (i == PK_HEAL) w[i] = hpR < .4f ? w[i] * 3 : (hpR > .9f ? 0 : w[i]);
+            total += w[i];
+        }
+        float n = rnd(0, total);
+        kind = PK_SHIELD;
+        for (int i = 0; i < kPickupKinds; i++) { n -= w[i]; if (n <= 0) { kind = i; break; } }
     }
-    float n = rnd(0, total);
-    int kind = PK_SHIELD;
-    for (int i = 0; i < kPickupKinds; i++) { n -= w[i]; if (n <= 0) { kind = i; break; } }
     if (pickups.size() >= 5) pickups.erase(pickups.begin());
-    pickups.push_back({kind, e.x, e.y, 14.0f, rnd(0, 6)});
+    pickups.push_back({kind, x, y, 14.0f, rnd(0, 6)});
     sinceDrop = 0;
 }
 

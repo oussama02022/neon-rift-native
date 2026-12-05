@@ -826,6 +826,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
         glow(px, py, e.r * gl, C(halo, .28f * alpha));
         if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
+        if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
+            const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
+            glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));
+            ringShape(px, py, e.r + 7, C({1, .89f, .48f}, .9f * a));
+            ringShape(px, py, (e.r + 15) * std::max(0.0f, e.goldLife / 20), C({1, 1, 1}, .5f * a));
+        }
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);

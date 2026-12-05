@@ -86,10 +86,10 @@ static void testWaves() {
         for (auto& e : g.enemies) if (g.wave == 1 && neon::kEnemyDefs[e.type].unlock > 1) onlyUnlocked = false;
     }
     CHECK(onlyUnlocked, "wave 1 only spawns unlocked enemy types");
-    g = quiet(); g.wave = 4; g.lastEventWave = 4; g.playerHp = 20; g.enemies.clear();  // no random event
+    g = quiet(); g.wave = 4; g.lastEventWave = 4; g.extraLastWave = 4; g.playerHp = 20; g.enemies.clear();  // no random event
     g.update(kDt);
     CHECK(g.wave == 5 && g.spawnLeft == 18 && g.playerHp == g.playerMaxHp, "cleared wave advances; wave 5 refills HP");
-    g = quiet(); g.wave = 60; g.lastEventWave = 60; g.enemies.clear();
+    g = quiet(); g.wave = 60; g.lastEventWave = 60; g.extraLastWave = 60; g.enemies.clear();
     g.update(kDt);
     CHECK(g.wave == 61 && g.spawnLeft == 80, "spawn count capped at 80");
 }

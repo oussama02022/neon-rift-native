@@ -3,7 +3,7 @@ project(neonrift LANGUAGES CXX)
 
 add_library(neonrift SHARED
     native-lib.cpp
-    game/Game.cpp game/Relics.cpp game/WeaponProcs.cpp game/SkinAbilities.cpp game/Dash.cpp
+    game/Game.cpp game/Relics.cpp game/WeaponProcs.cpp game/SkinAbilities.cpp game/Dash.cpp game/Extras.cpp
     game/Player.cpp
     game/Enemies.cpp
     game/Bosses.cpp

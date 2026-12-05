@@ -225,6 +225,12 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// extras.js banner: (sequence << 8) | ExtraEventId; 0 = none yet
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeExtraBanner(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.extraBannerId < 0 ? 0 : (g_game.extraBannerSeq << 8) | g_game.extraBannerId;
+}
+
 extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEventsCleared(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     return g_game.eventsCleared;

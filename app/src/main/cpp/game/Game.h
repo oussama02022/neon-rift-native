@@ -42,12 +42,18 @@ struct Enemy {
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
     int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
+    bool golden = false;     // extras.js golden enemy (Extras.cpp)
+    bool xDrop = false;      // titan hunt target: always drops a power-up
+    float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;
     float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
     WpStatus wp = WpStatus();
     float burnT = 0, burnD = 0, burnTick = 0;  // companionApplyBurn: 3 s, tick every 0.5 s
 };
+
+// extras.js wave events (Game::extraEvent / extraBannerId); XE_GOLDEN / XE_LOOT are banners only
+enum ExtraEventId : int { XE_FRENZY, XE_GOLD, XE_SUPPLY, XE_AMBUSH, XE_METEOR, XE_HUNT, XE_GOLDEN, XE_LOOT };
 
 // Bullet::kind — drives visuals only (see Fx.h kWeaponFx).
 enum BulletKind : int { KIND_PRIMARY = 0, KIND_COMPANION = 1, KIND_ENEMY = 2, KIND_BOSS = 3, KIND_MINE = 4, KIND_LANCER = 5, KIND_SHELL = 6 /* tank cannon shell */, KIND_WEAPON = 100 /* + weapon index */ };
@@ -417,8 +423,13 @@ public:
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()
     std::vector<Orb> orbs;
-    struct Meteor { float x, y, r /*px*/, t; bool hit, fallSfx; float dirX, dirY; };  // hazards.js: warning circle until t = 1.3 s, then impact
+    struct Meteor { float x, y, r /*px*/, t; bool hit, fallSfx; float dirX, dirY; bool extra = false; };  // hazards.js: warning circle until t = 1.3 s, then impact
     std::vector<Meteor> meteors;
+    // extras.js (Extras.cpp): wave events + golden enemy
+    int extraEvent = -1, extraBannerId = -1, extraBannerSeq = 0;
+    int extraLastWave = 0;  // wave of the last extras event (never two in a row)
+    float goldTimer = 120;  // seconds of eligible play until the next golden enemy
+    void extrasOnWave(); void goldenSpawn(); void goldenReward(const Enemy& e);
     // Area effects of bullet.js (state.firePatches / state.blackHoles) + delayed shockwave. Radii are px, like the original.
     struct FirePatch { float x, y, r, life, max, dmg, tick; };
     struct BlackHole { float x, y, r, strength, life, max, dmg, tick, rot; };
@@ -471,6 +482,9 @@ private:
     void updatePlayer(float dt, float aspect);
     void updateCompanion(float dt);
     void updateAreas(float dt);
+    void extrasReset(); void extrasBanner(int id); void updateExtraMeteors(float dt); void extraMeteorImpact(const Meteor& m);
+    void goldenMove(Enemy& e, float dt); void updateGolden(float dt); void spawnPickup(float x, float y, int kind);
+    int extraMeteors_ = 0; float extraMeteorT_ = 0;
     void hazardsReset(); void hazardsOnWave(int w); void updateHazards(float dt); bool spawnMeteor(); void meteorImpact(Meteor& m);
     int hazNextWave_ = 6, hazLeft_ = 0; float hazAlert_ = 0, hazSpawnT_ = 0, hazGap_ = .9f, hazPvx_ = 0, hazPvy_ = 0, hazLx_ = 0, hazLy_ = 0;
     void updateCompanionSkill(float dt, float cx, float cy);  // companionSkills.js: charge meter + special skill

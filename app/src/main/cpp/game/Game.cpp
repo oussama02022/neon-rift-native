@@ -146,6 +146,7 @@ void Game::beginWave() {
     spawnTimer_ = .2f;
     rollWaveEvent();
     hazardsOnWave(wave);
+    extrasOnWave();
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, wave);
     if (wave % 5 == 0) playerHp = playerMaxHp;
     if (wave % 10 == 0) spawnBoss();  // Bosses.cpp: bossSpawn (endless order, hp scaling, entrance, guards)
@@ -186,7 +187,7 @@ void Game::start() {
     companionTimer_ = .6f; compSpawnT = .8f; skFx.clear(); compMaxHp = 0; compDeadT = compSinceHit = compTouchCd = compHitFlash = 0;
     run = RunStats{}; waveHurt_ = false;
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
-    hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
+    extrasReset(); hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
     beginWave();
 }
@@ -209,6 +210,8 @@ void Game::cleanup() {
     for (auto it = enemies.begin(); it != enemies.end();) {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
+            if (extraEvent == XE_GOLD) it->val = (it->val >= 0 ? it->val : kEnemyDefs[it->type].val) * 2;
+            if (it->golden) goldenReward(*it);
             dropOrbs(*it);
             maybeDrop(*it);
             onEnemyKilled(*it);
@@ -312,7 +315,9 @@ void Game::update(float dt) {
     updateBoss(dt);
     updateEnemies(dt);
     updateBullets(dt);
+    updateExtraMeteors(dt);
     updateHazards(dt);
+    updateGolden(dt);
     updateAreas(dt);
     if (bullets.size() > 1400) {  // hard cap: drop the oldest hostile bullets first (keeps frame time bounded in bullet hells)
         size_t drop = bullets.size() - 1400;
@@ -338,7 +343,7 @@ void Game::update(float dt) {
         auto recycle = [&](float& x, float& y) {
             if (std::hypot(x - playerX, y - playerY) > far) { const float a = rnd(0, 2 * kPi); x = playerX + std::cos(a) * ring; y = playerY + std::sin(a) * ring; }
         };
-        for (auto& e : enemies) recycle(e.x, e.y);
+        for (auto& e : enemies) if (!e.golden) recycle(e.x, e.y);
         if (boss.active) recycle(boss.x, boss.y);
     }
     updateBlades(dt);

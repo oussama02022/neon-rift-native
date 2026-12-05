@@ -28,7 +28,9 @@ void Game::hazardsOnWave(int w) {  // called at the start of every wave
 }
 
 bool Game::spawnMeteor() {
-    if (meteors.size() >= kMaxActive) return false;
+    size_t own = 0;
+    for (const Meteor& o : meteors) own += !o.extra;
+    if (own >= kMaxActive) return false;
     const float k = 2.0f / height, aspect = (float)width / height;
     float tx, ty;
     const float r = rnd(0, 1);
@@ -52,6 +54,7 @@ void Game::meteorImpact(Meteor& m) {
     const float k = 2.0f / height;
     m.hit = true; m.t = kWarnTime;
     emit(EvType::Explosion, m.x, m.y, m.r, 1.0f, .70f, .28f);
+    if (m.extra) { extraMeteorImpact(m); return; }
     const float eDmg = 70 + wave * 5;
     for (auto& e : enemies) {
         if (e.hp <= 0) continue;
