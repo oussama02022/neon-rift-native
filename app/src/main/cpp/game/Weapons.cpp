@@ -9,7 +9,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     tickWeaponCharge(dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
 
-    updateCompanion(dt);
+    if (companionOn) updateCompanion(dt);
 
     if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
 

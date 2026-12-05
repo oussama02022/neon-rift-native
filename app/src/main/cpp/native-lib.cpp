@@ -225,6 +225,23 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     return out;
 }
 
+// companions.js: the equipped companion (kCompanions index) or -1 for none.
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetCompanion(JNIEnv*, jobject, jint idx) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.companionOn = idx >= 0 && idx < neon::kCompanionCount;
+    if (g_game.companionOn) g_game.companionIndex = idx;
+}
+
+// hud.js updateCompanionHud: [companion index or -1, hp 0..1 (0 while it is dead)]
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeCompanionHud(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jfloat v[2] = {g_game.companionOn ? (float)g_game.companionIndex : -1.0f,
+                         (g_game.companionOn && g_game.compMaxHp > 0 && g_game.compDeadT <= 0) ? std::clamp(g_game.compHp / g_game.compMaxHp, 0.0f, 1.0f) : 0.0f};
+    jfloatArray out = env->NewFloatArray(2);
+    env->SetFloatArrayRegion(out, 0, 2, v);
+    return out;
+}
+
 // storyApplyWeaponToPlayer: playerWeaponEquip(kWeapons index) right after startStory.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeEquipWeapon(JNIEnv*, jobject, jint idx) {
     std::lock_guard<std::mutex> lock(g_mu);

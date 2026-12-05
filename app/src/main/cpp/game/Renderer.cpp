@@ -959,6 +959,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const Rgb cc = kCompanionColors[g.companionIndex];
     float ppx, ppy;
     toPx(g, g.playerX, g.playerY, ppx, ppy);
+    if (g.companionOn) {  // no companion equipped: nothing is drawn
     ringShape(ppx, ppy, comp.orbit, C(cc, .08f));
     {   // companionSkills.js drawFX: skill rings / flashes / lightning / pieces
         auto jit = [&](float seed) { const float v = std::sin(seed * 12.9898f + t * 71.0f) * 43758.5453f; return (v - std::floor(v) - .5f) * 18.0f; };
@@ -1090,6 +1091,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     }
     if (comp.behavior == 4 && compAlive)  // aegis shield bubble
         ringShape(ppx, ppy, 28 + 2 * std::sin(t * 5), C(cc, .45f));
+    }  // g.companionOn
 
     for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
         float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);

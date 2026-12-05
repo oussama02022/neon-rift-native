@@ -100,7 +100,7 @@ void Game::updateBullets(float dt) {
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
     }
-    const float damageMul = shieldActive(companionIndex) ? .45f : 1.0f;
+    const float damageMul = (companionOn && shieldActive(companionIndex)) ? .45f : 1.0f;
     const float cell = 70 * 2.0f / height;  // CONFIG.GRID_SIZE
     enemyGrid_.build(enemies, cell, 2.0f / height);
     // black hole / singularity evolutions move enemies from inside weaponHit: the grid must follow them

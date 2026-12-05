@@ -367,6 +367,7 @@ public:
     bool touchActive = false;
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
     int companionIndex = 1;
+    bool companionOn = true;  // state.companions.active is non-empty (the app sets it from the equipped companion; tests keep the drone)
     float companionAngle = 0;
     // read-only view of the companion skill state for Renderer (companionSkills.js draws charge ring / dome / state halos)
     float compChargeNow() const { return compCharge_; }

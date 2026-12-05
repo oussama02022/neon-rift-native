@@ -210,7 +210,7 @@ class MainActivity : Activity() {
             val s = view.stats()
             if (s.size >= 9) {
                 val ar = selectedLanguage == "ar"
-                hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers())
+                hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
                 weaponButton?.let { b ->
                     val ws = view.weaponState()
                     val w = ws?.let { WeaponData.list.getOrNull(it[0]) }
@@ -265,6 +265,7 @@ class MainActivity : Activity() {
         view.setRelicLevels(RelicStore.levels(this))
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
+        view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
         if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else view.startEndless()
         val frame = FrameLayout(this)

@@ -21,14 +21,15 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
     private var powers: FloatArray? = null
+    private var comp: FloatArray? = null  // [companion index or -1, hp 0..1]
     private var relicIcons: List<Pair<String, Int>> = emptyList()
     /** Equipped relics shown as small icons (relicsHud). */
     fun setRelics(items: List<Pair<String, Int>>) { relicIcons = items; invalidate() }
     private var idle = 0f
     private var lastT = 0L
-    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null) {
+    fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null, companion: FloatArray? = null) {
         if (stats.size < 9) return
-        s = stats; boss = bossInfo; near = nearest; powers = powersLeft
+        s = stats; boss = bossInfo; near = nearest; powers = powersLeft; comp = companion
         val now = android.os.SystemClock.uptimeMillis()
         val dt = if (lastT == 0L) 0f else ((now - lastT) / 1000f).coerceIn(0f, .1f)
         lastT = now
@@ -95,6 +96,17 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
             }
+        }
+        comp?.let { cp ->  // companionHud badge: icon + name + hp bar (bottom-left, above the joystick area)
+            val d = CompData.list.getOrNull(cp[0].toInt()) ?: return@let
+            val h = height / this.d
+            val br = RectF(10f, h - 250f, 118f, h - 226f)
+            NeonUi.round(c, br, 10f, Color.argb(153, 6, 12, 26), d.color, 1f, p)
+            NeonUi.label(c, d.icon, br.left + 14f, br.centerY() + 5f, 14f, d.color, NeonUi.black, Paint.Align.CENTER, 0f, p)
+            NeonUi.label(c, CompData.t(language, "comp_" + d.id + "_name"), br.left + 28f, br.top + 10f, 9f, Color.WHITE, NeonUi.black, Paint.Align.LEFT, 0f, p)
+            val bar = RectF(br.left + 28f, br.bottom - 8f, br.right - 8f, br.bottom - 4f)
+            NeonUi.round(c, bar, 2f, Color.argb(120, 255, 255, 255), 0, 0f, p)
+            NeonUi.round(c, RectF(bar.left, bar.top, bar.left + bar.width() * cp[1], bar.bottom), 2f, d.color, 0, 0f, p)
         }
         if (relicIcons.isNotEmpty()) {  // relicsHud: icons wrap right-to-left under the power badges
             var py = 86f + (powers?.count { it > 0f } ?: 0) * 21f + 2f
