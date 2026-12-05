@@ -120,6 +120,7 @@ static Image render(int N, const std::vector<Layer>& layers, int ss = 2) {
                             c = c + L.m.emit * g; a = a + (1 - a) * clampf(g * .9f);
                         } else shade(L, x, y, d, c, a, half);
                     }
+                    { float f = 1 - smooth(.78f * half, .98f * half, std::hypot(x, y)); c = c * f; a *= f; }  // fade glow to 0 before the canvas edge (no visible quad border)
                     acc = acc + c; aacc += a;
                 }
             float k = 1.0f / (ss * ss); float* o = &img.p[(py * N + px) * 4];
@@ -156,6 +157,7 @@ static std::vector<uint8_t> toRgba8(const Image& im, bool straight) {
 
 #include "designs.h"
 #include "designs_enemies.h"
+#include "designs_bosses.h"
 
 // Scale a design so its body (everything except glow/shadow layers) has an area-equivalent radius of `target` px,
 // capped so the longest reach still fits the canvas. Ties visual size to the game's collision radius for any shape.
@@ -195,7 +197,30 @@ static int mainEnemies(const std::string& dir) {
     return 0;
 }
 
+// `./spritegen --bosses <outdir>` writes boss_0..19.png + bossorn_0..19.png (256px; body radius ~80 so it matches 1.55 x boss.r) + bosses_sheet.png.
+static int mainBosses(const std::string& dir) {
+    std::vector<Layer> (*body[20])() = {boss0, boss1, boss2, boss3, boss4, boss5, boss6, boss7, boss8, boss9, boss10, boss11, boss12, boss13, boss14, boss15, boss16, boss17, boss18, boss19};
+    const int N = 256, T = 128, cols = 10, SW = T * cols, SH = T * 4;
+    Image sheet(SW, SH);
+    for (int i = 0; i < SW * SH; i++) { sheet.p[i * 4] = .035f; sheet.p[i * 4 + 1] = .045f; sheet.p[i * 4 + 2] = .09f; sheet.p[i * 4 + 3] = 1; }
+    for (int i = 0; i < 20; i++) for (int k = 0; k < 2; k++) {
+        Image im = render(N, k ? orn(i) : body[i]());
+        writePng(dir + (k ? "bossorn_" : "boss_") + std::to_string(i) + ".png", N, N, toRgba8(im, true));
+        int ox = (i % cols) * T, oy = ((i / cols) * 2 + k) * T;
+        for (int y = 0; y < T; y++) for (int x = 0; x < T; x++) {
+            float acc[4] = {0, 0, 0, 0};
+            for (int dy = 0; dy < 2; dy++) for (int dx = 0; dx < 2; dx++) { const float* s = &im.p[((y * 2 + dy) * N + x * 2 + dx) * 4]; for (int c = 0; c < 4; c++) acc[c] += s[c] * .25f; }
+            float* o = &sheet.p[((oy + y) * SW + ox + x) * 4];
+            for (int c = 0; c < 3; c++) o[c] = acc[c] + o[c] * (1 - acc[3]);
+        }
+    }
+    writePng(dir + "bosses_sheet.png", SW, SH, toRgba8(sheet, false));
+    std::printf("wrote 40 boss sprites to %s\n", dir.c_str());
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc > 2 && std::string(argv[1]) == "--bosses") return mainBosses(argv[2]);
     if (argc > 2 && std::string(argv[1]) == "--enemies") return mainEnemies(argv[2]);
     std::string dir = argc > 1 ? argv[1] : "out/";
     const int N = 192;
