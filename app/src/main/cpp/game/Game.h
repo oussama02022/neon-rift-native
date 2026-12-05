@@ -149,6 +149,15 @@ public:
     int storyLevel = 0;            // 0 = endless
     bool storyWon = false;
     int storyStars = 0;            // 1..3 from remaining HP (>=0 / .5 / .85)
+    // storyPersistent (story.js storyPersistentSync / playerCreateFromPersistent): the player carried from one story level to the next.
+    // Written when a level is won; a failed level leaves it untouched; endless runs never read it. In-memory only (disk save: D7).
+    struct StoryCarry {
+        bool valid = false;
+        int level = 1, pending = 0, upLevel[kUpgradeCount] = {};
+        float xp = 0, xpNext = base::XP_BASE, maxHp = base::HP, nukeCharge = 0, upBonus[kUpgradeCount] = {};
+        int nukeReady = 0;
+    } storyCarry;
+    void resetStoryCarry() { storyCarry = StoryCarry{}; }
     float storyHpMul = 1, storyDmgMul = 1, storySpeedMul = 1, storyEliteMul = 1;
     void startStory(int level, int ngPlus = 0);   // ngPlus: 0 normal, 1+ = harder replay (+50% enemy stats per cycle)
     int ngPlus = 0;

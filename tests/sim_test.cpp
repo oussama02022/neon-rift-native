@@ -781,10 +781,20 @@ int main() {
         CHECK(g.storyLevel == 1 && g.spawnLeft == 12, "story level 1 has 12 enemies");
         for (int i = 0; i < 60 * 120 && !g.storyWon && !g.gameOver; i++) g.update(1.f / 60);
         CHECK(g.storyWon && g.storyStars >= 1, "story level 1 can be cleared");
+        {   // storyPersistent: the player's level / upgrades / max HP carry from a won level into the next one
+            const int calibre = g.upLevel[neon::UP_CALIBER], lv = g.level;
+            CHECK(g.storyCarry.valid && g.storyCarry.level == lv && g.storyCarry.upLevel[neon::UP_CALIBER] == calibre, "winning a level records the carried player");
+            g.startStory(2);
+            CHECK(g.level >= lv && g.upLevel[neon::UP_CALIBER] == calibre && g.playerHp == g.playerMaxHp, "next level starts with the carried player");
+            g.upLevel[neon::UP_CALIBER] += 2; g.level += 3;
+            g.restart();  // a level that is not won leaves the carry untouched
+            CHECK(g.upLevel[neon::UP_CALIBER] == calibre && g.storyCarry.upLevel[neon::UP_CALIBER] == calibre, "an unwon level does not change the carry");
+            g.startStory(1);
+        }
         g.restart(); CHECK(g.storyLevel == 1 && !g.storyWon, "restart replays the same level");
         g.startStory(30); CHECK(g.boss.active && g.boss.id == 2, "level 30 spawns boss #3");
         g.startStory(9); CHECK(g.spawnLeft == (int)((12 + 0) * .7f), "elite level has fewer, tougher enemies");
-        g.startStory(1); g.playerHp = g.playerMaxHp = 1e6f; for (int i = 0; i < 300; i++) g.update(1.f / 60);
+        g.resetStoryCarry(); g.startStory(1); g.playerHp = g.playerMaxHp = 1e6f; for (int i = 0; i < 300; i++) g.update(1.f / 60);
         bool onlyRoster = true;
         for (auto& e : g.enemies) { bool ok = false; for (int r : neon::kChapterEnemies[0]) ok |= r == e.type; onlyRoster &= ok; }
         CHECK(onlyRoster && !g.enemies.empty(), "chapter 1 only spawns its own roster");

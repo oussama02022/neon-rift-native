@@ -62,6 +62,14 @@ void Game::startStory(int level, int ng) {
     storyEliteMul = elite ? 1.5f : 1.0f;
     storyHpMul *= 1.0f + .5f * ngPlus; storyDmgMul *= 1.0f + .3f * ngPlus; storySpeedMul *= 1.0f + .1f * ngPlus;
     spawnTimer_ = .5f;
+    if (storyCarry.valid) {  // playerCreateFromPersistent
+        const StoryCarry& c = storyCarry;
+        this->level = c.level; xp = c.xp; xpNext = c.xpNext; pendingLevels_ = c.pending;
+        playerMaxHp = c.maxHp + rb[RB_MAXHP]; playerHp = playerMaxHp;
+        for (int i = 0; i < kUpgradeCount; i++) { upLevel[i] = c.upLevel[i]; upBonus[i] = c.upBonus[i]; }
+        nukeCharge = c.nukeCharge; nukeReady = c.nukeReady;
+        if (pendingLevels_ > 0) openLevelUp();  // storyProcessPendingUpgrade
+    }
     emit(EvType::WaveStart, playerX, playerY, 0, 1, 1, 1, level);
     if (bossLevel) {
         spawnLeft = 0;
@@ -88,6 +96,24 @@ void Game::startDaily(unsigned seed) {
 
 void Game::finishStory() {
     storyWon = true;
+    // storyLevelComplete: orbs left on the field turn into XP (level-ups become upgrades offered at the start of the next level)
+    float orbXp = 0;
+    for (const Orb& o : orbs) orbXp += o.v;
+    orbs.clear();
+    if (orbXp > 0) {
+        xp += orbXp * (1.0f + rb[RB_XP]) * (1.0f + .3f * eff(UP_XPBOOST)) * (1.0f + .08f * eff(UP_BRAINCHIP));
+        while (xp >= xpNext) {
+            xp -= xpNext;
+            xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
+            level++; pendingLevels_++;
+        }
+    }
+    // storyPersistentSync (maxHp without the relic bonus, which is re-applied by the relics themselves)
+    StoryCarry& c = storyCarry;
+    c.valid = true; c.level = level; c.xp = xp; c.xpNext = xpNext; c.pending = pendingLevels_;
+    c.maxHp = std::max(1.0f, playerMaxHp - rb[RB_MAXHP]);
+    for (int i = 0; i < kUpgradeCount; i++) { c.upLevel[i] = upLevel[i]; c.upBonus[i] = upBonus[i]; }
+    c.nukeCharge = nukeCharge; c.nukeReady = nukeReady;
     const float ratio = playerHp / std::max(1.0f, playerMaxHp);
     storyStars = ratio >= .85f ? 3 : (ratio >= .5f ? 2 : 1);
     emit(EvType::LevelUp, playerX, playerY, 24, .4f, 1.0f, .6f, storyLevel);
