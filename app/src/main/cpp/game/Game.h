@@ -180,6 +180,8 @@ public:
     void startChallenge(const Challenge& c, unsigned seed);
     void updateChallenge(float dt);
     void challengeOnKill(int enemyType, bool isBoss);
+    // revivePlayerWithExplosion (gameover.js): full HP, 3 s invulnerability, enemies within 450 px die, hostile bullets cleared. False when not dead / run already won.
+    bool revive();
     void challengeEnd();                       // undoes the relic-bonus changes of the modifiers
     double challengeProgress(const ChallengeGoal& g) const;
     void finishStory();

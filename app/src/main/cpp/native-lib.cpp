@@ -202,6 +202,12 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativePlatfor
     return out;
 }
 
+// Revive after death (extra life / rewarded ad). Returns false when the run cannot be revived (won, or no-damage challenge breach).
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRevive(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.revive() ? JNI_TRUE : JNI_FALSE;
+}
+
 // Meteor-shower banner flag (plan request 24): returns true once, then clears hazAlertPending
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_nativeHazAlert(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);

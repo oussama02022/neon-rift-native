@@ -213,7 +213,8 @@ class MainActivity : Activity() {
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null) { if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
+                if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
+                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -234,9 +235,12 @@ class MainActivity : Activity() {
     private var dailySeed = 0
     private var dailyRecorded = false
     private var challengeItem: DailyItem? = null
+    private var extraUsed = 0
+    private var adUsed = 0
+    private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null) {
-        storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
+        extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
         val view = NativeGameView(this)
@@ -375,6 +379,43 @@ class MainActivity : Activity() {
             { stopGame(); showMainMenu() })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    /** gameover.js / dailyChallengeHandleDeath: extra life from the shop first, then up to 3 rewarded-ad revives. True when the death was handled here. */
+    private fun tryRevive(s: FloatArray): Boolean {
+        val won = (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f) || (challengeItem != null && NativePlatform.nativeChallengeState()[1] > 0.5f)
+        if (won || challengeItem?.line?.contains("noRevive=1") == true) return false
+        val ar = selectedLanguage == "ar"
+        if (extraUsed < MetaStore.level(this, "extraLife")) {
+            if (!NativePlatform.nativeRevive()) return false
+            extraUsed++
+            android.widget.Toast.makeText(this, (if (ar) "💖 حياة إضافية " else "💖 Extra life ") + extraUsed + "/" + MetaStore.level(this, "extraLife"), android.widget.Toast.LENGTH_SHORT).show()
+            return true
+        }
+        if (adUsed >= 3) return false
+        reviveBusy = true
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            isClickable = true
+        }
+        fun finish() { root?.removeView(box); reviveBusy = false }
+        fun btn(label: String, strokeCol: Int, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
+            background = panelBackground(strokeCol, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
+        }
+        box.addView(text(if (ar) "💖 تريد الاستمرار؟" else "💖 CONTINUE?", 26f, Color.rgb(77, 255, 184), true), LinearLayout.LayoutParams(-1, -2))
+        box.addView(text((if (ar) "إحياء بمشاهدة إعلان  " else "Revive by watching an ad  ") + (3 - adUsed) + "/3", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        box.addView(btn(if (ar) "أحيِني (إعلان)" else "REVIVE (AD)", cyan) {
+            AdsBridge.showRewarded(this) { ok, _ ->
+                if (ok && NativePlatform.nativeRevive()) { adUsed++; finish() }
+                else { adUsed = 3; finish() }  // ad failed: no more revive offers, the normal game-over follows
+            }
+        }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(18) })
+        box.addView(btn(if (ar) "لا، شكراً" else "NO THANKS", Color.rgb(35, 55, 78)) { adUsed = 3; finish() }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(12) })
+        root?.addView(box, FrameLayout.LayoutParams(-1, -1))
+        return true
     }
 
     /** Result of a daily challenge run: pays the reward once on success, retry on failure. */

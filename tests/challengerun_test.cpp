@@ -78,8 +78,28 @@ static void testReset() {
     CHECK(!g.chal.active && g.rb[neon::RB_XP] == x && g.rb[neon::RB_SHARD] == s, "starting another mode removes the challenge boosts");
 }
 
+static void testRevive() {
+    neon::Game g = game();
+    g.start(); g.spawnLeft = 0;
+    CHECK(!g.revive(), "cannot revive a living player");
+    g.spawnOne(neon::CHASER, 0); g.enemies.back().x = g.playerX + .05f; g.enemies.back().y = g.playerY;
+    g.spawnOne(neon::CHASER, 0); g.enemies.back().x = g.playerX + 1.9f; g.enemies.back().y = g.playerY;
+    neon::Bullet b{0, 0, 0, 0, 1, 3, 1, true, neon::KIND_ENEMY}; g.bullets.push_back(b);
+    g.playerHp = 0; g.gameOver = true;
+    CHECK(g.revive() && !g.gameOver && g.playerHp == g.playerMaxHp && g.invuln >= 3.0f, "revive restores HP and invulnerability");
+    CHECK(g.enemies[0].hp <= 0 && g.enemies[1].hp > 0, "enemies within 450 px die, far ones survive");
+    bool anyEnemyBullet = false; for (auto& x : g.bullets) anyEnemyBullet |= x.enemy;
+    CHECK(!anyEnemyBullet, "hostile bullets cleared");
+    neon::Game c = game();
+    c.startChallenge(make("no_damage", "no_damage_rounds", 2, {{"rounds", 2}, {"enemiesPerRound", 2}}, {"chaser"}), 9);
+    c.chal.failed = true; c.chal.failReason = "no_damage_breach"; c.gameOver = true;
+    CHECK(!c.revive(), "no-damage breach cannot be revived");
+    c.chal.failReason = "death";
+    CHECK(c.revive() && !c.chal.failed, "challenge death can be revived");
+}
+
 int main() {
-    testSurvival(); testKills(); testNoDamage(); testRounds(); testBossRush(); testReset();
+    testSurvival(); testKills(); testNoDamage(); testRounds(); testBossRush(); testReset(); testRevive();
     if (fails) { std::printf("challengerun_test FAILED (%d)\n", fails); return 1; }
     std::puts("challengerun_test OK");
     return 0;

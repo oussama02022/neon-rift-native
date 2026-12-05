@@ -187,6 +187,19 @@ void Game::start() {
     beginWave();
 }
 
+bool Game::revive() {
+    if (!gameOver || storyWon || chal.done || (chal.active && chal.failReason == "no_damage_breach")) return false;
+    gameOver = false;
+    chal.failed = false; chal.failReason.clear();
+    playerHp = playerMaxHp;
+    invuln = 3.0f;
+    const float rad = 450 * 2.0f / height;
+    for (auto& e : enemies) if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < rad) e.hp = 0;
+    bullets.erase(std::remove_if(bullets.begin(), bullets.end(), [](const Bullet& b) { return b.enemy; }), bullets.end());
+    emit(EvType::Explosion, playerX, playerY, 450, .3f, 1.0f, .72f);
+    return true;
+}
+
 void Game::cleanup() {
     std::vector<Enemy> splitChildren;
     for (auto it = enemies.begin(); it != enemies.end();) {

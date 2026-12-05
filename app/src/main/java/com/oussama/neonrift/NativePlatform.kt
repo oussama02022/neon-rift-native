@@ -20,4 +20,7 @@ object NativePlatform {
 
     /** [active, done, failed, time, kills, bossKills, rounds, shards, noDamageRounds, goal0, goal1] */
     @JvmStatic external fun nativeChallengeState(): FloatArray
+
+    /** Revives the dead player (full HP, 3 s invulnerability, clears the area). False when the run cannot be revived. */
+    @JvmStatic external fun nativeRevive(): Boolean
 }
