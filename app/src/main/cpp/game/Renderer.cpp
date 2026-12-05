@@ -1,10 +1,12 @@
 #include "Renderer.h"
 #include "BiomeBgData.h"
+#include "StoryBoss.h"
 
 #include <android/log.h>
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 namespace neon {
 
@@ -542,6 +544,32 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     toPx(g, g.boss.x, g.boss.y, bx, by);
     const float r = g.boss.r;
     const int phase = std::max(1, g.boss.phase);
+    if (g.boss.story) {  // storyBoss.js storyBossDraw: one baked 20-shape texture (3r square), shape-specific spin, phase ring + dots
+        const int si = ((g.boss.id % 20) + 20) % 20;
+        const StoryBossDef& sd = kStoryBosses[si];
+        const Rgb col = g.boss.frozen > 0 ? hexRgb(0xa0d8ff) : hexRgb(sd.color);
+        const float tj = t * 2.0f;  // JS: t = now / 500
+        const std::string sh = sd.shape;
+        float rot = 0;
+        if (sh == "octagon" || sh == "circuit") rot = tj * .3f;
+        else if (sh == "dragon" || sh == "demon") rot = std::sin(tj) * .1f;
+        else if (sh == "crystal") rot = tj * .1f;
+        else if (sh == "colossus") rot = tj * .15f;
+        else if (sh == "star_big") rot = tj * .4f;
+        else if (sh == "portal") rot = tj * .5f;
+        else if (sh == "heart") rot = tj * .2f;
+        if (atlas_ && atlasN_ >= 11) sprite(88 + si, bx, by, r * 1.5f, g.boss.frozen > 0 ? C(col, 1) : C({1, 1, 1}, 1), rot);
+        else { disc(bx, by, r, C(col, .13f)); ringShape(bx, by, r, C(col, 1)); disc(bx, by, r * .3f, C(col, 1), true); }
+        if (phase >= 2) {
+            const float pulseR = r * (1.5f + .1f * std::sin(t * 5.0f));  // sin(now / 200)
+            ringShape(bx, by, pulseR, C(col, .14f));
+            for (int k = 0; k < phase; k++) {
+                const float aa = -kPi / 2 + k * (2 * kPi / 3);
+                disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, 2.5f * r / 60.0f, C({1, 1, 1}, 1), true);
+            }
+        }
+        return;
+    }
     const float ph = (float)g.boss.id * 1.7f;                       // e._nvPh (random per boss in the original)
     // BOSSES[boss.id].color from config.js; frozen bosses turn #a0d8ff; very dark colours use the violet accent()
     static const unsigned kBossCol[20] = {0xff4d6d, 0xff2233, 0x9b6cff, 0xff9f43, 0xa86bff, 0x52f7ff, 0xff2200, 0xa0d8ff, 0xffe66d, 0x4dffb8,

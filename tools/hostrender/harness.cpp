@@ -39,13 +39,13 @@ int main(int argc, char** argv) {
     neon::Renderer r;
     if (!r.init()) { std::fprintf(stderr, "renderer init failed\n"); return 1; }
     if (atlasPath) {
-        std::vector<unsigned char> px(1280 * 1280 * 4);
+        std::vector<unsigned char> px(1408 * 1408 * 4);
         if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
         GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1280, 1280, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-        r.setAtlas(tex, 10);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1408, 1408, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        r.setAtlas(tex, 11);
     }
     neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
     neon::Fx fx; g.start(); fx.reset(g);
@@ -87,6 +87,10 @@ int main(int argc, char** argv) {
     }
     else if (scene.rfind("lvl", 0) == 0) {  // lvlN: story level N in an empty arena (story background check)
         g.startStory(std::atoi(scene.c_str() + 3)); g.enemies.clear(); g.spawnLeft = 0; seconds = 6;
+    }
+    else if (scene.rfind("sboss", 0) == 0) {  // sbossN: story boss of level N*10 (phase 2) next to the player
+        g.startStory(std::atoi(scene.c_str() + 5) * 10); g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        g.boss.x = g.playerX + .45f; g.boss.y = g.playerY + .1f; g.boss.phase = 2; g.boss.entrance = 0;
     }
     else if (scene.rfind("biome", 0) == 0 && scene.size() > 5) {  // biomeN: endless wave N*10+1 in an empty arena
         g.wave = std::atoi(scene.c_str() + 5) * 10 + 1; g.enemies.clear(); g.spawnLeft = 0; seconds = 6;
