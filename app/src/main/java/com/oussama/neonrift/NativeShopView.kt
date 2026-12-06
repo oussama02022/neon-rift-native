@@ -96,20 +96,23 @@ class NativeShopView(
             txt(c, "${RelicStore.equippedCount(ctx)}/${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 12f, NeonUi.cyan, NeonUi.mono, al(true))
             y += 20f
             val rarCol = intArrayOf(Color.rgb(148, 163, 184), NeonUi.cyan, NeonUi.purple, NeonUi.gold)
-            for (r0 in RelicData.list) {
+            val gw = (cr - cl - 8f) / 2f; val gh = 178f
+            for ((n, r0) in RelicData.list.withIndex()) {  // 2-column grid like the original
                 val owned = RelicStore.owned(ctx, r0.id); val eq = RelicStore.equipped(ctx, r0.id)
-                val r = RectF(cl, y, cr, y + 92f)
+                val col = n % 2; val row = n / 2
+                val gx = if (rtl != (col == 1)) cl + gw + 8f else cl
+                val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), r0.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (r0.color and 0x00FFFFFF or 0x55000000) else 0)
-                    val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
-                    val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
-                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), r0.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                    EmojiIcons.draw(c, r0.icon, tile.centerX(), tile.centerY(), 24f, p)
-                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
-                    txt(c, RelicData.t(language, relicName(r0.id)), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
-                    txt(c, RelicData.t(language, relicDesc(r0.id)), tx, r.top + 46f, 10.5f, rarCol[r0.rarity], NeonUi.bold, al(true))
-                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
-                    val buy = RectF(bx, r.top + 58f, bx + bw, r.top + 82f)
+                    val rc = rarCol[r0.rarity.coerceIn(0, 3)]
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else r0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    p.reset(); p.color = r0.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
+                    val tile = RectF(r.centerX() - 26f, r.top + 12f, r.centerX() + 26f, r.top + 64f)
+                    NeonUi.round(c, tile, 14f, Color.rgb(16, 30, 46), r0.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
+                    EmojiIcons.draw(c, r0.icon, tile.centerX(), tile.centerY(), 30f, p)
+                    txt(c, RelicData.t(language, relicName(r0.id)), r.centerX(), r.top + 82f, 12.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
+                    txt(c, SkinData.t(language, "rarity_" + arrayOf("common", "rare", "epic", "legendary")[r0.rarity.coerceIn(0, 3)]) + (if (owned) "  ·  L" + RelicStore.level(ctx, r0.id) else ""), r.centerX(), r.top + 98f, 10f, rc, NeonUi.bold, Paint.Align.CENTER)
+                    val bw = gw - 28f; val bx = r.left + 14f
+                    val buy = RectF(bx, r.bottom - 36f, bx + bw, r.bottom - 12f)
                     val can = MetaStore.shards(ctx) >= r0.price
                     val lab: String; val fill: Int; val fg: Int
                     if (!owned) { lab = r0.price.toString(); fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
@@ -121,8 +124,7 @@ class NativeShopView(
                     hits.add(Hit(buy, 4, r0))
                     if (owned) {
                         val cost = RelicStore.upgradeCost(ctx, r0)
-                        val ux = if (rtl) buy.right + 8f else buy.left - 8f - 104f
-                        val up = RectF(ux, buy.top, ux + 104f, buy.bottom)
+                        val up = RectF(bx, buy.top - 30f, bx + bw, buy.top - 6f)
                         val ok = cost >= 0 && MetaStore.shards(ctx) >= cost
                         val ufg = if (ok) Color.rgb(255, 176, 70) else dim
                         NeonUi.round(c, up, 12f, Color.rgb(24, 20, 36), ufg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
@@ -131,8 +133,8 @@ class NativeShopView(
                         hits.add(Hit(up, 40, r0))
                     }
                 }
-                y += 100f
             }
+            y += ((RelicData.list.size + 1) / 2) * (gh + 8f)
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab == 4) {
             val cl = card.left + 12f; val cr = card.right - 12f
