@@ -228,6 +228,15 @@ static void testWeapons() {
         neon::Game k = quiet(); k.level = 5; k.levelUpPending = true; k.choiceCount = 1; k.choices[0] = neon::UP_DOUBLEPICK; k.choiceRarity[0] = 0; k.pickUpgrade(0); k.pickWeapon(-1);
         CHECK(!k.weaponPending && !k.hasSecondary(), "skip keeps the pistol");
     }
+    {   // player.js nearestVisibleEnemy: half the screen + the enemy's own radius, no extra margin; the ship faces the target, else its heading
+        neon::Game v = quiet();
+        const float rw = neon::kEnemyDefs[neon::TANK].r * 2.0f / v.height;
+        v.enemies.push_back(dummy(neon::TANK, (float)v.width / v.height + rw + .05f, 0)); run(v, 30);
+        CHECK(v.bullets.empty(), "enemy just beyond the screen edge + radius is not targeted");
+        neon::Game u = quiet();
+        u.enemies.push_back(dummy(neon::TANK, 0, 1.0f)); run(u, 90);
+        CHECK(std::abs(u.shipAngle() - 1.5707963f) < .05f, "ship turns smoothly to face the visible target");
+    }
     g = quiet(); run(g, 120);
     CHECK(g.bullets.empty(), "no firing when every enemy is out of range");
 }

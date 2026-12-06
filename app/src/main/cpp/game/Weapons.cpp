@@ -4,6 +4,24 @@
 
 namespace neon {
 
+bool Game::nearestVisibleTarget(float aspect, float& tx, float& ty) const {
+    const float aimMargin = (float)std::min(10, metaLvl[M_RANGE]) * 10.0f * 2.0f / height;  // metaGetAimMarginPx: min(10, lvl) * 10 px
+    const float hw = aspect + aimMargin, hh = 1.0f + aimMargin;
+    float bd = 1e9f;
+    bool found = false;
+    auto consider = [&](float x, float y, float r) {
+        const float dx = x - playerX, dy = y - playerY;
+        const float rw = r * 2.0f / height;  // radii are kept in px (as in the original), positions in world units
+        if (std::abs(dx) > hw + rw || std::abs(dy) > hh + rw) return;  // not on screen (the original also counts the enemy's radius)
+        const float d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; tx = x; ty = y; found = true; }
+    };
+    for (const Enemy& e : enemies) if (e.hp > 0) consider(e.x, e.y, e.r);
+    // the original keeps the boss inside state.enemies, so it competes as the nearest target
+    if (boss.active) consider(boss.x, boss.y, boss.r);
+    return found;
+}
+
 void Game::updatePlayerWeapons(float dt, float aspect) {
     fireTimer_ -= dt;
     tickWeaponCharge(dt);
@@ -13,20 +31,8 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
     if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
 
-    const float aimMargin = (float)metaLvl[M_RANGE] * 10.0f * 2.0f / height;  // metaGetAimMarginPx: 10 px per range level
-    int best = -1;
-    float bd = 1e9f;
-    for (int i = 0; i < (int)enemies.size(); i++) {
-        const float dx = enemies[i].x - playerX, dy = enemies[i].y - playerY;
-        if (std::abs(dx) > aspect + .2f + aimMargin || std::abs(dy) > 1.2f + aimMargin) continue;
-        const float d = dx * dx + dy * dy;
-        if (d < bd) { bd = d; best = i; }
-    }
-    // the original keeps the boss inside state.enemies, so it competes as the nearest target
-    const float bdx = boss.x - playerX, bdy = boss.y - playerY;
-    const bool atBoss = boss.active && (best < 0 || bdx * bdx + bdy * bdy < bd);
-    if (best < 0 && !atBoss) return;
-    const float tx = atBoss ? boss.x : enemies[best].x, ty = atBoss ? boss.y : enemies[best].y;
+    float tx = 0, ty = 0;
+    if (!nearestVisibleTarget(aspect, tx, ty)) return;
     const float sp = 650 * (1.0f + rb[RB_BSPEED] + metaEff(M_BULLETSPEED)) * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
         const float aim = std::atan2(ty - playerY, tx - playerX);

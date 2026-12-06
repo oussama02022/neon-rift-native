@@ -162,6 +162,7 @@ public:
     float dashDx = 0, dashDy = 1, moveDx = 0, moveDy = 1;
 
     JoystickGeometry joystick() const;
+    float shipAngle() const { return visAngle; }  // p._visAngle (world frame, y up) for the renderer
 
     // --- progression ---
     float damageMul() const;
@@ -516,6 +517,10 @@ private:
     void spawnEnemy();
     void beginWave();
     void updatePlayer(float dt, float aspect);
+    // player.js nearestVisibleEnemy(): the nearest enemy (or boss) inside half the screen + meta range margin + its radius
+    bool nearestVisibleTarget(float aspect, float& tx, float& ty) const;
+    // p.angle = aim at that target, else the movement heading (kept when idle); p._visAngle chases it (main.js _updatePlayerVisualAngle)
+    float playerAngle = 0, visAngle = 0, turnVel = 0;
     void updateCompanion(float dt);
     void updateAreas(float dt);
     void extrasReset(); void extrasBanner(int id); void updateExtraMeteors(float dt); void extraMeteorImpact(const Meteor& m);

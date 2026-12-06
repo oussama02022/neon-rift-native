@@ -1122,11 +1122,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{.08f, .88f, 1.0f};
     glow(ppx, ppy, 46, C(pc, hit ? .55f : .35f));
     if (atlas_) {
-        float best = 1e9f, aim = -kPi / 2;
-        for (const Enemy& e : g.enemies) {
-            const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
-            if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
-        }
+        const float aim = -g.shipAngle();  // main.js p._visAngle (world y is up, the screen y down)
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
         // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
@@ -1157,11 +1153,7 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
     const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
     const Rgb col{kSkin[si][0], kSkin[si][1], kSkin[si][2]}, col2{kSkin[si][3], kSkin[si][4], kSkin[si][5]};
     const float k = 52.0f / 64.0f, t = fx.time;
-    float aim = -kPi / 2, best = 1e9f;
-    for (const Enemy& e : g.enemies) {
-        const float dd = (e.x - g.playerX) * (e.x - g.playerX) + (e.y - g.playerY) * (e.y - g.playerY);
-        if (dd < best) { best = dd; aim = std::atan2(-(e.y - g.playerY), e.x - g.playerX); }
-    }
+    const float aim = -g.shipAngle();
     const float cs = std::cos(aim), sn = std::sin(aim);
     if (g.playerHp <= 0) return;
     const bool dashing = g.dashT > 0;
@@ -1169,21 +1161,7 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
         for (int i = 0; i < 3; i++) if (t - shockT_[i] >= .45f) { shockT_[i] = t; shockX_[i] = px; shockY_[i] = py; break; }
     }
     dashPrev_ = dashing;
-    // animated engine exhaust (the sprite only carries the static nozzle): layered additive glows trailing behind the ship,
-    // flickering with two incommensurate sines; longer and hotter while dashing. Skin colour -> hot core / outer flame.
-    {
-        const float fl = .5f + .25f * std::sin(t * 31 + 1.3f) + .25f * std::sin(t * 47 + .4f);
-        const float len = (dashing ? 1.7f : 1.0f) * (.75f + .5f * fl);
-        for (int side = -1; side <= 1; side += 2) {
-            const float ox = px - cs * 30 * k - sn * side * 9 * k, oy = py - sn * 30 * k + cs * side * 9 * k;
-            for (int i = 0; i < 5; i++) {
-                const float f = i / 4.0f, d = f * 22 * len * k, r = (7 - 5 * f) * k * (.85f + .3f * fl);
-                const Rgb c = f < .4f ? col2 : col;
-                glow(ox - cs * d, oy - sn * d, r * 1.8f, C(c, (.5f - .38f * f) * (dashing ? 1.0f : .8f)));
-            }
-            glow(ox, oy, 5 * k, C({1, 1, 1}, .55f));
-        }
-    }
+    // (engine flame: lifeFX lxBefore() already draws the speed-driven flame; the extra glow dots added earlier were removed — owner review #5)
     // breathing halo
     ringShape(px, py, (33 + 3 * std::sin(t * 2.2f)) * k, C(col, .09f + .05f * std::sin(t * 2.2f)));
     // alternating navigation lights at the wing tips

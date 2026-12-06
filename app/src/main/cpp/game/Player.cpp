@@ -27,8 +27,25 @@ void Game::updatePlayer(float dt, float aspect) {
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
     }
-    updateDash(dt);
-    (void)aspect;  // unbounded world: the camera follows the player (as in the original)
+    {   // player.js: aim at the nearest visible target, otherwise head where the ship moves; keep the last angle when idle
+        float tx, ty;
+        if (nearestVisibleTarget(aspect, tx, ty)) playerAngle = std::atan2(ty - playerY, tx - playerX);
+        else if (touchActive && dashT <= 0) {
+            float dx, dy;
+            moveInput(dx, dy);
+            if (dx != 0 || dy != 0) playerAngle = std::atan2(dy, dx);
+        }
+        // main.js _updatePlayerVisualAngle: shortest path, speed ~ difference (max 14 rad/s), smoothed acceleration
+        float diff = playerAngle - visAngle;
+        diff = std::atan2(std::sin(diff), std::cos(diff));
+        const float desired = std::clamp(diff * 11.0f, -14.0f, 14.0f);
+        turnVel += (desired - turnVel) * (1 - std::exp(-std::min(dt, .1f) * 16));
+        float step = turnVel * std::min(dt, .1f);
+        if (std::abs(step) > std::abs(diff)) step = diff;
+        visAngle += step;
+        if (std::abs(diff) < .002f) { visAngle = playerAngle; turnVel = 0; }
+    }
+    updateDash(dt);  // unbounded world: the camera follows the player (as in the original)
 }
 
 bool Game::nuke() {

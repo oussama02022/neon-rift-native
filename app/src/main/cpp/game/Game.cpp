@@ -184,6 +184,7 @@ void Game::start() {
     for (float& t : tempTimer) t = 0;
     orbs.clear(); pickups.clear(); tOverdrive = tShield = tMagnet = 0; sinceDrop = 0; shards = 0;
     playerX = playerY = 0;
+    playerAngle = visAngle = turnVel = 0;  // player.js angle: 0 = facing right until a target or movement sets it
     playerHp = playerMaxHp;  // a new run starts at full health, bonuses included
     hitTimer = 0;
     nukeCharge = 0; nukeReady = 0;
