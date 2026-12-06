@@ -25,7 +25,7 @@ float Fx::frand() {
 void Fx::reset(const Game& g) {
     particles.clear();
     stars.clear();
-    time = 0; shake = 0; damageFlash = 0; biomeFlash = 0; waveBanner = 0; lowHp = 0;
+    time = 0; shake = 0; damageFlash = 0; biomeFlash = 0; waveBanner = 0; lowHp = 0; hitStop = 0;
     // three parallax layers: far (many, dim), mid, near (few, big)
     const int counts[3] = {64, 30, 11};
     const float sizes[3] = {.8f, 1.3f, 1.9f};
@@ -125,12 +125,14 @@ void Fx::update(float dt, Game& g) {
                 burst(g, e.x, e.y, 5, 120, 6.5f, Rgb{1, 1, 1}, .3f);
                 ring(e.x, e.y, e.r * .6f, e.r * 7.0f, c, .38f);
                 shake = std::min(.02f, shake + .0035f);
+                if (e.a == ELITE) hitStop = std::max(hitStop, .06f);  // juice.js: elite kill freezes the game for 60 ms
                 break;
             case EvType::PlayerHit:
                 sfx |= 1u<<5;
                 damageFlash = 1;
                 burst(g, e.x, e.y, 8, 200, 4.0f, Rgb{1, .2f, .2f}, .4f);
                 shake = std::min(.035f, shake + .018f);
+                hitStop = std::max(hitStop, .045f);  // juice.js: taking damage freezes the game for 45 ms
                 break;
             case EvType::BossHit:
                 sfx |= 1u<<1;
@@ -138,6 +140,7 @@ void Fx::update(float dt, Game& g) {
                 break;
             case EvType::BossKill:
                 sfx |= 1u<<7;
+                hitStop = std::max(hitStop, .14f);  // juice.js: boss kill freezes the game for 140 ms
                 burst(g, e.x, e.y, 70, 420, 6.0f, c, 1.1f);
                 burst(g, e.x, e.y, 30, 260, 8.0f, Rgb{1, 1, 1}, .8f);
                 ring(e.x, e.y, e.r * .5f, e.r * 9.0f, c, .8f);
