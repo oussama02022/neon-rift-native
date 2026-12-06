@@ -83,15 +83,15 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         // HP (left)
         val x0 = 10f
         fade(c, 0, RectF(x0 - 2f, 8f, x0 + colW + 2f, 32f)) {
-        NeonUi.label(c, "HP", x0, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.LEFT, .06f, p)
+        NeonUi.label(c, (if (ar) "نقاط الحياة" else "HP"), x0, 20f, 9f, Color.rgb(160, 175, 200), NeonUi.black, Paint.Align.LEFT, .06f, p)
         NeonUi.label(c, "${s[4].toInt()}/${s[5].toInt()}", x0 + colW, 20f, 11f, Color.WHITE, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         bar(c, x0, 25f, colW, hp, red)
         }
         // WAVE + XP (center)
         fade(c, 1, RectF(w / 2f - 70f, 8f, w / 2f + 70f, 30f)) {
-        val wave = (if (ar) "موجة " else "WAVE ") + s[3].toInt()
+        val wave = (if (ar) "الموجة " else "WAVE ") + s[3].toInt()
         NeonUi.label(c, wave, w / 2f - 6f, 22f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.RIGHT, .08f, p)
-        NeonUi.label(c, "${s[1].toInt()} XP", w / 2f + 1f, 22f, 10f, NeonUi.gold, NeonUi.black, Paint.Align.LEFT, 0f, p)
+        NeonUi.label(c, "${s[1].toInt()} " + (if (ar) "خبرة" else "XP"), w / 2f + 1f, 22f, 10f, NeonUi.gold, NeonUi.black, Paint.Align.LEFT, 0f, p)
         }
         // LEVEL (right)
         val x1 = w - 10f - colW

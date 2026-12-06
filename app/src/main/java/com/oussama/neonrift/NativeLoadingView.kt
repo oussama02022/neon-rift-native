@@ -151,7 +151,7 @@ class NativeLoadingView(context: Context) : View(context) {
         if (language == "ar") canvas.drawRoundRect(barX + barW * (100 - progress) / 100f, barY, barX + barW, barY + dp(4f), dp(4f), dp(4f), p)
         else canvas.drawRoundRect(barX, barY, barX + barW * progress / 100f, barY + dp(4f), dp(4f), dp(4f), p)
         p.shader = null
-        centeredText(canvas, "v3.5", percentY + dp(11f), 11f, 0xff334155.toInt(),
+        centeredText(canvas, "v3.5", h - dp(36f) - dp(3f), 11f, 0xff334155.toInt(),
             Typeface.create("monospace", Typeface.NORMAL), 4f)
         postInvalidateDelayed(50)
     }
