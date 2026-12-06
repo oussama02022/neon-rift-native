@@ -53,6 +53,8 @@ class MainActivity : Activity() {
         AdsBridge.init(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         selectedLanguage = prefs.getString("language", "ar") ?: "ar"
+        // Original: music starts with the app (loading screen / menu), not only once a run begins.
+        try { audio = GameAudio(this).also { it.applySettings(); it.music("menu_a") } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
         showLoading()
     }
 

@@ -116,9 +116,9 @@ class GameAudio(private val context: Context) {
         sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
         musicVol = SettingsStore.int(context, "musicVolume") / 100f
         val cur = track
-        if (cur.isNotEmpty() && !cur.endsWith(MusicStyle.suffix(context))) {  // musicSetStyle: applied immediately
+        if (cur.isNotEmpty()) {  // musicSetStyle: applied immediately (classic = no suffix, so compare whole names)
             val base = cur.removeSuffix("_calm").removeSuffix("_rhythm")
-            track = ""; music(base)
+            if (base + MusicStyle.suffix(context) != cur) { track = ""; music(base) }
         }
         NativeAudio.settings(soundOn, sfxVol)
         NativeAudio.musicSettings(musicOn, musicVol)
