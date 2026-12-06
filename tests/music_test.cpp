@@ -1,10 +1,13 @@
 // Part E4 host tests: MusicPlayer (cross-fades, resume position of the play track, settings, late-arriving track) and the real
 // assets decoded to int16. No audio device. tests/run.sh builds and runs it.
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <thread>
 #include <vector>
 
 #include "audio/Music.h"
@@ -42,7 +45,7 @@ int main() {
         float at = 0; for (int i = 0; i < 20; i++) { m.render(b.data(), 4800); if (i == 3) at = std::fabs(b[2 * 4799]); }
         CHECK(at > .35f && at < .65f, "0.4 s into the 0.8 s fade-in the level is about half");
         CHECK(std::fabs(b[2 * 4799]) > .95f, "full level after the fade");
-        m.setVolume(.35f); m.render(b.data(), 4800); CHECK(std::fabs(std::fabs(b[2 * 4799]) - .35f) < .02f, "music volume scales the output");
+        m.setVolume(.35f); m.render(b.data(), 4800); m.render(b.data(), 4800); CHECK(std::fabs(std::fabs(b[2 * 4799]) - .35f) < .02f, "music volume scales the output");
         m.setEnabled(false); m.render(b.data(), 4800); CHECK(peak(b) == 0, "music off -> silence");
     }
     // 4. cross-fade menu -> game: the middle has both, the end only the new one
@@ -90,6 +93,59 @@ int main() {
         }
         if (all) { m.play(MusicSlot::Game, .02f); std::vector<float> b(2 * 4800); float pk = 0; for (int i = 0; i < 400; i++) { m.render(b.data(), 4800); pk = std::max(pk, peak(b)); }
             CHECK(pk > .05f && pk <= 1.0f, "real music is audible and not clipping after 40 s (past one loop)"); }
+    }
+
+    // 8. a new run starts the play track from the beginning (music.js clears the saved position on menu / victory / defeat)
+    for (MusicSlot away : {MusicSlot::Menu, MusicSlot::Win, MusicSlot::Lose}) {
+        MusicPlayer m(48000); m.setVolume(1); m.setTrack(MusicSlot::Game, ramp(2000000)); m.setTrack(away, level(480000, 8000));
+        m.play(MusicSlot::Game, .02f); std::vector<float> b(2 * 4800);
+        for (int i = 0; i < 10; i++) m.render(b.data(), 4800);
+        m.play(away, .02f); for (int i = 0; i < 5; i++) m.render(b.data(), 4800);
+        m.play(MusicSlot::Game, .02f); for (int i = 0; i < 2; i++) m.render(b.data(), 4800);
+        const float restart = (((4800 * 2 - 1) % 20000) - 10000) / 32768.0f;
+        CHECK(std::fabs(b[2 * 4799] - restart) < .05f, "game music restarts after menu/victory/defeat");
+    }
+    // 9. changing the music volume never clicks (setTargetAtTime 0.03 s)
+    {
+        MusicPlayer m(48000); m.setVolume(1); m.setTrack(MusicSlot::Menu, level(480000, 16384)); m.play(MusicSlot::Menu, .02f);
+        std::vector<float> b(2 * 4800); for (int i = 0; i < 5; i++) m.render(b.data(), 4800);
+        std::vector<float> all(b.end() - 2, b.end());
+        m.setVolume(.1f); m.render(b.data(), 4800); all.insert(all.end(), b.begin(), b.end());
+        float step = 0; for (size_t i = 2; i < all.size(); i += 2) step = std::max(step, std::fabs(all[i] - all[i - 2]));
+        CHECK(step < .01f, "no click when the volume drops");
+        for (int i = 0; i < 3; i++) m.render(b.data(), 4800);
+        CHECK(std::fabs(b[2 * 4799] - .05f) < .005f, "and it settles on the new volume");
+    }
+    // 10. a third request during a cross-fade does not cut the track that is still fading out
+    {
+        MusicPlayer m(48000); m.setVolume(1);
+        for (MusicSlot s : {MusicSlot::Menu, MusicSlot::Game, MusicSlot::Boss}) m.setTrack(s, level(480000, 16384));
+        m.play(MusicSlot::Menu, .02f); std::vector<float> b(2 * 4800); for (int i = 0; i < 5; i++) m.render(b.data(), 4800);
+        m.play(MusicSlot::Game); std::vector<float> a(2 * 1200); m.render(a.data(), 1200);
+        m.play(MusicSlot::Boss); std::vector<float> c(2 * 1200); m.render(c.data(), 1200);
+        a.insert(a.end(), c.begin(), c.end());
+        float step = 0; for (size_t i = 2; i < a.size(); i += 2) step = std::max(step, std::fabs(a[i] - a[i - 2]));
+        CHECK(step < .02f, "no jump when a third track is requested mid-fade");
+        for (int i = 0; i < 20; i++) m.render(b.data(), 4800);
+        CHECK(std::fabs(b[2 * 4799] - .5f) < .01f, "only the last requested track remains after the fades");
+    }
+    // 11. control calls from another thread while the audio thread renders (run under TSan/ASan in CI-like checks)
+    {
+        MusicPlayer m(48000);
+        for (MusicSlot s : {MusicSlot::Menu, MusicSlot::Game, MusicSlot::Boss, MusicSlot::Win, MusicSlot::Lose}) m.setTrack(s, level(96000, 12000));
+        std::atomic<bool> go{true};
+        std::thread ui([&] {
+            int i = 0;
+            while (go) {
+                m.play((MusicSlot)(i % 5)); m.setVolume(.1f * (i % 10)); m.setEnabled(i % 17 != 0);
+                if (i % 7 == 0) m.stop();
+                i++; std::this_thread::sleep_for(std::chrono::microseconds(300));
+            }
+        });
+        std::vector<float> b(2 * 256); bool ok = true;
+        for (int i = 0; i < 1200; i++) { m.render(b.data(), 256); for (float x : b) if (!std::isfinite(x) || std::fabs(x) > 1.01f) ok = false; std::this_thread::sleep_for(std::chrono::microseconds(150)); }
+        go = false; ui.join();
+        CHECK(ok, "output stays finite and bounded under concurrent control");
     }
     std::printf(failures ? "music_test: %d FAILED\n" : "music_test: all passed\n", failures);
     return failures ? 1 : 0;
