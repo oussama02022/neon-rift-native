@@ -41,29 +41,12 @@ class NativeInfoView(context: Context, private val language: String, private val
     }
 
     // Same sprites as in-game (11x11 atlas layout: enemy_0..13, player, boss_0..19 ...): C++ art overlay + boss PNGs from assets.
-    private val cell = 96; private val cells = 11
-    private var sheet: Bitmap? = null
+    private val cell = ArtSheet.CELL; private val cells = ArtSheet.CELLS
     private val enemyCell = mapOf("chaser" to 0, "speeder" to 1, "swarm" to 2, "shooter" to 3, "tank" to 4, "bomber" to 5, "splitter" to 6, "berserker" to 7,
         "sniper" to 8, "orbiter" to 9, "healer" to 10, "ghost" to 11, "elite" to 12, "dasher" to 13)
     private fun spriteCell(id: String): Int? = enemyCell[id] ?: id.removePrefix("boss_").toIntOrNull()?.takeIf { id.startsWith("boss_") && it in 0..19 }?.let { 15 + it }
-    private fun ensureSheet(): Bitmap? {
-        sheet?.let { return it }
-        return try {
-            val bm = Bitmap.createBitmap(cell * cells, cell * cells, Bitmap.Config.ARGB_8888)
-            val cv = Canvas(bm); val pt = Paint(Paint.FILTER_BITMAP_FLAG)
-            for (i in 0..19) context.assets.open("sprites/boss_$i.png").use { st ->
-                BitmapFactory.decodeStream(st)?.let { b -> val k = 15 + i; val x = (k % cells) * cell; val y = (k / cells) * cell; cv.drawBitmap(b, null, Rect(x, y, x + cell, y + cell), pt); b.recycle() }
-            }
-            val buf = java.nio.ByteBuffer.allocateDirect(bm.byteCount)
-            bm.copyPixelsToBuffer(buf); buf.rewind()
-            nativeArtSheet(buf, cell, cells)
-            buf.rewind(); bm.copyPixelsFromBuffer(buf)
-            sheet = bm; bm
-        } catch (e: Throwable) { null }
-    }
-    private external fun nativeArtSheet(buf: java.nio.ByteBuffer, cell: Int, cells: Int)
+    private fun ensureSheet(): Bitmap? = ArtSheet.get(context)
     private val srcR = Rect(); private val dstR = RectF()
-    override fun onDetachedFromWindow() { sheet?.recycle(); sheet = null; super.onDetachedFromWindow() }
     private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun pick(m: Map<String, String>) = m[language] ?: m["en"] ?: m.values.firstOrNull() ?: ""

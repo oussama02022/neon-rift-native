@@ -560,7 +560,7 @@ extern "C" JNIEXPORT jlongArray JNICALL Java_com_oussama_neonrift_NativeGameView
 }
 
 // Info database: same C++-generated sprites as the in-game atlas, rendered into a Kotlin-owned bitmap buffer.
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeInfoView_nativeArtSheet(JNIEnv* env, jobject, jobject buf, jint cell, jint cells) {
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_ArtSheet_nativeArtSheet(JNIEnv* env, jclass, jobject buf, jint cell, jint cells) {
     auto* p = static_cast<uint8_t*>(env->GetDirectBufferAddress(buf));
     if (p) art::renderAtlasCells(p, cell, cells, true);
 }

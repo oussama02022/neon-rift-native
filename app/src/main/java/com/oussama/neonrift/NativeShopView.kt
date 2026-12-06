@@ -18,6 +18,7 @@ class NativeShopView(
 ) : View(context) {
     private val p = Paint()
     private val rtl get() = language == "ar"
+    private val skinSrc = android.graphics.Rect(); private val skinDst = RectF()
     private var scale = 1f
     private var scroll = 0f; private var maxScroll = 0f
     private var tabScroll = 0f; private var maxTabScroll = 0f
@@ -222,12 +223,18 @@ class NativeShopView(
                     val ix = if (rtl) r.right - 14f - 40f else r.left + 14f
                     val tile = RectF(ix, r.top + 12f, ix + 40f, r.top + 52f)
                     NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), sk.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                    // ship preview: arrow-head in the skin colours
+                    val sheetBm = ArtSheet.skinCell(sk.id)?.let { ci -> ArtSheet.get(context)?.let { it to ci } }
+                    if (sheetBm != null) {  // the real ship sprite (same art as in-game)
+                        ArtSheet.src(sheetBm.second, skinSrc)
+                        skinDst.set(tile.left + 2f, tile.top + 2f, tile.right - 2f, tile.bottom - 2f)
+                        p.reset(); p.isFilterBitmap = true; c.drawBitmap(sheetBm.first, skinSrc, skinDst, p)
+                    } else {  // fallback: arrow-head in the skin colours
                     val sx = tile.centerX(); val sy = tile.centerY()
                     p.reset(); p.isAntiAlias = true; p.color = sk.color
                     val path = android.graphics.Path().apply { moveTo(sx, sy - 14f); lineTo(sx + 11f, sy + 11f); lineTo(sx, sy + 5f); lineTo(sx - 11f, sy + 11f); close() }
                     c.drawPath(path, p)
                     p.color = sk.color2; c.drawCircle(sx, sy + 1f, 3f, p)
+                    }
                     val tx = if (rtl) tile.left - 10f else tile.right + 10f
                     txt(c, SkinData.t(language, sk.nameKey), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
                     txt(c, SkinData.t(language, "rarity_" + sk.rarity), tx, r.top + 46f, 10.5f, rarCol[sk.rarity] ?: NeonUi.cyan, NeonUi.bold, al(true))
