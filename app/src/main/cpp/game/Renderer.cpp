@@ -1326,7 +1326,9 @@ void Renderer::drawParticles(const Game& g, const Fx& fx) {
 void Renderer::drawOverlays(const Game& g, const Fx& fx) {
     (void)g;
     const float W = (float)vw_, H = (float)vh_;
-    const float s = std::clamp(fx.damageFlash * .55f + fx.lowHp * .4f, 0.0f, .8f);
+    // vfx.js: the red edge glow / vignette (low HP, hit) is disabled in the original (edge alpha fixed at 0), so it is not drawn here either.
+    constexpr bool kRedEdges = false;
+    const float s = kRedEdges ? std::clamp(fx.damageFlash * .55f + fx.lowHp * .4f, 0.0f, .8f) : 0.0f;
     if (s > .01f) {
         const Col e{1, .05f, .08f, s}, z{1, .05f, .08f, 0};
         const float w = std::min(W, H) * .28f;
