@@ -21,12 +21,5 @@ int main() {
     const JoystickGeometry dyn = g.joystick();
     CHECK(std::fabs(dyn.cx - 200) < 1e-3f && std::fabs(dyn.cy - 500) < 1e-3f);  // centred on the finger (dp world: density 1)
     g.touch(0, 0, 0); CHECK(g.joystick().cx >= 74);  // kept on screen
-    g.setControls(0, false, 1); const JoystickGeometry base = g.joystick();  // hudCustomizer joystick: position, size, opacity
-    g.setJoystickLayout(.5f, .25f, 1.5f, .4f);
-    const JoystickGeometry cu = g.joystick();
-    CHECK(std::fabs(cu.cx - g.width * .5f) < 1e-3f && std::fabs(cu.cy - g.height * .25f) < 1e-3f);
-    CHECK(std::fabs(cu.size - base.size * 1.5f) < 1e-3f && g.joyOpacity == .4f);
-    g.setJoystickLayout(std::nanf(""), std::nanf(""), 1, 1);
-    CHECK(std::fabs(g.joystick().cx - base.cx) < 1e-3f);
     std::puts("controls_test OK");
 }

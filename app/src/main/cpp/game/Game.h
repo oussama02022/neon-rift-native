@@ -2,7 +2,6 @@
 // World units: x spans [-aspect, aspect], y spans [-1, 1] (y up). Pixel/"dp" constants from
 // the original JS game are converted with `px * 2 / height`.
 #pragma once
-#include <cmath>
 #include <string>
 
 #include <random>
@@ -139,9 +138,6 @@ public:
     // input.js control modes: 0 joystick-static, 1 direct-touch, 2 joystick-dynamic; joyRight mirrors the static stick; sens = directSensitivity (0.5..5)
     void moveInput(float& dx, float& dy) const;  // inputGetMovement: stick / direct-touch vector (y up), length <= 1 before the cap
     int controlMode = 0; bool joyRight = false; float directSens = 1.0f;
-    // hudCustomizer 'joystick' item: centre as a fraction of the screen (NaN = default place), size scale, opacity (0..1)
-    float joyCx = std::nanf(""), joyCy = std::nanf(""), joyScale = 1.0f, joyOpacity = 1.0f;
-    void setJoystickLayout(float cx, float cy, float scale, float opacity) { joyCx = cx; joyCy = cy; joyScale = std::clamp(scale, .5f, 2.0f); joyOpacity = std::clamp(opacity, .15f, 1.0f); }
     float touchSX = 0, touchSY = 0;                 // where the current touch started (dp); the dynamic stick is centred there
     void setControls(int mode, bool right, float sens) { controlMode = std::clamp(mode, 0, 2); joyRight = right; directSens = std::clamp(sens, 0.5f, 5.0f); touchActive = false; }
     void update(float dt);

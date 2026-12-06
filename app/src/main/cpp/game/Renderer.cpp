@@ -1379,7 +1379,7 @@ void Renderer::drawJoystick(const Game& g, const Fx& fx) {
     }
     // hud.css .stick/.nub at hud-rim.css opacity .55: faint #52f7ff ring (border 33, fill 10..05) and a glowing nub (fill 44..22, border 88)
     const Rgb cy3 = {.322f, .969f, 1.0f};
-    const float o = .55f * g.joyOpacity, bw = 2.0f * g.density;
+    const float o = .55f, bw = 2.0f * g.density;
     disc(joy.cx, joy.cy, joy.size * .5f, C(cy3, .05f * o));
     ringShape(joy.cx, joy.cy, joy.size * .5f - bw, C(cy3, .18f * o));
     glow(joy.cx + ox, joy.cy + oy, joy.nub * .8f, C(cy3, .3f * o));
