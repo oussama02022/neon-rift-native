@@ -245,10 +245,10 @@ public:
     int metaLvl[kMetaCount] = {};
     void setMeta(const int* levels, int n);
     float metaEff(int id) const;       // META_UPGRADES[id].effect(level) with the caps of metaGet*
-    float metaPlayer(int id) const { return storyLevel > 0 ? 0.0f : metaEff(id); }  // story keeps its own carried stats
+    float metaPlayer(int id) const { return metaEff(id); }  // story too: its carried stats = default player + delta of every purchase (metaApplyDeltaToStory)
     float metaShardMul() const { return 1.0f + metaEff(M_LOOTSHARD); }  // metaGetShardMultiplier
     float shardKillMul() const;        // meta x relic x skin (midas) x NG+ x difficulty
-    float baseHp() const { return storyLevel > 0 ? base::HP : std::min(base::HP_CAP, base::HP + metaEff(M_VITALITY)); }  // metaApplyToPlayer: vitality
+    float baseHp() const { return std::min(base::HP_CAP, base::HP + metaEff(M_VITALITY)); }  // metaApplyToPlayer: vitality
     bool headStartQueue_ = false;      // endlessApplyHeadStart: free level-ups right after a plain endless start
     // save.js saveGame/loadGame (endless only): a snapshot of the player taken at the start of every wave; Kotlin keeps the text.
     int runSaveSeq = 0;               // grows each time a wave starts in a plain endless run (the app persists saveRun() when it changes)
