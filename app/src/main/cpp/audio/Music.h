@@ -2,7 +2,8 @@
 // Part E4 — music player (MusicSource of the mixer). Mirrors js/systems/music.js for the tracks that exist in assets/music:
 //  * a track is decoded once to int16 (decodeOggPcm16) and looped
 //  * switching track cross-fades: 0.8 s between menu and play, 0.3 s for the rest (boss, win, lose)
-//  * the play track remembers its position: going to the boss and back resumes it where it stopped (the others restart)
+//  * the play track remembers its position: going to the boss and back resumes it where it stopped (the others restart);
+//    menu / victory / defeat forget it, so the next run starts from the beginning (music.js clears _saved there)
 // Threading: play()/setters are game/JNI-thread calls, render() runs on the audio thread; they talk through atomics only.
 #include <array>
 #include <atomic>
@@ -37,7 +38,7 @@ public:
 private:
     struct Deck { const PcmTrack* t = nullptr; int slot = -1; double pos = 0; float gain = 0, dGain = 0; };
     void startDeck(Deck& d, int slot, double pos);
-    static void mix(Deck& d, float* out, int frames, int outRate, float vol, float& dGain);
+    static void mix(Deck& d, float* out, int frames, int outRate, float vol0, float dVol, float& dGain);
 
     std::array<std::atomic<const PcmTrack*>, (int)MusicSlot::Count> tracks_{};
     std::vector<std::shared_ptr<const PcmTrack>> keep_;
@@ -51,9 +52,11 @@ private:
     int outRate_;
     // audio thread
     std::uint32_t seenSerial_ = 0;
-    Deck cur_, old_;
+    Deck cur_;
+    std::array<Deck, 3> old_;  // tracks still fading out: a new request during a cross-fade must not cut the previous one
     std::array<double, (int)MusicSlot::Count> saved_{};
     float curVol_ = 0;
+    float volSm_ = -1;         // smoothed volume (setTargetAtTime 0.03 s); -1 = not initialised
 };
 
 }  // namespace neon::audio

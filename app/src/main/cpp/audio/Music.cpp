@@ -35,7 +35,7 @@ void MusicPlayer::startDeck(Deck& d, int slot, double pos) {
     d.pos = pos;
 }
 
-void MusicPlayer::mix(Deck& d, float* out, int frames, int outRate, float vol, float& dGain) {
+void MusicPlayer::mix(Deck& d, float* out, int frames, int outRate, float vol0, float dVol, float& dGain) {
     if (!d.t || d.t->frames() <= 0) return;
     const int n = d.t->frames(), ch = d.t->channels;
     const double step = (double)d.t->sampleRate / outRate;
@@ -47,7 +47,7 @@ void MusicPlayer::mix(Deck& d, float* out, int frames, int outRate, float vol, f
         if (i1 >= n) i1 -= n;
         const int16_t* a = &d.t->data[(size_t)i0 * ch]; const int16_t* b = &d.t->data[(size_t)i1 * ch];
         const float l = (a[0] + (b[0] - a[0]) * f) * k, r = ch > 1 ? (a[1] + (b[1] - a[1]) * f) * k : l;
-        const float g = d.gain * vol;
+        const float g = d.gain * (vol0 + dVol * i);
         out[i * 2] += l * g; out[i * 2 + 1] += r * g;
         d.pos += step; if (d.pos >= n) d.pos -= n;
     }
@@ -64,9 +64,17 @@ void MusicPlayer::render(float* stereo, int frames) {
         const int want = target_.load();
         if (want != cur_.slot) {
             if (cur_.slot == (int)MusicSlot::Game) saved_[(int)MusicSlot::Game] = cur_.pos;  // remember where the play music stopped
-            old_ = cur_;
+            if (want == (int)MusicSlot::Menu || want == (int)MusicSlot::Win || want == (int)MusicSlot::Lose) saved_[(int)MusicSlot::Game] = 0;  // a new run starts from the beginning
             const float fs = std::max(.02f, fade_.load()) * outRate_;
-            old_.gain = cur_.gain; if (old_.t) old_.dGain = -std::max(old_.gain, .0001f) / fs;
+            if (cur_.t) {  // the current track becomes a fading tail; a tail that is still audible keeps fading on its own
+                std::size_t k = 0;
+                for (std::size_t i = 0; i < old_.size(); i++) {
+                    if (!old_[i].t) { k = i; break; }
+                    if (old_[i].gain < old_[k].gain) k = i;
+                }
+                old_[k] = cur_;
+                old_[k].dGain = -std::max(cur_.gain, .0001f) / fs;
+            }
             startDeck(cur_, want, want == (int)MusicSlot::Game ? saved_[(int)MusicSlot::Game] : 0);
             cur_.gain = 0; cur_.dGain = 1.0f / fs;
         }
@@ -75,9 +83,20 @@ void MusicPlayer::render(float* stereo, int frames) {
         if (tracks_[cur_.slot].load()) { startDeck(cur_, cur_.slot, cur_.slot == (int)MusicSlot::Game ? saved_[(int)MusicSlot::Game] : 0); cur_.gain = 0; cur_.dGain = 1.0f / (std::max(.02f, fade_.load()) * outRate_); }
     }
     if (!enabled_) return;
-    float dOld = old_.dGain, dCur = cur_.dGain;
-    if (old_.t && old_.gain > 0) { mix(old_, stereo, frames, outRate_, volume_, dOld); if (old_.gain <= 0) old_.t = nullptr; }
-    mix(cur_, stereo, frames, outRate_, volume_, dCur);
+    // the user volume follows its target with a 0.03 s time constant (setTargetAtTime), linearly inside the block: no clicks
+    if (volSm_ < 0) volSm_ = volume_;
+    const float vEnd = volSm_ + (volume_ - volSm_) * (1.0f - std::exp(-(float)frames / (.03f * (float)outRate_)));
+    const float dVol = frames > 0 ? (vEnd - volSm_) / (float)frames : 0.0f;
+    const float v0 = volSm_;
+    volSm_ = vEnd;
+    for (Deck& o : old_) {
+        if (!o.t) continue;
+        float dOld = o.dGain;
+        if (o.gain > 0) mix(o, stereo, frames, outRate_, v0, dVol, dOld);
+        if (o.gain <= 0) o.t = nullptr;
+    }
+    float dCur = cur_.dGain;
+    mix(cur_, stereo, frames, outRate_, v0, dVol, dCur);
 }
 
 }  // namespace neon::audio
