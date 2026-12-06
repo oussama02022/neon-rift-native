@@ -18,7 +18,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "زر النووك",
             "ctl_t_dash" to "زر الداش (عند إيقاف الداش التلقائي)",
             "ctl_t_weapon" to "زر التبديل على الشاشة",
-            "ctl_t_icons" to "أيقونات أعلى الشاشة"
+            "ctl_t_icons" to "أيقونات أعلى الشاشة",
+            "ctl_you" to "جهازك",
+            "ctl_phone" to "هاتف",
+            "ctl_tablet" to "تابلت",
+            "ctl_desktop" to "كمبيوتر",
+            "ctl_tv" to "تلفاز",
+            "ctl_pad" to "يد تحكم",
+            "ctl_nav" to "التنقل في القوائم",
+            "ctl_select" to "اختيار",
+            "ctl_back" to "رجوع",
+            "ctl_tv_tip" to "للرمي والنووك والداش استخدم يد تحكم؛ ريموت التلفاز يكفي للحركة والقوائم."
         ),
         "en" to mapOf(
             "ctl_title" to "Controls",
@@ -35,7 +45,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Nuke button",
             "ctl_t_dash" to "Dash button (when Auto Dash is off)",
             "ctl_t_weapon" to "On-screen switch button",
-            "ctl_t_icons" to "Icons at the top"
+            "ctl_t_icons" to "Icons at the top",
+            "ctl_you" to "Your device",
+            "ctl_phone" to "Phone",
+            "ctl_tablet" to "Tablet",
+            "ctl_desktop" to "Computer",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Controller",
+            "ctl_nav" to "Menu navigation",
+            "ctl_select" to "Select",
+            "ctl_back" to "Back",
+            "ctl_tv_tip" to "Use a game controller for fire, nuke and dash; the TV remote covers movement and menus."
         ),
         "es" to mapOf(
             "ctl_title" to "Controles",
@@ -52,7 +72,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Botón Nuke",
             "ctl_t_dash" to "Botón Dash (con Auto Dash desactivado)",
             "ctl_t_weapon" to "Botón de cambio en pantalla",
-            "ctl_t_icons" to "Iconos arriba"
+            "ctl_t_icons" to "Iconos arriba",
+            "ctl_you" to "Tu dispositivo",
+            "ctl_phone" to "Teléfono",
+            "ctl_tablet" to "Tableta",
+            "ctl_desktop" to "Ordenador",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Mando",
+            "ctl_nav" to "Navegar por menús",
+            "ctl_select" to "Seleccionar",
+            "ctl_back" to "Atrás",
+            "ctl_tv_tip" to "Usa un mando para disparar, nuke y dash; el control remoto sirve para moverte y los menús."
         ),
         "zh" to mapOf(
             "ctl_title" to "操作按键",
@@ -69,7 +99,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "核弹按钮",
             "ctl_t_dash" to "冲刺按钮（关闭自动冲刺时）",
             "ctl_t_weapon" to "屏幕切换按钮",
-            "ctl_t_icons" to "屏幕顶部图标"
+            "ctl_t_icons" to "屏幕顶部图标",
+            "ctl_you" to "你的设备",
+            "ctl_phone" to "手机",
+            "ctl_tablet" to "平板",
+            "ctl_desktop" to "电脑",
+            "ctl_tv" to "电视",
+            "ctl_pad" to "手柄",
+            "ctl_nav" to "菜单导航",
+            "ctl_select" to "确认",
+            "ctl_back" to "返回",
+            "ctl_tv_tip" to "射击、核弹和冲刺请使用手柄；遥控器可用于移动和菜单。"
         ),
         "ja" to mapOf(
             "ctl_title" to "操作方法",
@@ -86,7 +126,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "ニュークボタン",
             "ctl_t_dash" to "ダッシュボタン（自動ダッシュOFF時）",
             "ctl_t_weapon" to "画面の切替ボタン",
-            "ctl_t_icons" to "画面上部のアイコン"
+            "ctl_t_icons" to "画面上部のアイコン",
+            "ctl_you" to "お使いの端末",
+            "ctl_phone" to "スマホ",
+            "ctl_tablet" to "タブレット",
+            "ctl_desktop" to "パソコン",
+            "ctl_tv" to "テレビ",
+            "ctl_pad" to "コントローラー",
+            "ctl_nav" to "メニュー移動",
+            "ctl_select" to "決定",
+            "ctl_back" to "戻る",
+            "ctl_tv_tip" to "攻撃・ニューク・ダッシュにはコントローラーをお使いください。リモコンは移動とメニュー用です。"
         ),
         "fr" to mapOf(
             "ctl_title" to "Commandes",
@@ -103,7 +153,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Bouton Nuke",
             "ctl_t_dash" to "Bouton Dash (Auto Dash désactivé)",
             "ctl_t_weapon" to "Bouton de changement à l’écran",
-            "ctl_t_icons" to "Icônes en haut"
+            "ctl_t_icons" to "Icônes en haut",
+            "ctl_you" to "Votre appareil",
+            "ctl_phone" to "Téléphone",
+            "ctl_tablet" to "Tablette",
+            "ctl_desktop" to "Ordinateur",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Manette",
+            "ctl_nav" to "Navigation menus",
+            "ctl_select" to "Valider",
+            "ctl_back" to "Retour",
+            "ctl_tv_tip" to "Utilisez une manette pour tirer, nuke et dash ; la télécommande suffit pour se déplacer et les menus."
         ),
         "pt" to mapOf(
             "ctl_title" to "Controles",
@@ -120,7 +180,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Botão Nuke",
             "ctl_t_dash" to "Botão Dash (com Auto Dash desligado)",
             "ctl_t_weapon" to "Botão de troca na tela",
-            "ctl_t_icons" to "Ícones no topo"
+            "ctl_t_icons" to "Ícones no topo",
+            "ctl_you" to "Seu dispositivo",
+            "ctl_phone" to "Celular",
+            "ctl_tablet" to "Tablet",
+            "ctl_desktop" to "Computador",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Controle",
+            "ctl_nav" to "Navegar nos menus",
+            "ctl_select" to "Selecionar",
+            "ctl_back" to "Voltar",
+            "ctl_tv_tip" to "Use um controle para atirar, nuke e dash; o controle remoto serve para mover e menus."
         ),
         "ru" to mapOf(
             "ctl_title" to "Управление",
@@ -137,7 +207,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Кнопка нюка",
             "ctl_t_dash" to "Кнопка рывка (авто-рывок выключен)",
             "ctl_t_weapon" to "Экранная кнопка смены",
-            "ctl_t_icons" to "Значки сверху"
+            "ctl_t_icons" to "Значки сверху",
+            "ctl_you" to "Ваше устройство",
+            "ctl_phone" to "Телефон",
+            "ctl_tablet" to "Планшет",
+            "ctl_desktop" to "Компьютер",
+            "ctl_tv" to "ТВ",
+            "ctl_pad" to "Геймпад",
+            "ctl_nav" to "Навигация по меню",
+            "ctl_select" to "Выбор",
+            "ctl_back" to "Назад",
+            "ctl_tv_tip" to "Для огня, нюка и рывка используйте геймпад; пульта хватит для движения и меню."
         ),
         "de" to mapOf(
             "ctl_title" to "Steuerung",
@@ -154,7 +234,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Nuke-Taste",
             "ctl_t_dash" to "Dash-Taste (Auto-Dash aus)",
             "ctl_t_weapon" to "Bildschirm-Wechseltaste",
-            "ctl_t_icons" to "Symbole oben"
+            "ctl_t_icons" to "Symbole oben",
+            "ctl_you" to "Dein Gerät",
+            "ctl_phone" to "Handy",
+            "ctl_tablet" to "Tablet",
+            "ctl_desktop" to "Computer",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Controller",
+            "ctl_nav" to "Menü-Navigation",
+            "ctl_select" to "Auswählen",
+            "ctl_back" to "Zurück",
+            "ctl_tv_tip" to "Für Feuer, Nuke und Dash einen Controller verwenden; die Fernbedienung reicht für Bewegung und Menüs."
         ),
         "id" to mapOf(
             "ctl_title" to "Kontrol",
@@ -171,7 +261,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Tombol Nuke",
             "ctl_t_dash" to "Tombol Dash (Auto Dash mati)",
             "ctl_t_weapon" to "Tombol ganti di layar",
-            "ctl_t_icons" to "Ikon di atas"
+            "ctl_t_icons" to "Ikon di atas",
+            "ctl_you" to "Perangkatmu",
+            "ctl_phone" to "Ponsel",
+            "ctl_tablet" to "Tablet",
+            "ctl_desktop" to "Komputer",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Gamepad",
+            "ctl_nav" to "Navigasi menu",
+            "ctl_select" to "Pilih",
+            "ctl_back" to "Kembali",
+            "ctl_tv_tip" to "Gunakan gamepad untuk tembak, nuke, dan dash; remote TV cukup untuk gerak dan menu."
         ),
         "hi" to mapOf(
             "ctl_title" to "नियंत्रण",
@@ -188,7 +288,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "न्यूक बटन",
             "ctl_t_dash" to "डैश बटन (ऑटो डैश बंद होने पर)",
             "ctl_t_weapon" to "ऑन-स्क्रीन बदलाव बटन",
-            "ctl_t_icons" to "ऊपर के आइकन"
+            "ctl_t_icons" to "ऊपर के आइकन",
+            "ctl_you" to "आपका डिवाइस",
+            "ctl_phone" to "फ़ोन",
+            "ctl_tablet" to "टैबलेट",
+            "ctl_desktop" to "कंप्यूटर",
+            "ctl_tv" to "टीवी",
+            "ctl_pad" to "कंट्रोलर",
+            "ctl_nav" to "मेन्यू नेविगेशन",
+            "ctl_select" to "चुनें",
+            "ctl_back" to "वापस",
+            "ctl_tv_tip" to "फायर, न्यूक और डैश के लिए कंट्रोलर इस्तेमाल करें; रिमोट चलने और मेन्यू के लिए काफ़ी है।"
         ),
         "tr" to mapOf(
             "ctl_title" to "Kontroller",
@@ -205,7 +315,17 @@ object ControlsStrings {
             "ctl_t_nuke" to "Nuke düğmesi",
             "ctl_t_dash" to "Atılma düğmesi (Oto Atılma kapalıyken)",
             "ctl_t_weapon" to "Ekrandaki değiştirme düğmesi",
-            "ctl_t_icons" to "Üstteki simgeler"
+            "ctl_t_icons" to "Üstteki simgeler",
+            "ctl_you" to "Cihazın",
+            "ctl_phone" to "Telefon",
+            "ctl_tablet" to "Tablet",
+            "ctl_desktop" to "Bilgisayar",
+            "ctl_tv" to "TV",
+            "ctl_pad" to "Oyun kumandası",
+            "ctl_nav" to "Menüde gezinme",
+            "ctl_select" to "Seç",
+            "ctl_back" to "Geri",
+            "ctl_tv_tip" to "Ateş, nuke ve atılma için oyun kumandası kullan; TV kumandası hareket ve menüler için yeterli."
         )
     )
     fun t(lang: String, key: String): String = data[lang]?.get(key)?.takeIf { it.isNotEmpty() } ?: data["en"]?.get(key) ?: key
