@@ -86,9 +86,17 @@ bool Mixer::trigger(Sfx id, double nowMs, int variant) {
     // throttle, then voice gating by priority (priority 2 is never dropped) — same order as sfx()
     if (nowMs - lastMs_[(int)id] < cfg.gapMs) { dropped_[(int)id]++; return false; }
     if (cfg.prio == 0 ? voices > kLowVoices : (cfg.prio < 2 && voices > kMaxVoices)) { dropped_[(int)id]++; return false; }
-    lastMs_[(int)id] = nowMs;
     const Sample* s = find(id, variant);
     if (!s) { dropped_[(int)id]++; return false; }  // not rendered/loaded yet
+    const bool comp = id >= Sfx::CompSkillPixie && id <= Sfx::CompCompReturn;
+    if (comp) {  // companionSfx.js play(): non-important sounds -> no two within 70 ms and at most 2 companion sounds still playing
+        int active = 0;
+        for (double e : compEnd_) if (e > nowMs) active++;
+        if (cfg.prio < 2 && (nowMs - compLastAny_ < 70 || active >= 2)) { dropped_[(int)id]++; return false; }
+        compLastAny_ = nowMs;
+        for (double& e : compEnd_) if (e <= nowMs) { e = nowMs + std::min(900.0, 1000.0 * s->frames() / s->sampleRate + 30); break; }
+    }
+    lastMs_[(int)id] = nowMs;
 
     const Duck d = duckFor(id);
     if (d.amount < 1) duckMusic(d.amount, d.hold);
