@@ -56,10 +56,32 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         joyRight = SettingsStore.str(context, "joyPos") == "right"
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
         uiScale = SettingsStore.int(context, "buttonsSize").coerceIn(60, 150) / 100f
-        queueEvent { try { nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
+        val aq = SettingsStore.bool(context, "autoQuality")
+        queueEvent { try { nativeSetAutoQuality(aq); nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
+        applyResolution()
     }
     private var controlMode = 0
     private var joyRight = false
+    /** surface pixels / view pixels: gfxResolution below 1 renders to a smaller surface that the compositor scales up. */
+    @Volatile private var surfScale = 1f
+    private var wantScale = 1f
+    private external fun nativeSetAutoQuality(on: Boolean)
+    private external fun nativeQuality(): FloatArray
+    /** quality.js gfxResolution: min(user choice 0.5..2, auto-quality cap); the surface is only ever reduced (1 = full device resolution). */
+    fun applyResolution() {
+        val p = SettingsStore.int(context, "gfxResolution").coerceIn(0, 100)
+        val user = if (p <= 50) .5f + p / 50f * .5f else 1f + (p - 50) / 50f
+        val cap = try { nativeQuality()[4] } catch (e: UnsatisfiedLinkError) { 2f }
+        val k = minOf(user, cap, 1f).coerceIn(.5f, 1f)
+        if (kotlin.math.abs(k - wantScale) < .01f) return
+        wantScale = k
+        post {
+            if (k >= .99f) holder.setSizeFromLayout() else holder.setFixedSize((width * k).toInt().coerceAtLeast(2), (height * k).toInt().coerceAtLeast(2))
+        }
+    }
+    private val qualityTick = object : Runnable { override fun run() { applyResolution(); postDelayed(this, 1500) } }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); postDelayed(qualityTick, 1500) }
+    override fun onDetachedFromWindow() { removeCallbacks(qualityTick); super.onDetachedFromWindow() }
     private var uiScale = 1f
     private external fun nativeSetUiScale(k: Float)
     private external fun nativeSetControls(mode: Int, right: Boolean, sens: Float)
@@ -81,7 +103,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                     val y = event.getY(index)
                     if (isInsideDefaultJoystick(x, y)) {
                         joystickPointerId = event.getPointerId(index)
-                        queueEvent { nativeTouch(x, y, 0) }
+                        queueEvent { nativeTouch(x * surfScale, y * surfScale, 0) }
                     }
                 }
             }
@@ -92,7 +114,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                     if (index >= 0) {
                         val x = event.getX(index)
                         val y = event.getY(index)
-                        queueEvent { nativeTouch(x, y, 1) }
+                        queueEvent { nativeTouch(x * surfScale, y * surfScale, 1) }
                     }
                 }
             }
@@ -101,7 +123,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                 val index = event.actionIndex
                 if (event.getPointerId(index) == joystickPointerId) {
                     joystickPointerId = MotionEvent.INVALID_POINTER_ID
-                    queueEvent { nativeTouch(event.getX(index), event.getY(index), 2) }
+                    queueEvent { nativeTouch(event.getX(index) * surfScale, event.getY(index) * surfScale, 2) }
                 }
             }
 
@@ -227,7 +249,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
-            nativeResize(width, height, resources.displayMetrics.density)
+            surfScale = if (this@NativeGameView.width > 0) width.toFloat() / this@NativeGameView.width else 1f
+            nativeResize(width, height, resources.displayMetrics.density * surfScale)
         }
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
