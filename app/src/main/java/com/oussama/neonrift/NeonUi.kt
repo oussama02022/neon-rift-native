@@ -1,5 +1,6 @@
 package com.oussama.neonrift
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -28,8 +29,30 @@ object NeonUi {
     val bold = Typeface.create("sans-serif", Typeface.BOLD)
     val mono = Typeface.create("monospace", Typeface.BOLD)
 
+    // OWNER 22: the backdrop (6 radial gradients + paint resets) was rebuilt on every frame of every animated menu screen. The blobs drift
+    // by ~0.4 %/s, so it is baked into a half-resolution bitmap that is refreshed 4x per second and merely blitted in between.
+    private var bdBmp: Bitmap? = null
+    private var bdW = 0
+    private var bdH = 0
+    private var bdQ = -1L
+    private val bdPaint = Paint().apply { isFilterBitmap = true }
+    private val bdTmp = Paint()
+
     /** Faint drifting colour blobs, like the canvas behind the original menu. */
     fun backdrop(c: Canvas, w: Float, h: Float, t: Float, p: Paint) {
+        val bw = (w / 2f).toInt().coerceAtLeast(1); val bh = (h / 2f).toInt().coerceAtLeast(1)
+        var b = bdBmp
+        if (b == null || bdW != bw || bdH != bh) { b?.recycle(); b = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); bdBmp = b; bdW = bw; bdH = bh; bdQ = -1L }
+        val q = (t * 4f).toLong()
+        if (q != bdQ) {
+            bdQ = q
+            val bc = Canvas(b!!); bc.scale(.5f, .5f)
+            drawBackdrop(bc, w, h, q / 4f, bdTmp)
+        }
+        c.drawBitmap(b!!, null, RectF(0f, 0f, w, h), bdPaint)
+    }
+
+    private fun drawBackdrop(c: Canvas, w: Float, h: Float, t: Float, p: Paint) {
         c.drawColor(bg)
         val cols = intArrayOf(cyan, purple, pink, Color.rgb(77, 255, 184), cyan, purple)
         for (i in cols.indices) {
