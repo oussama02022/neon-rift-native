@@ -178,8 +178,9 @@ class NativeDailyView(context: Context, private val language: String, private va
                 val x = e.x / scale; val y = e.y / scale
                 if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
                 else if (claimHit.contains(x, y)) {
+                    val dayBefore = DailyStore.currentDay(context)
                     val g = DailyStore.claim(context)
-                    if (g > 0) { UiSound.coin() } else UiSound.error()
+                    if (g > 0) { NativeAudio.sfx(if ((dayBefore - 1) % 7 == 6) "streak_milestone" else "achievement"); UiSound.coin() } else UiSound.error()  // daily.js: big day / normal day, then coin
                     if (g > 0) { toast = "+$g"; toastUntil = System.currentTimeMillis() + 1800 }
                     invalidate()
                 }

@@ -163,7 +163,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
                     0 -> UiSound.closeThen(onClose)
                     1 -> { AchStore.claim(context, h.ach!!); UiSound.achievement(); invalidate() }
                     2 -> { filter = h.f; scroll = 0f; invalidate() }
-                    3 -> { AchData.list.filter { state(context, it) == 0 }.forEach { AchStore.claim(context, it) }; invalidate() }
+                    3 -> { AchData.list.filter { state(context, it) == 0 }.forEach { AchStore.claim(context, it) }; UiSound.achievement(); invalidate() }
                 }
             }
         }

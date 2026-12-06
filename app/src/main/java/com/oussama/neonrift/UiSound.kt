@@ -8,6 +8,7 @@ object UiSound {
     fun coin() { NativeAudio.sfx("coin") }
     fun unlock() { NativeAudio.sfx("unlock") }
     fun error() { NativeAudio.sfx("error") }
+    fun sfxName(n: String) { NativeAudio.sfx(n) }
     fun achievement() { NativeAudio.sfx("achievement") }
 }
 

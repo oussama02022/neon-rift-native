@@ -20,7 +20,7 @@ class StoryResultView(
     private val rects = arrayOf(RectF(), RectF(), RectF())
     private var down = -1
     private var scale = 1f
-    init { isClickable = true }
+    init { isClickable = true; if (win) NativeAudio.sfx("level_win") else NativeAudio.sfx("level_lose") }  // storyResult.js
 
     override fun onDraw(c: Canvas) {
         val w = width / d; val h = height / d

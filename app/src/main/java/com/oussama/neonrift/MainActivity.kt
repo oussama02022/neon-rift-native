@@ -129,10 +129,12 @@ class MainActivity : Activity() {
     }
 
     private fun showMainMenu() {
+        if (screen != "menu" && screen != "loading" && screen != "language") UiSound.close()
         screen = "menu"
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
+            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.EXIT) UiSound.open()  // menu.js: menu_open on every panel
             when (action) {
                 NativeMenuView.Action.ENDLESS -> if (RunSaveStore.has(this)) {
                     android.app.AlertDialog.Builder(this).setCancelable(true)
@@ -644,7 +646,7 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
-                setOnClickListener { view.weaponPick(slot); audio?.weaponSwap(); close() }
+                setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
             val g = if (ar) Gravity.END else Gravity.START
             if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
@@ -656,7 +658,7 @@ class MainActivity : Activity() {
         if (!forced) {
             val label = if (cur >= 0) WeaponSelectStrings.t(selectedLanguage, "weaponSelect_keep") + " (" + WeaponData.t(selectedLanguage, WeaponData.list[cur].nameKey) + ")"
                 else WeaponSelectStrings.t(selectedLanguage, "weaponSelect_skip")
-            overlay.addView(text(label, 14f, Color.rgb(174, 185, 213), true).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { view.weaponPick(-1); close() } }, LinearLayout.LayoutParams(-2, -2))
+            overlay.addView(text(label, 14f, Color.rgb(174, 185, 213), true).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() } }, LinearLayout.LayoutParams(-2, -2))
         }
         levelUpOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
