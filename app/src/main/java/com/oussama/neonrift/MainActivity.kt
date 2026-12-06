@@ -544,31 +544,85 @@ class MainActivity : Activity() {
         overlay.addView(text(if (ar) "اختر تطويرًا واحدًا" else "Choose one upgrade", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
         val rarNames = if (ar) arrayOf("عادي", "نادر", "ملحمي", "أسطوري") else arrayOf("COMMON", "RARE", "EPIC", "LEGENDARY")
         val rarCols = intArrayOf(Color.rgb(174, 185, 213), Color.rgb(82, 247, 255), Color.rgb(167, 139, 250), Color.rgb(255, 209, 102))
+        var pendingIdx = -1
+        val cardViews = HashMap<Int, Triple<LinearLayout, TextView, (Boolean) -> GradientDrawable>>()
+        fun clearPending() {
+            cardViews[pendingIdx]?.let { (cd, ct, bg) -> cd.background = bg(false); ct.visibility = View.GONE }
+            pendingIdx = -1
+        }
+        val pendingTimer = Runnable { clearPending() }
         for (i in 0 until choices.size / 3) {
             val info = UpgradeStrings.list.getOrNull(choices[i * 3]) ?: continue
             val lvl = choices[i * 3 + 1]
             val rar = choices[i * 3 + 2].coerceIn(0, 3)
             val rc = rarCols[rar]
+            val surface = Color.rgb(10, 16, 32)
+            fun cardBg(pending: Boolean) = GradientDrawable().apply {  // game-screens.css .choice.card-<rarity> / .pending-confirm
+                cornerRadius = dp(16).toFloat()
+                if (pending) { setColor(Color.rgb(8, 32, 26)); setStroke(dp(1) + 1, Color.rgb(77, 255, 184)) }
+                else {
+                    val tint = if (rar >= 2) (if (rar == 3) .09f else .08f) else 0f
+                    if (tint > 0f) { orientation = GradientDrawable.Orientation.TL_BR; colors = intArrayOf(Color.rgb((10 + (Color.red(rc) - 10) * tint).toInt(), (16 + (Color.green(rc) - 16) * tint).toInt(), (32 + (Color.blue(rc) - 32) * tint).toInt()), surface) }
+                    else setColor(surface)
+                    setStroke(dp(1) + 1, (rc and 0xFFFFFF) or (if (rar == 0) 0x33000000 else if (rar == 1) 0x77000000 else if (rar == 2) 0x88000000.toInt() else 0xAA000000.toInt()))
+                }
+            }
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = if (ar) Gravity.END else Gravity.START
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32))
-                    setStroke(dp(1) + 1, (rc and 0xFFFFFF) or (if (rar == 0) 0x33000000 else 0x88000000.toInt()))
-                }
+                background = cardBg(false)
+                if (rar == 3) elevation = dp(6).toFloat()
                 setPadding(dp(16), dp(12), dp(16), dp(12))
-                setOnClickListener { view.pick(i); root?.removeView(overlay); levelUpOverlay = null }
             }
-            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
-            head.addView(text(info.icon, 20f, Color.WHITE))
-            head.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, Color.rgb(232, 244, 255), true).apply { setPadding(dp(8), 0, dp(8), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(text(rarNames[rar], 10f, Color.rgb(5, 8, 15), true).apply {
+            val rtlDir = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
+            head.addView(text(rarNames[rar], 10f, Color.rgb(5, 8, 15), true).apply {  // .rar-ribbon
                 background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(rc) }
                 setPadding(dp(8), dp(3), dp(8), dp(3))
             })
+            val bonus = UpgradeKinds.bonusPct[rar]
+            if (bonus > 0) head.addView(text("+$bonus%", 10f, Color.rgb(77, 255, 184), true).apply {  // .rar-bonus
+                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(Color.argb(24, 77, 255, 184)); setStroke(1, Color.argb(102, 77, 255, 184)) }
+                setPadding(dp(7), dp(3), dp(7), dp(3))
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
+            head.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            val kc = UpgradeKinds.color(info.id)
+            head.addView(text(UpgradeKinds.label(selectedLanguage, info.id), 10f, kc, true).apply {  // .kind
+                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(Color.TRANSPARENT); setStroke(1, (kc and 0xFFFFFF) or 0x66000000) }
+                setPadding(dp(8), dp(3), dp(8), dp(3))
+            })
             card.addView(head, LinearLayout.LayoutParams(-1, -2))
+            val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
+            titleRow.addView(text(info.icon, 18f, Color.WHITE).apply {  // .card-icon
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(dp(1) + 1, rc) }
+            }, LinearLayout.LayoutParams(dp(34), dp(34)))
+            titleRow.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, rc, true).apply { setPadding(dp(10), 0, dp(10), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(titleRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            card.addView(text("Lv $lvl → ${lvl + 1} / ${info.max}", 10f, Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            val lvRow = LinearLayout(this).apply {  // .card-level
+                orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(1, Color.rgb(28, 42, 68)) }
+                setPadding(dp(9), dp(5), dp(9), dp(5))
+            }
+            lvRow.addView(text("Lv", 11f, Color.rgb(127, 140, 173), true), LinearLayout.LayoutParams(0, -2, 1f))
+            lvRow.addView(text("$lvl → ${lvl + 1} / ${info.max}", 11f, Color.rgb(174, 185, 213), true))
+            card.addView(lvRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            val confirmTxt = text(MenuStrings.t(selectedLanguage, "levelup_confirm"), 11f, Color.rgb(77, 255, 184), true).apply { visibility = View.GONE; gravity = Gravity.CENTER }
+            card.addView(confirmTxt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            cardViews[i] = Triple(card, confirmTxt) { p: Boolean -> cardBg(p) }
+            card.setOnClickListener {  // levelup.js double-tap confirm: first tap arms (3 s), the second confirms
+                if (pendingIdx != i) {
+                    clearPending()
+                    pendingIdx = i
+                    card.background = cardBg(true); confirmTxt.visibility = View.VISIBLE
+                    audio?.click()
+                    handler.postDelayed(pendingTimer, 3000)
+                } else {
+                    handler.removeCallbacks(pendingTimer)
+                    view.pick(i); root?.removeView(overlay); levelUpOverlay = null
+                }
+            }
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         // reroll: luck (level 4) / free / rewarded ad / used up
