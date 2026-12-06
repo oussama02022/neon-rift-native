@@ -114,7 +114,18 @@ class MainActivity : Activity() {
         var i = 0
         lateinit var step: Runnable
         step = Runnable {
-            if (i < targets.size) { loading.setProgress(targets[i++]); handler.postDelayed(step, 90) }
+            if (i < targets.size) {
+                // FINISH_PLAN: real warm-up work per step (data tables, saved stats, shared art sheet) instead of an empty delay
+                try {
+                    when (i) {
+                        2 -> { WeaponData.list.size; SkinData.list.size; RelicData.list.size }
+                        4 -> MetaStore.shards(this)
+                        6 -> InfoStats.hashCode()
+                        8 -> ArtSheet.get(this)
+                    }
+                } catch (e: Throwable) { }
+                loading.setProgress(targets[i++]); handler.postDelayed(step, 90)
+            }
             else {
                 loading.setProgress(100)
                 handler.postDelayed({
