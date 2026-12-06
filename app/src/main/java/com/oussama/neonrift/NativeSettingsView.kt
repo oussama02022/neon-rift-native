@@ -25,7 +25,8 @@ class NativeSettingsView(
     private val onChanged: (String) -> Unit,
     private val onLanguage: () -> Unit,
     private val onClose: () -> Unit,
-    private val onControls: () -> Unit = {}
+    private val onControls: () -> Unit = {},
+    private val onHudEdit: (() -> Unit)? = null
 ) : View(context) {
 
     private sealed class Item
@@ -46,11 +47,12 @@ class NativeSettingsView(
             Slider("gfxResolution", "gfxResolution", 0, 100, 5),
             Seg("fpsCap", "fpsCap", listOf("30" to "30", "60" to "60")),
             Toggle("autoQuality", "autoQuality"), Hint("autoQualityHint")),
-        "controls" to listOf(
+        "controls" to listOf<Item>(
             Seg("controlType", "controlType_title", listOf("joystick-static" to "controlType_static", "direct-touch" to "controlType_direct", "joystick-dynamic" to "controlType_dynamic")),
             Seg("joyPos", "joyPos_title", listOf("left" to "joyPos_left", "right" to "joyPos_right")),
             Slider("directSensitivity", "directSensitivity", 50, 500, 10),
-            Slider("buttonsOpacity", "buttonsOpacity", 20, 100, 5), Slider("buttonsSize", "buttonsSize", 60, 150, 5)),
+            Slider("buttonsOpacity", "buttonsOpacity", 20, 100, 5), Slider("buttonsSize", "buttonsSize", 60, 150, 5)) +
+            (if (onHudEdit != null) listOf(Action("hudEdit", "hudEdit_btn"), Hint("hudEdit_hint")) else emptyList()),
         "general" to listOf(
             Action("language", "language"), Action("controls", "ctl_title"),
             Seg("difficulty", "difficulty", listOf("normal" to "diff_normal", "hard" to "diff_hard", "nightmare" to "diff_nightmare")), Hint("diffHint"),
@@ -71,7 +73,7 @@ class NativeSettingsView(
     private var downX = 0f; private var downY = 0f; private var moved = false
     private var dragSlider: Hit? = null; private var startScroll = 0f
 
-    private fun s(k: String): String { val v = MenuStrings.t(language, k); return if (v == k) fallback[k] ?: k else v }
+    private fun s(k: String): String { if (k.startsWith("hudEdit_")) return HudEditStrings.t(language, k); val v = MenuStrings.t(language, k); return if (v == k) fallback[k] ?: k else v }
     fun setLanguage(code: String) { language = code; invalidate() }
 
     private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int, tf: android.graphics.Typeface, al: Paint.Align, sp: Float = 0f) {
@@ -225,7 +227,7 @@ class NativeSettingsView(
                         1 -> { tab = h.ref as Int; scroll = 0f; invalidate() }
                         2 -> { val it = h.ref as Toggle; SettingsStore.setBool(context, it.key, !SettingsStore.bool(context, it.key)); onChanged(it.key); invalidate() }
                         3 -> { val it = h.ref as Seg; SettingsStore.setStr(context, it.key, h.extra); onChanged(it.key); invalidate() }
-                        5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); else -> onClose() } }
+                        5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); "hudEdit" -> onHudEdit?.invoke(); else -> onClose() } }
                     }
                 }
             }

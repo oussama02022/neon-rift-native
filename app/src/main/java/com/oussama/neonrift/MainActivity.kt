@@ -179,7 +179,8 @@ class MainActivity : Activity() {
         if (audio == null) audio = GameAudio(this)
         setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
             onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() },
-            onControls = { setContentView(NativeControlsView(this, selectedLanguage) { showSettings() }) }))
+            onControls = { setContentView(NativeControlsView(this, selectedLanguage) { showSettings() }) },
+            onHudEdit = { setContentView(HudEditView(this, selectedLanguage) { showSettings() }) }))
     }
 
     private var screen = "loading"
@@ -338,6 +339,10 @@ class MainActivity : Activity() {
         frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
         root = frame
         setContentView(frame)
+        frame.post {  // hudCustomizer.js hudLayoutApply: saved positions / sizes / opacities
+            val fw = frame.width; val fh = frame.height
+            HudLayout.apply(this, dashBtn, "dashBtn", fw, fh); HudLayout.apply(this, wsBtn, "weaponSwitchBtn", fw, fh); HudLayout.apply(this, nukeBtn, "nukeBtn", fw, fh)
+        }
         handler.post(hudTick)
     }
 
