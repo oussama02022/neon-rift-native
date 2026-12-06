@@ -88,7 +88,8 @@ class GameAudio(private val context: Context) {
     fun music(name: String) {
         if (name == track) return
         track = name
-        player?.release()
+        player?.release(); player = null
+        if (NativeAudio.musicPlay(name)) return  // E4: the native player cross-fades it (and resumes the play track after the boss)
         player = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -109,6 +110,7 @@ class GameAudio(private val context: Context) {
         sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
         musicVol = SettingsStore.int(context, "musicVolume") / 100f
         NativeAudio.settings(soundOn, sfxVol)
+        NativeAudio.musicSettings(musicOn, musicVol)
         player?.let {
             if (adHold) it.setVolume(0f, 0f) else it.setVolume(musicVol, musicVol)
             if (!musicOn && it.isPlaying) it.pause() else if (musicOn && resumed && !it.isPlaying) it.start()
@@ -138,6 +140,7 @@ class GameAudio(private val context: Context) {
     fun release() {
         abandonFocus()
         if (NativeAudio.onHold != null) NativeAudio.onHold = null
+        NativeAudio.musicStop()
         player?.release()
         player = null
         pool.release()

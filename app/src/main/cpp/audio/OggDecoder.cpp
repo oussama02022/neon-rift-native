@@ -26,6 +26,23 @@
 
 namespace neon::audio {
 
+bool decodeOggPcm16(const uint8_t* data, size_t size, PcmTrack& out) {
+    out = PcmTrack();
+    if (!data || size < 4 || size > 0x7fffffff) return false;
+    int channels = 0, rate = 0;
+    short* pcm = nullptr;
+    const int frames = stb_vorbis_decode_memory(data, static_cast<int>(size), &channels, &rate, &pcm);
+    std::unique_ptr<short, decltype(&std::free)> guard(pcm, &std::free);
+    if (frames <= 0 || !pcm || channels < 1 || rate <= 0) return false;
+    const int outCh = channels > 2 ? 2 : channels;
+    out.channels = outCh;
+    out.sampleRate = rate;
+    out.data.resize(static_cast<size_t>(frames) * outCh);
+    for (int i = 0; i < frames; i++)
+        for (int c = 0; c < outCh; c++) out.data[static_cast<size_t>(i) * outCh + c] = pcm[static_cast<size_t>(i) * channels + c];
+    return true;
+}
+
 bool decodeOgg(const uint8_t* data, size_t size, Sample& out) {
     out = Sample();
     if (!data || size < 4 || size > 0x7fffffff) return false;

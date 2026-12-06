@@ -103,6 +103,10 @@ echo "== ogg_test =="
 g++ $FLAGS -Iapp/src/main/cpp tests/ogg_test.cpp $AU/OggDecoder.cpp $AU/Mixer.cpp $AU/SfxSynth.cpp -o "$OUT/ogg_test"
 "$OUT/ogg_test"
 
+echo "== music_test =="
+g++ $FLAGS -Iapp/src/main/cpp tests/music_test.cpp $AU/Music.cpp $AU/OggDecoder.cpp $AU/Mixer.cpp $AU/SfxSynth.cpp -o "$OUT/music_test"
+"$OUT/music_test"
+
 echo "== synth_test =="
 g++ $FLAGS -Iapp/src/main/cpp tests/synth_test.cpp $AU/SfxSynth.cpp $AU/Mixer.cpp $AU/OggDecoder.cpp $AU/AudioBridge.cpp -o "$OUT/synth_test"
 "$OUT/synth_test"

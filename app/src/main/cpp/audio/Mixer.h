@@ -27,6 +27,7 @@ class MusicSource {
 public:
     virtual ~MusicSource() = default;
     virtual void render(float* stereo, int frames) = 0;
+    virtual void setOutputRate(int) {}  // the mixer tells the source the device rate (E4: resampling)
 };
 
 class Mixer {
@@ -52,8 +53,8 @@ public:
     void setSfxVolume(float v);            // 0..1, original default 0.9
     void setEnabled(bool on) { enabled_ = on; }  // state.audioOn
     void setHold(bool hold) { hold_ = hold; }    // audioAdHold (ads): no new sounds
-    void setMusicSource(MusicSource* m) { music_.store(m); }
-    void setOutputRate(int hz) { outRate_ = hz > 0 ? hz : 48000; }
+    void setMusicSource(MusicSource* m) { if (m) m->setOutputRate(outRate_); music_.store(m); }
+    void setOutputRate(int hz) { outRate_ = hz > 0 ? hz : 48000; if (MusicSource* m = music_.load()) m->setOutputRate(outRate_); }
     void duckMusic(float amount, float holdSec);  // _duck()
 
     // ---- audio thread ----

@@ -127,7 +127,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 - [x] **E1** محرك الصوت (Oboe/AAudio) + Mixer + جسر لأحداث `Event`. *(G لـ CMake)* ✅ Claude (E) | 2026-12-03 | b66adb7 + 4a376c5 (الوحدة مدموجة ومختبرة على المضيف؛ **ربطها بالبناء وJNI ينتظر G: طلب 7**)
 - [x] **E2** فك OGG (stb_vorbis) وتحميل `assets/`. *(E1)* ✅ Claude (G، بطلب المستخدم) | 2026-12-04 | 411ef8b
 - [ ] **E3** المؤثرات (SFX) المرتبطة بـ `EvType`. *(E2)* — أصوات النواة مربوطة؛ المتبقي أصوات واجهة Kotlin.
-- [ ] **E4** الموسيقى التكيفية (عادي/calm/rhythm) والانتقال بين القوائم/اللعب/الزعيم/فوز/هزيمة. *(E2)*
+- [ ] **E4** الموسيقى التكيفية (عادي/calm/rhythm) والانتقال بين القوائم/اللعب/الزعيم/فوز/هزيمة. *(E2)* — **جزئي (Claude B، 2026-12-06):** `audio/Music.{h,cpp}` (`MusicPlayer` عبر `Mixer::setMusicSource`): فك int16 مرة واحدة في خيط خلفي، تقاطع تلاشٍ 0.8ث (قائمة/لعب) و0.3ث (البقية)، حلقة، حفظ موضع مقطوعة اللعب عند الزعيم واستئنافها بعده؛ JNI `nativeMusicPlay/Settings/Stop` و`GameAudio.music()` تسلّم للنواة وتعود لـMediaPlayer إن لم يعمل المحرك أو الاسم غير معروف؛ `tests/music_test.cpp`. **متبقٍ:** مقاطع calm/rhythm/win/lose غير موجودة في assets (ثنائيات تُضاف يدوياً)، وتحديد النمط حسب الإعداد، وتجربة الجهاز (Kotlin/JNI لم تُبنَ هنا)
 - [ ] **E5** أصوات المرافقين (`companionSfx`). *(E3, D5)*
 - [ ] **E6** Audio Focus، الإيقاف في الخلفية، إعدادات الصوت. *(E4)* — جزئي (F ساعد 2026-12-05): الإيقاف في الخلفية والإعدادات كانت موصولة (`GameAudio`/`NativeAudio`/onPause)؛ أُضيف Audio Focus في `GameAudio` (فقدان/عودة التركيز → إيقاف/استئناف، `AudioFocusRequest` من API 26 وإلا الواجهة القديمة) وكتم الإعلانات (طلب 17). متبقٍ: نقل الموسيقى من MediaPlayer إلى المحرك الأصلي (E4) ليتبع نفس المسار.
 > لا تنقل `musicData.js` (7MB): استخدم ملفات `.ogg` مباشرة.
@@ -251,6 +251,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-05 | Claude (B، لصالح D) | D5 (إغلاق) | سجل git: `[D5] close` | — (توثيق) | ⏳ | لا كود: مرافق واحد في الأصل فلا تعدّد |
 | 2026-12-05 | Claude (B، لصالح D) | D3 (إغلاق): قوس برق ARC | سجل git: `[D3] arc lightning` | ✅ `tests/run.sh` + ترجمة harness | ⏳ CI | `wpArcs` في `WeaponProcs.cpp`، رسم في `Renderer` (دون لقطة) |
 | 2026-12-05 | Claude (B، لصالح E) | E5 (جزئي): أصوات صحة المرافق | سجل git: `[E5] companion hurt/down cues` | ✅ `tests/run.sh` | ⏳ CI | `CUE_COMP_HIT/DOWN` ← `Sfx::CompanionHit/Down` (مصنَّعان موجودان). **متبقٍ في E5:** أصوات الإطلاق/المهارات لكل مرافق (`drone_shot`…`skill_*`) تحتاج ملفات/تخليق وأحداثاً من الـcore |
+| 2026-12-06 | Claude (B، لصالح E) | E4 (جزئي) | سجل git: `[E4] native music player` | ✅ `tests/run.sh` (+`music_test`)؛ JNI/Kotlin لم تُبنَ (لا أدوات Android) | ⏳ CI | `MusicPlayer`، `decodeOggPcm16`، `NativeAudio.music*`، `GameAudio.music()` |
 | 2026-12-06 | Claude (B، لصالح D) | D7 (إغلاق) | سجل git: `[D7] backup list` | — (Kotlin: لا بناء أندرويد محلياً؛ تعديل قائمة نصوص فقط) | ⏳ CI | `SaveManager.FILES` + `neon_story_loadout`/`neon_adpacks` |
 | 2026-12-05 | Claude (B) | B5 (إغلاق بالتدقيق) | سجل git: `[B5] close` | — (توثيق فقط) | ⏳ | لا كود: حلقة healer منجزة من F؛ المتبقي في B: B3/B4 (إشارات من الـcore) |
 | 2026-12-05 | Claude (B) | B7 polish + إغلاق | سجل git: `[B7] polish boss death` | ✅ `tests/run.sh` | ⏳ CI | وميض/انفجارات موت الزعيم في `Fx` و`Renderer` |
