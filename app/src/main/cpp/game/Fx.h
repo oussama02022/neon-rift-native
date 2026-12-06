@@ -55,6 +55,9 @@ public:
     // --- read by Renderer ---
     float time = 0;
     float lastShot = -10;                     // fx.time of the latest Shot event (lifeFX muzzle flash / recoil)
+    // juice.js hitStop(ms): a short freeze of the simulation (player hit 45 ms, elite kill 60 ms, boss kill 140 ms; the longest wins).
+    // The JNI frame loop skips the simulation while this is > 0 and counts it down with real time (main.js `_hitStopUntil`).
+    float hitStop = 0;
     unsigned sfx = 0;  // sound bits (shoot,hit,die,xp,level,hurt,bossSpawn,bossDie); polled by Kotlin
     std::vector<Particle> particles;
     std::vector<BgStar> stars;
