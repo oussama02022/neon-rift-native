@@ -936,6 +936,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
         if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
         if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
+        if (e.maxHp > 0 && e.hp < e.maxHp) {  // enemy.js draw: HP bar (engineDrawBar, layer hpbars): 70% black back + enemy-colour fill, 3 px, r+11 above; guards gold
+            const float pct = std::clamp(e.hp / e.maxHp, 0.0f, 1.0f), bw = e.r * 2, by = py - e.r - 11 + 1.5f;
+            line(px - e.r, by, px + e.r, by, 3, C({0, 0, 0}, .7f));
+            if (pct > 0) line(px - e.r, by, px - e.r + bw * pct, by, 3, C(e.guard ? hexRgb(0xffd166) : c, 1.0f));
+        }
+        if (e.frozen > 0) strokeCircle(px, py, e.r + 5, 2.5f, C(hexRgb(0xa0d8ff), .9f));  // enemy.js frozen ring
         if (bt == HEALER) {  // green cross
             rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
             rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
