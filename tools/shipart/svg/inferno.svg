@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<defs>
+  <radialGradient id="aura" cx="45%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset=".55" stop-color="#ff4a10" stop-opacity=".16"/><stop offset="1" stop-color="#ff3a00" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2a12"/><stop offset=".45" stop-color="#3a120a"/><stop offset="1" stop-color="#1a0805"/></linearGradient>
+  <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c0481a"/><stop offset=".5" stop-color="#6a1e0c"/><stop offset="1" stop-color="#2a0a05"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#ffb030"/><stop offset="1" stop-color="#ff5a10"/></linearGradient>
+  <linearGradient id="flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8"/><stop offset=".25" stop-color="#ffc040"/><stop offset=".65" stop-color="#ff6a14"/><stop offset="1" stop-color="#c81400" stop-opacity="0"/></linearGradient>
+  <linearGradient id="flameV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ff8a20" stop-opacity=".8"/><stop offset="1" stop-color="#d01800" stop-opacity="0"/></linearGradient>
+  <radialGradient id="canopy" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff4c0"/><stop offset=".35" stop-color="#ffa830"/><stop offset="1" stop-color="#6a1a04"/></radialGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a62"/><stop offset=".5" stop-color="#25252c"/><stop offset="1" stop-color="#0c0c10"/></linearGradient>
+  <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="blur9" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="blur1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter>
+  <!-- ONE wing (upper half, y < 192). Swept blade wing whose trailing edge is made of flame tongues. -->
+  <g id="wingHalf">
+    <path d="M214 178 C190 150 160 118 112 86 C106 84 104 90 108 96 C128 120 140 136 150 150 C130 142 112 140 96 146 C104 158 120 164 140 170 C120 176 104 186 92 198 L200 190 Z" fill="url(#flame)" opacity=".0"/>
+    <!-- flame tongues along the trailing edge -->
+    <path d="M150 158 C126 150 104 152 84 166 C104 164 120 168 134 176 C112 180 98 190 90 204 C112 196 140 190 170 190 Z" fill="url(#flame)" filter="url(#blur1)"/>
+    <path d="M168 132 C146 112 124 100 96 94 C112 106 122 118 128 132 C112 126 98 126 84 132 C104 140 124 148 148 152 Z" fill="url(#flame)" filter="url(#blur1)"/>
+    <path d="M194 106 C186 84 170 68 148 58 C154 74 156 88 152 102 C142 92 130 86 116 84 C132 98 146 112 160 126 Z" fill="url(#flame)" filter="url(#blur1)"/>
+    <!-- wing blade -->
+    <path d="M232 182 C214 160 192 128 172 98 C160 80 150 64 150 54 C176 70 198 94 218 126 C232 148 244 166 252 178 Z" fill="url(#wing)" stroke="#ff9a38" stroke-width="1.6"/>
+    <path d="M214 184 C196 168 170 150 140 146 C128 144 118 148 114 154 C140 156 166 164 190 184 Z" fill="url(#wing)" stroke="#ff9a38" stroke-width="1.4"/>
+    <!-- glowing leading edge -->
+    <path d="M252 178 C244 166 232 148 218 126 C198 94 176 70 150 54" fill="none" stroke="url(#edge)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M252 178 C244 166 232 148 218 126 C198 94 176 70 150 54" fill="none" stroke="#ffd070" stroke-width="9" opacity=".35" filter="url(#blur4)"/>
+    <!-- lava veins and panel lines -->
+    <path d="M226 170 C206 146 186 118 170 94" fill="none" stroke="#ffb040" stroke-width="1.6" opacity=".9"/>
+    <path d="M214 176 C190 160 166 152 142 150" fill="none" stroke="#ffb040" stroke-width="1.4" opacity=".8"/>
+    <path d="M238 172 C226 156 214 138 204 120 M222 178 C208 164 196 150 186 134" fill="none" stroke="#1a0805" stroke-width="1.2" opacity=".7"/>
+    <circle cx="164" cy="104" r="3.2" fill="#ffe08a"/><circle cx="190" cy="132" r="2.6" fill="#ffe08a"/>
+  </g>
+  <g id="flameEng">
+    <path d="M118 176 C96 170 70 172 40 182 C70 186 96 192 118 192 Z" fill="url(#flame)" filter="url(#blur1)"/>
+    <path d="M118 182 C98 180 78 183 58 188 C78 190 98 193 118 192 Z" fill="#fffbe0" opacity=".9" filter="url(#blur1)"/>
+  </g>
+</defs>
+<ellipse cx="170" cy="192" rx="150" ry="120" fill="url(#aura)"/>
+<!-- engine fire (behind the hull) -->
+<use href="#flameEng" opacity=".95"/>
+<g transform="translate(0 384) scale(1 -1)"><use href="#flameEng" opacity=".95"/></g>
+<g filter="url(#shadow)">
+  <use href="#wingHalf"/>
+  <g transform="translate(0 384) scale(1 -1)"><use href="#wingHalf"/></g>
+</g>
+<!-- tail fins -->
+<path d="M150 184 L112 146 L100 148 L122 186 Z" fill="url(#hull)" stroke="#ff9a38" stroke-width="1.2"/>
+<path d="M150 200 L112 238 L100 236 L122 198 Z" fill="url(#hull)" stroke="#ff9a38" stroke-width="1.2"/>
+<!-- fuselage: long pointed nose, swollen mid-section, twin engine housings -->
+<g filter="url(#shadow)">
+  <path d="M312 192 C290 182 268 176 240 172 C216 168 190 164 160 166 C132 168 112 174 104 182 L104 202 C112 210 132 216 160 218 C190 220 216 216 240 212 C268 208 290 202 312 192 Z" fill="url(#hull)" stroke="#ff8a30" stroke-width="1.8"/>
+</g>
+<!-- dorsal spine + ridge highlight -->
+<path d="M300 192 C270 186 232 182 190 182 C160 182 132 186 112 190" fill="none" stroke="#ff9a38" stroke-width="1.6" opacity=".85"/>
+<path d="M296 183 C262 176 230 172 196 171 C168 170 142 172 118 178" fill="none" stroke="#ffd9a0" stroke-width="2" opacity=".45"/>
+<!-- armour plates -->
+<path d="M236 173 L226 211 M200 169 L192 215 M168 167 L162 217" stroke="#0a0302" stroke-width="1.6" opacity=".8"/>
+<path d="M237 174 L227 212 M201 170 L193 216 M169 168 L163 218" stroke="#ff9a38" stroke-width=".8" opacity=".5"/>
+<!-- vents glowing like lava -->
+<path d="M150 178 L130 180 L130 184 L150 182 Z M150 200 L130 202 L130 206 L150 204 Z" fill="#ff8a20" filter="url(#blur1)"/>
+<!-- engine nozzles -->
+<g>
+  <path d="M120 170 L94 168 L90 178 L96 186 L120 186 Z" fill="url(#metal)" stroke="#ff8a30" stroke-width="1.2"/>
+  <path d="M120 198 L94 200 L90 210 L96 218 L120 216 Z" fill="url(#metal)" stroke="#ff8a30" stroke-width="1.2" transform="translate(0 -2)"/>
+  <ellipse cx="92" cy="177" rx="3.4" ry="8.5" fill="#fff4c0"/><ellipse cx="92" cy="207" rx="3.4" ry="8.5" fill="#fff4c0" transform="translate(0 0)"/>
+</g>
+<!-- canopy -->
+<path d="M268 192 C256 182 236 178 214 181 C202 183 196 188 196 192 C196 196 202 201 214 203 C236 206 256 202 268 192 Z" fill="url(#canopy)" stroke="#ffd9a0" stroke-width="1.4"/>
+<path d="M258 188 C246 183 232 182 220 184" fill="none" stroke="#fff" stroke-width="2.2" opacity=".75" stroke-linecap="round"/>
+<!-- nose emblem and glints -->
+<circle cx="306" cy="192" r="3.2" fill="#fff4c0"/>
+<g fill="#ffe08a" filter="url(#blur1)"><circle cx="124" cy="104" r="2"/><circle cx="104" cy="120" r="1.6"/><circle cx="90" cy="140" r="1.8"/><circle cx="124" cy="280" r="2"/><circle cx="104" cy="264" r="1.6"/><circle cx="90" cy="244" r="1.8"/></g>
+</svg>
