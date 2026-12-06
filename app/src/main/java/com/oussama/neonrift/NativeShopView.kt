@@ -444,7 +444,7 @@ class NativeShopView(
                             if (ok) {
                                 val got = AdPackStore.watchedOne(context, pk)
                                 say(if (got > 0) "🎉 💎 +" else "✅ " + AdPackStore.watched(context, pk.id) + " / " + pk.ads)
-                            } else say(if (language == "ar") "تعذّر عرض الإعلان" else "Ad not available" + (reason?.let { " ()" } ?: ""))
+                            } else say(ChallengeStrings.t(language, "revive_ad_failed"))  // 12 languages (was ar/en only)
                             invalidate()
                         }
                     }
