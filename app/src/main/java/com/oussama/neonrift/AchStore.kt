@@ -50,13 +50,18 @@ object AchStore {
         else -> 0
     }
 
+    private val COMPLETED = mapOf("ar" to "إنجاز مكتمل", "en" to "Completed", "de" to "Abgeschlossen", "id" to "Selesai", "es" to "Completado",
+        "zh" to "已完成", "hi" to "पूरा", "tr" to "Tamamlandı", "ja" to "完了", "fr" to "Terminé", "pt" to "Completo", "ru" to "Завершено")
+
     /** achCheckAll(): every newly completed achievement is unlocked once in Play Games (PlayGames.unlockByGameId). Call after a run and when the list opens. */
     fun syncUnlocks(act: android.app.Activity) {
         for (a in AchData.list) {
             if (!done(act, a) || p(act).getBoolean("pg_${a.id}", false)) continue
             PlayGamesBridge.unlock(act, a.id)
-            val ar = act.resources.configuration.locales[0].language == "ar"
-            act.runOnUiThread { android.widget.Toast.makeText(act, (if (ar) "🏆 إنجاز مكتمل: " else "🏆 Achievement complete: ") + a.id.replace('_', ' '), android.widget.Toast.LENGTH_SHORT).show() }
+            val lang = act.getSharedPreferences("neon_rift", Context.MODE_PRIVATE).getString("language", "ar") ?: "ar"
+            // achShowCompletionToast: '🏆 ' + tr('ach_completed') + ': ' + tr(ach.nameKey)
+            val msg = "🏆 " + (COMPLETED[lang] ?: COMPLETED["en"]!!) + ": " + AchData.t(lang, "ach_" + a.id + "_name")
+            act.runOnUiThread { android.widget.Toast.makeText(act, msg, android.widget.Toast.LENGTH_SHORT).show() }
             p(act).edit().putBoolean("pg_${a.id}", true).apply()
         }
     }
