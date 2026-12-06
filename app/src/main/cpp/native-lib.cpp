@@ -49,6 +49,29 @@ AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept aliv
 std::atomic<bool> g_sfxLoaded{false};  // assets/sfx decoded into the mixer (E3b): when true the effects are played natively
 std::mutex g_snapMu;  // guards g_statsSnap only: the UI poll reads this copy instead of waiting for g_mu (held by the whole render frame)
 float g_statsSnap[20] = {};
+// P0-1: touches never wait for the render frame. The UI thread (single producer) pushes into a lock-free ring; the GL thread
+// (single consumer) drains it at the start of nativeRender, under g_mu, in arrival order.
+struct TouchEv { float x, y; int action; };
+constexpr unsigned kTouchCap = 256;  // power of two
+TouchEv g_touchQ[kTouchCap];
+std::atomic<unsigned> g_touchHead{0}, g_touchTail{0};  // head: next write (UI), tail: next read (GL)
+void pushTouch(float x, float y, int action) {
+    const unsigned h = g_touchHead.load(std::memory_order_relaxed);
+    if (h - g_touchTail.load(std::memory_order_acquire) >= kTouchCap) return;  // full (GL thread stalled): drop the move, keep order
+    g_touchQ[h & (kTouchCap - 1)] = {x, y, action};
+    g_touchHead.store(h + 1, std::memory_order_release);
+}
+void drainTouches() {  // caller holds g_mu
+    unsigned t = g_touchTail.load(std::memory_order_relaxed);
+    const unsigned h = g_touchHead.load(std::memory_order_acquire);
+    for (; t != h; t++) { const TouchEv& e = g_touchQ[t & (kTouchCap - 1)]; g_game.touch(e.x, e.y, e.action); }
+    g_touchTail.store(t, std::memory_order_release);
+}
+// Perf probe for the owner's device report (OWNER 25): time spent waiting for / holding g_mu and in update/fx/render, logged every 2 s
+// to logcat tag NeonPerf (adb logcat -s NeonPerf).
+struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0; int n = 0; };
+PerfAcc g_perf;
+double g_perfClock = 0;
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 
@@ -111,8 +134,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeTouch(JNIEnv*, jobject, jfloat x, jfloat y, jint action) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    g_game.touch(x, y, action);
+    pushTouch(x, y, action);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetUiScale(JNIEnv*, jobject, jfloat k) {
@@ -144,20 +166,39 @@ static void publishStats() {
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*, jobject) {
+    const auto t0 = std::chrono::steady_clock::now();
     std::lock_guard<std::mutex> lock(g_mu);
     const auto now = std::chrono::steady_clock::now();
     const float dt = std::chrono::duration<float>(now - g_last).count();
     g_last = now;
+    if (dt > 0.25f) g_touchTail.store(g_touchHead.load(std::memory_order_acquire), std::memory_order_release);  // render was paused (menu/overlay): drop stale touches
+    else drainTouches();
     // juice.js hit-stop (main.js `_hitStopUntil`): the simulation freezes for a moment after a hit / elite kill / boss kill while
     // effects and rendering keep running; the freeze is counted down in real time and the fixed-step accumulator is not fed meanwhile.
     if (g_fx.hitStop > 0) g_fx.hitStop = std::max(0.0f, g_fx.hitStop - dt);
     else g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
+    const auto t1 = std::chrono::steady_clock::now();
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
     g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
     g_fx.particleCap = (size_t)std::max(150.0, 700.0 * g_autoQ.maxParticles() / 250.0);  // quality budget (desktop profile = full)
     g_fx.starFraction = (float)g_autoQ.starCount() / 120.0f;
     g_fx.update(dt, g_game);
+    const auto t2 = std::chrono::steady_clock::now();
     g_renderer.render(g_game, g_fx);
+    {
+        using ms = std::chrono::duration<double, std::milli>;
+        const auto t3 = std::chrono::steady_clock::now();
+        const double hold = ms(t3 - now).count();
+        g_perf.wait += ms(now - t0).count(); g_perf.hold += hold; g_perf.upd += ms(t1 - now).count(); g_perf.ren += ms(t3 - t2).count();
+        g_perf.maxHold = std::max(g_perf.maxHold, hold); g_perf.n++;
+        g_perfClock += dt;
+        if (g_perfClock >= 2.0 && g_perf.n > 0) {
+            const double n = g_perf.n;
+            __android_log_print(ANDROID_LOG_INFO, "NeonPerf", "frames=%d lockWait=%.2fms hold=%.2fms (update+events=%.2f render=%.2f) maxHold=%.2fms",
+                                g_perf.n, g_perf.wait / n, g_perf.hold / n, g_perf.upd / n, g_perf.ren / n, g_perf.maxHold);
+            g_perf = PerfAcc(); g_perfClock = 0;
+        }
+    }
     publishStats();
     // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
     // A pending level-up counts as the "paused" safe moment, when a deferred resolution change may apply.
