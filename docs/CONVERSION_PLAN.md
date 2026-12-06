@@ -254,6 +254,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-06 | Claude (B، لصالح E) | E6 (إغلاق) | سجل git: `[E6] AudioEngine mutex; close` | ✅ `tests/run.sh` + فحص صياغة مسار Android | ⏳ CI | قفل `AudioEngine` (لا يُختبر على المضيف: مسار AAudio) |
 | 2026-12-06 | Claude (B، لصالح E) | E4 (جزئي) | سجل git: `[E4] native music player` | ✅ `tests/run.sh` (+`music_test`)؛ JNI/Kotlin لم تُبنَ (لا أدوات Android) | ⏳ CI | `MusicPlayer`، `decodeOggPcm16`، `NativeAudio.music*`، `GameAudio.music()` |
 | 2026-12-06 | Claude (B، لصالح D) | D7 (إغلاق) | سجل git: `[D7] backup list` | — (Kotlin: لا بناء أندرويد محلياً؛ تعديل قائمة نصوص فقط) | ⏳ CI | `SaveManager.FILES` + `neon_story_loadout`/`neon_adpacks` |
+| 2026-12-06 | Claude (F) | F6 (إغلاق) | `nativePlayerStats` كانت موجودة ومربوطة بـNativeStatsView؛ توثيق فقط | — | — |
 | 2026-12-05 | Claude (B) | B5 (إغلاق بالتدقيق) | سجل git: `[B5] close` | — (توثيق فقط) | ⏳ | لا كود: حلقة healer منجزة من F؛ المتبقي في B: B3/B4 (إشارات من الـcore) |
 | 2026-12-05 | Claude (B) | B7 polish + إغلاق | سجل git: `[B7] polish boss death` | ✅ `tests/run.sh` | ⏳ CI | وميض/انفجارات موت الزعيم في `Fx` و`Renderer` |
 | 2026-12-05 | Claude (B) | B7 realismFX (جزء) | سجل git: `[B7] realismFX damage smoke` | ✅ `tests/run.sh` + رسم مضيف (مشهد `damaged`، `boss7`) | ⏳ CI | دخان/شرر الأضرار وهج المفاعل وهالة الزعيم |
