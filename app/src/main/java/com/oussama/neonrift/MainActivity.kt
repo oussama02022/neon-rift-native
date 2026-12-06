@@ -228,6 +228,7 @@ class MainActivity : Activity() {
     }
     private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
+    private var seenPoll = 0
     private var gameOverOverlay: View? = null
     private val hudTick = object : Runnable {
         override fun run() {
@@ -255,6 +256,7 @@ class MainActivity : Activity() {
                 hudView?.golden = view.golden()
                 hudView?.setYieldPoints(view.yieldPoints())
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
+                if ((++seenPoll) % 20 == 0) InfoSeen.merge(this@MainActivity, view.seenMasks())  // info.js infoMarkSeen, throttled
                 weaponButton?.let { b ->
                     val ws = view.weaponState()
                     val w = ws?.let { WeaponData.list.getOrNull(it[0]) }

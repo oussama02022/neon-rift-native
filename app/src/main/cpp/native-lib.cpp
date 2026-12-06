@@ -550,6 +550,15 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     if (p) art::renderAtlasCells(p, cell, cells, true);
 }
 
+// info.js seen-tracking: [enemy types, endless bosses, story bosses] bitmasks ever spawned (Kotlin ORs them into its saved set).
+extern "C" JNIEXPORT jlongArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSeen(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jlong v[3] = {(jlong)g_game.seenEnemies, (jlong)g_game.seenBosses, (jlong)g_game.seenStoryBosses};
+    jlongArray out = env->NewLongArray(3);
+    env->SetLongArrayRegion(out, 0, 3, v);
+    return out;
+}
+
 // Info database: same C++-generated sprites as the in-game atlas, rendered into a Kotlin-owned bitmap buffer.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeInfoView_nativeArtSheet(JNIEnv* env, jobject, jobject buf, jint cell, jint cells) {
     auto* p = static_cast<uint8_t*>(env->GetDirectBufferAddress(buf));

@@ -36,6 +36,7 @@ void Game::spawnBoss(int forcedIdx) {
         const int cycle = wave / 10 - 1;
         idx = kEndlessOrder[((cycle % 20) + 20) % 20];
     }
+    seenBosses |= 1ull << idx;
     const BossDef& def = kBossDefs[idx];
     int rank = idx + 1;
     for (int i = 0; i < 20; i++) if (kEndlessOrder[i] == idx) rank = i + 1;

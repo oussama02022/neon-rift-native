@@ -474,6 +474,8 @@ public:
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns
     float compFireAnim = 0;  // companions.js _fireAnim: 0.2 s after an attack, 0.3 s after a skill (drives the launch scale/halo in Renderer)
     std::vector<Enemy> enemies;
+    // info.js infoMarkSeen: bit per enemy type / endless boss index / story boss index ever spawned (never reset; Kotlin persists them)
+    uint64_t seenEnemies = 0, seenBosses = 0, seenStoryBosses = 0;
     std::vector<Bullet> bullets;
     Boss boss;
     std::vector<Event> events;  // cleared by Fx::update()

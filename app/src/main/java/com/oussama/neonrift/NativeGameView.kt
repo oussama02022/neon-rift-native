@@ -184,6 +184,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun golden(): FloatArray? = try { nativeGolden() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeGolden(): FloatArray
     /** Seconds left of the six temporary powers [pierce, lifesteal, explosive, homing, regen, xp]; null before the core exposes it. */
+    fun seenMasks(): LongArray? = try { nativeSeen() } catch (e: UnsatisfiedLinkError) { null }
+    private external fun nativeSeen(): LongArray
     fun powers(): FloatArray? = try { nativePowers() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativePowers(): FloatArray
     /** weaponSelect: [forced 0/1, w0, w1, w2] (kWeapons indices) while the choice is open, else empty. */

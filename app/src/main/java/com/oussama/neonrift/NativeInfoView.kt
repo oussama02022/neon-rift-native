@@ -22,6 +22,23 @@ class NativeInfoView(context: Context, private val language: String, private val
     private var scroll = 0f; private var maxScroll = 0f
     private val closeHit = RectF(); private val tabHits = arrayOf(RectF(), RectF())
     private fun s(k: String) = InfoData.t(language, k)
+    private val enemyType = mapOf("chaser" to 0, "speeder" to 1, "swarm" to 2, "shooter" to 3, "tank" to 4, "bomber" to 5, "splitter" to 6, "berserker" to 7, "sniper" to 8,
+        "orbiter" to 9, "healer" to 10, "ghost" to 11, "elite" to 12, "dasher" to 13, "minelayer" to 14, "vortex" to 15, "lancer" to 16, "hive" to 17)  // Data.h EnemyType order
+    private fun isSeen(e: InfoData.Entry): Boolean {
+        InfoSeen.get(context)
+        return if (tab == 0) enemyType[e.id]?.let { InfoSeen.enemies and (1L shl it) != 0L } ?: false
+        else e.id.removePrefix("boss_").toIntOrNull()?.let { InfoSeen.bosses and (1L shl it) != 0L } ?: false
+    }
+    /** info.js stats row: enemies hp / speed / dmg / touch / bullet; bosses speed / bullet (or ?) / touch. */
+    private fun statChips(e: InfoData.Entry): List<Pair<Int, String>> {
+        val cyan = Color.rgb(82, 247, 255); val gold = Color.rgb(255, 209, 102); val white = Color.WHITE; val org = Color.rgb(255, 159, 67); val red = Color.rgb(255, 77, 109)
+        if (tab == 0) {
+            val v = InfoStats.enemy[e.id] ?: return emptyList()
+            return buildList { add(red to "${v[0]}"); add(gold to "${v[1]}"); add(white to "${v[2]}"); if (v[3] > 0) add(org to "${v[3]}"); if (v[4] > 0) add(red to "${v[4]}") }
+        }
+        val b = InfoStats.boss.getOrNull(e.id.removePrefix("boss_").toIntOrNull() ?: -1) ?: return emptyList()
+        return buildList { add(gold to "${b[0]}"); add(white to (if (b[1] > 0) "${b[1]}" else "?")); if (b[2] > 0) add(org to "${b[2]}") }
+    }
 
     // Same sprites as in-game (11x11 atlas layout: enemy_0..13, player, boss_0..19 ...): C++ art overlay + boss PNGs from assets.
     private val cell = 96; private val cells = 11
@@ -88,16 +105,34 @@ class NativeInfoView(context: Context, private val language: String, private val
         var y = top + 4f - scroll
         val list = if (tab == 0) InfoData.enemies else InfoData.bosses
         EmojiIcons.draw(c, "🌌", if (rtl) 334f else 26f, y + 9f, 16f, p)
-        NeonUi.label(c, (if (tab == 0) s("info_endlessEnemies") else s("info_endlessBosses")) + "  (${list.size})", if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
+        NeonUi.label(c, (if (tab == 0) s("info_endlessEnemies") else s("info_endlessBosses")), if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
+        run {  // info-section-count pill: seen / total
+            InfoSeen.get(context)
+            val seenN = list.count { isSeen(it) }
+            val pill = if (rtl) RectF(16f, y - 3f, 76f, y + 19f) else RectF(284f, y - 3f, 344f, y + 19f)
+            NeonUi.round(c, pill, 7f, Color.argb(40, 82, 247, 255), Color.argb(110, 82, 247, 255), 1f, p)
+            NeonUi.label(c, "$seenN / ${list.size}", pill.centerX(), pill.centerY() + 4f, 11f, NeonUi.cyan, NeonUi.mono, Paint.Align.CENTER, 0f, p)
+        }
         y += 26f
         for (e in list) {
+            val seen = isSeen(e)
             val name = if (tab == 1) pick(e.names) + " " + BossRanks.endless.getOrElse(e.id.removePrefix("boss_").toIntOrNull() ?: -1) { "" } else pick(e.names); val desc = pick(e.descs)
             val textW = 328f - 14f - 46f - 12f - 14f
             val lines = wrap(desc, textW, 11.5f)
             val pat = e.pattern?.let { val t = s("pattern_$it"); if (t == "pattern_$it") it.replace('_', ' ') else t }
-            val ch = max(70f, 34f + lines.size * 15f + (if (pat != null) 22f else 0f) + 10f)
+            val stats = if (seen) statChips(e) else emptyList()
+            val ch = if (!seen) 70f else max(70f, 34f + lines.size * 15f + (if (pat != null) 22f else 0f) + (if (stats.isNotEmpty()) 26f else 0f) + 10f)
             val r = RectF(16f, y, 344f, y + ch)
-            if (r.bottom > top && r.top < lh) {
+            if (r.bottom > top && r.top < lh && !seen) {  // .info-card-v2.locked: dashed lock tile, ???, hint
+                NeonUi.round(c, r, 14f, Color.rgb(10, 18, 34), Color.argb(90, 120, 135, 165), 1.2f, p)
+                val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
+                val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
+                NeonUi.round(c, tile, 12f, Color.rgb(8, 12, 24), Color.argb(110, 120, 135, 165), 1f, p)
+                EmojiIcons.draw(c, "🔒", tile.centerX(), tile.centerY(), 24f, p, Color.rgb(150, 160, 185))
+                val tx = if (rtl) tile.left - 12f else tile.right + 12f
+                NeonUi.label(c, "? ? ?", tx, r.top + 30f, 15f, Color.rgb(100, 116, 139), NeonUi.black, al(true), 0f, p)
+                NeonUi.label(c, if (tab == 0) InfoLocked.enemy(language) else InfoLocked.boss(language), tx, r.top + 50f, 11.5f, Color.rgb(100, 116, 139), NeonUi.bold, al(true), 0f, p)
+            } else if (r.bottom > top && r.top < lh) {
                 NeonUi.round(c, r, 14f, Color.rgb(10, 20, 36), e.color and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
                 val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
@@ -118,6 +153,19 @@ class NativeInfoView(context: Context, private val language: String, private val
                     val pr = if (rtl) RectF(tx - pw, ly - 4f, tx, ly + 14f) else RectF(tx, ly - 4f, tx + pw, ly + 14f)
                     NeonUi.round(c, pr, 8f, Color.rgb(24, 20, 44), Color.rgb(90, 70, 150), 1f, p)
                     NeonUi.label(c, pat, pr.centerX(), pr.centerY() + 4f, 10.5f, NeonUi.purple, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+                    ly += 22f
+                }
+                if (stats.isNotEmpty()) {  // .info-stats-row: dot + value chips
+                    var cx = if (rtl) tx else tx
+                    for ((col, v) in stats) {
+                        val cw = 14f + p.apply { reset(); textSize = 11f; typeface = NeonUi.mono }.measureText(v) + 12f
+                        val cr = if (rtl) RectF(cx - cw, ly - 8f, cx, ly + 10f) else RectF(cx, ly - 8f, cx + cw, ly + 10f)
+                        NeonUi.round(c, cr, 7f, Color.rgb(6, 12, 24), Color.argb(90, 120, 135, 165), 1f, p)
+                        p.reset(); p.isAntiAlias = true; p.color = col
+                        c.drawCircle(if (rtl) cr.right - 9f else cr.left + 9f, cr.centerY(), 3.2f, p)
+                        NeonUi.label(c, v, if (rtl) cr.right - 16f else cr.left + 16f, cr.centerY() + 4f, 11f, NeonUi.text, NeonUi.mono, al(true), 0f, p)
+                        cx += if (rtl) -(cw + 5f) else (cw + 5f)
+                    }
                 }
             }
             y += ch + 10f

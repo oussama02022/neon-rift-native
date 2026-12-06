@@ -29,6 +29,7 @@ const StoryBossDef kStoryBosses[20] = {
 // storySpawnBoss: hp = storyGetBossHp(level) * ng.hp, speed = def.speed * ng.speed, damage = storyGetBossDmg(level) (no ng damage)
 void Game::spawnStoryBoss(int level) {
     const int idx = std::min(level / 10 - 1, 19);
+    seenStoryBosses |= 1ull << std::max(0, idx);
     const StoryBossDef& def = kStoryBosses[std::max(0, idx)];
     const int chapter = (level + 9) / 10;
     const float chapterMult = 1 + (chapter - 1) * 0.15f;

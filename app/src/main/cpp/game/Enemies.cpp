@@ -24,6 +24,7 @@ Enemy Game::makeEnemy(int type, float x, float y) {
     const float speed = storyLevel > 0 ? (d.speed + wave * d.spW) * storySpeedMul : std::min((d.speed * 1.0f + std::min(wave, 40) * d.spW) * dSp, 196.0f) * storySpeedMul * evSpeed;
     Enemy e{type, x, y, hp, d.r * (storyEliteMul > 1 ? 1.3f : 1.0f), speed, d.touch * storyDmgMul * storyEliteMul * evDmg * dDm, d.bullet * storyDmgMul * storyEliteMul * evDmg * dDm, rnd(.6f, 1.6f), rnd(0, 2 * kPi), 0};
     e.uid = nextUid_++;
+    if (type >= 0 && type < 64) seenEnemies |= 1ull << type;
     e.maxHp = hp;
     e.timer = type == HEALER ? 3.0f : (type == HEALER2 ? 2.5f : (type == GHOST ? 3.5f : (type == WRAITH ? 3.0f : 0.0f)));
     if (type == REAPER) e.timer = 1.5f;
