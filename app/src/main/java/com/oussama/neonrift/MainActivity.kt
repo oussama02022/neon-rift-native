@@ -209,6 +209,14 @@ class MainActivity : Activity() {
     private val weIcons = arrayOf("⚡", "👑", "🌊", "🎯", "💰", "📦")
     private var audio: GameAudio? = null
     private var dashButton: DashButtonView? = null
+    private var hudButtons: HudButtonsView? = null
+    private var buttonsAlpha = 1f
+    /** input.js inputApplyButtonsOpacity: settings "buttonsOpacity" (20..100) on the HUD, the touch buttons and the boss/wave messages. */
+    private fun applyButtonsOpacity() {
+        buttonsAlpha = (SettingsStore.int(this, "buttonsOpacity").coerceIn(20, 100)) / 100f
+        hudText?.alpha = buttonsAlpha; hudView?.alpha = buttonsAlpha; bannerView?.alpha = buttonsAlpha
+        dashButton?.alpha = buttonsAlpha; weaponButton?.alpha = buttonsAlpha; hudButtons?.alpha = buttonsAlpha
+    }
     private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
@@ -225,7 +233,7 @@ class MainActivity : Activity() {
             val ns = view.nukeState()
             nukeButton?.apply {
                 visibility = if (ns[0] > 0) View.VISIBLE else View.GONE
-                alpha = if (ns[1] > 0) 1f else .45f
+                alpha = (if (ns[1] > 0) 1f else .45f) * buttonsAlpha
                 text = if (ns[1] > 0) "☢${ns[1].toInt()}" else "${ns[2].toInt()}%"
             }
             if (storyLevel == 0 && challengeItem == null && dailySeed == 0) {  // endlessStartWave -> saveGame
@@ -347,7 +355,9 @@ class MainActivity : Activity() {
             else showPause(openSettings = true)
         }
         frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
+        hudButtons = hb
         root = frame
+        applyButtonsOpacity()
         setContentView(frame)
         frame.post {  // hudCustomizer.js hudLayoutApply: saved positions / sizes / opacities
             val fw = frame.width; val fh = frame.height
@@ -404,7 +414,7 @@ class MainActivity : Activity() {
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
-        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls() },
+        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls(); applyButtonsOpacity() },
             onLanguage = { }, onClose = { frame.removeView(settingsView) })
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
@@ -421,7 +431,7 @@ class MainActivity : Activity() {
         levelUpOverlay = null
         gameOverOverlay = null
         hudText = null; hudView = null; bannerView = null
-        dashButton = null; weaponButton = null
+        dashButton = null; weaponButton = null; hudButtons = null
         nukeButton = null
         root = null
         gameView?.onPause()
