@@ -1169,6 +1169,21 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
         for (int i = 0; i < 3; i++) if (t - shockT_[i] >= .45f) { shockT_[i] = t; shockX_[i] = px; shockY_[i] = py; break; }
     }
     dashPrev_ = dashing;
+    // animated engine exhaust (the sprite only carries the static nozzle): layered additive glows trailing behind the ship,
+    // flickering with two incommensurate sines; longer and hotter while dashing. Skin colour -> hot core / outer flame.
+    {
+        const float fl = .5f + .25f * std::sin(t * 31 + 1.3f) + .25f * std::sin(t * 47 + .4f);
+        const float len = (dashing ? 1.7f : 1.0f) * (.75f + .5f * fl);
+        for (int side = -1; side <= 1; side += 2) {
+            const float ox = px - cs * 30 * k - sn * side * 9 * k, oy = py - sn * 30 * k + cs * side * 9 * k;
+            for (int i = 0; i < 5; i++) {
+                const float f = i / 4.0f, d = f * 22 * len * k, r = (7 - 5 * f) * k * (.85f + .3f * fl);
+                const Rgb c = f < .4f ? col2 : col;
+                glow(ox - cs * d, oy - sn * d, r * 1.8f, C(c, (.5f - .38f * f) * (dashing ? 1.0f : .8f)));
+            }
+            glow(ox, oy, 5 * k, C({1, 1, 1}, .55f));
+        }
+    }
     // breathing halo
     ringShape(px, py, (33 + 3 * std::sin(t * 2.2f)) * k, C(col, .09f + .05f * std::sin(t * 2.2f)));
     // alternating navigation lights at the wing tips
