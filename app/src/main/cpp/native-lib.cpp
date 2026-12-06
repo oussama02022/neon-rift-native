@@ -48,7 +48,7 @@ neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::atomic<bool> g_sfxLoaded{false};  // assets/sfx decoded into the mixer (E3b): when true the effects are played natively
 std::mutex g_snapMu;  // guards g_statsSnap only: the UI poll reads this copy instead of waiting for g_mu (held by the whole render frame)
-float g_statsSnap[15] = {};
+float g_statsSnap[20] = {};
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 
@@ -123,12 +123,14 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 // Called with g_mu held (end of every frame and after state-changing calls): copies the stats the UI polls.
 static void publishStats() {
     int ecLeft = -1, ecTotal = 0; g_game.enemyCounter(ecLeft, ecTotal);
-    const float v[15] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
+    const float v[20] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
                          g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills,
                          (float)g_game.storyLevel, g_game.storyWon ? 1.0f : 0.0f, (float)g_game.storyStars, g_game.endlessVictory ? 1.0f : 0.0f,
-                         (float)ecLeft, (float)ecTotal};  // [13] enemies left (-1 hidden), [14] wave total
+                         (float)ecLeft, (float)ecTotal,  // [13] enemies left (-1 hidden), [14] wave total
+                         g_game.combo.n >= 3 ? (float)g_game.combo.n : 0.0f, g_game.combo.t / neon::Game::Combo::kMax,  // [15] combo (0 = hidden), [16] time left 0..1
+                         (float)g_game.combo.popSeq, (float)g_game.combo.popN, (float)g_game.combo.popBonus};  // [17..19] milestone pop-up
     std::lock_guard<std::mutex> l(g_snapMu);
-    std::copy(v, v + 15, g_statsSnap);
+    std::copy(v, v + 20, g_statsSnap);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*, jobject) {
@@ -174,13 +176,13 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     // Fresh read when the game lock is free (also covers paused/menu states where render is not running);
     // while a frame holds it, return the copy published at the end of the previous frame instead of blocking the UI thread.
     if (g_mu.try_lock()) { publishStats(); g_mu.unlock(); }
-    float v[15];
+    float v[20];
     {
         std::lock_guard<std::mutex> lock(g_snapMu);
-        std::copy(g_statsSnap, g_statsSnap + 15, v);
+        std::copy(g_statsSnap, g_statsSnap + 20, v);
     }
-    jfloatArray out = env->NewFloatArray(15);
-    env->SetFloatArrayRegion(out, 0, 15, v);
+    jfloatArray out = env->NewFloatArray(20);
+    env->SetFloatArrayRegion(out, 0, 20, v);
     return out;
 }
 

@@ -180,7 +180,7 @@ void Game::start() {
     rerollUsed_ = rerollAdUsed_ = rerollLuckUsed_ = false;
     streakN = 0; streakT = 0; bladeAngle = 0; bladeStartWave = 1; omCd = 20; omActive = 0;
     levelUpPending = false; choiceCount = 0; pendingLevels_ = 0;
-    gameOver = false; endlessVictory = false; kills = 0;
+    gameOver = false; endlessVictory = false; kills = 0; combo = Combo{};
     for (float& t : tempTimer) t = 0;
     orbs.clear(); pickups.clear(); tOverdrive = tShield = tMagnet = 0; sinceDrop = 0; shards = 0;
     playerX = playerY = 0;
@@ -323,6 +323,7 @@ void Game::update(float dt) {
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
     runTime += dt;
+    if (combo.n > 0) { combo.t -= dt; if (combo.t <= 0) { combo.n = 0; combo.t = 0; } }
     const float hpBefore = playerHp;
     if (dashCd > 0 && dashCd <= dt) emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_DASH_READY);
     dashCd = std::max(0.0f, dashCd - dt);

@@ -92,7 +92,7 @@ enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHi
 enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE, CUE_COMP_HIT, CUE_COMP_DOWN, CUE_PROC /* flags = proc type: bleed, slow, poison, arc, pull, burn, stun = 1..7 */,
                    CUE_ENEMY_SHOOT, CUE_BOSS_SHOOT, CUE_BOSS_PHASE, CUE_NUKE_FIRE, CUE_NUKE_READY, CUE_METEOR_WARN, CUE_METEOR_FALL, CUE_METEOR_ALERT,
                    CUE_WEAPON_CHARGE, CUE_WEAPON_OUT, CUE_POWER,
-                   CUE_COMP_SND /* flags = CompSndId (companionSfx.js) */, kCueCount };
+                   CUE_COMP_SND /* flags = CompSndId (companionSfx.js) */, CUE_UNLOCK, kCueCount };
 // companionSfx.js sounds: 0..11 = skill_<companion> (kCompanions order), then the action sounds
 enum CompSndId : int { CS_SKILL0 = 0, CS_DRONE_SHOT = 12, CS_FIREFLY_SHOT, CS_WOLF_BITE, CS_BAT_SWOOP, CS_OWL_SHOT, CS_MORTAR_FIRE, CS_TESLA_ZAP, CS_FROST_NOVA, CS_PHOENIX_CALL, CS_MEDIC_HEAL, CS_AEGIS_BLOCK, CS_COMP_RETURN, kCompSndCount };
 struct Event {
@@ -265,6 +265,10 @@ public:
         left = (l == 0 && ecTotal_ == 0) ? -1 : l; total = ecTotal_;
     }
     long ecKey_ = -1; int ecTotal_ = 0;
+    // vfx.js combo: +1 per kill, 2.6 s window, halved when the player is hit (<3 resets); milestones give XP and a pop-up (HUD: x N + bar)
+    struct Combo { int n = 0, best = 0; float t = 0; int popSeq = 0, popN = 0, popBonus = 0; static constexpr float kMax = 2.6f; } combo;
+    void comboKill();
+    void comboHit() { if (combo.n > 0) { combo.n /= 2; if (combo.n < 3) { combo.n = 0; combo.t = 0; } } }
     bool saveable() const { return storyLevel == 0 && !chal.active && dailyMutator < 0 && !gameOver && playerHp > 0; }
     std::string saveRun() const;
     bool loadRun(const std::string& text);  // false (state untouched) when the text is invalid

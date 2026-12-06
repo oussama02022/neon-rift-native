@@ -437,7 +437,19 @@ void Game::updateExpansionEnemy(Enemy& e, float dt, float dpx, float a) {
 }
 
 // Called by Game::cleanup() for every enemy that just died (enemyKill in enemy.js: a shot-down bomber still blows up).
+void Game::comboKill() {
+    combo.n++; combo.t = Combo::kMax; combo.best = std::max(combo.best, combo.n);
+    static const int kMilestones[] = {10, 25, 50, 100, 150, 200, 300, 400, 500};
+    for (int m : kMilestones) if (m == combo.n) {
+        const int bonus = (int)std::lround(combo.n * 0.8);
+        gainXp((float)bonus);
+        combo.popSeq++; combo.popN = combo.n; combo.popBonus = bonus;
+        playCue(CUE_UNLOCK);
+    }
+}
+
 void Game::onEnemyKilled(const Enemy& e) {
+    comboKill();
     if (e.type == BOMBER) explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
 }
 

@@ -49,6 +49,8 @@ class InGameHudView(context: Context, private val language: String) : View(conte
     /** Equipped relics shown as small icons (relicsHud). */
     fun setRelics(items: List<Pair<String, Int>>) { relicIcons = items; invalidate() }
     private var idle = 0f
+    private var popSeq = 0
+    private var popAt = 0L
     private var lastT = 0L
     fun update(stats: FloatArray, bossInfo: FloatArray? = null, nearest: FloatArray? = null, powersLeft: FloatArray? = null, companion: FloatArray? = null) {
         if (stats.size < 9) return
@@ -130,6 +132,39 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
             }
+            }
+        }
+        // vfx.js combo badge (left edge, 44% of the height): x N + label + time bar; milestone pop-up above it for 1.1 s
+        if (s.size > 19) {
+            val gold = Color.rgb(255, 209, 102)
+            val cy = height / d * .44f
+            val cn = s[15].toInt()
+            if (cn >= 3) {
+                val box = RectF(6f, cy - 24f, 70f, cy + 24f)
+                fade(c, 6, box) {
+                    p.reset(); p.color = Color.argb(170, 255, 209, 102)
+                    c.drawRect(6f, cy - 21f, 9f, cy + 21f, p)
+                    NeonUi.label(c, "×", 14f, cy + 2f, 11f, Color.argb(205, 255, 209, 102), NeonUi.black, Paint.Align.LEFT, 0f, p)
+                    NeonUi.label(c, cn.toString(), 23f, cy + 2f, 22f, gold, NeonUi.black, Paint.Align.LEFT, 0f, p)
+                    NeonUi.label(c, ComboStrings.label(language), 14f, cy + 14f, 8f, Color.argb(204, 255, 209, 102), NeonUi.black, Paint.Align.LEFT, .15f, p)
+                    p.reset(); p.color = Color.argb(34, 255, 209, 102)
+                    c.drawRoundRect(RectF(14f, cy + 18f, 58f, cy + 20f), 1f, 1f, p)
+                    p.shader = android.graphics.LinearGradient(14f, 0f, 58f, 0f, Color.rgb(255, 159, 67), gold, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(RectF(14f, cy + 18f, 14f + 44f * s[16].coerceIn(0f, 1f), cy + 20f), 1f, 1f, p); p.shader = null
+                }
+            }
+            if (s[17].toInt() != popSeq) { popSeq = s[17].toInt(); popAt = android.os.SystemClock.uptimeMillis() }
+            val age = (android.os.SystemClock.uptimeMillis() - popAt) / 1100f
+            if (popSeq > 0 && age in 0f..1f) {  // comboPopIn: slide in 0-15%, hold to 70%, fade/rise to 100%
+                val a = if (age < .15f) age / .15f else if (age < .7f) 1f else 1f - (age - .7f) / .3f
+                val rise = if (age < .15f) (1f - age / .15f) * -10f else 0f
+                val txt = ComboStrings.milestone(language, s[18].toInt(), s[19].toInt())
+                val tw = txt.length * 7.2f + 18f
+                val pr = RectF(6f + rise, cy - 54f - (if (age > .7f) (age - .7f) / .3f * 8f else 0f), 6f + rise + tw, cy - 36f - (if (age > .7f) (age - .7f) / .3f * 8f else 0f))
+                c.saveLayerAlpha(pr.left - 4f, pr.top - 4f, pr.right + 4f, pr.bottom + 4f, (a * 255).toInt().coerceIn(0, 255))
+                NeonUi.round(c, pr, 8f, Color.argb(153, 5, 8, 15), Color.argb(136, 255, 209, 102), 1f, p)
+                NeonUi.label(c, txt, pr.left + 9f, pr.centerY() + 4f, 12f, gold, NeonUi.black, Paint.Align.LEFT, .05f, p)
+                c.restore()
             }
         }
         comp?.let { cp ->  // companionHud badge: icon + name + hp bar (bottom-left, above the joystick area)

@@ -25,5 +25,14 @@ int main() {
     { Game c(5); c.resize(1080, 2400, 3.f); c.start(); int l, t; c.enemyCounter(l, t);
       CHECK(l >= 0 && t >= l); const int t0 = t; for (int i = 0; i < 300; i++) c.update(1.f / 60);
       c.enemyCounter(l, t); CHECK(t >= t0 && l <= t); c.chal.active = true; c.enemyCounter(l, t); CHECK(l == -1); }
+    // vfx.js combo: +1 per kill (2.6 s window), milestone 10 pays round(10*.8)=8 XP and raises the pop-up, a hit halves it (<3 -> 0)
+    { Game c(6); c.resize(1080, 2400, 3.f); c.start(); c.playerHp = c.playerMaxHp = 1e6f; Enemy e{}; e.type = 0; const float xp0 = c.xp; const int lv0 = c.level;
+      for (int i = 0; i < 9; i++) c.comboKill();
+      CHECK(c.combo.n == 9 && c.combo.popSeq == 0);
+      c.comboKill(); CHECK(c.combo.n == 10 && c.combo.popSeq == 1 && c.combo.popBonus == 8 && (c.xp > xp0 || c.level > lv0));
+      c.comboHit(); CHECK(c.combo.n == 5); c.comboHit(); CHECK(c.combo.n == 0);
+      for (int i = 0; i < 5; i++) c.comboKill();
+      for (int i = 0; i < 200; i++) c.update(1.f / 60);  // 3.3 s without kills: the window closes (enemies may still kill nothing here)
+      CHECK(c.combo.n == 0); (void)e; }
     std::puts("controls_test OK");
 }

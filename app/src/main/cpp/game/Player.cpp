@@ -81,6 +81,7 @@ bool Game::hurtPlayer(float damage) {
     if (rb[RB_DR] > 0) damage = std::max(1.0f, damage - rb[RB_DR]);
     damage *= 1.0f - metaEff(M_ARMOR);  // metaGetArmor (cap 10%)
     playerHp = std::max(0.0f, playerHp - damage);
+    comboHit();
     if (rb[RB_REFLECT] > 0)
         for (auto& e : enemies)
             if (e.hp > 0 && std::hypot(e.x - playerX, e.y - playerY) < 150 * 2.0f / height) e.hp -= damage * rb[RB_REFLECT];
