@@ -6,6 +6,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <mutex>
 #include <thread>
 
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, "NeonAudio", __VA_ARGS__)
@@ -61,6 +62,7 @@ struct AudioEngine::Impl {
     Mixer& mixer;
     AAudioStream* stream = nullptr;
     std::atomic<bool> wantRunning{false}, restarting{false};
+    std::mutex mu;  // E6: stream is touched by the UI thread (pause/resume), the GL thread (start) and the rebuild thread (onError)
     explicit Impl(Mixer& m) : mixer(m) {}
 
     static std::int32_t onData(AAudioStream*, void* user, void* data, std::int32_t frames) {
@@ -70,7 +72,7 @@ struct AudioEngine::Impl {
     static void onError(AAudioStream*, void* user, Result) {  // device unplugged / audio server restarted: rebuild (audioRebuild())
         Impl* self = static_cast<Impl*>(user);
         if (!self->wantRunning || self->restarting.exchange(true)) return;
-        std::thread([self] { self->close(); if (self->wantRunning) self->open(); self->restarting = false; }).detach();
+        std::thread([self] { { std::lock_guard<std::mutex> lk(self->mu); self->close(); if (self->wantRunning) self->open(); } self->restarting = false; }).detach();
     }
     bool open() {
         Api& a = api();
@@ -96,11 +98,11 @@ struct AudioEngine::Impl {
 
 AudioEngine::AudioEngine(Mixer& m) : impl_(new Impl(m)) {}
 AudioEngine::~AudioEngine() { stop(); }
-bool AudioEngine::start() { impl_->wantRunning = true; return impl_->stream ? true : impl_->open(); }
-void AudioEngine::stop() { impl_->wantRunning = false; impl_->close(); }
-void AudioEngine::pause() { if (impl_->stream) api().pause(impl_->stream); }
-void AudioEngine::resume() { if (impl_->stream) api().start(impl_->stream); else if (impl_->wantRunning) impl_->open(); }
-bool AudioEngine::running() const { return impl_->stream != nullptr; }
+bool AudioEngine::start() { std::lock_guard<std::mutex> lk(impl_->mu); impl_->wantRunning = true; return impl_->stream ? true : impl_->open(); }
+void AudioEngine::stop() { std::lock_guard<std::mutex> lk(impl_->mu); impl_->wantRunning = false; impl_->close(); }
+void AudioEngine::pause() { std::lock_guard<std::mutex> lk(impl_->mu); if (impl_->stream) api().pause(impl_->stream); }
+void AudioEngine::resume() { std::lock_guard<std::mutex> lk(impl_->mu); if (impl_->stream) api().start(impl_->stream); else if (impl_->wantRunning) impl_->open(); }
+bool AudioEngine::running() const { std::lock_guard<std::mutex> lk(impl_->mu); return impl_->stream != nullptr; }
 
 }  // namespace neon::audio
 
