@@ -1,4 +1,5 @@
 // JNI bridge only. Game logic lives in game/Game.*, drawing in game/Renderer.*.
+#include <algorithm>
 #include "game/art/ArtAtlas.h"
 #include <GLES3/gl3.h>
 #include <android/asset_manager.h>
@@ -46,6 +47,8 @@ neon::StoryState g_story;  // story progress + carried player (GameState.h); D6 
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
 std::atomic<bool> g_sfxLoaded{false};  // assets/sfx decoded into the mixer (E3b): when true the effects are played natively
+std::mutex g_snapMu;  // guards g_statsSnap only: the UI poll reads this copy instead of waiting for g_mu (held by the whole render frame)
+float g_statsSnap[13] = {};
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 
@@ -117,6 +120,15 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.setControls(mode, right == JNI_TRUE, sens);
 }
 
+// Called with g_mu held (end of every frame and after state-changing calls): copies the stats the UI polls.
+static void publishStats() {
+    const float v[13] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
+                         g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills,
+                         (float)g_game.storyLevel, g_game.storyWon ? 1.0f : 0.0f, (float)g_game.storyStars, g_game.endlessVictory ? 1.0f : 0.0f};
+    std::lock_guard<std::mutex> l(g_snapMu);
+    std::copy(v, v + 13, g_statsSnap);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     const auto now = std::chrono::steady_clock::now();
@@ -129,6 +141,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_fx.starFraction = (float)g_autoQ.starCount() / 120.0f;
     g_fx.update(dt, g_game);
     g_renderer.render(g_game, g_fx);
+    publishStats();
     // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
     // A pending level-up counts as the "paused" safe moment, when a deferred resolution change may apply.
     if (!g_game.gameOver) g_frameAvg.add(dt);
@@ -153,10 +166,14 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
 
 // [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars, endlessVictory]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStats(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    const float v[13] = {(float)g_game.level, g_game.xp, g_game.xpNext, (float)g_game.wave, g_game.playerHp, g_game.playerMaxHp,
-                        g_game.levelUpPending ? 1.0f : 0.0f, g_game.gameOver ? 1.0f : 0.0f, (float)g_game.kills,
-                         (float)g_game.storyLevel, g_game.storyWon ? 1.0f : 0.0f, (float)g_game.storyStars, g_game.endlessVictory ? 1.0f : 0.0f};
+    // Fresh read when the game lock is free (also covers paused/menu states where render is not running);
+    // while a frame holds it, return the copy published at the end of the previous frame instead of blocking the UI thread.
+    if (g_mu.try_lock()) { publishStats(); g_mu.unlock(); }
+    float v[13];
+    {
+        std::lock_guard<std::mutex> lock(g_snapMu);
+        std::copy(g_statsSnap, g_statsSnap + 13, v);
+    }
     jfloatArray out = env->NewFloatArray(13);
     env->SetFloatArrayRegion(out, 0, 13, v);
     return out;
