@@ -428,3 +428,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-06 | Claude | OWNER 13: حجم الأزرار | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI | `buttonsSize` يُطبَّق فعلياً على أزرار اللعب والعصا (`Game::uiScale`)؛ اختبار في `controls_test` |
 | 2026-12-06 | Claude | OWNER 11: خيارات الرسم | (هذا الدمج) | ✅ `tests/run.sh` | ⏳ CI | `NativeGameView.applyResolution` (دقة السطح من `gfxResolution` وسقف `autoQuality`)، JNI `nativeSetAutoQuality`، ضبط إحداثيات اللمس |
 | 2026-12-06 | Claude | OWNER 12: وضوح الشخصيات | (هذا الدمج) | ✅ `tests/run.sh` + hostrender | ⏳ CI | خلايا الأعداء ±60 والسفن ±50 بدل ±90/±64 (دقة أعلى بلا تكبير الأطلس) |
+| 2026-12-06 | Claude | OWNER 15 (جزئي): لغات | (هذا الدمج) | Kotlin غير مُترجَم محلياً | ⏳ CI | `HudStrings.kt` (12 لغة من i18n الأصل): HUD، عنوان الترقية وأسماء الندرة، شاشة النهاية |

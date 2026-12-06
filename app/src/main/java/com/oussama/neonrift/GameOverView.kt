@@ -35,13 +35,13 @@ class GameOverView(
         c.save(); c.scale(scale, scale)
         val ww = w / scale; val hh = h / scale
         val top = (hh - 640f) / 2f
-        val title = if (won) "\uD83C\uDFC6 " + (WIN_TITLES[language] ?: WIN_TITLES.getValue("en")) else t("RIFT COLLAPSED", "انهار الصدع")
+        val title = if (won) "\uD83C\uDFC6 " + (WIN_TITLES[language] ?: WIN_TITLES.getValue("en")) else MenuStrings.t(language, "gameover")
         NeonUi.label(c, title, ww / 2f, top + 36f, if (won) 22f else 26f, if (won) Color.rgb(255, 209, 102) else Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
         val tiles = listOf(
-            Triple("bolt", Color.rgb(82, 247, 255), t("KILLS", "القتلى") to "$kills"),
-            Triple("chart", Color.rgb(77, 255, 184), t("WAVES", "الموجات") to "$waves"),
-            Triple("star", Color.rgb(255, 209, 102), t("LEVEL", "المستوى") to "$level"),
-            Triple("shard", Color.rgb(255, 209, 102), t("THIS RUN", "هذه الجولة") to "+$runShards"))
+            Triple("bolt", Color.rgb(82, 247, 255), HudStrings.kills(language) to "$kills"),
+            Triple("chart", Color.rgb(77, 255, 184), HudStrings.waves(language) to "$waves"),
+            Triple("star", Color.rgb(255, 209, 102), HudStrings.lvl(language) to "$level"),
+            Triple("shard", Color.rgb(255, 209, 102), HudStrings.run(language) to "+$runShards"))
         val tw = (ww - 40f - 10f) / 2f
         for ((i, tl) in tiles.withIndex()) {
             val x = 20f + (i % 2) * (tw + 10f); val y = top + 60f + (i / 2) * 106f
@@ -55,7 +55,7 @@ class GameOverView(
         val tr = RectF(20f, top + 284f, ww - 20f, top + 340f)
         NeonUi.round(c, tr, 14f, Color.rgb(8, 14, 28), Color.argb(120, 255, 209, 102), 1f, p)
         NeonIcons.draw(c, "trophy", tr.left + 56f, tr.centerY(), 20f, Color.rgb(255, 209, 102), p)
-        NeonUi.label(c, t("TOTAL SHARDS", "إجمالي الشظايا"), tr.left + 80f, tr.centerY() + 4f, 11f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.LEFT, .06f, p)
+        NeonUi.label(c, HudStrings.totalShards(language), tr.left + 80f, tr.centerY() + 4f, 11f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.LEFT, .06f, p)
         NeonUi.label(c, "$totalShards", tr.right - 40f, tr.centerY() + 7f, 20f, Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.RIGHT, 0f, p)
         var sy = top + 350f  // goSummary chips
         for (ch in summary) {

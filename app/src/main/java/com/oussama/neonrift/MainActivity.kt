@@ -562,8 +562,8 @@ class MainActivity : Activity() {
             isClickable = true
         }
         overlay.addView(text(MenuStrings.t(selectedLanguage, "levelup"), 30f, cyan, true).apply { setShadowLayer(dp(10).toFloat(), 0f, 0f, 0x8852F7FF.toInt()) }, LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(if (ar) "اختر تطويرًا واحدًا" else "Choose one upgrade", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-        val rarNames = if (ar) arrayOf("عادي", "نادر", "ملحمي", "أسطوري") else arrayOf("COMMON", "RARE", "EPIC", "LEGENDARY")
+        overlay.addView(text(HudStrings.choose(selectedLanguage), 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        val rarNames = arrayOf("common", "rare", "epic", "legendary").map { SkinData.t(selectedLanguage, "rarity_$it") }
         val rarCols = intArrayOf(Color.rgb(174, 185, 213), Color.rgb(82, 247, 255), Color.rgb(167, 139, 250), Color.rgb(255, 209, 102))
         var pendingIdx = -1
         val cardViews = HashMap<Int, Triple<LinearLayout, TextView, (Boolean) -> GradientDrawable>>()
