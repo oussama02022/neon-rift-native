@@ -99,70 +99,71 @@ void shipCrimson(Canvas2D& cx, const std::string& color, const std::string& colo
 }
 
 void shipFrost(Canvas2D& cx, const std::string& color, const std::string& color2) {
-    const std::string ice0 = "#f4fbff", ice1 = "#a9dcf7", ice2 = "#4b92c4", ice3 = "#12395e";
-    halo(cx, 0, 0, 40, color, .3f);
-    auto shard = [&](float a, float r0, float r1, float w, const Style& fill) {
-        const float c = std::cos(a), s = std::sin(a);
-        part(cx, {{c * r0 - s * w, s * r0 + c * w}, {c * r1, s * r1}, {c * r0 + s * w, s * r0 - c * w}}, fill, rgba("#ffffff", .7f), .8f);
-        line(cx, {{c * r0, s * r0}, {c * r1 * .94f, s * r1 * .94f}}, "rgba(255,255,255,.5)", .35f);
-    };
-    auto sg = diag(cx, -20, -20, 20, 20, ice0, ice1, ice2);
-    for (float a : {.85f, -.85f, 2.3f, -2.3f, 1.55f, -1.55f}) shard(a, 17, 30, 3.4f, sg);
-    for (float a : {.4f, -.4f, 2.75f, -2.75f}) shard(a, 20, 28, 2, rgba(ice1, .85f));
-    for (float a : {1.2f, -1.2f, 2.05f, -2.05f}) shard(a, 22, 33, 1.6f, rgba(ice0, .8f));
-    const Pts P = {{34, 0}, {14, -9}, {-2, -17}, {-16, -12}, {-23, 0}, {-16, 12}, {-2, 17}, {14, 9}};
-    path(cx, P); cx.fillStyle = "#07243d"; cx.fill();
-    const float ctr[2] = {4, 0};
-    const std::string tone[8] = {ice0, ice1, ice2, ice3, ice2, ice1, ice0, ice1}; const float alpha[8] = {.95f, .85f, .9f, .9f, .9f, .85f, .9f, .95f};
-    for (size_t i = 0; i < P.size(); i++) {
-        const auto &a = P[i], &b = P[(i + 1) % P.size()]; const float mid[2] = {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2};
-        auto g = cx.createLinearGradient(ctr[0], ctr[1], mid[0], mid[1]); g->addColorStop(0, rgba(tone[(i + 3) % 8], alpha[i])); g->addColorStop(1, rgba(tone[i], alpha[i]));
-        cx.fillStyle = g; path(cx, {{ctr[0], ctr[1]}, {a[0], a[1]}, {b[0], b[1]}}); cx.fill(); cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = .7f; cx.stroke();
-        // HD: facet subdivision
-        line(cx, {{(ctr[0] + mid[0]) / 2, (ctr[1] + mid[1]) / 2}, {a[0] * .6f + ctr[0] * .4f, a[1] * .6f + ctr[1] * .4f}}, "rgba(255,255,255,.22)", .3f);
+    const std::string i0 = "#f4fbff", i1 = "#b4e2fa", i2 = "#5aa6d8", i3 = "#143f68";
+    halo(cx, 0, 0, 44, color, .34f);
+    nozzle(cx, -20, -4.5f, 8, 6, "#e8fbff", "#7fd0ff"); nozzle(cx, -20, 4.5f, 8, 6, "#e8fbff", "#7fd0ff");
+    for (int s : {-1, 1}) {
+        // three stacked crystal blades per side
+        struct B { Pts p; const char* c0; const char* c1; };
+        const B bl[3] = {
+            {{{12, s * 5.f}, {0, s * 12.f}, {-10, s * 36.f}, {-16, s * 22.f}, {-16, s * 7.f}}, "#e8f8ff", "#3d86bd"},
+            {{{16, s * 6.f}, {8, s * 10.f}, {2, s * 27.f}, {-6, s * 14.f}, {-6, s * 6.f}}, "#ffffff", "#7cc0ea"},
+            {{{-8, s * 7.f}, {-20, s * 14.f}, {-30, s * 24.f}, {-24, s * 10.f}, {-20, s * 5.f}}, "#bfe6fa", "#2a6aa0"}};
+        for (auto& b : bl) { auto g = cx.createLinearGradient(10, s * 6.f, -14, s * 30.f); g->addColorStop(0, b.c0); g->addColorStop(1, b.c1); part(cx, b.p, g, "rgba(255,255,255,.8)", .9f); }
+        line(cx, {{10, s * 7.f}, {-6, s * 28.f}}, "rgba(255,255,255,.55)", .5f); line(cx, {{4, s * 9.f}, {-8, s * 22.f}}, "rgba(255,255,255,.35)", .4f); line(cx, {{-12, s * 9.f}, {-24, s * 18.f}}, "rgba(255,255,255,.4)", .4f);
+        neon(cx, {{12, s * 5.5f}, {0, s * 12.5f}, {-10, s * 35.5f}}, "#e8fbff", 1.2f, 6);
+        dot(cx, -10, s * 36.f, 1.5f, "#ffffff"); halo(cx, -10, s * 36.f, 4, "#9fe0ff", .6f);
     }
-    cx.lineJoin = Join::Round; path(cx, P); cx.strokeStyle = "rgba(2,10,22,.9)"; cx.lineWidth = 2.6f; cx.stroke();
+    const Pts P = {{38, 0}, {20, -6}, {4, -11}, {-12, -10}, {-22, -5}, {-24, 0}, {-22, 5}, {-12, 10}, {4, 11}, {20, 6}};
+    path(cx, P); cx.fillStyle = "#07243d"; cx.fill();
+    const std::string tone[10] = {i0, i1, i2, i3, i2, i1, i2, i1, i3, i1};
+    for (size_t k = 0; k < P.size(); k++) {
+        const auto &a = P[k], &b = P[(k + 1) % P.size()]; const float mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        auto g = cx.createLinearGradient(2, 0, mx, my); g->addColorStop(0, rgba(tone[(k + 4) % 10], .95f)); g->addColorStop(1, rgba(tone[k], .95f));
+        cx.fillStyle = g; path(cx, {{2, 0}, {a[0], a[1]}, {b[0], b[1]}}); cx.fill(); cx.strokeStyle = "rgba(255,255,255,.5)"; cx.lineWidth = .6f; cx.stroke();
+    }
+    cx.lineJoin = Join::Round; path(cx, P); cx.strokeStyle = "rgba(2,10,24,.9)"; cx.lineWidth = 2.4f; cx.stroke();
     { Pts c2 = P; c2.push_back(P[0]); neon(cx, c2, "#dff6ff", 1.3f, 6); }
-    spec(cx, {{30, -1}, {14, -8}, {4, -9}, {14, -3}}, .4f); spec(cx, {{-4, 15}, {-14, 11}, {-18, 5}, {-8, 8}}, .18f);
-    line(cx, {{24, 0}, {4, 0}}, "rgba(255,255,255,.7)", .9f); line(cx, {{-2, -14}, {4, 0}, {-2, 14}}, "rgba(255,255,255,.35)", .8f);
-    for (float x : {-10.f, -4.f, 20.f}) line(cx, {{x, -6}, {x + 3, 0}, {x, 6}}, "rgba(255,255,255,.18)", .4f);
-    halo(cx, 2, 0, 14, color2, .7f); canopy(cx, 3, 0, 7, 4.4f, "#2a7fb8", "#e8fbff", 0); dot(cx, 3, 0, 1.8f, "#ffffff");
-    halo(cx, -23, 0, 9, "#8ad8ff", .8f); dot(cx, -22, 0, 2, "#ffffff");
-    for (float yy : {-3.f, 3.f}) halo(cx, -24, yy, 4, "#bfeaff", .6f);
+    // dorsal ice crest
+    part(cx, {{18, 0}, {8, -3}, {-10, -2}, {-18, 0}, {-10, 2}, {8, 3}}, ridge(cx, -3, 3, "#bfe6fa", "#ffffff", "#7cc0ea"), "rgba(255,255,255,.7)", .5f);
+    for (float x : {12.f, 2.f, -8.f}) line(cx, {{x, -4.5f}, {x - 2.5f, 0}, {x, 4.5f}}, "rgba(255,255,255,.25)", .4f);
+    spec(cx, {{34, -.8f}, {18, -5.5f}, {4, -9.5f}, {16, -3.5f}}, .45f);
+    halo(cx, 4, 0, 14, color2, .6f); canopy(cx, 6, 0, 8, 3.6f, "#2a7fb8", "#e8fbff"); dot(cx, 6, 0, 1.6f, "#ffffff");
+    halo(cx, -24, 0, 9, "#8ad8ff", .8f); dot(cx, -23, 0, 1.8f, "#ffffff");
 }
 
 void shipEmerald(Canvas2D& cx, const std::string& color, const std::string& color2) {
-    const std::string g0 = "#0b2a1d", g1 = "#1a6a49", g2 = "#3fd49a", gold = "#d9b455", goldHi = "#fff0a8";
-    halo(cx, 0, 0, 42, color, .26f);
-    nozzle(cx, -17, 0, 8, 8, "#e6ffd6", color); nozzle(cx, -15, -10, 6, 5, "#e6ffd6", color); nozzle(cx, -15, 10, 6, 5, "#e6ffd6", color);
+    const std::string g0 = "#0a2a1c", g1 = "#1c7050", g2 = "#46dba0", gold = "#d9b455", goldHi = "#fff0a8";
+    halo(cx, 0, 0, 44, color, .3f);
+    nozzle(cx, -22, -8, 8, 6, "#e6ffd6", color); nozzle(cx, -22, 0, 8, 6, "#e6ffd6", color); nozzle(cx, -22, 8, 8, 6, "#e6ffd6", color);
     for (int s : {-1, 1}) {
-        part(cx, {{24, s * 14.f}, {24, s * 24.f}, {-8, s * 25.f}, {-12, s * 20.f}, {-12, s * 14.f}}, ridge(cx, s * 14.f, s * 25.f, g0, g1, g0), gold, 1.2f);
-        part(cx, {{36, s * 17.2f}, {24, s * 17.2f}, {24, s * 19.6f}, {36, s * 19.6f}}, ridge(cx, s * 17.f, s * 20.f, "#0a0f0d", "#8a9a92", "#0a0f0d"), "", .8f);
-        dot(cx, 36, s * 18.4f, 1.1f, color2); line(cx, {{22, s * 15.5f}, {-8, s * 15.5f}}, rgba(color, .85f), 1);
-        seam(cx, {{10, s * 14.5f}, {10, s * 24.5f}});
-        rivets(cx, {{18, s * 22.5f}, {2, s * 23.f}, {-6, s * 22.5f}}, "rgba(255,240,170,.8)");
-        // HD: pod plating + coolant vents + muzzle ring
-        { Pts pl = {{20, s * 15.f}, {20, s * 23.f}, {-4, s * 24.f}, {-8, s * 19.f}, {-8, s * 15.f}}; path(cx, pl); auto pg = cx.createLinearGradient(0, s * 15.f, 0, s * 24.f); pg->addColorStop(0, "rgba(120,255,200,.25)"); pg->addColorStop(1, "rgba(0,0,0,.2)"); cx.fillStyle = pg; cx.fill(); }
-        vents(cx, -9, s * 21.f - (s < 0 ? 0 : 0), 6, 2, color, 2); for (int k = 0; k < 3; k++) line(cx, {{30 + k * 2.f, s * 16.6f}, {30 + k * 2.f, s * 20.2f}}, "rgba(0,0,0,.5)", .35f);
-        halo(cx, 36.5f, s * 18.4f, 3.5f, color, .6f);
+        const Pts w = {{22, s * 6.f}, {6, s * 12.f}, {-14, s * 32.f}, {-26, s * 32.f}, {-26, s * 12.f}, {-18, s * 8.f}};
+        auto g = cx.createLinearGradient(18, s * 6.f, -20, s * 32.f); g->addColorStop(0, g2); g->addColorStop(.5f, g1); g->addColorStop(1, g0);
+        part(cx, w, g, gold, 1.5f);
+        part(cx, {{14, s * 9.f}, {2, s * 14.f}, {-12, s * 27.f}, {-20, s * 27.f}, {-20, s * 12.f}}, "rgba(0,0,0,.28)", "rgba(255,240,170,.45)", .6f);
+        seam(cx, {{6, s * 13.f}, {-20, s * 16.f}}); seam(cx, {{-4, s * 22.f}, {-22, s * 24.f}}); seam(cx, {{-12, s * 12.f}, {-14, s * 30.f}});
+        rivets(cx, {{12, s * 11.f}, {0, s * 17.f}, {-10, s * 24.f}, {-22, s * 29.f}, {-22, s * 14.f}}, "rgba(255,240,170,.85)");
+        neon(cx, {{20, s * 6.5f}, {6, s * 12.5f}, {-14, s * 31.5f}}, color2, 1.3f, 5);
+        // compact wing-root cannon
+        part(cx, {{34, s * 12.f}, {10, s * 12.f}, {8, s * 14.f}, {8, s * 18.f}, {10, s * 20.f}, {34, s * 20.f}}, ridge(cx, s * 12.f, s * 20.f, "#06150e", "#6fe7b8", "#06150e"), gold, 1);
+        part(cx, {{42, s * 14.4f}, {34, s * 13.4f}, {34, s * 18.6f}, {42, s * 17.6f}}, ridge(cx, s * 13.f, s * 19.f, "#0a0f0d", "#9aaaa2", "#0a0f0d"), "", .7f);
+        line(cx, {{32, s * 16.f}, {12, s * 16.f}}, rgba(color, .9f), 1); for (int k = 0; k < 3; k++) line(cx, {{28 - k * 7.f, s * 12.5f}, {28 - k * 7.f, s * 19.5f}}, "rgba(0,0,0,.45)", .4f);
+        halo(cx, 42, s * 16.f, 4, color, .7f); dot(cx, 42, s * 16.f, 1, color2);
+        navLight(cx, -26, s * 32.f, s < 0 ? "#ff4d4d" : "#4dff88");
     }
-    const Pts hull = {{28, -5}, {20, -14}, {2, -17}, {-14, -14}, {-20, -6}, {-20, 6}, {-14, 14}, {2, 17}, {20, 14}, {28, 5}};
-    part(cx, hull, ridge(cx, -17, 17, g0, g2, g0), gold, 1.9f);
-    const Pts plateL = {{26, -4}, {18, -12}, {4, -14}, {4, -3}};
-    part(cx, plateL, diag(cx, 24, -12, 4, -3, g2, g1, g0), "rgba(255,240,170,.55)", .9f); part(cx, mirror(plateL), diag(cx, 24, 12, 4, 3, g2, g1, g0), "rgba(255,240,170,.55)", .9f);
-    const Pts plateR = {{-2, -14}, {-14, -12}, {-18, -5}, {-2, -4}};
-    part(cx, plateR, diag(cx, -2, -14, -18, -4, g1, g0, "#04140d"), "rgba(255,240,170,.4)", .8f); part(cx, mirror(plateR), diag(cx, -2, 14, -18, 4, g1, g0, "#04140d"), "rgba(255,240,170,.4)", .8f);
-    seam(cx, {{4, -14.5f}, {4, 14.5f}}); seam(cx, {{-2, -3.5f}, {-2, 3.5f}});
-    rivets(cx, {{22, -9}, {22, 9}, {8, -14}, {8, 14}, {-10, -11}, {-10, 11}, {14, -12.5f}, {14, 12.5f}, {-16, -8}, {-16, 8}}, "rgba(255,240,170,.85)");
-    for (int s : {-1, 1}) for (int k = 0; k < 4; k++) line(cx, {{16 - k * 2.4f, s * (6.f + k * .4f)}, {14 - k * 2.4f, s * (11.f + k * .8f)}}, "rgba(255,240,170,.25)", .35f);
-    cx.save(); cx.shadowColor = parseColor(color); cx.shadowBlur = 8; cx.strokeStyle = rgba(color2, .85f); cx.lineWidth = 2; cx.lineCap = Cap::Round; cx.beginPath(); cx.arc(0, 0, 32, -.72f, .72f); cx.stroke(); cx.restore();
-    cx.strokeStyle = rgba(color, .45f); cx.lineWidth = 4; cx.lineCap = Cap::Round; cx.beginPath(); cx.arc(0, 0, 32, -.6f, .6f); cx.stroke(); cx.lineCap = Cap::Butt;
-    Pts hex; for (int k = 0; k < 6; k++) { const float a = k / 6.f * TAU; hex.push_back({5 + std::cos(a) * 9.5f, std::sin(a) * 9.5f}); }
-    part(cx, hex, diag(cx, -4, -9, 14, 9, goldHi, gold, "#6b5217"), "", 1);
-    Pts hex2; for (auto& p : hex) hex2.push_back({5 + (p[0] - 5) * .68f, p[1] * .68f});
+    const Pts hull = {{40, 0}, {26, -5}, {8, -10}, {-12, -11}, {-24, -7}, {-26, 0}, {-24, 7}, {-12, 11}, {8, 10}, {26, 5}};
+    part(cx, hull, ridge(cx, -11, 11, g0, g2, g0), gold, 1.9f);
+    const Pts pl = {{32, -2.4f}, {20, -6}, {6, -8}, {6, -2}};
+    part(cx, pl, diag(cx, 30, -7, 6, -2, g2, g1, g0), "rgba(255,240,170,.5)", .8f); part(cx, mirror(pl), diag(cx, 30, 7, 6, 2, g2, g1, g0), "rgba(255,240,170,.5)", .8f);
+    seam(cx, {{6, -9.5f}, {6, 9.5f}}); seam(cx, {{-14, -10.5f}, {-14, 10.5f}});
+    rivets(cx, {{18, -6}, {18, 6}, {-6, -10}, {-6, 10}, {-20, -7}, {-20, 7}}, "rgba(255,240,170,.85)");
+    Pts hex; for (int k = 0; k < 6; k++) { const float a = k / 6.f * TAU; hex.push_back({-2 + std::cos(a) * 8.5f, std::sin(a) * 8.5f}); }
+    part(cx, hex, diag(cx, -10, -9, 8, 9, goldHi, gold, "#6b5217"), "", 1);
+    Pts hex2; for (auto& p : hex) hex2.push_back({-2 + (p[0] + 2) * .68f, p[1] * .68f});
     path(cx, hex2); cx.fillStyle = "#06251a"; cx.fill();
-    canopy(cx, 5, 0, 5, 4.4f, "#1fa36f", "#d9ffe9");
-    part(cx, {{31, 0}, {26, -2.6f}, {26, 2.6f}}, ridge(cx, -2.6f, 2.6f, "#6b5217", goldHi, "#6b5217"), "", .6f);
+    canopy(cx, -2, 0, 4.8f, 4.2f, "#1fa36f", "#d9ffe9"); dot(cx, -2, 0, 1.2f, "#ffffff");
+    part(cx, {{44, 0}, {36, -2.2f}, {36, 2.2f}}, ridge(cx, -2.2f, 2.2f, "#6b5217", goldHi, "#6b5217"), "", .6f);
+    spec(cx, {{36, -.4f}, {22, -4.5f}, {8, -9.f}, {22, -3.2f}}, .22f);
 }
 
 void shipGolden(Canvas2D& cx, const std::string& color, const std::string&) {
@@ -235,66 +236,67 @@ void shipVoid(Canvas2D& cx, const std::string& color, const std::string& color2)
 }
 
 void shipInferno(Canvas2D& cx, const std::string& color, const std::string& color2) {
-    const std::string ch0 = "#0e0604", ch1 = "#3a1608", ch2 = "#7a3412", lava = "#ff5a14";
-    halo(cx, 0, 0, 44, color, .42f);
-    auto fl = cx.createLinearGradient(-16, 0, -42, 0); fl->addColorStop(0, "#ffffff"); fl->addColorStop(.2f, color2); fl->addColorStop(.55f, rgba(color, .8f)); fl->addColorStop(1, rgba(lava, 0));
-    cx.fillStyle = fl; cx.beginPath(); cx.moveTo(-15, -6); cx.bezierCurveTo(-26, -7, -32, -3, -42, 0); cx.bezierCurveTo(-32, 3, -26, 7, -15, 6); cx.closePath(); cx.fill();
-    cx.fillStyle = rgba("#ffffff", .85f); cx.beginPath(); cx.moveTo(-15, -2.6f); cx.quadraticCurveTo(-24, -2.4f, -30, 0); cx.quadraticCurveTo(-24, 2.4f, -15, 2.6f); cx.closePath(); cx.fill();
-    nozzle(cx, -12, -8, 5, 4.4f, "#fff2a0", lava); nozzle(cx, -12, 8, 5, 4.4f, "#fff2a0", lava);
-    const Pts wing = {{14, -6}, {4, -15}, {6, -22}, {-2, -22}, {-4, -29}, {-11, -26}, {-15, -33}, {-19, -22}, {-16, -9}};
+    const std::string ch0 = "#0e0604", ch1 = "#3a1608", ch2 = "#8a3a14", lava = "#ff5a14";
+    halo(cx, 0, 0, 46, color, .45f);
+    // twin engine flames
     for (int s : {-1, 1}) {
-        const Pts w = s < 0 ? wing : mirror(wing);
-        auto g = cx.createLinearGradient(12, s * 6.f, -16, s * 30.f); g->addColorStop(0, ch2); g->addColorStop(.55f, ch1); g->addColorStop(1, ch0);
-        part(cx, w, g, color, 1.3f);
-        neon(cx, {{13, s * 6.5f}, {4, s * 14.5f}, {5, s * 21.5f}, {-3, s * 21.5f}, {-5, s * 28.f}, {-11, s * 25.f}}, color2, 1.2f, 6);
-        line(cx, {{8, s * 10.f}, {-2, s * 15.f}, {-8, s * 14.f}}, lava, 1.1f, .95f); line(cx, {{-2, s * 18.f}, {-9, s * 20.f}, {-13, s * 27.f}}, lava, 1, .9f); line(cx, {{2, s * 12.f}, {0, s * 19.f}}, color, .9f, .8f);
-        halo(cx, -2, s * 16.f, 7, lava, .4f);
-        // HD: heat-scarred armour plates + more lava veins + embers
-        line(cx, {{10, s * 8.f}, {4, s * 12.f}, {6, s * 17.f}}, rgba(lava, .8f), .6f); line(cx, {{-6, s * 22.f}, {-10, s * 24.f}, {-8, s * 28.f}}, rgba(lava, .8f), .6f);
-        for (int k = 0; k < 5; k++) { const float t = (k + .5f) / 5; dot(cx, 10 - t * 24, s * (8 + t * 20.f), .55f, rgba("#ffd27a", .9f)); }
-        seam(cx, {{6, s * 10.f}, {-8, s * 18.f}});
+        auto fl = cx.createLinearGradient(-20, 0, -48, 0); fl->addColorStop(0, "#ffffff"); fl->addColorStop(.2f, color2); fl->addColorStop(.6f, rgba(color, .75f)); fl->addColorStop(1, rgba(lava, 0));
+        cx.fillStyle = fl; cx.beginPath(); cx.moveTo(-19, s * 3.f); cx.bezierCurveTo(-28, s * 1.f, -34, s * 5.f, -47, s * 6.f); cx.bezierCurveTo(-36, s * 9.f, -28, s * 9.f, -19, s * 7.f); cx.closePath(); cx.fill();
+        nozzle(cx, -18, s * 5.f, 6, 5, "#fff2a0", lava);
     }
-    const Pts fus = {{32, 0}, {22, -4}, {8, -9}, {-8, -10.5f}, {-18, -7}, {-18, 7}, {-8, 10.5f}, {8, 9}, {22, 4}};
-    part(cx, fus, ridge(cx, -10.5f, 10.5f, ch0, ch2, ch0), color, 1.7f);
-    seam(cx, {{12, -8}, {12, 8}}); seam(cx, {{-4, -10.4f}, {-4, 10.4f}});
-    for (int s : {-1, 1}) { line(cx, {{26, s * 2.f}, {14, s * 4.6f}, {8, s * 3.f}}, lava, 1.1f, .95f); line(cx, {{-6, s * 8.f}, {-12, s * 6.2f}, {-15, s * 3.f}}, lava, 1, .95f); neon(cx, {{28, s * 1.5f}, {20, s * 4.2f}}, color2, 1.1f, 4); }
-    for (int s : {-1, 1}) part(cx, {{20, s * 3.6f}, {27, s * 9.f}, {14, s * 7.2f}}, diag(cx, 14, s * 7.f, 27, s * 9.f, ch2, ch1, ch0), color, .8f);
-    rivets(cx, {{16, -6.f}, {16, 6.f}, {-1, -9}, {-1, 9}, {-12, -6.5f}, {-12, 6.5f}}, "rgba(255,150,60,.55)");
-    halo(cx, 2, 0, 13, lava, .8f); canopy(cx, 3, 0, 7.5f, 3.8f, "#a8300b", "#ffd27a"); dot(cx, 3, 0, 1.8f, "#ffffff");
-    spec(cx, {{30, -.5f}, {18, -3.5f}, {8, -7.5f}, {18, -2.5f}}, .14f);
+    for (int s : {-1, 1}) {
+        // phoenix wing with flame-feather tips
+        const Pts w = {{18, s * 5.f}, {6, s * 12.f}, {-4, s * 30.f}, {-12, s * 37.f}, {-14, s * 27.f}, {-22, s * 28.f}, {-22, s * 14.f}, {-26, s * 9.f}, {-14, s * 6.f}};
+        auto g = cx.createLinearGradient(16, s * 6.f, -18, s * 34.f); g->addColorStop(0, ch2); g->addColorStop(.5f, ch1); g->addColorStop(1, ch0);
+        part(cx, w, g, color, 1.4f);
+        neon(cx, {{17, s * 5.5f}, {6, s * 12.5f}, {-4, s * 29.5f}, {-12, s * 36.f}}, color2, 1.2f, 6);
+        line(cx, {{12, s * 8.f}, {6, s * 18.f}, {4, s * 26.f}}, lava, 1, .95f); line(cx, {{4, s * 12.f}, {-4, s * 24.f}, {-6, s * 35.f}}, lava, 1, .95f); line(cx, {{-6, s * 10.f}, {-12, s * 22.f}, {-18, s * 30.f}}, lava, .9f, .9f);
+        halo(cx, -2, s * 20.f, 8, lava, .4f);
+        for (int k = 0; k < 5; k++) { const float t = (k + .5f) / 5; dot(cx, 12 - t * 28, s * (9 + t * 20.f), .55f, rgba("#ffd27a", .9f)); }
+        seam(cx, {{8, s * 10.f}, {-14, s * 12.f}});
+        dot(cx, -12, s * 37.f, 1.2f, "#ffd27a"); halo(cx, -12, s * 37.f, 4, lava, .6f);
+        // side intake scoop
+        part(cx, {{22, s * 3.f}, {12, s * 6.f}, {4, s * 7.f}, {10, s * 4.f}}, "#120604", color, .6f); line(cx, {{20, s * 3.6f}, {8, s * 6.f}}, rgba(lava, .9f), .7f);
+    }
+    const Pts fus = {{42, 0}, {30, -3}, {16, -8}, {-4, -11}, {-18, -9}, {-22, -4}, {-22, 4}, {-18, 9}, {-4, 11}, {16, 8}, {30, 3}};
+    part(cx, fus, ridge(cx, -11, 11, ch0, ch2, ch0), color, 1.8f);
+    part(cx, {{36, 0}, {18, -4}, {-16, -5.5f}, {-16, 5.5f}, {18, 4}}, ridge(cx, -5.5f, 5.5f, "#0a0302", "#5a2410", "#0a0302"), "", .4f);
+    seam(cx, {{16, -8}, {14, 8}}); seam(cx, {{-4, -11}, {-4, 11}}); seam(cx, {{-14, -9.4f}, {-14, 9.4f}});
+    for (int s : {-1, 1}) { line(cx, {{32, s * 1.5f}, {18, s * 5.f}, {12, s * 4.f}}, lava, 1.1f, .95f); line(cx, {{-6, s * 9.f}, {-14, s * 7.f}, {-18, s * 3.f}}, lava, 1, .95f); neon(cx, {{36, s * 1.f}, {26, s * 3.f}}, color2, 1.1f, 4); }
+    rivets(cx, {{8, -8.5f}, {8, 8.5f}, {-10, -9.5f}, {-10, 9.5f}, {22, -5.6f}, {22, 5.6f}}, "rgba(255,150,60,.6)");
+    // molten core
+    halo(cx, -10, 0, 12, lava, .85f); dot(cx, -10, 0, 3.2f, color2); dot(cx, -10, 0, 1.6f, "#ffffff");
+    halo(cx, 6, 0, 13, lava, .6f); canopy(cx, 7, 0, 8.5f, 3.6f, "#a8300b", "#ffd27a"); dot(cx, 7, 0, 1.6f, "#ffffff");
+    spec(cx, {{38, -.5f}, {24, -3.5f}, {10, -8.f}, {22, -2.5f}}, .16f);
 }
 
 void shipSpectral(Canvas2D& cx, const std::string&, const std::string& color2) {
-    const std::string gh0 = "#14143a", gh1 = "#6a6ad0", gh2 = "#e6e6ff", teal = "#6ffff0";
-    halo(cx, 0, 0, 44, "#b8b8ff", .35f);
-    cx.lineCap = Cap::Round;
-    for (int k = -2; k <= 2; k++) {
-        auto g = cx.createLinearGradient(-12, 0, -42, 0); g->addColorStop(0, rgba(teal, .8f)); g->addColorStop(1, rgba(gh1, 0));
-        cx.strokeStyle = g; cx.lineWidth = 2.4f - std::fabs((float)k) * .45f; cx.beginPath(); cx.moveTo(-14, k * 3.2f); cx.bezierCurveTo(-22, k * 3.2f + 7, -28, k * 3.2f - 7, -41, k * 8.f); cx.stroke();
-    }
-    cx.lineCap = Cap::Butt;
+    const std::string gh0 = "#1a1a48", gh1 = "#7878d8", gh2 = "#eaeaff", teal = "#6ffff0";
+    halo(cx, 0, 0, 46, "#b8b8ff", .38f);
+    // ion exhaust streaks
+    for (int s : {-1, 1}) { auto g = cx.createLinearGradient(-22, 0, -48, 0); g->addColorStop(0, rgba(teal, .85f)); g->addColorStop(1, rgba(teal, 0)); cx.strokeStyle = g; cx.lineWidth = 3.2f; cx.beginPath(); cx.moveTo(-22, s * 5.f); cx.lineTo(-48, s * 5.f); cx.stroke(); halo(cx, -23, s * 5.f, 5, teal, .8f); }
+    // stealth flying-wing: swept delta with saw-tooth trailing edge
+    const Pts half = {{36, 0}, {12, 8}, {-6, 26}, {-14, 36}, {-18, 27}, {-24, 31}, {-26, 19}, {-32, 20}, {-28, 8}, {-26, 3}};
+    Pts full = half; for (int i = (int)half.size() - 1; i >= 1; i--) full.push_back({half[i][0], -half[i][1]});
+    cx.save(); cx.globalAlpha = .88f;
+    auto g = cx.createLinearGradient(30, 0, -28, 0); g->addColorStop(0, gh2); g->addColorStop(.5f, gh1); g->addColorStop(1, gh0);
+    part(cx, full, g, gh2, 1.5f); cx.restore();
+    cx.strokeStyle = "rgba(8,8,30,.7)"; cx.lineWidth = .8f; path(cx, full); cx.stroke();
     for (int s : {-1, 1}) {
-        cx.save(); cx.globalAlpha = .62f;
-        auto g = cx.createLinearGradient(8, s * 4.f, -18, s * 32.f); g->addColorStop(0, gh2); g->addColorStop(.6f, gh1); g->addColorStop(1, rgba(gh0, .4f));
-        cx.fillStyle = g; cx.strokeStyle = gh2; cx.lineWidth = 1.2f;
-        cx.beginPath(); cx.moveTo(14, s * 4.f); cx.bezierCurveTo(4, s * 16.f, -4, s * 28.f, -10, s * 34.f); cx.quadraticCurveTo(-12, s * 28.f, -15, s * 29.f); cx.quadraticCurveTo(-16, s * 22.f, -20, s * 22.f);
-        cx.quadraticCurveTo(-20, s * 15.f, -24, s * 13.f); cx.quadraticCurveTo(-18, s * 9.f, -14, s * 6.f); cx.closePath(); cx.fill(); cx.stroke(); cx.restore();
-        line(cx, {{10, s * 6.f}, {-2, s * 18.f}, {-9, s * 31.f}}, rgba("#ffffff", .8f), .9f); line(cx, {{6, s * 6.f}, {-8, s * 14.f}, {-20, s * 15.f}}, rgba("#ffffff", .55f), .8f); line(cx, {{2, s * 7.f}, {-10, s * 11.f}, {-22, s * 12.f}}, rgba(teal, .5f), .8f);
-        dot(cx, -9, s * 33.f, 1.5f, teal);
-        // HD: fine membrane veins + glints
-        for (int k = 0; k < 5; k++) { const float t = k / 5.f; line(cx, {{8 - t * 16, s * (8 + t * 20.f)}, {-6 - t * 12, s * (12 + t * 18.f)}}, rgba("#ffffff", .22f), .3f); dot(cx, 6 - t * 18, s * (9 + t * 22.f), .5f, rgba(teal, .9f)); }
+        // panel structure on wings
+        part(cx, {{20, s * 4.f}, {2, s * 12.f}, {-8, s * 24.f}, {-16, s * 22.f}, {-18, s * 8.f}}, "rgba(20,20,70,.35)", "rgba(255,255,255,.35)", .5f);
+        line(cx, {{8, s * 8.f}, {-12, s * 30.f}}, rgba("#ffffff", .5f), .5f); line(cx, {{-4, s * 8.f}, {-22, s * 24.f}}, rgba("#ffffff", .35f), .4f); line(cx, {{16, s * 5.f}, {-26, s * 6.f}}, rgba(teal, .5f), .5f);
+        neon(cx, {{34, s * .5f}, {12, s * 8.f}, {-6, s * 26.f}, {-14, s * 36.f}}, "#ffffff", 1, 5);
+        dot(cx, -14, s * 36.f, 1.5f, teal); halo(cx, -14, s * 36.f, 5, teal, .6f);
+        part(cx, {{-14, s * 3.f}, {-26, s * 3.2f}, {-27, s * 6.8f}, {-14, s * 7.f}}, ridge(cx, s * 3.f, s * 7.f, "#0a0a28", "#9a9ae8", "#0a0a28"), teal, .6f);
+        rivets(cx, {{10, s * 9.f}, {-2, s * 17.f}, {-12, s * 27.f}}, "rgba(255,255,255,.6)");
     }
-    cx.save(); cx.globalAlpha = .9f;
-    auto body = cx.createLinearGradient(-22, 0, 30, 0); body->addColorStop(0, rgba(gh0, .85f)); body->addColorStop(.5f, "#4a4aa8"); body->addColorStop(1, gh2);
-    cx.fillStyle = body; cx.beginPath(); cx.moveTo(32, 0);
-    cx.bezierCurveTo(22, -9, 10, -13, -3, -13); cx.bezierCurveTo(-12, -11, -18, -9, -22, -6); cx.bezierCurveTo(-17, -3, -17, 3, -22, 6); cx.bezierCurveTo(-18, 9, -12, 11, -3, 13); cx.bezierCurveTo(10, 13, 22, 9, 32, 0);
-    cx.closePath(); cx.fill(); cx.strokeStyle = "rgba(8,8,30,.8)"; cx.lineWidth = 2.6f; cx.stroke(); cx.strokeStyle = gh2; cx.lineWidth = 1.2f; cx.stroke(); cx.restore();
-    line(cx, {{28, 0}, {-10, 0}}, rgba("#ffffff", .55f), .9f);
-    for (int i = 0; i < 4; i++) { const float x = 16 - i * 8; line(cx, {{x, -6 + i * .8f}, {x - 3, 0}, {x, 6 - i * .8f}}, rgba("#ffffff", .4f), .8f); }
-    for (int i = 0; i < 6; i++) { const float x = 22 - i * 5.5f; line(cx, {{x, -9.f + i * .6f}, {x - 2, -6.f}}, rgba("#ffffff", .25f), .35f); line(cx, {{x, 9.f - i * .6f}, {x - 2, 6.f}}, rgba("#ffffff", .25f), .35f); }
-    spec(cx, {{28, -.6f}, {14, -7}, {2, -10}, {12, -4}}, .3f);
-    for (int s : {-1, 1}) { halo(cx, 14, s * 4.2f, 7, teal, .9f); ellipsePath(cx, 14, s * 4.2f, 3.4f, 1.8f, s * .35f); cx.fillStyle = "#eafffd"; cx.fill(); dot(cx, 14.8f, s * 4.2f, 1, "#0c2a30"); }
-    halo(cx, -8, 0, 7, color2, .6f); dot(cx, -8, 0, 1.8f, "#ffffff");
+    // central spine + cockpit
+    part(cx, {{32, 0}, {14, -4.4f}, {-16, -5.4f}, {-20, 0}, {-16, 5.4f}, {14, 4.4f}}, ridge(cx, -5.4f, 5.4f, gh0, "#8a8ae8", gh0), gh2, 1);
+    seam(cx, {{-6, -5.2f}, {-6, 5.2f}}); seam(cx, {{-14, -4.8f}, {-14, 4.8f}});
+    neon(cx, {{28, 0}, {18, 0}}, teal, 1.4f, 4); neon(cx, {{-8, 0}, {-18, 0}}, teal, 1.4f, 4);
+    halo(cx, 8, 0, 11, teal, .6f); canopy(cx, 9, 0, 7.5f, 3.2f, "#2a8a9a", "#e8ffff"); line(cx, {{9, -3}, {9, 3}}, "rgba(0,0,0,.4)", .5f);
+    spec(cx, {{34, -.5f}, {18, -4.2f}, {6, -9.f}, {18, -3.f}}, .3f);
 }
 }  // namespace
 
