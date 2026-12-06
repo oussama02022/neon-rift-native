@@ -137,20 +137,27 @@ class NativeShopView(
         } else if (tab == 4) {
             val cl = card.left + 12f; val cr = card.right - 12f
             val rarCol = intArrayOf(Color.rgb(148, 163, 184), NeonUi.cyan, NeonUi.purple, NeonUi.gold)
-            for (k0 in CompData.list) {
+            val gw = (cr - cl - 8f) / 2f; val gh = 156f
+            for ((n, k0) in CompData.list.withIndex()) {  // 2-column grid like the original
                 val owned = CompStore.owned(ctx, k0.id); val eq = CompStore.active(ctx) == k0.id
-                val r = RectF(cl, y, cr, y + 92f)
+                val col = n % 2; val row = n / 2
+                val gx = if (rtl != (col == 1)) cl + gw + 8f else cl
+                val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), k0.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (k0.color and 0x00FFFFFF or 0x55000000) else 0)
-                    val ix = if (rtl) r.right - 14f - 38f else r.left + 14f
-                    val tile = RectF(ix, r.top + 12f, ix + 38f, r.top + 50f)
-                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), k0.color and 0x00FFFFFF or 0x66000000, 1f, p)
-                    EmojiIcons.draw(c, k0.icon, tile.centerX(), tile.centerY(), 24f, p)
-                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
-                    txt(c, CompData.t(language, "comp_" + k0.id + "_name"), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
-                    txt(c, CompData.t(language, "comp_" + k0.id + "_desc"), tx, r.top + 46f, 10.5f, rarCol[k0.rarity], NeonUi.bold, al(true))
-                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
-                    val buy = RectF(bx, r.top + 58f, bx + bw, r.top + 82f)
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else k0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    p.reset(); p.color = k0.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
+                    val tile = RectF(r.centerX() - 30f, r.top + 12f, r.centerX() + 30f, r.top + 72f)
+                    NeonUi.round(c, tile, 14f, Color.rgb(8, 14, 26), k0.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
+                    val sheetBm = ArtSheet.get(context)
+                    if (sheetBm != null) {  // companion sprite (atlas comp_N = 35 + CompData index)
+                        ArtSheet.src(35 + n, skinSrc)
+                        skinDst.set(tile.left + 6f, tile.top + 6f, tile.right - 6f, tile.bottom - 6f)
+                        p.reset(); p.isFilterBitmap = true; c.drawBitmap(sheetBm, skinSrc, skinDst, p)
+                    } else EmojiIcons.draw(c, k0.icon, tile.centerX(), tile.centerY(), 30f, p)
+                    txt(c, CompData.t(language, "comp_" + k0.id + "_name"), r.centerX(), r.top + 90f, 13f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
+                    txt(c, SkinData.t(language, "rarity_" + arrayOf("common", "rare", "epic", "legendary")[k0.rarity.coerceIn(0, 3)]), r.centerX(), r.top + 106f, 10f, rarCol[k0.rarity.coerceIn(0, 3)], NeonUi.bold, Paint.Align.CENTER)
+                    val bw = gw - 28f; val bx = r.left + 14f
+                    val buy = RectF(bx, r.bottom - 36f, bx + bw, r.bottom - 12f)
                     val can = MetaStore.shards(ctx) >= k0.price
                     val lab: String; val fill: Int; val fg: Int
                     if (!owned) { lab = k0.price.toString(); fill = if (can) Color.rgb(255, 176, 70) else Color.rgb(60, 52, 40); fg = if (can) Color.rgb(40, 20, 0) else dim }
@@ -161,8 +168,8 @@ class NativeShopView(
                     txt(c, lab, if (!owned) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (!owned) Paint.Align.LEFT else Paint.Align.CENTER)
                     hits.add(Hit(buy, 5, k0))
                 }
-                y += 100f
             }
+            y += ((CompData.list.size + 1) / 2) * (gh + 8f)
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab == 1) {
             val cl = card.left + 12f; val cr = card.right - 12f
@@ -215,32 +222,31 @@ class NativeShopView(
         } else if (tab == 2) {
             val cl = card.left + 12f; val cr = card.right - 12f
             val rarCol = mapOf("common" to Color.rgb(148, 163, 184), "rare" to NeonUi.cyan, "epic" to NeonUi.purple, "legendary" to NeonUi.gold)
-            for (sk in SkinData.list) {
+            val gw = (cr - cl - 8f) / 2f; val gh = 156f
+            for ((n, sk) in SkinData.list.withIndex()) {  // 2-column grid like the original (.shop-grid)
                 val own = SkinStore.owned(ctx, sk.id); val eq = SkinStore.equipped(ctx) == sk.id
-                val r = RectF(cl, y, cr, y + 96f)
+                val col = n % 2; val row = n / 2
+                val gx = if (rtl != (col == 1)) cl + gw + 8f else cl  // LTR: col0 left; RTL: col0 right
+                val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), sk.color and 0x00FFFFFF or 0x99000000.toInt(), if (eq) 1.8f else 1.2f, p, if (eq) (sk.color and 0x00FFFFFF or 0x55000000) else 0)
-                    val ix = if (rtl) r.right - 14f - 40f else r.left + 14f
-                    val tile = RectF(ix, r.top + 12f, ix + 40f, r.top + 52f)
-                    NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), sk.color and 0x00FFFFFF or 0x66000000, 1f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else sk.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    p.reset(); p.color = sk.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
+                    val tile = RectF(r.centerX() - 30f, r.top + 12f, r.centerX() + 30f, r.top + 72f)
+                    NeonUi.round(c, tile, 14f, Color.rgb(8, 14, 26), sk.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
                     val sheetBm = ArtSheet.skinCell(sk.id)?.let { ci -> ArtSheet.get(context)?.let { it to ci } }
-                    if (sheetBm != null) {  // the real ship sprite (same art as in-game)
+                    if (sheetBm != null) {
                         ArtSheet.src(sheetBm.second, skinSrc)
-                        skinDst.set(tile.left + 2f, tile.top + 2f, tile.right - 2f, tile.bottom - 2f)
+                        skinDst.set(tile.left + 3f, tile.top + 3f, tile.right - 3f, tile.bottom - 3f)
                         p.reset(); p.isFilterBitmap = true; c.drawBitmap(sheetBm.first, skinSrc, skinDst, p)
-                    } else {  // fallback: arrow-head in the skin colours
-                    val sx = tile.centerX(); val sy = tile.centerY()
-                    p.reset(); p.isAntiAlias = true; p.color = sk.color
-                    val path = android.graphics.Path().apply { moveTo(sx, sy - 14f); lineTo(sx + 11f, sy + 11f); lineTo(sx, sy + 5f); lineTo(sx - 11f, sy + 11f); close() }
-                    c.drawPath(path, p)
-                    p.color = sk.color2; c.drawCircle(sx, sy + 1f, 3f, p)
+                    } else {
+                        val sx = tile.centerX(); val sy = tile.centerY()
+                        p.reset(); p.isAntiAlias = true; p.color = sk.color
+                        c.drawPath(android.graphics.Path().apply { moveTo(sx, sy - 16f); lineTo(sx + 13f, sy + 13f); lineTo(sx, sy + 6f); lineTo(sx - 13f, sy + 13f); close() }, p)
                     }
-                    val tx = if (rtl) tile.left - 10f else tile.right + 10f
-                    txt(c, SkinData.t(language, sk.nameKey), tx, r.top + 28f, 14.5f, NeonUi.text, NeonUi.black, al(true))
-                    txt(c, SkinData.t(language, "rarity_" + sk.rarity), tx, r.top + 46f, 10.5f, rarCol[sk.rarity] ?: NeonUi.cyan, NeonUi.bold, al(true))
-                    txt(c, SkinData.t(language, sk.abilityKey), if (rtl) r.right - 14f else r.left + 14f, r.top + 70f, 10f, Color.rgb(174, 185, 213), NeonUi.bold, al(true))
-                    val bw = 92f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
-                    val buy = RectF(bx, r.top + 14f, bx + bw, r.top + 38f)
+                    txt(c, SkinData.t(language, sk.nameKey), r.centerX(), r.top + 90f, 13f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
+                    txt(c, SkinData.t(language, "rarity_" + sk.rarity), r.centerX(), r.top + 106f, 10f, rarCol[sk.rarity] ?: NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER)
+                    val bw = gw - 28f; val bx = r.left + 14f
+                    val buy = RectF(bx, r.bottom - 36f, bx + bw, r.bottom - 12f)
                     val lab: String; val fill: Int; val fg: Int
                     if (eq) { lab = "✓ " + SkinData.t(language, "skin_equipped"); fill = Color.rgb(20, 60, 40); fg = Color.rgb(77, 255, 184) }
                     else if (own) { lab = SkinData.t(language, "skin_equip"); fill = Color.rgb(10, 50, 60); fg = NeonUi.cyan }
@@ -252,8 +258,8 @@ class NativeShopView(
                     txt(c, lab, if (priced) buy.left + 34f else buy.centerX(), buy.centerY() + 5f, 13f, fg, NeonUi.black, if (priced) Paint.Align.LEFT else Paint.Align.CENTER)
                     hits.add(Hit(buy, 7, sk))
                 }
-                y += 104f
             }
+            y += ((SkinData.list.size + 1) / 2) * (gh + 8f)
             maxScroll = max(0f, (y + scroll) - (card.bottom - 6f))
         } else if (tab == 5) {
             val cl = card.left + 12f; val cr = card.right - 12f
