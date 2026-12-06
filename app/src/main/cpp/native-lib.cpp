@@ -115,6 +115,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.touch(x, y, action);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetUiScale(JNIEnv*, jobject, jfloat k) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.setUiScale(k);
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetControls(JNIEnv*, jobject, jint mode, jboolean right, jfloat sens) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.setControls(mode, right == JNI_TRUE, sens);

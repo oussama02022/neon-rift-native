@@ -221,6 +221,11 @@ class MainActivity : Activity() {
         hudText?.alpha = buttonsAlpha; hudView?.alpha = buttonsAlpha; bannerView?.alpha = buttonsAlpha
         dashButton?.alpha = buttonsAlpha; weaponButton?.alpha = buttonsAlpha; hudButtons?.alpha = buttonsAlpha
     }
+    /** input.js inputApplyButtonsSize: settings "buttonsSize" (60..150) scales the touch buttons (the joystick is scaled natively). */
+    private fun applyButtonsSize() {
+        val k = SettingsStore.int(this, "buttonsSize").coerceIn(60, 150) / 100f
+        for (v in listOf<View?>(dashButton, weaponButton, nukeButton, hudButtons)) v?.apply { scaleX = k; scaleY = k }
+    }
     private var nukeButton: TextView? = null
     private var levelUpOverlay: View? = null
     private var gameOverOverlay: View? = null
@@ -361,7 +366,7 @@ class MainActivity : Activity() {
         frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
         hudButtons = hb
         root = frame
-        applyButtonsOpacity()
+        applyButtonsOpacity(); applyButtonsSize()
         setContentView(frame)
         handler.post(hudTick)
     }
@@ -418,7 +423,7 @@ class MainActivity : Activity() {
         // the pause froze the sound engine, so volume changes were inaudible until the run resumed (owner review #8):
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
-        settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyDashSetting() },
+        settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
             onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false; if (pauseOverlay != null) audio?.pause() })
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }

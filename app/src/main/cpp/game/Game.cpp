@@ -51,7 +51,7 @@ JoystickGeometry Game::joystick() const {
     } else if (dpH < 400.0f) { size = 92; left = 12; bottom = 12; nub = 38; }
     else if (dpW >= 900.0f) { size = 140; left = 30; bottom = 30; nub = 58; }
     else { size = 110; left = 16; bottom = 16; nub = 46; }
-    size *= density; left *= density; bottom *= density; nub *= density;
+    size *= density * uiScale; left *= density; bottom *= density; nub *= density * uiScale;
     const float cx = joyRight ? (float)width - left - size * .5f : left + size * .5f;  // joyPos: right mirrors the stick
     return {cx, (float)height - bottom - size * .5f, size, nub, (size - nub) * .5f};
 }

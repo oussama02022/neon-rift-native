@@ -44,9 +44,9 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
         val px = density
         return JoystickGeometry(
-            (left + size / 2f) * px,
-            height - (bottom + size / 2f) * px,
-            size * px / 2f
+            (left + size * uiScale / 2f) * px,
+            height - (bottom + size * uiScale / 2f) * px,
+            size * uiScale * px / 2f
         )
     }
 
@@ -55,10 +55,13 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         controlMode = when (SettingsStore.str(context, "controlType")) { "direct-touch" -> 1; "joystick-dynamic" -> 2; else -> 0 }
         joyRight = SettingsStore.str(context, "joyPos") == "right"
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
-        queueEvent { try { nativeSetControls(controlMode, joyRight, sens) } catch (e: UnsatisfiedLinkError) { } }
+        uiScale = SettingsStore.int(context, "buttonsSize").coerceIn(60, 150) / 100f
+        queueEvent { try { nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
     }
     private var controlMode = 0
     private var joyRight = false
+    private var uiScale = 1f
+    private external fun nativeSetUiScale(k: Float)
     private external fun nativeSetControls(mode: Int, right: Boolean, sens: Float)
 
     private fun isInsideDefaultJoystick(x: Float, y: Float): Boolean {

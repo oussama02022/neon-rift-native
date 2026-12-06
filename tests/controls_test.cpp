@@ -34,5 +34,7 @@ int main() {
       for (int i = 0; i < 5; i++) c.comboKill();
       for (int i = 0; i < 200; i++) c.update(1.f / 60);  // 3.3 s without kills: the window closes (enemies may still kill nothing here)
       CHECK(c.combo.n == 0); (void)e; }
+    { g.setControls(0, false, 1); g.setUiScale(1); const JoystickGeometry b = g.joystick(); g.setUiScale(1.5f); const JoystickGeometry c = g.joystick();  // buttonsSize scales the stick
+      CHECK(std::fabs(c.size - b.size * 1.5f) < 1e-3f && std::fabs(c.nub - b.nub * 1.5f) < 1e-3f); g.setUiScale(9); CHECK(g.uiScale == 1.5f); g.setUiScale(1); }
     std::puts("controls_test OK");
 }
