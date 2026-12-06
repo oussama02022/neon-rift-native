@@ -90,7 +90,8 @@ class GameAudio(private val context: Context) {
     fun weaponSwap() = play(9)
 
     /** "menu_a", "game_a" or "boss_a"; keeps playing if that track is already active. */
-    fun music(name: String) {
+    fun music(base: String) {
+        val name = base + MusicStyle.suffix(context)  // music.js fileKey(): classic = the original file, otherwise "<id>_calm|_rhythm"
         if (name == track) return
         track = name
         player?.release(); player = null
@@ -114,6 +115,11 @@ class GameAudio(private val context: Context) {
         musicOn = SettingsStore.bool(context, "music")
         sfxVol = SettingsStore.int(context, "sfxVolume") / 100f
         musicVol = SettingsStore.int(context, "musicVolume") / 100f
+        val cur = track
+        if (cur.isNotEmpty() && !cur.endsWith(MusicStyle.suffix(context))) {  // musicSetStyle: applied immediately
+            val base = cur.removeSuffix("_calm").removeSuffix("_rhythm")
+            track = ""; music(base)
+        }
         NativeAudio.settings(soundOn, sfxVol)
         NativeAudio.musicSettings(musicOn, musicVol)
         player?.let {

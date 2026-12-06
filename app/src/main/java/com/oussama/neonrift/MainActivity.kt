@@ -217,7 +217,7 @@ class MainActivity : Activity() {
             val view = gameView ?: return
             val bits = view.sfx()
             audio?.events(bits and 0xFF)
-            audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")
+            if (gameOverOverlay == null) audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")  // the result screen keeps its victory/defeat track
             val cd = view.dashCooldown()
             if (lastDashCd > 0f && cd <= 0f && SettingsStore.bool(this@MainActivity, "vibration")) gameView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)  // dash ready
             lastDashCd = cd
@@ -438,6 +438,7 @@ class MainActivity : Activity() {
                 { stopGame(); showLoadout(lvl + 1) }, { stopGame(); showLoadout(lvl) }, { stopGame(); showMainMenu() })
             gameOverOverlay = v
             root?.addView(v, FrameLayout.LayoutParams(-1, -1))
+            audio?.music(if (win) "victory" else "defeat")  // musicPlayVictory / musicPlayDefeat
             return
         }
         val run = if (storyLevel == 0) NativePlatform.nativeRunShards().toInt() else 0
@@ -458,6 +459,7 @@ class MainActivity : Activity() {
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        audio?.music("defeat")
     }
 
     /** gameover.js / dailyChallengeHandleDeath: extra life from the shop first, then up to 3 rewarded-ad revives. True when the death was handled here. */
@@ -521,6 +523,7 @@ class MainActivity : Activity() {
         overlay.addView(button(MenuStrings.t(selectedLanguage, "backToMenu").uppercase()) { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        audio?.music(if (win) "victory" else "defeat")
     }
 
     private fun showLevelUp(view: NativeGameView, choices: IntArray, level: Int) {

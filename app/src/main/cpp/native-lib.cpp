@@ -636,22 +636,35 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeRe
 namespace {
 bool musicSlotFor(const std::string& n, neon::audio::MusicSlot& slot, std::string& file) {
     using neon::audio::MusicSlot;
-    if (n == "menu_a") slot = MusicSlot::Menu; else if (n == "game_a") slot = MusicSlot::Game; else if (n == "boss_a") slot = MusicSlot::Boss;
-    else return false;  // no native version of other names (calm/rhythm/win/lose are not in assets yet): the caller keeps its fallback
+    // music.js fileKey(): "<id>" (classic), "<id>_calm", "<id>_rhythm" with id = menu_a | game_a | boss_a | victory | defeat
+    std::string b = n;
+    for (const char* suf : {"_calm", "_rhythm"}) { const std::string s = suf; if (b.size() > s.size() && b.compare(b.size() - s.size(), s.size(), s) == 0) b.resize(b.size() - s.size()); }
+    if (b == "menu_a") slot = MusicSlot::Menu; else if (b == "game_a") slot = MusicSlot::Game; else if (b == "boss_a") slot = MusicSlot::Boss;
+    else if (b == "victory") slot = MusicSlot::Win; else if (b == "defeat") slot = MusicSlot::Lose;
+    else return false;  // unknown name: the caller keeps its fallback
     file = "music/" + n + ".ogg";
     return true;
 }
+std::mutex g_musicMu;
+std::string g_musicFile[(int)neon::audio::MusicSlot::Count];  // file each slot holds / is loading (the style can change it)
 void musicEnsure(neon::audio::MusicSlot slot, const std::string& file) {
-    if (g_music.hasTrack(slot) || g_musicLoading[(int)slot].exchange(true)) return;
+    {
+        std::lock_guard<std::mutex> l(g_musicMu);
+        if (g_musicFile[(int)slot] == file && (g_music.hasTrack(slot) || g_musicLoading[(int)slot].load())) return;
+        g_musicFile[(int)slot] = file;  // new file (first request or a style change): load it, the old track stays until it is ready
+        g_musicLoading[(int)slot] = true;
+    }
     std::thread([slot, file] {
         std::vector<uint8_t> bytes;
         auto t = std::make_shared<neon::audio::PcmTrack>();
         if (readAsset(file, bytes) && neon::audio::decodeOggPcm16(bytes.data(), bytes.size(), *t)) {
-            g_music.setTrack(slot, t);
+            std::lock_guard<std::mutex> l(g_musicMu);
+            if (g_musicFile[(int)slot] == file) g_music.setTrack(slot, t);  // a newer style request wins
             __android_log_print(ANDROID_LOG_INFO, TAG, "music %s: %d frames @ %d Hz", file.c_str(), t->frames(), t->sampleRate);
         } else {
             __android_log_print(ANDROID_LOG_WARN, TAG, "music %s: decode failed", file.c_str());
-            g_musicLoading[(int)slot] = false;  // lets a later request retry
+            std::lock_guard<std::mutex> l(g_musicMu);
+            if (g_musicFile[(int)slot] == file) { g_musicLoading[(int)slot] = false; g_musicFile[(int)slot].clear(); }  // lets a later request retry
         }
     }).detach();
 }
