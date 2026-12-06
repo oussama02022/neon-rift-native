@@ -21,5 +21,9 @@ int main() {
     const JoystickGeometry dyn = g.joystick();
     CHECK(std::fabs(dyn.cx - 200) < 1e-3f && std::fabs(dyn.cy - 500) < 1e-3f);  // centred on the finger (dp world: density 1)
     g.touch(0, 0, 0); CHECK(g.joystick().cx >= 74);  // kept on screen
+    // hud.js enemy counter: left = to spawn + alive, total = max seen this wave, hidden in challenge runs
+    { Game c(5); c.resize(1080, 2400, 3.f); c.start(); int l, t; c.enemyCounter(l, t);
+      CHECK(l >= 0 && t >= l); const int t0 = t; for (int i = 0; i < 300; i++) c.update(1.f / 60);
+      c.enemyCounter(l, t); CHECK(t >= t0 && l <= t); c.chal.active = true; c.enemyCounter(l, t); CHECK(l == -1); }
     std::puts("controls_test OK");
 }

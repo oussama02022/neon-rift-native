@@ -253,6 +253,18 @@ public:
     bool headStartQueue_ = false;      // endlessApplyHeadStart: free level-ups right after a plain endless start
     // save.js saveGame/loadGame (endless only): a snapshot of the player taken at the start of every wave; Kotlin keeps the text.
     int runSaveSeq = 0;               // grows each time a wave starts in a plain endless run (the app persists saveRun() when it changes)
+    // hud.js _hudEnemyCounter: enemies left in the wave (still to spawn + alive, golden excluded) / the largest value seen this wave.
+    // left < 0 = hidden (challenge run, or nothing to show). Call at most every frame; the total resets when the wave / level changes.
+    void enemyCounter(int& left, int& total) {
+        if (chal.active || gameOver) { left = -1; total = 0; return; }
+        const long key = storyLevel > 0 ? 1000000L + storyLevel * 10L + ngPlus : (long)wave * 10;
+        int alive = 0; for (const Enemy& e : enemies) if (e.hp > 0 && !e.golden) alive++;
+        const int l = std::max(0, spawnLeft) + alive;
+        if (key != ecKey_) { ecKey_ = key; ecTotal_ = 0; }
+        ecTotal_ = std::max(ecTotal_, l);
+        left = (l == 0 && ecTotal_ == 0) ? -1 : l; total = ecTotal_;
+    }
+    long ecKey_ = -1; int ecTotal_ = 0;
     bool saveable() const { return storyLevel == 0 && !chal.active && dailyMutator < 0 && !gameOver && playerHp > 0; }
     std::string saveRun() const;
     bool loadRun(const std::string& text);  // false (state untouched) when the text is invalid

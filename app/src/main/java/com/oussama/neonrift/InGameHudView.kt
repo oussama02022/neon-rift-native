@@ -104,7 +104,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         val r = RectF(w - 10f - 56f, 62f, w - 10f, 80f)
         fade(c, 3, r) {
         NeonUi.round(c, r, 9f, Color.argb(128, 5, 8, 20), Color.argb(150, 255, 107, 134), 1f, p)
-        NeonUi.label(c, "☠ " + s[8].toInt(), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, if (s.size > 14 && s[13] >= 0) "☠ " + s[13].toInt() + " / " + s[14].toInt() else "☠ " + s[8].toInt(), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         val b = boss
         if (b != null && b.size >= 3 && b[0] > 0.5f && b[2] > 0f) {
