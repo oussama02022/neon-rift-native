@@ -10,12 +10,20 @@ import android.view.View
 
 /** hudCustomizer.js: per-item position (centre as a fraction of the screen), size 50-200 % and opacity 15-100 %. Prefs "neon_hudlayout". */
 object HudLayout {
-    class Item(val id: String, val ar: String, val en: String, val wDp: Int, val hDp: Int, val bottomDp: Int, val rightDp: Int)
+    class Item(val id: String, val ar: String, val en: String, val wDp: Int, val hDp: Int, val bottomDp: Int, val rightDp: Int, val leftDp: Int = -1, val topDp: Int = -1, val centerX: Boolean = false)
     /** Default places match the layout params in MainActivity.startGame (bottom-right anchored). */
     val items = listOf(
         Item("dashBtn", "زر الداش", "Dash button", 78, 78, 40, 28),
         Item("weaponSwitchBtn", "زر تبديل السلاح", "Weapon switch", 60, 60, 48, 118),
-        Item("nukeBtn", "زر القنبلة", "Nuke button", 70, 70, 130, 32))
+        Item("nukeBtn", "زر القنبلة", "Nuke button", 70, 70, 130, 32),
+        // InGameHudView cards (drawn on a canvas; default rects = the ones in InGameHudView.onDraw)
+        Item("hudHp", "بطاقة الصحة", "Health card", 108, 24, 0, 0, leftDp = 8, topDp = 8),
+        Item("hudWave", "بطاقة الموجة", "Wave card", 140, 22, 0, 0, topDp = 8, centerX = true),
+        Item("hudLevel", "بطاقة المستوى", "Level card", 108, 24, 0, 8, topDp = 8),
+        Item("hudEnemies", "عدّاد الأعداء", "Enemy counter", 56, 18, 0, 10, topDp = 62),
+        Item("hudComp", "شارة المرافق", "Companion badge", 108, 24, 226, 0, leftDp = 10))
+    /** InGameHudView draw-slot (fade index) -> HudLayout item id. */
+    val cardSlots = mapOf(0 to "hudHp", 1 to "hudWave", 2 to "hudLevel", 3 to "hudEnemies", 6 to "hudComp")
     class Cfg(var cx: Float = Float.NaN, var cy: Float = Float.NaN, var s: Int = 100, var o: Int = 100)
     private fun p(c: Context) = c.getSharedPreferences("neon_hudlayout", Context.MODE_PRIVATE)
     fun load(c: Context, id: String): Cfg {
@@ -31,7 +39,11 @@ object HudLayout {
     fun resetAll(c: Context) { p(c).edit().clear().apply() }
 
     /** Default centre in dp for a screen of w x h dp. */
-    fun defaultCentre(it: Item, w: Float, h: Float) = (w - it.rightDp - it.wDp / 2f) to (h - it.bottomDp - it.hDp / 2f)
+    fun defaultCentre(it: Item, w: Float, h: Float): Pair<Float, Float> {
+        val x = if (it.centerX) w / 2f else if (it.leftDp >= 0) it.leftDp + it.wDp / 2f else w - it.rightDp - it.wDp / 2f
+        val y = if (it.topDp >= 0) it.topDp + it.hDp / 2f else h - it.bottomDp - it.hDp / 2f
+        return x to y
+    }
 
     /** Applies the saved layout to an already laid-out button of the game screen. */
     fun apply(c: Context, v: View, id: String, wPx: Int, hPx: Int) {

@@ -34,8 +34,21 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         }
         return yieldHits[i] != 0L && now - yieldHits[i] <= 450
     }
+    // hudCustomizer.js: saved position / size / opacity of the card drawn in slot i (HudLayout.cardSlots)
+    private val cardCfg: Map<Int, HudLayout.Cfg> = HudLayout.cardSlots.mapValues { HudLayout.load(context, it.value) }
     private inline fun fade(c: Canvas, i: Int, r: RectF, body: () -> Unit) {
-        if (yielding(i, r)) c.saveLayerAlpha(r.left - 4f, r.top - 4f, r.right + 4f, r.bottom + 4f, 31) else c.save()
+        val cf = cardCfg[i]
+        val custom = cf != null && (!cf.cx.isNaN() || cf.s != 100 || cf.o != 100)
+        val a = if (yielding(i, r)) 31 else if (custom) (cf!!.o * 255 / 100) else 255
+        if (a < 255) {
+            if (custom) c.saveLayerAlpha(0f, 0f, width / d, height / d, a) else c.saveLayerAlpha(r.left - 4f, r.top - 4f, r.right + 4f, r.bottom + 4f, a)
+        } else c.save()
+        if (custom) {
+            val cx = r.centerX(); val cy = r.centerY()
+            if (!cf!!.cx.isNaN()) c.translate(cf.cx * width / d - cx, cf.cy * height / d - cy)
+            val k = cf.s / 100f
+            c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy)
+        }
         body(); c.restore()
     }
 
