@@ -245,13 +245,7 @@ void Fx::update(float dt, Game& g) {
                 particles.push_back({bl.x, bl.y, 0, 0, .25f, .25f, 3.0f, -8.0f, c.r, c.g, c.b, 0, false});
             }
         }
-        const float mx = g.playerX - lastPX_, my = g.playerY - lastPY_;
-        if (std::hypot(mx, my) > .0015f && particles.size() < particleCap) {
-            const float a = std::atan2(my, mx);
-            particles.push_back({g.playerX - std::cos(a) * 16 * k, g.playerY - std::sin(a) * 16 * k,
-                                 -std::cos(a) * .15f, -std::sin(a) * .15f, .35f, .35f, 6.0f, -12.0f,
-                                 .2f, .85f, 1.0f, 2.0f, false});
-        }
+        // owner review: the cyan thrust dots behind the ship do not exist in the original
         lastPX_ = g.playerX; lastPY_ = g.playerY;
     }
 

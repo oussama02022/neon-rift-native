@@ -750,7 +750,7 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
             quad(gx, gy, l, 1.2f, aim + .6f + 1.5707963f, 4, C({1, 1, 1}, .55f * kk), true);
         }
     }
-    if (pw > .3f) {  // swirl streaks from the wing tips
+    if (false && pw > .3f) {  // swirl streaks from the wing tips (disabled: owner review, not visible in the original)
         lxAcc_ += lxDt_ * (24 + pw * 26);
         while (lxAcc_ >= 1) {
             lxAcc_ -= 1;
@@ -1147,7 +1147,6 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     disc(ppx, ppy, 12, C(pc, 1));
     disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
     }
-    ringShape(ppx, ppy, 22, C(pc, .35f + .15f * std::sin(t * 4)));
     drawPlayerSignature(g, fx, ppx, ppy);
 }
 
@@ -1169,7 +1168,6 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
     dashPrev_ = dashing;
     // (engine flame: lifeFX lxBefore() already draws the speed-driven flame; the extra glow dots added earlier were removed — owner review #5)
     // breathing halo
-    ringShape(px, py, (33 + 3 * std::sin(t * 2.2f)) * k, C(col, .09f + .05f * std::sin(t * 2.2f)));
     // alternating navigation lights at the wing tips
     for (int side = -1; side <= 1; side += 2) {
         const bool on = std::fmod(t * 1.4f + (side > 0 ? .5f : 0.0f), 1.0f) < .2f;
@@ -1377,27 +1375,8 @@ void Renderer::drawHud(const Game& g, const Fx& fx) {
     const float W = (float)vw_, H = (float)vh_;
     const float s = std::max(1.0f, g.density * .75f);
     const float y = H * .5f * (1.0f - .91f) * 1.0f + 6 * s;
-    for (int i = 0; i < 10; i++) {
-        const bool filled = g.playerHp / g.playerMaxHp * 100.0f > (float)i * 10.0f;
-        const float x = 24.0f * s + i * 13.0f * s;
-        if (filled) glow(x, y, 9 * s, C({.12f, .95f, .72f}, .35f));
-        disc(x, y, 4.5f * s, filled ? Col{.12f, .95f, .72f, 1} : Col{.16f, .20f, .24f, 1});
-    }
-    {  // XP bar along the top edge
-        const float frac = std::clamp(g.xp / g.xpNext, 0.0f, 1.0f), h = 3.0f * s;
-        rect(0, 0, W, h, C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), C(fx.accent, .12f), false);
-        rect(0, 0, W * frac, h, C(fx.accent, .95f), C(lighten(fx.accent, .5f), 1), C(lighten(fx.accent, .5f), 1), C(fx.accent, .95f), false);
-        glow(W * frac, h * .5f, 10 * s, C(fx.accent, .5f));
-    }
-    if (g.boss.active) {
-        const float total = 220.0f * s, left = W * .5f - total * .5f;
-        for (int i = 0; i < 20; i++) {
-            const bool filled = g.boss.hp > g.boss.maxHp * (float)i / 20.0f;
-            const float x = left + i * (total / 20.0f) + total / 40.0f;
-            if (filled) glow(x, y, 7 * s, C({1, .1f, .32f}, .3f));
-            disc(x, y, 3.5f * s, filled ? Col{1, .10f, .32f, 1} : Col{.18f, .12f, .18f, 1});
-        }
-    }
+    // owner review: the HP/boss dot rows and the top-edge XP bar are not in the original HUD (Kotlin draws the bars)
+    (void)W; (void)H; (void)y; (void)s;
     (void)fx;
 }
 
