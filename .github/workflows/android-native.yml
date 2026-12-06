@@ -111,3 +111,4 @@ jobs:
           gh release delete latest --cleanup-tag --yes || true
           gh release create latest neon-rift-native-debug.apk --prerelease --title "Latest build" \
             --notes "Auto-built from native-core @ ${GITHUB_SHA::7}. Install the APK on an Android phone." --target "$GITHUB_SHA"
+# workflows permission probe
