@@ -12,6 +12,7 @@ void Game::updateCompanion(float dt) {
     if (compDeadT > 0) {  // companionDie -> _compUpdateRespawns: absent for 20 s, returns at full health
         if ((compDeadT -= dt) <= 0) {
             compDeadT = 0; compHp = compMaxHp; compSinceHit = 0; compSpawnT = .8f;
+            emit(EvType::Cue, compX, compY, 0, 1, 1, 1, CUE_COMP_SND, CS_COMP_RETURN);  // companionSfx comp_return
             compPlaced = false; moveCompanion(0);
             emit(EvType::Teleport, compX, compY, 16, comp.cr, comp.cg, comp.cb);
         }
@@ -124,10 +125,15 @@ void Game::updateCompanion(float dt) {
             cb.vx = dx / d * sp; cb.vy = dy / d * sp; cb.pHoming = companionIndex == 2 ? .4f : .6f;
             if (companionIndex == 9) { cb.life = 2.0f; if (rnd(0, 1) < .30f) { cb.crit = true; cb.damage *= 2; } }
         }
+        {   // companions.js: each attack plays its own sound (pixie / aegis have none here)
+            static const int kAtkSnd[kCompanionCount] = {-1, CS_DRONE_SHOT, CS_FIREFLY_SHOT, -1, -1, CS_BAT_SWOOP, CS_WOLF_BITE, CS_FROST_NOVA, CS_MORTAR_FIRE, CS_OWL_SHOT, CS_TESLA_ZAP, CS_PHOENIX_CALL};
+            if (kAtkSnd[companionIndex] >= 0) emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, kAtkSnd[companionIndex]);
+        }
         companionTimer_ = comp.interval; compFireAnim = .2f;
         if ((compOc_ > 0 || compFren_ > 0) && companionTimer_ > comp.interval * .3f) companionTimer_ = comp.interval * .3f;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic
         playerHp = std::min(playerMaxHp, playerHp + 4);
+        emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, CS_MEDIC_HEAL);
         companionTimer_ = comp.interval; compFireAnim = .2f;
     }
 }
@@ -382,6 +388,7 @@ void Game::updateCompanionSkill(float dt, float cx, float cy) {
             break;
     }
     companionSkillFx(ci, cx, cy);
+    emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, CS_SKILL0 + ci);  // companionSfx skill_<id>
     emit(EvType::Explosion, cx, cy, 40, comp.cr, comp.cg, comp.cb);
 }
 

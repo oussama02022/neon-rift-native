@@ -340,7 +340,9 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::MeteorFall: N(Noise(.5f, .07f, BP, 3200).to(500).q(.8f).atk(.05f)); break;
         case Sfx::MeteorAlert: T(Tone(196).to(98).dur(.9f).saw().vol(.13f).lp(700).lpTo(200)); T(Tone(55).to(40).dur(.9f).vol(.2f)); break;
         case Sfx::Default: T(Tone(900).to(700).dur(.04f).tri().vol(.08f).lp(4000)); break;
-        default: return false;
+        default:  // companions/*.ogg ship as files (companionSfx.js); this blip only stands in if one is missing
+            if (id >= Sfx::CompSkillPixie) { T(Tone(700).to(500).dur(.08f).tri().vol(.08f).lp(4000)); break; }
+            return false;
     }
     return true;
 }

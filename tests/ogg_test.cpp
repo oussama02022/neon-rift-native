@@ -81,7 +81,7 @@ int main() {
     {
         Mixer m(48000, 1);
         const int n = loadSfxBank(assetReader, m);
-        CHECK(n == 10, "bank loads exactly the 10 shipped effects");
+        CHECK(n == 10 + 24, "bank loads exactly the shipped effects (10 + 24 companions/*.ogg, E5)");
         CHECK(loadSfxBank([](const std::string&, std::vector<uint8_t>&) { return false; }, m) == 0, "no assets -> nothing loaded");
         CHECK(m.trigger(Sfx::Shoot, 1000), "decoded shoot plays through the mixer");
         std::vector<float> buf(2 * 4096, 0.0f);

@@ -185,6 +185,11 @@ int main() {
         CHECK(AudioBridge::map(e, s, v) && s == Sfx::WaveComplete, "wave start -> wave_complete");
         e.a = 10;
         CHECK(AudioBridge::map(e, s, v) && s == Sfx::BossSpawn, "boss wave -> boss_spawn");
+        e.type = EvType::Cue; e.a = CUE_COMP_SND;
+        e.flags = 11; CHECK(AudioBridge::map(e, s, v) && s == Sfx::CompSkillPhoenix, "companion skill 11 -> skill_phoenix");
+        e.flags = CS_DRONE_SHOT; CHECK(AudioBridge::map(e, s, v) && s == Sfx::CompDroneShot, "drone shot");
+        e.flags = CS_COMP_RETURN; CHECK(AudioBridge::map(e, s, v) && s == Sfx::CompCompReturn, "comp_return");
+        e.flags = kCompSndCount; CHECK(!AudioBridge::map(e, s, v), "out of range companion sound is silent");
         e.type = EvType::Teleport;
         CHECK(!AudioBridge::map(e, s, v), "teleport is silent");
     }

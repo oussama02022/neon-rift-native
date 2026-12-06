@@ -22,12 +22,17 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
         case EvType::Cue: {
             static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse, Sfx::CompanionHit, Sfx::CompanionDown, Sfx::Default /* CUE_PROC */,
                                       Sfx::EnemyShoot, Sfx::BossShoot, Sfx::BossPhase, Sfx::NukeFire, Sfx::NukeReady, Sfx::MeteorWarn, Sfx::MeteorFall, Sfx::MeteorAlert,
-                                      Sfx::WeaponCharge, Sfx::WeaponOut, Sfx::Power};
+                                      Sfx::WeaponCharge, Sfx::WeaponOut, Sfx::Power, Sfx::Default /* CUE_COMP_SND */};
             static_assert(sizeof(cue) / sizeof(cue[0]) == kCueCount, "one sound per CueId");
             if (e.a == CUE_PROC) {  // weaponProcs.js sfx('proc_' + type)
                 static const Sfx proc[] = {Sfx::ProcBleed, Sfx::ProcSlow, Sfx::ProcPoison, Sfx::ProcArc, Sfx::ProcPull, Sfx::ProcBurn, Sfx::ProcStun};
                 if (e.flags < 1 || e.flags > 7) return false;
                 sfx = proc[e.flags - 1];
+                return true;
+            }
+            if (e.a == CUE_COMP_SND) {  // companionSfx.js: skill_<id> / drone_shot ... / comp_return
+                if (e.flags < 0 || e.flags >= kCompSndCount) return false;
+                sfx = (Sfx)((int)Sfx::CompSkillPixie + e.flags);  // the Sfx rows follow the CompSndId order
                 return true;
             }
             if (e.a < 0 || e.a >= kCueCount) return false;
