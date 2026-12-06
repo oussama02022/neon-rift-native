@@ -290,7 +290,7 @@ class MainActivity : Activity() {
                 }
                 view.relicFound().let { i -> RelicData.list.getOrNull(i)?.let { r -> bannerView?.show("💎 " + RelicData.t(selectedLanguage, "relic_found_short"), r.icon + " " + RelicData.t(selectedLanguage, r.id + "_name"), r.color) } }
             }
-            handler.postDelayed(this, 60)
+            handler.postDelayed(this, 100)
         }
     }
 
