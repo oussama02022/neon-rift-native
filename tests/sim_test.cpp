@@ -693,7 +693,7 @@ int main() {
         }
         CHECK((int)maxEnemies <= neon::kMaxEnemies, "enemy cap respected");
         CHECK(maxParticles > 0 && maxParticles <= 700, "particles active and capped");
-        CHECK(maxDist < 3.1f * std::max(1.0f, (float)g.width / g.height) + .5f, "enemies and boss stay near the player (no runaway units)");
+        CHECK(maxDist < 40.0f, "enemies keep chasing from where they are (no recycling as in the original; owner review #4), distances stay finite");
         CHECK(maxLevel > 1, "player levels up from orbs");
         std::printf("lvl=%d deaths=%d maxDist=%.2f ", maxLevel, deaths, maxDist);
         std::printf("%dx%d: maxWave=%d maxEnemies=%zu bullets=%zu\n", s[0], s[1], maxWave, maxEnemies, g.bullets.size());
