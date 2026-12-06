@@ -192,7 +192,15 @@ void Fx::update(float dt, Game& g) {
                 bannerWave = e.a;
                 waveBanner = 2.0f;
                 const int idx = biomeIndexForWave(e.a);
-                if (idx != biomeIndex) applyBiome(idx, true);
+                if (idx != biomeIndex) {
+                    applyBiome(idx, true);
+                    // endlessCheckBiomeChange: three accent bursts at 120 degree steps, 60 px from the player
+                    if (g.storyLevel == 0)
+                        for (int k = 0; k < 3; k++) {
+                            const float a = 6.2831853f / 3 * k;
+                            burst(g, g.playerX + std::cos(a) * 60, g.playerY + std::sin(a) * 60, 20, 180, 5.0f, kBiomes[idx].accent, .8f);
+                        }
+                }
                 break;
             }
         }
