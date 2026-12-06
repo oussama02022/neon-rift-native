@@ -24,7 +24,7 @@ class NativeMenuView(
     private val onAction: (Action) -> Unit
 ) : View(context) {
 
-    enum class Action { ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY }
+    enum class Action { CONTINUE, ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY }
 
     private val density = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -33,6 +33,8 @@ class NativeMenuView(
     private var pressed: Action? = null
     private var scale = 1f; private var ox = 0f; private var oy = 0f; private var lw = 360f
     private class Btn(val action: Action, val rect: RectF)
+    private var curShift = 0f  // vertical offset of everything below the optional continue row (hit rects are in untranslated space)
+    private fun btn(a: Action, r: RectF) = Btn(a, RectF(r).also { it.offset(0f, curShift) })
     private val buttons = ArrayList<Btn>()
     private val tick = object : Runnable { override fun run() { t += 1f / 60f; invalidate(); postOnAnimation(this) } }
 
@@ -43,7 +45,7 @@ class NativeMenuView(
     private fun x(l: Float, w: Float, cw: Float) = if (rtl) l + cw - w else l
 
     private fun hero(c: Canvas, r: RectF, a: Action, icon: String, label: String, col: Int) {
-        buttons.add(Btn(a, r))
+        buttons.add(btn(a, r))
         val d = if (pressed == a) .8f else 0f
         val rr = RectF(r.left + d, r.top + d, r.right - d, r.bottom - d)
         NeonUi.round(c, rr, 16f, NeonUi.panel, if (pressed == a) (col and 0x00FFFFFF or 0x99000000.toInt()) else NeonUi.border, 1.5f, p)
@@ -66,7 +68,7 @@ class NativeMenuView(
     }
 
     private fun tile(c: Canvas, r: RectF, a: Action, icon: String, label: String, col: Int) {
-        buttons.add(Btn(a, r))
+        buttons.add(btn(a, r))
         val d = if (pressed == a) .8f else 0f
         val rr = RectF(r.left + d, r.top + d, r.right - d, r.bottom - d)
         NeonUi.round(c, rr, 16f, NeonUi.panel, NeonUi.border, 1.5f, p)
@@ -90,11 +92,15 @@ class NativeMenuView(
     }
 
     override fun onDraw(c: Canvas) {
-        buttons.clear()
+        buttons.clear(); curShift = 0f
         val w = width.toFloat(); val h = height.toFloat()
-        scale = max(.5f, min(w / (360f * density), h / (780f * density))) * density
+        // menu.js #continueBtn: a hero row above "start" while a saved run exists (everything below shifts down by one row)
+        val hasSave = RunSaveStore.has(context)
+        val shift = if (hasSave) 82f else 0f
+        val designH = 780f + shift
+        scale = max(.5f, min(w / (360f * density), h / (designH * density))) * density
         lw = w / scale; val lh = h / scale
-        ox = 0f; oy = max(0f, (lh - 780f) / 2f)
+        ox = 0f; oy = max(0f, (lh - designH) / 2f)
         c.save(); c.scale(scale, scale)
         NeonUi.backdrop(c, lw, lh, t, p)
         c.translate(0f, oy)
@@ -117,19 +123,21 @@ class NativeMenuView(
         // top bar: best wave | info | shards
         val statW = (cw - 44f - 20f) / 2f
         stat(c, RectF(l, 171f, l + statW, 215f), "trophy", bestWave.toString(), NeonUi.gold, true)
-        val info = RectF(l + statW + 10f, 171f, l + statW + 54f, 215f); buttons.add(Btn(Action.INFO, info))
+        val info = RectF(l + statW + 10f, 171f, l + statW + 54f, 215f); buttons.add(btn(Action.INFO, info))
         NeonUi.round(c, info, 22f, NeonUi.panel, NeonUi.border, 1.5f, p)
         NeonIcons.draw(c, "info", info.centerX(), info.centerY(), 22f, NeonUi.cyan, p)
         stat(c, RectF(info.right + 10f, 171f, l + cw, 215f), "shard", shards.toString(), NeonUi.gold, false)
 
         // hero buttons
+        if (hasSave) hero(c, RectF(l, 229f, l + cw, 301f), Action.CONTINUE, "play", ContinueStrings.t(language), Color.rgb(74, 222, 128))
+        c.translate(0f, shift); curShift = shift
         hero(c, RectF(l, 229f, l + cw, 301f), Action.ENDLESS, "infinity", s("start"), NeonUi.cyan)
         hero(c, RectF(l, 311f, l + cw, 383f), Action.STORY, "book", s("storyMode"), NeonUi.purple)
         hero(c, RectF(l, 393f, l + cw, 465f), Action.DAILY_CHALLENGES, "clock", s("dc_title"), NeonUi.gold)
 
         // difficulty chip
         val label = "◈  " + s("diff_" + SettingsStore.str(context, "difficulty")); p.reset(); p.typeface = NeonUi.black; p.textSize = 13.5f
-        val chipW = p.measureText(label) + 36f; val chip = RectF(cx - chipW / 2, 477f, cx + chipW / 2, 506f); buttons.add(Btn(Action.DIFFICULTY, chip))
+        val chipW = p.measureText(label) + 36f; val chip = RectF(cx - chipW / 2, 477f, cx + chipW / 2, 506f); buttons.add(btn(Action.DIFFICULTY, chip))
         NeonUi.round(c, chip, 14.5f, Color.rgb(8, 30, 40), NeonUi.cyan and 0x00FFFFFF or 0x77000000, 1.3f, p, NeonUi.cyan and 0x00FFFFFF or 0x44000000)
         NeonUi.label(c, label, chip.centerX(), chip.centerY() + 5f, 13.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
 
@@ -145,7 +153,7 @@ class NativeMenuView(
         }
 
         // exit + footer
-        val ex = RectF(l, 698f, l + cw, 740f); buttons.add(Btn(Action.EXIT, ex))
+        val ex = RectF(l, 698f, l + cw, 740f); buttons.add(btn(Action.EXIT, ex))
         NeonUi.round(c, ex, 14f, Color.rgb(24, 8, 16), Color.rgb(74, 29, 44), 1.5f, p)
         val red = Color.rgb(255, 77, 109); val et = s("exitGame"); p.reset(); p.typeface = NeonUi.black; p.textSize = 15f
         val ew = p.measureText(et) + 30f; val ex0 = ex.centerX() - ew / 2f

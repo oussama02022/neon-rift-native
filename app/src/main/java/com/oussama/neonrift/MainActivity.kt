@@ -142,13 +142,10 @@ class MainActivity : Activity() {
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
-            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.EXIT) UiSound.open()  // menu.js: menu_open on every panel
+            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.CONTINUE && action != NativeMenuView.Action.EXIT) UiSound.open()  // menu.js: menu_open on every panel
             when (action) {
-                NativeMenuView.Action.ENDLESS -> if (RunSaveStore.has(this)) {
-                    android.app.AlertDialog.Builder(this).setCancelable(true)
-                        .setPositiveButton(ContinueStrings.t(selectedLanguage)) { _, _ -> startGame(resume = true) }
-                        .setNegativeButton(MenuStrings.t(selectedLanguage, "start")) { _, _ -> RunSaveStore.clear(this); startGame() }.show()
-                } else startGame()
+                NativeMenuView.Action.CONTINUE -> startGame(resume = true)  // menu.js #continueBtn -> loadGame()
+                NativeMenuView.Action.ENDLESS -> startGame()  // "start" is always a new run; the old save is overwritten at the first wave start, as in the original
                 NativeMenuView.Action.SETTINGS -> showSettings()
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> if (NgPlus.current(this) > 0 || NgPlus.unlocked(this) > 0) { screen = "ngplus"; setContentView(NgPlusView(this, selectedLanguage, { showMainMenu() }, { showStory() })) } else showStory()
@@ -397,6 +394,7 @@ class MainActivity : Activity() {
     }
     private var pauseOverlay: View? = null
     private var resumeInGame = false
+    private var settingsOpen = false  // in-game settings overlay: audio keeps running so volume changes are audible
 
     private fun showPause(openSettings: Boolean = false) {
         val frame = root ?: return
@@ -417,8 +415,11 @@ class MainActivity : Activity() {
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
-        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls(); applyButtonsOpacity(); applyDashSetting() },
-            onLanguage = { }, onClose = { frame.removeView(settingsView) })
+        // the pause froze the sound engine, so volume changes were inaudible until the run resumed (owner review #8):
+        // keep audio running while the settings are open, and give the sfx slider an audible preview
+        audio?.resume(); settingsOpen = true
+        settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyDashSetting() },
+            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false; if (pauseOverlay != null) audio?.pause() })
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 
@@ -756,8 +757,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        gameView?.onResume()
-        audio?.resume()
+        // owner review #14: coming back from the phone's home screen must not restart a run the player had paused
+        // (pause menu / in-game settings open, or the quick-pause button); auto-paused runs return to the pause menu
+        val stayPaused = gameView != null && (pauseOverlay != null || quickPaused || resumeInGame)
+        if (!stayPaused) gameView?.onResume()
+        if (!stayPaused || settingsOpen) audio?.resume()
         applyImmersiveMode()
         if (resumeInGame) { resumeInGame = false; showPause() }
     }
