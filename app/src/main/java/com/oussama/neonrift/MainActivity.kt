@@ -107,15 +107,21 @@ class MainActivity : Activity() {
         loading.language = selectedLanguage
         setContentView(loading)
 
-        // This stage completes Android's native screen setup; later asset/system
-        // initialization will report its own real progress through setProgress().
-        handler.postDelayed({
-            loading.setProgress(100)
-            handler.postDelayed({
-                if (prefs.getBoolean("language_chosen", false)) showMainMenu()
-                else showLanguageSelection()
-            }, 550)
-        }, 350)
+        // Original main.js runStep sequence: each step sets the target, waits 55 ms, runs, waits 35 ms; hide() = 100 then 550 ms.
+        val targets = intArrayOf(5, 12, 18, 28, 40, 45, 52, 58, 65, 75, 84, 92, 95, 97)
+        var i = 0
+        lateinit var step: Runnable
+        step = Runnable {
+            if (i < targets.size) { loading.setProgress(targets[i++]); handler.postDelayed(step, 90) }
+            else {
+                loading.setProgress(100)
+                handler.postDelayed({
+                    if (prefs.getBoolean("language_chosen", false)) showMainMenu()
+                    else showLanguageSelection()
+                }, 550)
+            }
+        }
+        handler.post(step)
     }
 
     private fun showLanguageSelection(fromSettings: Boolean = false) {

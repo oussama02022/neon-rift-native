@@ -38,7 +38,10 @@ class NativeLoadingView(context: Context) : View(context) {
             intArrayOf(cyan, purple, pink, Color.rgb(77, 255, 184))[it % 4]
         )
     }
-    private var progress = 0
+    private var progress = 0          // displayed value (eased)
+    private var target = 0f            // LoadingManager.target
+    private var current = 0f           // LoadingManager.current
+    private var lastTick = 0L
     /** Language code (the original shows the Arabic subtitle and a right-to-left bar for "ar"). */
     var language: String = "ar"
     private var frame = 0L
@@ -46,7 +49,7 @@ class NativeLoadingView(context: Context) : View(context) {
                                 val radius: Float, val alpha: Float, var phase: Float, val color: Int)
 
     fun setProgress(value: Int) {
-        progress = value.coerceIn(0, 100)
+        target = value.coerceIn(0, 100).toFloat()  // original: setProgress sets the target; the display eases toward it
         invalidate()
     }
 
@@ -67,6 +70,13 @@ class NativeLoadingView(context: Context) : View(context) {
         super.onDraw(canvas)
         val w = width.toFloat(); val h = height.toFloat()
         canvas.drawColor(Color.rgb(5, 8, 15))
+        val nowMs = android.os.SystemClock.uptimeMillis()
+        val steps = if (lastTick == 0L) 1 else ((nowMs - lastTick) / 16.7f).coerceIn(1f, 12f).toInt()
+        lastTick = nowMs
+        repeat(steps) {  // updateProgressDisplay at 60 fps: current += (target - current) * 0.18
+            if (Math.abs(current - target) > 0.5f) current += (target - current) * 0.18f else current = target
+        }
+        progress = Math.round(current)
         val now = frame++
         // Original loading.js: 18 softly pulsing particles, updated at 20 FPS.
         particles.forEach { q ->
