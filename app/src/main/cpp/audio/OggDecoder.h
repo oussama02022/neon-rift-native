@@ -16,6 +16,16 @@ namespace neon::audio {
 // Files with more than 2 channels keep their first two. Returns false (and an empty `out`) for null/empty/corrupt input.
 bool decodeOgg(const uint8_t* data, size_t size, Sample& out);
 
+// Music: the same decode but kept as int16 (a multi-minute track as floats would be 2x the memory). Files with more than
+// 2 channels keep their first two.
+struct PcmTrack {
+    std::vector<int16_t> data;  // interleaved
+    int channels = 2;
+    int sampleRate = 44100;
+    int frames() const { return channels > 0 ? (int)(data.size() / channels) : 0; }
+};
+bool decodeOggPcm16(const uint8_t* data, size_t size, PcmTrack& out);
+
 // Reads a named asset's bytes (same shape as game/render/Texture.h's AssetLoader, so the JNI AAssetManager loader fits both).
 using AssetReader = std::function<bool(const std::string& name, std::vector<uint8_t>& bytes)>;
 

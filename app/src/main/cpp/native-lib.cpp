@@ -11,11 +11,13 @@
 #include <chrono>
 #include <map>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 #include "audio/AudioBridge.h"
 #include "audio/AudioEngine.h"
 #include "audio/Mixer.h"
+#include "audio/Music.h"
 #include "audio/OggDecoder.h"
 #include "game/Fx.h"
 #include "game/FixedStep.h"
@@ -38,6 +40,8 @@ double g_qualityAccum = 0;  // seconds since the last AutoQuality::tick
 neon::audio::Mixer g_mixer;
 neon::audio::AudioEngine g_engine{g_mixer};
 neon::audio::AudioBridge g_bridge{g_mixer};
+neon::audio::MusicPlayer g_music;  // E4: music tracks decoded on demand, played through the mixer
+std::atomic<bool> g_musicLoading[(int)neon::audio::MusicSlot::Count];
 neon::StoryState g_story;  // story progress + carried player (GameState.h); D6 plugs it into Game later
 neon::FixedStep g_step;  // fixed 60 Hz simulation step (fixedStep.js); Fx stays per-frame
 AAssetManager* g_assets = nullptr;  // owned by the Java AssetManager (kept alive by a global ref)
@@ -70,6 +74,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeInit(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_renderer.textures().setAssetLoader(readAsset);
+    g_mixer.setMusicSource(&g_music);
     if (!g_sfxLoaded && g_assets) {  // decode assets/sfx once; the bank outlives GL context loss (E3b)
         const int n = neon::audio::loadSfxBank(readAsset, g_mixer);
         g_mixer.applyFallbacks();
@@ -613,6 +618,49 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeSe
 }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativePause(JNIEnv*, jclass) { g_engine.pause(); }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeResume(JNIEnv*, jclass) { g_engine.resume(); }
+
+// ---- E4 music: Kotlin names the track, the native player decodes it once (background thread) and cross-fades ----
+namespace {
+bool musicSlotFor(const std::string& n, neon::audio::MusicSlot& slot, std::string& file) {
+    using neon::audio::MusicSlot;
+    if (n == "menu_a") slot = MusicSlot::Menu; else if (n == "game_a") slot = MusicSlot::Game; else if (n == "boss_a") slot = MusicSlot::Boss;
+    else return false;  // no native version of other names (calm/rhythm/win/lose are not in assets yet): the caller keeps its fallback
+    file = "music/" + n + ".ogg";
+    return true;
+}
+void musicEnsure(neon::audio::MusicSlot slot, const std::string& file) {
+    if (g_music.hasTrack(slot) || g_musicLoading[(int)slot].exchange(true)) return;
+    std::thread([slot, file] {
+        std::vector<uint8_t> bytes;
+        auto t = std::make_shared<neon::audio::PcmTrack>();
+        if (readAsset(file, bytes) && neon::audio::decodeOggPcm16(bytes.data(), bytes.size(), *t)) {
+            g_music.setTrack(slot, t);
+            __android_log_print(ANDROID_LOG_INFO, TAG, "music %s: %d frames @ %d Hz", file.c_str(), t->frames(), t->sampleRate);
+        } else {
+            __android_log_print(ANDROID_LOG_WARN, TAG, "music %s: decode failed", file.c_str());
+            g_musicLoading[(int)slot] = false;  // lets a later request retry
+        }
+    }).detach();
+}
+}  // namespace
+
+// true when the native player took the track (engine running and a known name); false -> Kotlin plays it with MediaPlayer.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeAudio_nativeMusicPlay(JNIEnv* env, jclass, jstring name) {
+    if (!name || !g_sfxLoaded.load() || !g_engine.running()) return JNI_FALSE;
+    const char* c = env->GetStringUTFChars(name, nullptr);
+    const std::string n = c ? c : "";
+    if (c) env->ReleaseStringUTFChars(name, c);
+    neon::audio::MusicSlot slot; std::string file;
+    if (!musicSlotFor(n, slot, file)) return JNI_FALSE;
+    musicEnsure(slot, file);
+    g_music.play(slot);
+    return JNI_TRUE;
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeMusicSettings(JNIEnv*, jclass, jboolean on, jfloat volume) {
+    g_music.setEnabled(on == JNI_TRUE);
+    g_music.setVolume(volume);
+}
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeMusicStop(JNIEnv*, jclass) { g_music.stop(); }
 
 // Ads (AdsBridge): hold = true silences new sounds and pauses the stream; false resumes.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeAudioHold(JNIEnv*, jobject, jboolean hold) {
