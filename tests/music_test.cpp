@@ -147,6 +147,28 @@ int main() {
         go = false; ui.join();
         CHECK(ok, "output stays finite and bounded under concurrent control");
     }
+    // 12. every shipped music file (5 tracks x classic / calm / rhythm) decodes with the native decoder: one broken file would be silence
+    {
+        const char* ids[] = {"menu_a", "game_a", "boss_a", "victory", "defeat"}; const char* suffix[] = {"", "_calm", "_rhythm"};
+        int decoded = 0;
+        for (const char* id : ids) for (const char* suf : suffix) {
+            const std::string key = std::string(id) + suf;
+            std::ifstream f("app/src/main/assets/music/" + key + ".ogg", std::ios::binary);
+            std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+            if (bytes.empty()) continue;  // a file that is not in the repo (yet) is not a decode failure
+            auto t = std::make_shared<PcmTrack>();
+            const bool ok = decodeOggPcm16(bytes.data(), bytes.size(), *t);
+            CHECK(ok, (key + " decodes").c_str());
+            if (!ok) continue;
+            double e = 0; for (int16_t v : t->data) e += (double)v * v;
+            const double rms = std::sqrt(e / std::max<size_t>(1, t->data.size())) / 32768.0;
+            CHECK(t->frames() > t->sampleRate * 5 || std::string(id) == "victory" || std::string(id) == "defeat", (key + " is a full track").c_str());
+            CHECK(t->frames() > t->sampleRate * 3 && rms > 0.005, (key + " is audible").c_str());
+            CHECK(t->channels >= 1 && t->channels <= 2 && t->sampleRate >= 22050 && t->sampleRate <= 96000, (key + " format").c_str());
+            decoded++;
+        }
+        std::printf("music files decoded: %d of 15\n", decoded);
+    }
     std::printf(failures ? "music_test: %d FAILED\n" : "music_test: all passed\n", failures);
     return failures ? 1 : 0;
 }
