@@ -1,7 +1,10 @@
 package com.oussama.neonrift
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
@@ -19,6 +22,31 @@ class NativeInfoView(context: Context, private val language: String, private val
     private var scroll = 0f; private var maxScroll = 0f
     private val closeHit = RectF(); private val tabHits = arrayOf(RectF(), RectF())
     private fun s(k: String) = InfoData.t(language, k)
+
+    // Same sprites as in-game (11x11 atlas layout: enemy_0..13, player, boss_0..19 ...): C++ art overlay + boss PNGs from assets.
+    private val cell = 96; private val cells = 11
+    private var sheet: Bitmap? = null
+    private val enemyCell = mapOf("chaser" to 0, "speeder" to 1, "swarm" to 2, "shooter" to 3, "tank" to 4, "bomber" to 5, "splitter" to 6, "berserker" to 7,
+        "sniper" to 8, "orbiter" to 9, "healer" to 10, "ghost" to 11, "elite" to 12, "dasher" to 13)
+    private fun spriteCell(id: String): Int? = enemyCell[id] ?: id.removePrefix("boss_").toIntOrNull()?.takeIf { id.startsWith("boss_") && it in 0..19 }?.let { 15 + it }
+    private fun ensureSheet(): Bitmap? {
+        sheet?.let { return it }
+        return try {
+            val bm = Bitmap.createBitmap(cell * cells, cell * cells, Bitmap.Config.ARGB_8888)
+            val cv = Canvas(bm); val pt = Paint(Paint.FILTER_BITMAP_FLAG)
+            for (i in 0..19) context.assets.open("sprites/boss_$i.png").use { st ->
+                BitmapFactory.decodeStream(st)?.let { b -> val k = 15 + i; val x = (k % cells) * cell; val y = (k / cells) * cell; cv.drawBitmap(b, null, Rect(x, y, x + cell, y + cell), pt); b.recycle() }
+            }
+            val buf = java.nio.ByteBuffer.allocateDirect(bm.byteCount)
+            bm.copyPixelsToBuffer(buf); buf.rewind()
+            nativeArtSheet(buf, cell, cells)
+            buf.rewind(); bm.copyPixelsFromBuffer(buf)
+            sheet = bm; bm
+        } catch (e: Throwable) { null }
+    }
+    private external fun nativeArtSheet(buf: java.nio.ByteBuffer, cell: Int, cells: Int)
+    private val srcR = Rect(); private val dstR = RectF()
+    override fun onDetachedFromWindow() { sheet?.recycle(); sheet = null; super.onDetachedFromWindow() }
     private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun pick(m: Map<String, String>) = m[language] ?: m["en"] ?: m.values.firstOrNull() ?: ""
@@ -74,7 +102,12 @@ class NativeInfoView(context: Context, private val language: String, private val
                 val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
                 NeonUi.round(c, tile, 12f, Color.rgb(14, 24, 40), e.color and 0x00FFFFFF or 0x66000000, 1f, p, e.color and 0x00FFFFFF or 0x44000000)
-                EmojiIcons.draw(c, e.icon, tile.centerX(), tile.centerY(), 28f, p, e.color)
+                val sc = spriteCell(e.id); val sh = if (sc != null) ensureSheet() else null
+                if (sc != null && sh != null) {
+                    srcR.set((sc % cells) * cell, (sc / cells) * cell, (sc % cells) * cell + cell, (sc / cells) * cell + cell)
+                    dstR.set(tile.left + 3f, tile.top + 3f, tile.right - 3f, tile.bottom - 3f)
+                    p.reset(); p.isFilterBitmap = true; c.drawBitmap(sh, srcR, dstR, p)
+                } else EmojiIcons.draw(c, e.icon, tile.centerX(), tile.centerY(), 28f, p, e.color)
                 val tx = if (rtl) tile.left - 12f else tile.right + 12f
                 NeonUi.label(c, name, tx, r.top + 28f, 15f, NeonUi.text, NeonUi.black, al(true), 0f, p)
                 var ly = r.top + 46f
