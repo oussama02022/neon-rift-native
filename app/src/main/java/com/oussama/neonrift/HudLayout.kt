@@ -16,6 +16,7 @@ object HudLayout {
         Item("dashBtn", "زر الداش", "Dash button", 78, 78, 40, 28),
         Item("weaponSwitchBtn", "زر تبديل السلاح", "Weapon switch", 60, 60, 48, 118),
         Item("nukeBtn", "زر القنبلة", "Nuke button", 70, 70, 130, 32),
+        Item("joystick", "عصا التحكم", "Joystick", 140, 140, 24, 0, leftDp = 18),
         // InGameHudView cards (drawn on a canvas; default rects = the ones in InGameHudView.onDraw)
         Item("hudHp", "بطاقة الصحة", "Health card", 108, 24, 0, 0, leftDp = 8, topDp = 8),
         Item("hudWave", "بطاقة الموجة", "Wave card", 140, 22, 0, 0, topDp = 8, centerX = true),

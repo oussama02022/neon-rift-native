@@ -55,18 +55,25 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         controlMode = when (SettingsStore.str(context, "controlType")) { "direct-touch" -> 1; "joystick-dynamic" -> 2; else -> 0 }
         joyRight = SettingsStore.str(context, "joyPos") == "right"
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
-        queueEvent { try { nativeSetControls(controlMode, joyRight, sens) } catch (e: UnsatisfiedLinkError) { } }
+        val jc = HudLayout.load(context, "joystick"); joyCfg = jc
+        queueEvent { try { nativeSetControls(controlMode, joyRight, sens); nativeSetJoystick(jc.cx, jc.cy, jc.s / 100f, jc.o / 100f) } catch (e: UnsatisfiedLinkError) { } }
     }
     private var controlMode = 0
+    private var joyCfg = HudLayout.Cfg()
+    private external fun nativeSetJoystick(cx: Float, cy: Float, scale: Float, opacity: Float)
     private var joyRight = false
     private external fun nativeSetControls(mode: Int, right: Boolean, sens: Float)
 
     private fun isInsideDefaultJoystick(x: Float, y: Float): Boolean {
         if (controlMode != 0) return true  // direct / dynamic: any touch that reaches the game view (the HUD buttons are separate views)
         val joy = joystickGeometry()
-        val dx = x - (if (joyRight) width - joy.centerX else joy.centerX)
-        val dy = y - joy.centerY
-        return dx * dx + dy * dy <= joy.radius * joy.radius
+        val jc = joyCfg
+        val cx = if (!jc.cx.isNaN() && !jc.cy.isNaN()) jc.cx * width else if (joyRight) width - joy.centerX else joy.centerX
+        val cy = if (!jc.cx.isNaN() && !jc.cy.isNaN()) jc.cy * height else joy.centerY
+        val dx = x - cx
+        val dy = y - cy
+        val r = joy.radius * jc.s / 100f
+        return dx * dx + dy * dy <= r * r
     }
 
     override fun onTouch(view: View?, event: MotionEvent): Boolean {
