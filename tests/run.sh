@@ -97,6 +97,14 @@ echo "== relics_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
 "$OUT/relics_test"
 
+echo "== difficulty_test =="
+g++ $FLAGS -I$G tests/difficulty_test.cpp $UNITS -o "$OUT/difficulty_test"
+"$OUT/difficulty_test"
+
+echo "== hitstop_test =="
+g++ $FLAGS -I$G tests/hitstop_test.cpp $UNITS -o "$OUT/hitstop_test"
+"$OUT/hitstop_test"
+
 echo "== spatial_grid_test =="
 g++ $FLAGS -I$G tests/spatial_grid_test.cpp -o "$OUT/spatial_grid_test"
 "$OUT/spatial_grid_test"
