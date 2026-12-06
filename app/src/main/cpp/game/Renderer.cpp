@@ -699,7 +699,7 @@ void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float
     lxKick_ *= std::exp(-dt * 16); lxFlash_ = std::max(0.0f, lxFlash_ - dt * 14);
     const float alt = .5f + .5f * std::sin(t * 2.3f);
     const bool dashing = g.dashT > 0;
-    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = 52.0f;
+    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = 40.625f;
     quad(ppx + off * .62f, ppy + off, half * 1.1f, half * 1.1f, aim, 5.0f + (float)cell, C({0, 0, 0}, .3f * vis * (1 - alt * .2f)), false);
     quad(ppx + off * .5f, ppy + off * .82f, half * 1.02f, half * 1.02f, aim, 5.0f + (float)cell, C({0, 0, 0}, .2f * vis), false);
     if (dashing) {
@@ -854,7 +854,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
             else
-                sprite(kSp[e.type], px, py, e.r * 3.0f, C(e.owner > 0 ? c : tint, alpha), face);
+                sprite(kSp[e.type], px, py, e.r * 2.0f, C(e.owner > 0 ? c : tint, alpha), face);
         } else {
         disc(px, py, e.r, C(scale(c, .5f), alpha));
         disc(px, py, e.r * .74f, C(c, alpha));
@@ -1140,7 +1140,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             st = std::sin(pr * kPi) * .16f;
         }
         const float vis = (g.dashT > 0 || g.dashGrace > 0) ? .65f : 1.0f;
-        quad(ppx, ppy, 52 * (1 + st), 52 * (1 - st * .6f), aim + spin, 5.0f + (float)cell, hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis), false);
+        quad(ppx, ppy, 40.625f * (1 + st), 40.625f * (1 - st * .6f), aim + spin, 5.0f + (float)cell, hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis), false);
         lxAfter(g, fx, ppx, ppy, aim, pc);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));

@@ -22,7 +22,7 @@ void renderAtlasCells(uint8_t* rgba, int cell, int cellsPerRow, bool premultipli
     for (int i = 0; i < 14; i++) {
         Canvas2D c(cell, cell);
         c.translate(cell * .5f, cell * .5f);
-        drawEnemy(c, i, kEnemyColor[i], cell / 180.0f);
+        drawEnemy(c, i, kEnemyColor[i], cell / 120.0f);
         c.toRGBA8(buf.data(), premultiplied);
         blit(rgba, atlasW, i % cellsPerRow, i / cellsPerRow, buf, cell);
     }
@@ -31,7 +31,7 @@ void renderAtlasCells(uint8_t* rgba, int cell, int cellsPerRow, bool premultipli
         const int idx = k < 0 ? 14 : 47 + k;
         Canvas2D c(cell, cell);
         c.translate(cell * .5f, cell * .5f);
-        drawShip(c, k < 0 ? 0 : k, cell / 128.0f);
+        drawShip(c, k < 0 ? 0 : k, cell / 100.0f);
         c.toRGBA8(buf.data(), premultiplied);
         blit(rgba, atlasW, idx % cellsPerRow, idx / cellsPerRow, buf, cell);
     }
