@@ -65,6 +65,23 @@ void Game::updateCompanion(float dt) {
     }
     companionTimer_ -= dt;
     if (companionTimer_ > 0) return;
+    if (comp.behavior == 4) {  // companions.js _compShield: delete the enemy bullet nearest to the player inside radius 130 px (mines excluded), then cool down fireRate (0.4 s)
+        const float R = 130.0f * 2 / height;
+        int best = -1; float bd = R * R;
+        for (int i = (int)bullets.size() - 1; i >= 0; i--) {
+            const Bullet& b = bullets[i];
+            if (!b.enemy || b.mine) continue;
+            const float dx = b.x - playerX, dy = b.y - playerY, d = dx * dx + dy * dy;
+            if (d < bd) { bd = d; best = i; }
+        }
+        if (best < 0) { companionTimer_ = .05f; return; }
+        const Bullet b = bullets[best];
+        emit(EvType::Explosion, b.x, b.y, 6, comp.cr, comp.cg, comp.cb, 0, EV_SILENT);
+        bullets.erase(bullets.begin() + best);
+        emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, CS_AEGIS_BLOCK);
+        companionTimer_ = comp.interval; compFireAnim = .25f;
+        return;
+    }
 
     int target = -1;
     float td = 1e9f;

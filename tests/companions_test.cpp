@@ -75,6 +75,23 @@ static void testAegisClearsBullets() {
     int left = 0; for (auto& b : g.bullets) if (b.enemy) left++;
     CHECK(g.compUses_ == 1 && left == 0 && g.compDome_ > 3, "aegis dome clears enemy bullets and lasts 4 s");
 }
+static void testAegisShield() {  // _compShield: one enemy bullet within 130 px per 0.4 s, nearest first; mines and far bullets are ignored
+    neon::Game g = quiet(4);
+    g.enemies.push_back(dummy(1e5f, 0, 1));
+    for (int i = 0; i < 4; i++) g.bullets.push_back({g.playerX + (90 + i * 10) * kPx, g.playerY, 0, 0, 5, 3, 1, true, neon::KIND_ENEMY});
+    neon::Bullet far{g.playerX + 400 * kPx, g.playerY, 0, 0, 5, 3, 1, true, neon::KIND_ENEMY}; g.bullets.push_back(far);
+    neon::Bullet mine{g.playerX + 60 * kPx, g.playerY, 0, 0, 5, 3, 1, true, neon::KIND_MINE}; mine.mine = true; g.bullets.push_back(mine);
+    auto count = [&] { int n = 0; for (auto& b : g.bullets) if (b.enemy && !b.mine) n++; return n; };
+    auto framesToBlock = [&](int from) { int f = 0; while (count() == from && f < 200) { g.update(kDt); f++; } return f; };
+    const int f1 = framesToBlock(5);  // the shared companion timer starts at 0.6 s
+    CHECK(count() == 4 && f1 >= 34 && f1 <= 38, "aegis blocks exactly one bullet, after the initial 0.6 s");
+    const int f2 = framesToBlock(4);
+    CHECK(count() == 3 && f2 >= 22 && f2 <= 26, "aegis cools down 0.4 s between blocks");
+    for (int i = 0; i < 90; i++) g.update(kDt);
+    bool farLeft = false, mineLeft = false;
+    for (auto& b : g.bullets) { if (b.enemy && !b.mine && b.x > g.playerX + 300 * kPx) farLeft = true; if (b.mine) mineLeft = true; }
+    CHECK(count() == 1 && farLeft && mineLeft, "close bullets all blocked; far bullet and mine untouched");
+}
 static void testSkillPower() {
     neon::Game g = quiet(3);
     g.enemies.push_back(dummy(1e5f, 0, 1));
@@ -105,7 +122,7 @@ static void testHealth() {  // companions.js: contact damage, death for 20 s, re
     CHECK(g.compDeadT == 0 && g.compHp == g.compMaxHp, "companion returns at full health after 20 s");
 }
 int main() {
-    testCharge(); testMedic(); testNotReady(); testFrost(); testWolfKnockback(); testAegisClearsBullets(); testSkillPower(); testHealth();
+    testCharge(); testMedic(); testNotReady(); testFrost(); testWolfKnockback(); testAegisClearsBullets(); testAegisShield(); testSkillPower(); testHealth();
     if (fails) { std::printf("%d failures\n", fails); return 1; }
     std::printf("companions_test OK\n");
     return 0;
