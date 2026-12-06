@@ -108,7 +108,7 @@ g++ $FLAGS -Iapp/src/main/cpp tests/synth_test.cpp $AU/SfxSynth.cpp $AU/Mixer.cp
 "$OUT/synth_test"
 
 echo "== art_test =="
-g++ $FLAGS -Iapp/src/main/cpp/game -Iapp/src/main/cpp/game/art tests/art_test.cpp app/src/main/cpp/game/art/Canvas2D.cpp app/src/main/cpp/game/art/EnemyArt.cpp app/src/main/cpp/game/art/ArtAtlas.cpp -o "$OUT/art_test"
+g++ $FLAGS -Iapp/src/main/cpp/game -Iapp/src/main/cpp/game/art tests/art_test.cpp app/src/main/cpp/game/art/Canvas2D.cpp app/src/main/cpp/game/art/EnemyArt.cpp app/src/main/cpp/game/art/ShipArt.cpp app/src/main/cpp/game/art/ArtAtlas.cpp -o "$OUT/art_test"
 "$OUT/art_test"
 
 echo "ALL HOST TESTS PASSED"

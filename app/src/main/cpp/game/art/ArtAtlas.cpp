@@ -5,6 +5,7 @@
 
 #include "Canvas2D.h"
 #include "EnemyArt.h"
+#include "ShipArt.h"
 
 namespace art {
 namespace {
@@ -24,6 +25,15 @@ void renderAtlasCells(uint8_t* rgba, int cell, int cellsPerRow, bool premultipli
         drawEnemy(c, i, kEnemyColor[i], cell / 180.0f);
         c.toRGBA8(buf.data(), premultiplied);
         blit(rgba, atlasW, i % cellsPerRow, i / cellsPerRow, buf, cell);
+    }
+    // player (14 = default ship) and skin_* (47..54): +-64 units per cell.
+    for (int k = -1; k < 8; k++) {
+        const int idx = k < 0 ? 14 : 47 + k;
+        Canvas2D c(cell, cell);
+        c.translate(cell * .5f, cell * .5f);
+        drawShip(c, k < 0 ? 0 : k, cell / 128.0f);
+        c.toRGBA8(buf.data(), premultiplied);
+        blit(rgba, atlasW, idx % cellsPerRow, idx / cellsPerRow, buf, cell);
     }
 }
 }  // namespace art

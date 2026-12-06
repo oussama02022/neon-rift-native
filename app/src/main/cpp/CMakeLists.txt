@@ -24,7 +24,7 @@ add_library(neonrift SHARED
     game/Fx.cpp
     game/Renderer.cpp
     game/render/Image.cpp
-    game/art/Canvas2D.cpp game/art/EnemyArt.cpp game/art/ArtAtlas.cpp
+    game/art/Canvas2D.cpp game/art/EnemyArt.cpp game/art/ShipArt.cpp game/art/ArtAtlas.cpp
     game/render/Texture.cpp
     audio/Mixer.cpp
     audio/AudioBridge.cpp
