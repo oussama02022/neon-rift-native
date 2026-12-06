@@ -20,7 +20,8 @@ class HudButtonsView(context: Context, private val onTap: (Int) -> Unit) : View(
     var paused = false
         set(v) { field = v; invalidate() }
     private val size = 34f; private val gap = 8f
-    private fun rect(i: Int) = RectF(2f + i * (size + gap), 2f, 2f + i * (size + gap) + size, 2f + size)
+    var rtl = false  // original: DOM order pause, stats, settings mirrors in RTL (Arabic)
+    private fun rect(i: Int): RectF { val k = if (rtl) 2 - i else i; return RectF(2f + k * (size + gap), 2f, 2f + k * (size + gap) + size, 2f + size) }
     override fun onMeasure(w: Int, h: Int) {
         setMeasuredDimension(((3 * size + 2 * gap + 4f) * density).toInt(), ((size + 4f) * density).toInt())
     }

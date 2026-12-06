@@ -377,6 +377,7 @@ class MainActivity : Activity() {
             else showPause(openSettings = true)
         }
         frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
+        hb.rtl = selectedLanguage == "ar"
         hudButtons = hb
         root = frame
         applyButtonsOpacity(); applyButtonsSize()
