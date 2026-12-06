@@ -1377,11 +1377,14 @@ void Renderer::drawJoystick(const Game& g, const Fx& fx) {
         const float m = std::hypot(ox, oy);
         if (m > joy.maxTravel) { ox *= joy.maxTravel / m; oy *= joy.maxTravel / m; }
     }
-    disc(joy.cx, joy.cy, joy.size * .5f, C({.025f, .105f, .145f}, .85f));
-    disc(joy.cx, joy.cy, joy.size * .5f - 2.0f * g.density, C({.012f, .025f, .055f}, .9f));
-    ringShape(joy.cx, joy.cy, joy.size * .5f, C(fx.accent, .35f));
-    glow(joy.cx + ox, joy.cy + oy, joy.nub * .9f, C(fx.accent, g.touchActive ? .45f : .2f));
-    disc(joy.cx + ox, joy.cy + oy, joy.nub * .5f, C({.10f, .48f, .58f}, 1));
+    // hud.css .stick/.nub at hud-rim.css opacity .55: faint #52f7ff ring (border 33, fill 10..05) and a glowing nub (fill 44..22, border 88)
+    const Rgb cy3 = {.322f, .969f, 1.0f};
+    const float o = .55f, bw = 2.0f * g.density;
+    disc(joy.cx, joy.cy, joy.size * .5f, C(cy3, .05f * o));
+    ringShape(joy.cx, joy.cy, joy.size * .5f - bw, C(cy3, .18f * o));
+    glow(joy.cx + ox, joy.cy + oy, joy.nub * .8f, C(cy3, .3f * o));
+    disc(joy.cx + ox, joy.cy + oy, joy.nub * .5f, C(cy3, .2f * o));
+    ringShape(joy.cx + ox, joy.cy + oy, joy.nub * .5f, C(cy3, .53f * o));
 }
 
 void Renderer::drawHud(const Game& g, const Fx& fx) {
