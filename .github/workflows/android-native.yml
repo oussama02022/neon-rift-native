@@ -58,6 +58,17 @@ jobs:
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
           unzip -l "$APK" | grep -E "lib/.*/libneonrift\.so"
 
+      - name: APK size report (S7)
+        run: |
+          for APK in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
+            [ -f "$APK" ] || continue
+            MB=$(( $(stat -c %s "$APK") / 1048576 ))
+            echo "$APK: ${MB} MB"
+            echo "- \`$(basename "$APK")\`: ${MB} MB" >> "$GITHUB_STEP_SUMMARY"
+            [ "$MB" -lt 150 ] || { echo "APK over 150 MB"; exit 1; }
+          done
+          unzip -l app/build/outputs/apk/debug/*.apk | sort -k1 -n -r | head -8
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
