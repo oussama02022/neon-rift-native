@@ -63,6 +63,18 @@ int main() {
         m.setEnabled(true); m.setHold(true); CHECK(!m.trigger(Sfx::Shoot, 6000), "ad hold");
     }
 
+    // ---- companionSfx.js: no two non-important companion sounds within 70 ms, at most 2 still playing; important ones always play ----
+    {
+        Mixer m(48000, 1);
+        for (Sfx x : {Sfx::CompDroneShot, Sfx::CompWolfBite, Sfx::CompTeslaZap, Sfx::CompOwlShot, Sfx::CompSkillPixie}) m.setSample(x, -1, tone(0.5f));
+        CHECK(m.trigger(Sfx::CompDroneShot, 1000), "first companion shot plays");
+        CHECK(!m.trigger(Sfx::CompWolfBite, 1030), "second companion sound within 70 ms is dropped");
+        CHECK(m.trigger(Sfx::CompWolfBite, 1100), "second companion sound after 70 ms plays");
+        CHECK(!m.trigger(Sfx::CompTeslaZap, 1200), "third simultaneous companion sound is dropped");
+        CHECK(m.trigger(Sfx::CompSkillPixie, 1210), "important companion skill sound is never dropped");
+        CHECK(m.trigger(Sfx::CompOwlShot, 2000), "plays again once the earlier ones ended");
+    }
+
     // ---- priority gating by voice count (6 low / 10 normal / high always) ----
     {
         Mixer m(48000, 3);

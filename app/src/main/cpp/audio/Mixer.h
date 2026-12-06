@@ -95,6 +95,8 @@ private:
     // audio-thread state
     int outRate_;
     std::array<Voice, kPhysVoices> voices_arr_{};
+    double compLastAny_ = 0;                      // companionSfx.js: lastAny / active (expiry times of recently started companion sounds)
+    std::array<double, 8> compEnd_{};
     std::atomic<int> voices_{0};
     std::atomic<MusicSource*> music_{nullptr};
     std::atomic<float> musicGain_{1.0f};
