@@ -417,9 +417,16 @@ class MainActivity : Activity() {
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
-        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls(); applyButtonsOpacity() },
+        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls(); applyButtonsOpacity(); applyDashSetting() },
             onLanguage = { }, onClose = { frame.removeView(settingsView) })
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    /** dash.js dashAuto toggled from the in-game settings: the core flag and the manual dash button follow it at once. */
+    private fun applyDashSetting() {
+        val auto = SettingsStore.bool(this, "dashAuto")
+        gameView?.setDashAuto(auto)
+        dashButton?.visibility = if (auto) View.GONE else View.VISIBLE
     }
 
     private fun resumeGame() {
