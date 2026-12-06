@@ -1,0 +1,4 @@
+/usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
+  -C \
+  /home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/Debug/41b243ee/armeabi-v7a \
+  neonrift

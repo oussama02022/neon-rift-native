@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.oussama.neonrift.ScreenshotTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:03:02" hostname="runnervm5g69j" time="9.511">
+  <properties/>
+  <testcase name="gameover" classname="com.oussama.neonrift.ScreenshotTest" time="6.353"/>
+  <testcase name="achievements" classname="com.oussama.neonrift.ScreenshotTest" time="0.551"/>
+  <testcase name="language" classname="com.oussama.neonrift.ScreenshotTest" time="0.167"/>
+  <testcase name="storyResult" classname="com.oussama.neonrift.ScreenshotTest" time="0.098"/>
+  <testcase name="controls" classname="com.oussama.neonrift.ScreenshotTest" time="0.128"/>
+  <testcase name="hud" classname="com.oussama.neonrift.ScreenshotTest" time="0.085"/>
+  <testcase name="info" classname="com.oussama.neonrift.ScreenshotTest" time="0.252"/>
+  <testcase name="menu" classname="com.oussama.neonrift.ScreenshotTest" time="0.234"/>
+  <testcase name="shop" classname="com.oussama.neonrift.ScreenshotTest" time="0.536"/>
+  <testcase name="daily" classname="com.oussama.neonrift.ScreenshotTest" time="0.101"/>
+  <testcase name="stats" classname="com.oussama.neonrift.ScreenshotTest" time="0.085"/>
+  <testcase name="story" classname="com.oussama.neonrift.ScreenshotTest" time="0.309"/>
+  <testcase name="loading" classname="com.oussama.neonrift.ScreenshotTest" time="0.178"/>
+  <testcase name="storyResultFail" classname="com.oussama.neonrift.ScreenshotTest" time="0.075"/>
+  <testcase name="challenge" classname="com.oussama.neonrift.ScreenshotTest" time="0.105"/>
+  <testcase name="gameoverEn" classname="com.oussama.neonrift.ScreenshotTest" time="0.101"/>
+  <testcase name="settings" classname="com.oussama.neonrift.ScreenshotTest" time="0.15"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

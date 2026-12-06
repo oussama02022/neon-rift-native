@@ -1,0 +1,197 @@
+[
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/native-lib.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/native-lib.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/native-lib.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Game.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Game.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Game.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Relics.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Relics.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Relics.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/WeaponProcs.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/WeaponProcs.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/WeaponProcs.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/SkinAbilities.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/SkinAbilities.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/SkinAbilities.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Dash.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Dash.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Dash.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Extras.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Extras.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Extras.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Player.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Player.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Player.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Enemies.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Bosses.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bosses.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bosses.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/EnemyAI.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/EnemyAI.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/EnemyAI.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/StoryEnemies.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryEnemies.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryEnemies.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/WaveThemes.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/WaveThemes.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/WaveThemes.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/StoryBosses.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryBosses.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryBosses.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Companions.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Companions.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Companions.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Weapons.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Weapons.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Weapons.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Bullets.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bullets.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bullets.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Orbs.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Orbs.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Orbs.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Progression.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Progression.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Progression.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Hazards.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Hazards.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Hazards.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Challenges.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Challenges.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Challenges.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/ChallengeRun.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/ChallengeRun.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/ChallengeRun.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/RunSave.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/RunSave.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/RunSave.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Meta.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Meta.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Meta.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Areas.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Areas.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Areas.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Fx.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Fx.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Fx.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/Renderer.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/render/Image.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/render/Image.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/render/Image.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/art/Canvas2D.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/Canvas2D.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/Canvas2D.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/art/EnemyArt.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/EnemyArt.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/EnemyArt.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/art/ShipArt.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/art/ArtAtlas.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ArtAtlas.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ArtAtlas.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/game/render/Texture.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/render/Texture.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/render/Texture.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/Mixer.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Mixer.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Mixer.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/AudioBridge.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/AudioBridge.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/AudioBridge.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/AudioEngine.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/AudioEngine.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/AudioEngine.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/OggDecoder.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/OggDecoder.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/OggDecoder.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/Music.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Music.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Music.cpp"
+},
+{
+  "directory": "/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/RelWithDebInfo/24o313m4/arm64-v8a",
+  "command": "/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/usr/local/lib/android/sdk/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dneonrift_EXPORTS -I/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -Wall -Wextra -O2 -g -DNDEBUG -fPIC -o CMakeFiles/neonrift.dir/audio/SfxSynth.cpp.o -c /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/SfxSynth.cpp",
+  "file": "/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/SfxSynth.cpp"
+}
+]
