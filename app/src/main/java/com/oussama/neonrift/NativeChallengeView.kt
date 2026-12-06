@@ -138,7 +138,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
             if (m.isNotEmpty()) NeonUi.label(c, m, 74f, top + 100f, 10.5f, NeonUi.cyan, NeonUi.bold, Paint.Align.LEFT, 0f, p)
             NeonUi.label(c, if (done) "✓" else "💎 ${it.reward}", 332f, top + 24f, 13f, if (done) Color.rgb(77, 255, 184) else NeonUi.gold, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         }
-        NeonUi.label(c, (if (ar) "إكمال الثلاثة: +30 💎" else "Complete all 3: +30 💎") + "   " + (ChallengeStrings.t(language, "dc_streak") + ": ") + DailyChallenges.streak(context), 180f, 470f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, "🎁 3/3: +30 💎" + "   " + (ChallengeStrings.t(language, "dc_streak") + ": ") + DailyChallenges.streak(context), 180f, 470f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
         c.restore()
     }
 

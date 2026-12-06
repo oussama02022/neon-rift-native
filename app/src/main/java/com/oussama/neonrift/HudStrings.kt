@@ -43,4 +43,22 @@ object HudStrings {
     fun lvl(lang: String) = (go[lang] ?: go.getValue("en"))[2]
     fun run(lang: String) = (go[lang] ?: go.getValue("en"))[3]
     fun totalShards(lang: String) = (go[lang] ?: go.getValue("en"))[4]
+
+    /** Shop toasts (i18n meta_notEnough, relic_no_slots). */
+    private val shop = mapOf(
+        "ar" to arrayOf("شظايا غير كافية", "لا توجد خانة فارغة"),
+        "en" to arrayOf("Not enough", "No free slots"),
+        "de" to arrayOf("Nicht genug", "Keine freien Slots"),
+        "id" to arrayOf("Tidak cukup", "Tidak ada slot kosong"),
+        "es" to arrayOf("Insuficiente", "Sin ranuras libres"),
+        "zh" to arrayOf("碎片不足", "没有空槽位"),
+        "hi" to arrayOf("काफ़ी नहीं", "कोई खाली स्लॉट नहीं"),
+        "tr" to arrayOf("Yetersiz", "Boş yuva yok"),
+        "ja" to arrayOf("シャード不足", "空きスロットなし"),
+        "fr" to arrayOf("Insuffisant", "Pas d\'emplacement libre"),
+        "pt" to arrayOf("Insuficiente", "Sem slots livres"),
+        "ru" to arrayOf("Недостаточно", "Нет свободных слотов"),
+    )
+    fun notEnough(lang: String) = (shop[lang] ?: shop.getValue("en"))[0]
+    fun noSlots(lang: String) = (shop[lang] ?: shop.getValue("en"))[1]
 }

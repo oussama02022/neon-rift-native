@@ -408,19 +408,19 @@ class NativeShopView(
                     3 -> info = if (info == h.ref) null else h.ref as String
                     5 -> {
                         val kc = h.ref as CompData.Comp
-                        if (!CompStore.owned(context, kc.id)) { if (CompStore.buy(context, kc)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
+                        if (!CompStore.owned(context, kc.id)) { if (CompStore.buy(context, kc)) say("✓") else say(HudStrings.notEnough(language)) }
                         else CompStore.toggle(context, kc)
                     }
                     40 -> {
                         val rl = h.ref as RelicData.Relic
                         if (RelicStore.upgradeCost(context, rl) < 0) say(RelicData.t(language, "relic_max_level"))
                         else if (RelicStore.upgrade(context, rl)) say(RelicData.t(language, "relic_upgraded") + " · " + RelicData.t(language, "relic_level") + " " + RelicStore.level(context, rl.id))
-                        else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
+                        else say(HudStrings.notEnough(language))
                     }
                     4 -> {
                         val rl = h.ref as RelicData.Relic
-                        if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards") }
-                        else if (!RelicStore.toggle(context, rl)) say(if (language == "ar") "الخانات ممتلئة (3)" else "All 3 slots in use")
+                        if (!RelicStore.owned(context, rl.id)) { if (RelicStore.buy(context, rl)) say("✓") else say(HudStrings.notEnough(language)) }
+                        else if (!RelicStore.toggle(context, rl)) say(HudStrings.noSlots(language))
                     }
                     8 -> {
                         val pr = h.ref as BillingBridge.Product
@@ -461,17 +461,17 @@ class NativeShopView(
                                 invalidate()
                             }
                         }
-                        else if (SkinStore.buy(context, sk)) say("✓") else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
+                        else if (SkinStore.buy(context, sk)) say("✓") else say(HudStrings.notEnough(language))
                     }
                     6 -> {
                         @Suppress("UNCHECKED_CAST") val pr = h.ref as Pair<WeaponData.Weapon, WeaponData.Up>
-                        if (WeaponStore.buy(context, pr.first, pr.second)) say("+1 " + WeaponData.t(language, "wup_" + pr.second.key)) else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
+                        if (WeaponStore.buy(context, pr.first, pr.second)) say("+1 " + WeaponData.t(language, "wup_" + pr.second.key)) else say(HudStrings.notEnough(language))
                     }
                     2 -> {
                         val u = h.ref as MetaData.Upgrade
                         if (MetaStore.cost(context, u) < 0) say("MAX")
                         else if (MetaStore.buy(context, u)) say("+1 " + s("meta_${u.id}_name") + " (${MetaStore.level(context, u.id)}/${u.max})")
-                        else say(if (language == "ar") "شظايا غير كافية" else "Not enough shards")
+                        else say(HudStrings.notEnough(language))
                     }
                 }
                 invalidate()
@@ -484,6 +484,6 @@ class NativeShopView(
     private fun say(m: String) {
         // original: buy/upgrade -> unlock/coin, refusal -> error
         if (m == "✓" || m.startsWith("+") || m.startsWith("🎉") || m.startsWith("🎨")) UiSound.unlock()
-        else if (m.contains("Not enough") || m.contains("غير كافية") || m.startsWith("❌") || m.contains("not available", true) || m.contains("slots in use") || m.contains("ممتلئة")) UiSound.error()
+        else if (m == HudStrings.notEnough(language) || m == HudStrings.noSlots(language) || m.contains("Not enough") || m.contains("غير كافية") || m.startsWith("❌") || m.contains("not available", true) || m.contains("slots in use") || m.contains("ممتلئة")) UiSound.error()
         toast = m; toastUntil = System.currentTimeMillis() + 1800; invalidate() }
 }
