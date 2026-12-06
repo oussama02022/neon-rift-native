@@ -335,9 +335,12 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 
 // Boss HUD bar (plan request 25): [active, hp, maxHp, phase]
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeBoss(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    const float v[5] = {g_game.boss.active ? 1.0f : 0.0f, g_game.boss.hp, g_game.boss.maxHp, (float)g_game.boss.phase,
-                        g_game.boss.story ? -1.0f - g_game.boss.id : (float)g_game.boss.id};  // [4]: endless boss index, or -1 - chapter boss index
+    static float v[5] = {0, 0, 0, 0, 0};  // OWNER 25: poll never blocks the UI thread on the frame lock; busy -> last value
+    std::unique_lock<std::mutex> lock(g_mu, std::try_to_lock);
+    if (lock.owns_lock()) {
+        v[0] = g_game.boss.active ? 1.0f : 0.0f; v[1] = g_game.boss.hp; v[2] = g_game.boss.maxHp; v[3] = (float)g_game.boss.phase;
+        v[4] = g_game.boss.story ? -1.0f - g_game.boss.id : (float)g_game.boss.id;  // [4]: endless boss index, or -1 - chapter boss index
+    }
     jfloatArray out = env->NewFloatArray(5);
     env->SetFloatArrayRegion(out, 0, 5, v);
     return out;
@@ -408,9 +411,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 
 // [secondary kWeapons index or -1, active(1) / pistol(0), charges, max charges, exhausted]
 extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeWeaponState(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    const int w = g_game.secondaryWeapon();
-    const jint v[5] = {w, g_game.secondaryActive() ? 1 : 0, g_game.secondaryChargeCount(), w >= 0 ? g_game.maxCharges(w) : 0, g_game.secondaryExhausted() ? 1 : 0};
+    static jint v[5] = {-1, 0, 0, 0, 0};  // OWNER 25: try_lock, stale value when busy
+    std::unique_lock<std::mutex> lock(g_mu, std::try_to_lock);
+    if (lock.owns_lock()) {
+        const int w = g_game.secondaryWeapon();
+        v[0] = w; v[1] = g_game.secondaryActive() ? 1 : 0; v[2] = g_game.secondaryChargeCount(); v[3] = w >= 0 ? g_game.maxCharges(w) : 0; v[4] = g_game.secondaryExhausted() ? 1 : 0;
+    }
     jintArray out = env->NewIntArray(5);
     env->SetIntArrayRegion(out, 0, 5, v);
     return out;
@@ -423,14 +429,16 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeGameView_n
 
 // hud.js updatePowersHud: seconds left of the temporary upgrades [pierce, lifesteal, explosive, homing, regen, xpBoost] (0 = inactive)
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePowers(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
     using namespace neon;
+    static float v[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};  // OWNER 25: try_lock, stale value when the frame holds the lock
+    std::unique_lock<std::mutex> lock(g_mu, std::try_to_lock);
     const int ids[6] = {UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST};
-    float v[9];
+    if (lock.owns_lock()) {
     for (int i = 0; i < 6; i++) v[i] = (g_game.tempTimer[ids[i]] > 0 && g_game.upLevel[ids[i]] > 0) ? g_game.tempTimer[ids[i]] : 0.0f;
     v[6] = g_game.tOverdrive > 0 ? g_game.tOverdrive : 0.0f;  // extras.js xFxHud chips (dur 10 s each)
     v[7] = g_game.tShield > 0 ? g_game.tShield : 0.0f;
     v[8] = g_game.tMagnet > 0 ? g_game.tMagnet : 0.0f;
+    }
     jfloatArray out = env->NewFloatArray(9);
     env->SetFloatArrayRegion(out, 0, 9, v);
     return out;
@@ -438,8 +446,10 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
 
 // enemyPointer.js: nearest living enemy as [found, distanceWorld, screenAngle]; Kotlin converts to dp and keeps the idle timer.
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNearestEnemy(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    float v[3] = {0, 0, 0};
+    static float v[3] = {0, 0, 0};  // OWNER 25: try_lock, stale value when busy
+    std::unique_lock<std::mutex> lock(g_mu, std::try_to_lock);
+    if (!lock.owns_lock()) { jfloatArray o = env->NewFloatArray(3); env->SetFloatArrayRegion(o, 0, 3, v); return o; }
+    v[0] = v[1] = v[2] = 0;
     float best = 1e18f;
     for (const neon::Enemy& e : g_game.enemies) {
         if (e.hp <= 0) continue;
@@ -478,8 +488,10 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
 
 // extras.js golden pointer: [shown, distance in world units, screen angle, seconds left]; hidden closer than 220 px
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeGolden(JNIEnv* env, jobject) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    float v[4] = {0, 0, 0, 0};
+    static float v[4] = {0, 0, 0, 0};  // OWNER 25: try_lock, stale value when busy
+    std::unique_lock<std::mutex> lock(g_mu, std::try_to_lock);
+    if (!lock.owns_lock()) { jfloatArray o = env->NewFloatArray(4); env->SetFloatArrayRegion(o, 0, 4, v); return o; }
+    v[0] = v[1] = v[2] = v[3] = 0;
     for (const neon::Enemy& e : g_game.enemies) {
         if (!e.golden || e.hp <= 0) continue;
         const float dx = e.x - g_game.playerX, dy = e.y - g_game.playerY, d = std::sqrt(dx * dx + dy * dy);
