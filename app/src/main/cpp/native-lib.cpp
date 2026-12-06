@@ -208,6 +208,19 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativePlatfor
     return out;
 }
 
+// meta.js permanent upgrades: levels in MetaData.kt order (vitality .. armor); run shards earned so far (native economy)
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativePlatform_nativeSetMeta(JNIEnv* env, jclass, jintArray levels) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    const jsize n = env->GetArrayLength(levels);
+    std::vector<jint> v((size_t)n);
+    env->GetIntArrayRegion(levels, 0, n, v.data());
+    g_game.setMeta(v.data(), (int)n);
+}
+extern "C" JNIEXPORT jfloat JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRunShards(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return g_game.shards;
+}
+
 // Revive after death (extra life / rewarded ad). Returns false when the run cannot be revived (won, or no-damage challenge breach).
 extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_nativeRevive(JNIEnv*, jclass) {
     std::lock_guard<std::mutex> lock(g_mu);

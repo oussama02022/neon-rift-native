@@ -30,7 +30,7 @@ bool Game::loadRun(const std::string& text) {
     if (num("v", 0) != 1) return false;
     const double hp = num("hp", 0), maxHp = num("maxHp", 0);
     if (!(hp > 0) || !(maxHp > 0) || num("wave", 0) < 1) return false;  // loadGame: corrupt save rejected
-    start();
+    start(); headStartQueue_ = false;  // a resumed run does not repeat the head start
     wave = std::max(1, (int)num("wave", 1));
     kills = std::max(0, (int)num("kills", 0));
     level = std::max(1, (int)num("level", 1)); xp = (float)std::max(0.0, num("xp", 0)); xpNext = (float)std::max(1.0, num("xpNext", base::XP_BASE));

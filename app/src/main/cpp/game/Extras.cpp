@@ -149,7 +149,7 @@ void Game::goldenReward(const Enemy& e) {
     spawnPickup(e.x - 26 * k, e.y, -1);
     spawnPickup(e.x + 26 * k, e.y, -1);
     spawnPickup(e.x, e.y + 26 * k, PK_COINS);
-    shards += 4 + wave * .25f;
+    shards += (4 + wave * .25f) * metaShardMul();
     emit(EvType::Explosion, e.x, e.y, 60, 1.0f, .82f, .40f);
     extrasBanner(XE_LOOT);
 }

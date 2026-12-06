@@ -195,6 +195,13 @@ class MainActivity : Activity() {
     private var lastDashCd = 0f
     private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
+    private var runShardsPaid = false
+    /** The native economy (kills, wave starts, coins, extras) is paid once per run, like metaAddShards in the original. */
+    private fun payRunShards() {
+        if (runShardsPaid) return
+        runShardsPaid = true
+        MetaStore.addShards(this, NativePlatform.nativeRunShards().toInt())
+    }
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
     private val weIcons = arrayOf("⚡", "👑", "🌊", "🎯", "💰", "📦")
@@ -244,10 +251,10 @@ class MainActivity : Activity() {
                     if (we in weIds.indices) bannerView?.show(weIcons[we] + " " + BannerStrings.t(selectedLanguage, "we_" + weIds[we]), BannerStrings.t(selectedLanguage, "we_" + weIds[we] + "_s").let { if (it.startsWith("we_")) "" else it }, weColors[we])
                 }
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
-                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
-                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null && dailySeed == 0) RunSaveStore.clear(this@MainActivity); if (storyLevel == 0 && challengeItem == null) MetaStore.addShards(this@MainActivity, MetaStore.runReward(this@MainActivity, s[3].toInt())); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
+                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null && dailySeed == 0) RunSaveStore.clear(this@MainActivity); payRunShards(); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
                     if (c.isNotEmpty()) showLevelUp(view, c, s[0].toInt())
@@ -277,7 +284,8 @@ class MainActivity : Activity() {
     private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
-        lastSaveSeq = -1
+        lastSaveSeq = -1; runShardsPaid = false
+        NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
         audio?.applySettings()
@@ -430,7 +438,7 @@ class MainActivity : Activity() {
             root?.addView(v, FrameLayout.LayoutParams(-1, -1))
             return
         }
-        val run = if (storyLevel == 0) MetaStore.runReward(this, s[3].toInt()) else 0
+        val run = if (storyLevel == 0) NativePlatform.nativeRunShards().toInt() else 0
         val L = selectedLanguage
         val sum = view.runSummary()
         val sumChips = ArrayList<Triple<String, String, String>>()
@@ -444,7 +452,7 @@ class MainActivity : Activity() {
         }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { runPrevBest = prefs.getInt("best_wave", 1); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { runPrevBest = prefs.getInt("best_wave", 1); runShardsPaid = false; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))

@@ -13,11 +13,12 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
 
     if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
 
+    const float aimMargin = (float)metaLvl[M_RANGE] * 10.0f * 2.0f / height;  // metaGetAimMarginPx: 10 px per range level
     int best = -1;
     float bd = 1e9f;
     for (int i = 0; i < (int)enemies.size(); i++) {
         const float dx = enemies[i].x - playerX, dy = enemies[i].y - playerY;
-        if (std::abs(dx) > aspect + .2f || std::abs(dy) > 1.2f) continue;
+        if (std::abs(dx) > aspect + .2f + aimMargin || std::abs(dy) > 1.2f + aimMargin) continue;
         const float d = dx * dx + dy * dy;
         if (d < bd) { bd = d; best = i; }
     }
@@ -26,7 +27,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     const bool atBoss = boss.active && (best < 0 || bdx * bdx + bdy * bdy < bd);
     if (best < 0 && !atBoss) return;
     const float tx = atBoss ? boss.x : enemies[best].x, ty = atBoss ? boss.y : enemies[best].y;
-    const float sp = 650 * (1.0f + rb[RB_BSPEED]) * 2.0f / height;
+    const float sp = 650 * (1.0f + rb[RB_BSPEED] + metaEff(M_BULLETSPEED)) * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
         const float aim = std::atan2(ty - playerY, tx - playerX);
         const int n = 1 + multiShot();
@@ -35,7 +36,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
             const bool crit = rnd(0, 1) < critChance();
             const float dmg = base::DMG * damageMul() * (1 + base::BULLET_SIZE_DMG_BONUS * eff(UP_GIANT)) * (crit ? critMul() : 1.0f);
             bullets.push_back({playerX + std::cos(a) * .04f, playerY + std::sin(a) * .04f, std::cos(a) * sp, std::sin(a) * sp,
-                               1.2f, 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE] + (int)rb[RB_PIERCE]});
+                               1.2f * (1.0f + metaEff(M_RANGE)), 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE] + (int)rb[RB_PIERCE]});
         }
         emit(EvType::Shot, playerX, playerY, 0, .32f, .95f, 1.0f, KIND_PRIMARY, multiShot() > 0 ? EV_BIG : 0);
         fireTimer_ = fireInterval();
@@ -55,9 +56,9 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         const size_t fresh = bullets.size();
         for (int k = 0; k < count; k++) {
             const float a = aim + (count == 1 ? 0 : ((float)k - (count - 1) * .5f) * spreadUse / (count - 1));
-            const float v = w.speed * (1.0f + rb[RB_BSPEED]) * 2.0f / height;
+            const float v = w.speed * (1.0f + rb[RB_BSPEED] + metaEff(M_BULLETSPEED)) * 2.0f / height;
             const bool crit = rnd(0, 1) < critChance();
-            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life, w.radius * bulletSizeMul(),
+            bullets.push_back({playerX, playerY, std::cos(a) * v, std::sin(a) * v, w.life * (1.0f + metaEff(M_RANGE)), w.radius * bulletSizeMul(),
                                w.damage * damageMul() * ((crit || (evolved(secondaryIndex_) && secondaryIndex_ == 10)) ? critMul() : 1.0f) * (evoNow ? kEvoDmg[secondaryIndex_] : 1.0f) * weaponDamageUp(secondaryIndex_),
                                false, KIND_WEAPON + secondaryIndex_, crit,
                                upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});

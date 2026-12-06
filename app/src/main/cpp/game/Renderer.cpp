@@ -1295,8 +1295,15 @@ void Renderer::drawOrbs(const Game& g, const Fx& fx) {
         toPx(g, o.x, o.y, px, py);
         const float pulse = 1.0f + .18f * std::sin(fx.time * 5.0f + o.x * 9.0f);
         const float r = 4.5f + std::min(4.0f, o.v * .06f);  // bigger when merged
-        glow(px, py, r * 3.2f * pulse, C({.32f, .95f, 1.0f}, .45f));
-        disc(px, py, r, C({.55f, 1.0f, 1.0f}, 1), true);
+        if (o.kind == 2) {  // orb.js heart: pink glow, white cross
+            glow(px, py, 18 * pulse, C({1.0f, .36f, .60f}, .55f));
+            disc(px, py, 6, C({1.0f, .50f, .70f}, 1), true);
+            rect(px - 1.2f, py - 4.5f, px + 1.2f, py + 4.5f, C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), false); rect(px - 4.5f, py - 1.2f, px + 4.5f, py + 1.2f, C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), false);
+            continue;
+        }
+        const bool rare = o.kind == 1;  // orb.js rare: golden
+        glow(px, py, r * 3.2f * pulse, rare ? C({1.0f, .82f, .40f}, .55f) : C({.32f, .95f, 1.0f}, .45f));
+        disc(px, py, r, rare ? C({1.0f, .88f, .55f}, 1) : C({.55f, 1.0f, 1.0f}, 1), true);
         disc(px, py, r * .45f, C({1, 1, 1}, 1), true);
     }
 }

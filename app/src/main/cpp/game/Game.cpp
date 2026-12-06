@@ -50,7 +50,7 @@ JoystickGeometry Game::joystick() const {
 
 void Game::startStory(int level, int ng) {
     level = std::clamp(level, 1, 200);
-    start();
+    start(); headStartQueue_ = false;  // head start (free level-ups) is for plain endless runs only
     ngPlus = std::max(0, ng);
     storyLevel = level; storyWon = false; storyStars = 0;
     wave = level;
@@ -83,7 +83,7 @@ void Game::startStory(int level, int ng) {
 
 void Game::startDaily(unsigned seed) {
     rng_.seed(seed);
-    start();
+    start(); headStartQueue_ = false;  // head start (free level-ups) is for plain endless runs only
     dailyMutator = (int)(seed % 5);
     switch (dailyMutator) {
         case 0: playerMaxHp = playerHp = 50; for (int i = 0; i < 3; i++) upLevel[UP_CALIBER]++; break;   // glass cannon
@@ -163,7 +163,9 @@ void Game::start() {
     waveEvent = -1; lastEventWave = 0; eventsCleared = 0; runTime = 0; evHp = evSpeed = evDmg = evVal = evGap = 1;
     ngPlus = 0; dailyMutator = -1; spawnRateMul = 1;
     storyLevel = 0; storyWon = false; storyStars = 0; storyHpMul = storyDmgMul = storySpeedMul = storyEliteMul = 1;
-    level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = base::HP + rb[RB_MAXHP] + skinBonus().maxHp;
+    level = 1; xp = 0; xpNext = base::XP_BASE; playerMaxHp = baseHp() + rb[RB_MAXHP] + skinBonus().maxHp;
+    if (const int hs = (int)metaEff(M_HEADSTART); hs > 0) { level = 1 + hs; xpNext = std::floor(base::XP_BASE * std::pow(1.15f, (float)hs)); }  // metaApplyToPlayer: headStart (JS uses 1.15 here)
+    headStartQueue_ = metaLvl[M_HEADSTART] > 0;
     for (int& l : upLevel) l = 0;
     for (float& b : upBonus) b = 0;
     recentUp_.clear();
@@ -190,6 +192,7 @@ void Game::start() {
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     extrasReset(); hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
+    if (metaEff(M_NUKESTART) > 0) { nukeReady = std::min((int)metaEff(M_NUKESTART), 3); }  // metaApplyToPlayer: nukeStart
     beginWave();
 }
 
@@ -220,10 +223,11 @@ void Game::cleanup() {
             relicDropFromEnemy(it->type);
             skinOnKill(&*it);
             kills++;
+            shards += (it->type == ELITE ? .25f : .05f) * shardKillMul();  // enemy.js: metaAddShards(base * totalMult)
             challengeOnKill(it->type, false);
             if (secondaryActive()) { run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_; }  // enemy_kill: attributed to the equipped weapon
             if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
-                nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]);
+                nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]) * (1.0f + metaEff(M_LOOTNUKE));
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; playCue(CUE_NUKE_READY); }
                 if (nukeReady >= nukeMaxReady()) nukeCharge = 0;
             }
@@ -256,12 +260,17 @@ void Game::cleanup() {
                   bullets.end());
     if (boss.active && boss.hp <= 0) {
         run.bossKills++;
+        shards += 2.5f * shardKillMul();
         challengeOnKill(-1, true);
         emit(EvType::BossKill, boss.x, boss.y, boss.r, 1.0f, .3f, .55f);
         pickups.push_back({PK_HEAL, boss.x - 24 * 2.0f / height, boss.y, 14.0f, 0});
         pickups.push_back({(int)rnd(0, kPickupKinds - .01f), boss.x + 24 * 2.0f / height, boss.y, 14.0f, 0});
-        for (int i = 0; i < 15 && orbs.size() < 600; i++)
-            orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, 50.0f, 0});
+        for (int i = 0; i < 15 && orbs.size() < 600; i++) {
+            float v = 50.0f * (1.0f + metaEff(M_LOOTXP)); int kind = 0;
+            if (metaEff(M_LOOTRARE) > 0 && rnd(0, 1) < metaEff(M_LOOTRARE)) { v *= 5; kind = 1; }
+            orbs.push_back({boss.x + rnd(-40, 40) * 2.0f / height, boss.y + rnd(-40, 40) * 2.0f / height, v, kind});
+        }
+        if (metaEff(M_LOOTHEAL) > 0) orbs.push_back({boss.x + rnd(-20, 20) * 2.0f / height, boss.y + rnd(-20, 20) * 2.0f / height, 0, 2});  // boss always drops a heart
         skinOnKill(nullptr);
         boss.active = false;
         offerRelicChoice();  // relicsTryDropFromEnemy: bossDropChance 1.0
@@ -289,11 +298,18 @@ void Game::cleanup() {
             return;
         }
         if (storyLevel == 0 && wave % kRelicMilestoneEvery == 0) offerRelicChoice();  // endlessStartWave: milestone drop
+        if (storyLevel == 0) shards += .5f * metaShardMul();  // endlessStartWave: metaAddShards(0.5 * mult)
         beginWave();
     }
 }
 
 void Game::update(float dt) {
+    if (headStartQueue_ && !gameOver && !storyWon) {  // endlessApplyHeadStart / ProcessHeadStartQueue: weapon pick first (level >= 5), then one free level-up per level
+        headStartQueue_ = false;
+        pendingLevels_ = (int)metaEff(M_HEADSTART);
+        if (level >= 5) { openWeaponOffer(); if (!weaponPending && pendingLevels_ > 0) openLevelUp(); }
+        else if (pendingLevels_ > 0) openLevelUp();
+    }
     if (levelUpPending || relicPending || weaponPending || gameOver || storyWon) return;  // paused: picking an upgrade or relic / run finished / level cleared
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);

@@ -15,6 +15,7 @@ void Game::maybeDrop(const Enemy& e) {
     if (e.type == ELITE) chance = .28f;
     else if (e.xDrop) chance = 1;
     else if (e.type == TANK || e.type == HIVE) chance = std::max(chance, .14f);
+    chance *= 1.0f + metaEff(M_DROPLUCK);  // extras.js: metaGetDropLuck
     chance = std::min(1.0f, chance * (1.0f + .25f * upLevel[UP_SCAVENGER]));
     if (rnd(0, 1) >= chance) return;
     spawnPickup(e.x, e.y, -1);
@@ -73,7 +74,7 @@ void Game::applyPickup(int kind) {
             }
             break;
         }
-        case PK_COINS: shards += 1.0f + wave * .1f; break;
+        case PK_COINS: shards += (1.0f + wave * .1f) * metaShardMul(); break;
         default: break;
     }
 }
@@ -93,7 +94,12 @@ void Game::updatePickups(float dt) {
 
 void Game::dropOrbs(const Enemy& e) {
     if (orbs.size() >= 600) return;
-    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, (e.val >= 0 ? e.val : kEnemyDefs[e.type].val) * evVal, 0});
+    float v = (e.val >= 0 ? e.val : kEnemyDefs[e.type].val) * evVal * (1.0f + metaEff(M_LOOTXP));  // enemy.js: lootXp
+    int kind = 0;
+    if (metaEff(M_LOOTRARE) > 0 && rnd(0, 1) < metaEff(M_LOOTRARE)) { v *= 5; kind = 1; }          // lootRare: x5 orb
+    orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, v, kind});
+    if (metaEff(M_LOOTHEAL) > 0 && rnd(0, 1) < metaEff(M_LOOTHEAL))                                 // lootHeal: heart orb
+        orbs.push_back({e.x + rnd(-20, 20) * 2.0f / height, e.y + rnd(-20, 20) * 2.0f / height, 0, 2});
 }
 
 void Game::updateOrbs(float dt) {
@@ -107,7 +113,7 @@ void Game::updateOrbs(float dt) {
             for (int i = 0; i < n && i < 300; i++) {
                 if (dead[i]) continue;
                 for (int j = i + 1; j < n && j < 300; j++)
-                    if (!dead[j] && orbs[i].kind == orbs[j].kind && std::hypot(orbs[i].x - orbs[j].x, orbs[i].y - orbs[j].y) < rad) {
+                    if (!dead[j] && orbs[i].kind != 2 && orbs[i].kind == orbs[j].kind && std::hypot(orbs[i].x - orbs[j].x, orbs[i].y - orbs[j].y) < rad) {
                         orbs[i].v += orbs[j].v;
                         dead[j] = 1;
                     }
@@ -130,7 +136,8 @@ void Game::updateOrbs(float dt) {
         }
         if (d < pickup) {
             emit(EvType::OrbPickup, o.x, o.y, 6, .32f, .95f, 1.0f);
-            gainXp(o.v);
+            if (o.kind == 2) playerHp = std::min(playerMaxHp, playerHp + std::max(4.0f, playerMaxHp * .06f));  // heart orb: 6% max HP
+            else gainXp(o.v);
             orbs.erase(orbs.begin() + i);
             if (levelUpPending) break;
         }

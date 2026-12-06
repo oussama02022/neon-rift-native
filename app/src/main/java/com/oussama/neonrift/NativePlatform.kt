@@ -23,6 +23,10 @@ object NativePlatform {
 
     /** Revives the dead player (full HP, 3 s invulnerability, clears the area). False when the run cannot be revived. */
     @JvmStatic external fun nativeRevive(): Boolean
+    /** meta.js upgrade levels in MetaData.list order. */
+    @JvmStatic external fun nativeSetMeta(levels: IntArray)
+    /** Shards earned by the current run in the native economy (kills, waves, coins, events). */
+    @JvmStatic external fun nativeRunShards(): Float
     /** Wave-start counter of a saveable endless run (-1 when the run is not saveable). */
     @JvmStatic external fun nativeRunSaveSeq(): Int
     @JvmStatic external fun nativeRunSave(): String

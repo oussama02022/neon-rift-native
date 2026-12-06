@@ -51,6 +51,7 @@ bool Game::hurtPlayer(float damage) {
     const float dodge = std::min(.5f, rb[RB_DODGE]);
     if (dodge > 0 && rnd(0, 1) < dodge) { invuln = std::max(invuln, .4f); return false; }
     if (rb[RB_DR] > 0) damage = std::max(1.0f, damage - rb[RB_DR]);
+    damage *= 1.0f - metaEff(M_ARMOR);  // metaGetArmor (cap 10%)
     playerHp = std::max(0.0f, playerHp - damage);
     if (rb[RB_REFLECT] > 0)
         for (auto& e : enemies)

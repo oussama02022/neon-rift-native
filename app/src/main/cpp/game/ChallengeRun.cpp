@@ -24,7 +24,7 @@ void Game::challengeEnd() {
 void Game::startChallenge(const Challenge& c, unsigned seed) {
     if (chal.active) challengeEnd();
     rng_.seed(seed);
-    start();
+    start(); headStartQueue_ = false;  // head start (free level-ups) is for plain endless runs only
     spawnLeft = 0;
     chal = ChallengeRun{};
     chal.active = true;

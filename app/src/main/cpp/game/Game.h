@@ -231,6 +231,17 @@ public:
     void challengeEnd();                       // undoes the relic-bonus changes of the modifiers
     double challengeProgress(const ChallengeGoal& g) const;
     void finishStory();
+    // meta.js permanent shop upgrades (levels in MetaData.kt order). Effects are read live, like metaGet* in the original.
+    enum MetaId { M_VITALITY, M_PRECISION, M_AGILITY, M_WISDOM, M_MAGNET, M_HEADSTART, M_NUKESTART, M_DROPLUCK, M_EXTRALIFE, M_LOOTXP, M_LOOTSHARD,
+                  M_LOOTHEAL, M_LOOTRARE, M_LOOTNUKE, M_RANGE, M_BULLETSPEED, M_FIRERATE, M_CRIT, M_ARMOR, kMetaCount };
+    int metaLvl[kMetaCount] = {};
+    void setMeta(const int* levels, int n);
+    float metaEff(int id) const;       // META_UPGRADES[id].effect(level) with the caps of metaGet*
+    float metaPlayer(int id) const { return storyLevel > 0 ? 0.0f : metaEff(id); }  // story keeps its own carried stats
+    float metaShardMul() const { return 1.0f + metaEff(M_LOOTSHARD); }  // metaGetShardMultiplier
+    float shardKillMul() const;        // meta x relic x skin (midas) x NG+ x difficulty
+    float baseHp() const { return storyLevel > 0 ? base::HP : std::min(base::HP_CAP, base::HP + metaEff(M_VITALITY)); }  // metaApplyToPlayer: vitality
+    bool headStartQueue_ = false;      // endlessApplyHeadStart: free level-ups right after a plain endless start
     // save.js saveGame/loadGame (endless only): a snapshot of the player taken at the start of every wave; Kotlin keeps the text.
     int runSaveSeq = 0;               // grows each time a wave starts in a plain endless run (the app persists saveRun() when it changes)
     bool saveable() const { return storyLevel == 0 && !chal.active && dailyMutator < 0 && !gameOver && playerHp > 0; }
