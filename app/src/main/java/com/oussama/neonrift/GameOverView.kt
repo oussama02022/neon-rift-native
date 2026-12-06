@@ -84,7 +84,7 @@ class GameOverView(
         val x = e.x / d / scale; val y = e.y / d / scale
         val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else 0
         if (e.actionMasked == MotionEvent.ACTION_DOWN) down = hit
-        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) { if (hit == 1) onRetry() else onMenu() }; down = 0 }
+        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) { UiSound.click(); if (hit == 1) onRetry() else onMenu() }; down = 0 }
         return true
     }
 }

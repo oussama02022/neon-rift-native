@@ -161,7 +161,7 @@ class NativeMenuView(
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { pressed = hit; invalidate() }
             MotionEvent.ACTION_MOVE -> if (hit != pressed) { pressed = null; invalidate() }
-            MotionEvent.ACTION_UP -> { val a = pressed; pressed = null; invalidate(); if (a != null && a == hit) onAction(a) }
+            MotionEvent.ACTION_UP -> { val a = pressed; pressed = null; invalidate(); if (a != null && a == hit) { UiSound.click(); onAction(a) } }
             MotionEvent.ACTION_CANCEL -> { pressed = null; invalidate() }
         }
         return true

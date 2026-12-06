@@ -104,8 +104,8 @@ class NativeInfoView(context: Context, private val language: String, private val
             }
             MotionEvent.ACTION_UP -> if (!moved) {
                 val x = e.x / scale; val y = e.y / scale
-                if (closeHit.contains(x, y)) onClose()
-                else for (i in 0..1) if (tabHits[i].contains(x, y) && tab != i) { tab = i; scroll = 0f; invalidate() }
+                if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
+                else for (i in 0..1) if (tabHits[i].contains(x, y) && tab != i) { UiSound.click(); tab = i; scroll = 0f; invalidate() }
             }
         }
         return true

@@ -158,9 +158,10 @@ class NativeAchievementsView(context: Context, private val language: String, pri
             }
             MotionEvent.ACTION_UP -> if (!moved) {
                 val h = hits.lastOrNull { it.r.contains(e.x / scale, e.y / scale) } ?: return true
+                if (h.kind != 0) UiSound.click()
                 when (h.kind) {
-                    0 -> onClose()
-                    1 -> { AchStore.claim(context, h.ach!!); invalidate() }
+                    0 -> UiSound.closeThen(onClose)
+                    1 -> { AchStore.claim(context, h.ach!!); UiSound.achievement(); invalidate() }
                     2 -> { filter = h.f; scroll = 0f; invalidate() }
                     3 -> { AchData.list.filter { state(context, it) == 0 }.forEach { AchStore.claim(context, it) }; invalidate() }
                 }

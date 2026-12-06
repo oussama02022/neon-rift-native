@@ -154,9 +154,10 @@ class NativeStoryView(
             }
             MotionEvent.ACTION_UP -> if (!moved) {
                 val h = hits.lastOrNull { it.r.contains(e.x / scale, e.y / scale) } ?: return true
+                if (h.kind != 0) UiSound.click()
                 val unlocked = StoryStore.unlocked(context)
                 when (h.kind) {
-                    0 -> onClose()
+                    0 -> UiSound.closeThen(onClose)
                     3 -> { chapterView = 0; scroll = 0f }
                     1 -> if ((h.n - 1) * 10 + 1 <= unlocked) { chapterView = h.n; scroll = 0f } else say("🔒 " + s("story_locked"))
                     2 -> if (h.n <= unlocked) onPick(h.n) else say("🔒 " + s("story_locked"))

@@ -401,8 +401,9 @@ class NativeShopView(
                 if (moved) return true
                 val lx = e.x / scale; val ly = e.y / scale
                 val h = hits.lastOrNull { it.r.contains(lx, ly) } ?: return true
+                if (h.kind != 0) UiSound.click()
                 when (h.kind) {
-                    0 -> onClose()
+                    0 -> UiSound.closeThen(onClose)
                     1 -> { tab = h.ref as Int; scroll = 0f; info = null }
                     3 -> info = if (info == h.ref) null else h.ref as String
                     5 -> {
@@ -480,5 +481,9 @@ class NativeShopView(
         return true
     }
 
-    private fun say(m: String) { toast = m; toastUntil = System.currentTimeMillis() + 1800; invalidate() }
+    private fun say(m: String) {
+        // original: buy/upgrade -> unlock/coin, refusal -> error
+        if (m == "✓" || m.startsWith("+") || m.startsWith("🎉") || m.startsWith("🎨")) UiSound.unlock()
+        else if (m.contains("Not enough") || m.contains("غير كافية") || m.startsWith("❌") || m.contains("not available", true) || m.contains("slots in use") || m.contains("ممتلئة")) UiSound.error()
+        toast = m; toastUntil = System.currentTimeMillis() + 1800; invalidate() }
 }

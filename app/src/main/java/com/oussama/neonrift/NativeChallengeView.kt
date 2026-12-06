@@ -145,10 +145,10 @@ class NativeChallengeView(context: Context, private val language: String, privat
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_UP) {
             val x = e.x / scale; val y = e.y / scale
-            if (closeHit.contains(x, y)) onClose()
+            if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
             else for (i in 0 until 3) {
                 val it = items.getOrNull(i) ?: continue
-                if (cardHits[i].contains(x, y) && !DailyChallenges.done(context, it.id)) onPlay(it)
+                if (cardHits[i].contains(x, y) && !DailyChallenges.done(context, it.id)) { UiSound.click(); onPlay(it) }
             }
         }
         return true

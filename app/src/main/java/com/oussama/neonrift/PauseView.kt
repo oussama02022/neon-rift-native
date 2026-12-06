@@ -38,7 +38,7 @@ class HudButtonsView(context: Context, private val onTap: (Int) -> Unit) : View(
         val hit = (0..2).firstOrNull { rect(it).contains(x, y) } ?: -1
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { down = hit; invalidate() }
-            MotionEvent.ACTION_UP -> { val d = down; down = -1; invalidate(); if (d >= 0 && d == hit) onTap(d) }
+            MotionEvent.ACTION_UP -> { val d = down; down = -1; invalidate(); if (d >= 0 && d == hit) { UiSound.click(); onTap(d) } }
             MotionEvent.ACTION_CANCEL -> { down = -1; invalidate() }
         }
         return true
@@ -100,7 +100,7 @@ class PauseView(
         val hit = btns.firstOrNull { it.second.contains(x, y) }?.first
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { down = hit; invalidate() }
-            MotionEvent.ACTION_UP -> { val d = down; down = null; invalidate(); if (d != null && d == hit) onAction(d) }
+            MotionEvent.ACTION_UP -> { val d = down; down = null; invalidate(); if (d != null && d == hit) { UiSound.click(); onAction(d) } }
             MotionEvent.ACTION_CANCEL -> { down = null; invalidate() }
         }
         return true

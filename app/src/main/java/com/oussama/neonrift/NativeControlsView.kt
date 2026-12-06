@@ -46,7 +46,7 @@ class NativeControlsView(context: Context, private val language: String, private
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_UP && closeR.contains(e.x / scale, e.y / scale)) onClose()
+        if (e.actionMasked == MotionEvent.ACTION_UP && closeR.contains(e.x / scale, e.y / scale)) UiSound.closeThen(onClose)
         return true
     }
 }

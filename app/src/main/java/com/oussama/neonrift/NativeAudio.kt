@@ -20,12 +20,16 @@ object NativeAudio {
     @JvmStatic external fun nativeMusicPlay(name: String): Boolean
     @JvmStatic external fun nativeMusicSettings(on: Boolean, volume: Float)
     @JvmStatic external fun nativeMusicStop()
+    @JvmStatic external fun nativePlaySfx(name: String): Boolean
 
     /** True when the native mixer has its sound bank and the output stream is running (it then plays the game effects). */
     fun active(): Boolean = loaded && try { nativeActive() } catch (e: UnsatisfiedLinkError) { false }
 
     /** E4: the native player takes the music track (menu_a / game_a / boss_a). False -> the caller plays it itself (MediaPlayer). */
     fun musicPlay(name: String): Boolean = loaded && try { nativeMusicPlay(name) } catch (e: UnsatisfiedLinkError) { false }
+
+    /** UI sound by name ("click", "menu_open", "coin", ...). False when the native engine is not running (caller falls back). */
+    fun sfx(name: String): Boolean = loaded && try { nativePlaySfx(name) } catch (e: UnsatisfiedLinkError) { false }
 
     /** settings "music" on/off and "musicVolume" 0..1. */
     fun musicSettings(on: Boolean, volume: Float) {

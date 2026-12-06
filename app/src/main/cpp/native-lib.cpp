@@ -673,6 +673,21 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeMu
     g_music.setEnabled(on == JNI_TRUE);
     g_music.setVolume(volume);
 }
+// UI sounds (click / menu_open / coin ...): by name through the same mixer path. The mixer ring has a single producer
+// (the GL thread, which holds g_mu while it consumes events), so the UI thread takes g_mu too.
+extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativeAudio_nativePlaySfx(JNIEnv* env, jclass, jstring name) {
+    if (!name || !g_sfxLoaded.load() || !g_engine.running()) return JNI_FALSE;
+    const char* c = env->GetStringUTFChars(name, nullptr);
+    const std::string n = c ? c : "";
+    if (c) env->ReleaseStringUTFChars(name, c);
+    int id = -1;
+    for (int i = 1; i < (int)neon::audio::Sfx::Count; i++) if (n == neon::audio::kSfxCfg[i].name) { id = i; break; }
+    if (id < 0) return JNI_FALSE;
+    const double nowMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_mixer.trigger((neon::audio::Sfx)id, nowMs);
+    return JNI_TRUE;
+}
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeMusicStop(JNIEnv*, jclass) { g_music.stop(); }
 
 // Ads (AdsBridge): hold = true silences new sounds and pauses the stream; false resumes.

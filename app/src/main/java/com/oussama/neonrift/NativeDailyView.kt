@@ -176,9 +176,10 @@ class NativeDailyView(context: Context, private val language: String, private va
             }
             MotionEvent.ACTION_UP -> if (!moved) {
                 val x = e.x / scale; val y = e.y / scale
-                if (closeHit.contains(x, y)) onClose()
+                if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
                 else if (claimHit.contains(x, y)) {
                     val g = DailyStore.claim(context)
+                    if (g > 0) { UiSound.coin() } else UiSound.error()
                     if (g > 0) { toast = "+$g"; toastUntil = System.currentTimeMillis() + 1800 }
                     invalidate()
                 }

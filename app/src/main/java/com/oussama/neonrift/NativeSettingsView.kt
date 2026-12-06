@@ -222,12 +222,13 @@ class NativeSettingsView(
                 if (dragSlider != null) { dragSlider = null; return true }
                 if (!moved) {
                     val h = hits.firstOrNull { it.kind != 4 && it.r.contains(lx, ly) }
+                    if (h != null && h.kind != 0) UiSound.click()
                     when (h?.kind) {
-                        0 -> onClose()
+                        0 -> UiSound.closeThen(onClose)
                         1 -> { tab = h.ref as Int; scroll = 0f; invalidate() }
                         2 -> { val it = h.ref as Toggle; SettingsStore.setBool(context, it.key, !SettingsStore.bool(context, it.key)); onChanged(it.key); invalidate() }
                         3 -> { val it = h.ref as Seg; SettingsStore.setStr(context, it.key, h.extra); onChanged(it.key); invalidate() }
-                        5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); "hudEdit" -> onHudEdit?.invoke(); else -> onClose() } }
+                        5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); "hudEdit" -> onHudEdit?.invoke(); else -> UiSound.closeThen(onClose) } }
                     }
                 }
             }

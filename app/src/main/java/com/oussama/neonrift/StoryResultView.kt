@@ -64,7 +64,7 @@ class StoryResultView(
         val x = e.x / d / scale; val y = e.y / d / scale
         val hit = rects.indices.firstOrNull { !rects[it].isEmpty && rects[it].contains(x, y) } ?: -1
         if (e.actionMasked == MotionEvent.ACTION_DOWN) down = hit
-        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down >= 0 && down == hit) when (hit) { 0 -> onNext(); 1 -> onRetry(); else -> onMenu() }; down = -1 }
+        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down >= 0 && down == hit) { UiSound.click(); when (hit) { 0 -> onNext(); 1 -> onRetry(); else -> onMenu() } }; down = -1 }
         return true
     }
 }

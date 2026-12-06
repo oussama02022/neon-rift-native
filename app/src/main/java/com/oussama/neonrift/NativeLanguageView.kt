@@ -98,7 +98,7 @@ class NativeLanguageView(
             MotionEvent.ACTION_MOVE -> if (h != down) { down = null; invalidate() }
             MotionEvent.ACTION_UP -> {
                 val d = down; down = null
-                if (d != null && d == h) { if (d == "_ok") onConfirm(selected) else selected = d }
+                if (d != null && d == h) { UiSound.click(); if (d == "_ok") onConfirm(selected) else selected = d }
                 invalidate()
             }
             MotionEvent.ACTION_CANCEL -> { down = null; invalidate() }

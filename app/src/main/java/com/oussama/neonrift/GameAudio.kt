@@ -81,7 +81,12 @@ class GameAudio(private val context: Context) {
         if (NativeAudio.active()) return
         for (i in 0 until 8) if (bits and (1 shl i) != 0) play(i)
     }
-    fun click() = play(8)
+    /** UI sound by original name; native mixer first, SoundPool click as the fallback for the generic ones. */
+    fun ui(name: String) {
+        if (NativeAudio.sfx(name)) return
+        if (name == "click" || name == "menu_open" || name == "menu_close") play(8)
+    }
+    fun click() = ui("click")
     fun weaponSwap() = play(9)
 
     /** "menu_a", "game_a" or "boss_a"; keeps playing if that track is already active. */
