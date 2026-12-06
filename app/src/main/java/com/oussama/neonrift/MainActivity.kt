@@ -343,7 +343,7 @@ class MainActivity : Activity() {
             contentDescription = "Dash"
             setOnClickListener { view.dash() }  // the core plays the dash sound
         }
-        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(78), dp(78), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(40); rightMargin = dp(28) })
+        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(52); rightMargin = dp(126) })
         if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
         dashButton = dashBtn
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
@@ -366,7 +366,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setOnClickListener { if (view.nuke()) audio?.click() }
         }
-        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(70), dp(70), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(130); rightMargin = dp(32) })
+        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(36); rightMargin = dp(24) })
         nukeButton = nukeBtn
         var hb: HudButtonsView? = null
         hb = HudButtonsView(this) { which ->
