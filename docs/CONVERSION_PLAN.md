@@ -213,6 +213,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
+| 2026-12-06 | Claude (A، بإذن المستخدم) | صقل S2/S4 (اختبار إجهاد) | سجل git: `[S2][S4] stress test` | ✅ `tests/run.sh` (+`stress_test`) | ⏳ CI | 207 ألف إطار في كل الأوضاع بلا قيم غير صالحة؛ متوسط update ≈0.007ms. |
 | 2026-12-06 | Claude (A، بإذن المستخدم) | F8 (أنماط التحكم) | سجل git: `[F8] control modes` | ✅ `tests/run.sh` (+`controls_test`) + فحص صياغة `Renderer.cpp` | ⏳ CI (دُمج دون انتظاره)؛ Kotlin/JNI غير مُترجَمين محلياً | static/direct/dynamic + joyPos + حساسية اللمس المباشر؛ الـdash يستعمل نفس المدخل. |
 | 2026-12-06 | Claude (A، بإذن المستخدم) | E4 (أنماط الموسيقى + فوز/هزيمة) | سجل git: `[E4] music styles` | ✅ `tests/run.sh` | ⏳ CI (دُمج دون انتظاره)؛ JNI/Kotlin غير مُترجَمين محلياً | 12 ملف ogg من الأصل (+4.4MB)، مسار تحميل يتبع الملف المطلوب. |
 | 2026-12-06 | Claude (A، بإذن المستخدم) | E3 (أصوات واجهة Kotlin) | 4ec0fa6 | ⏳ لا تغيير في النواة | ⏳ CI (دُمج دون انتظاره)؛ Kotlin غير مُترجَم محلياً | menu_open/close، level_win/lose، streak_milestone، achievement (المطالبة الجماعية)، weapon_equip/discard. |

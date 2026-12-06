@@ -89,6 +89,10 @@ echo "== controls_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/controls_test.cpp $UNITS -o "$OUT/controls_test"
 "$OUT/controls_test"
 
+echo "== stress_test =="
+g++ -std=c++17 -O2 -Wall -Wextra -Iapp/src/main/cpp -I$G tests/stress_test.cpp $UNITS -o "$OUT/stress_test"
+"$OUT/stress_test"
+
 echo "== relics_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
 "$OUT/relics_test"
