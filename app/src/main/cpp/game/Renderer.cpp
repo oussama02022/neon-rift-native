@@ -1368,6 +1368,7 @@ void Renderer::drawOverlays(const Game& g, const Fx& fx) {
 }
 
 void Renderer::drawJoystick(const Game& g, const Fx& fx) {
+    if (g.controlMode == 1 || (g.controlMode == 2 && !g.touchActive)) return;  // direct-touch has no stick; the dynamic one shows only while touching
     const JoystickGeometry joy = g.joystick();
     float ox = 0, oy = 0;
     if (g.touchActive) {

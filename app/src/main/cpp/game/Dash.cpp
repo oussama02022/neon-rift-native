@@ -14,8 +14,8 @@ float easeOut(float t) { t = std::min(1.0f, std::max(0.0f, t)); return 1 - std::
 // _dashMoveDir: current input only (null below .2)
 bool Game::dashMoveDir(float& x, float& y) const {
     if (!touchActive) return false;
-    const JoystickGeometry joy = joystick();
-    float dx = (touchX - joy.cx) / joy.maxTravel, dy = (joy.cy - touchY) / joy.maxTravel;
+    float dx, dy;
+    moveInput(dx, dy);
     const float m = std::hypot(dx, dy);
     if (!(m > .2f)) return false;
     x = dx / m; y = dy / m;

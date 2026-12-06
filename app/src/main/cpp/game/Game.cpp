@@ -31,10 +31,17 @@ void Game::touch(float x, float y, int action) {
     touchX = std::clamp(x / pxPerDp, 0.0f, (float)width);
     touchY = std::clamp(y / pxPerDp, 0.0f, (float)height);
     touchActive = action == 0 || action == 1;
+    if (action == 0) { touchSX = touchX; touchSY = touchY; }
 }
 
 // Mirrors the CSS joystick-static layout of the original game (see controls.css).
 JoystickGeometry Game::joystick() const {
+    if (controlMode == 2) {  // joystick-dynamic: appears where the finger lands (kept fully on screen), 70 px travel (DYNAMIC_JOY_RADIUS)
+        const float half = 70.0f * density;
+        const float cx = std::clamp(touchSX, half + 4, std::max(half + 4, (float)width - half - 4));
+        const float cy = std::clamp(touchSY, half + 4, std::max(half + 4, (float)height - half - 4));
+        return {cx, cy, half * 2, 52.0f * density, half};
+    }
     const float dpW = (float)width / density, dpH = (float)height / density;
     const bool portrait = dpW < dpH;
     float size, left, bottom, nub;
@@ -45,7 +52,8 @@ JoystickGeometry Game::joystick() const {
     else if (dpW >= 900.0f) { size = 140; left = 30; bottom = 30; nub = 58; }
     else { size = 110; left = 16; bottom = 16; nub = 46; }
     size *= density; left *= density; bottom *= density; nub *= density;
-    return {left + size * .5f, (float)height - bottom - size * .5f, size, nub, (size - nub) * .5f};
+    const float cx = joyRight ? (float)width - left - size * .5f : left + size * .5f;  // joyPos: right mirrors the stick
+    return {cx, (float)height - bottom - size * .5f, size, nub, (size - nub) * .5f};
 }
 
 void Game::startStory(int level, int ng) {

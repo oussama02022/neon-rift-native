@@ -4,11 +4,22 @@
 
 namespace neon {
 
+void Game::moveInput(float& dx, float& dy) const {
+    const JoystickGeometry joy = joystick();
+    dx = (touchX - joy.cx) / joy.maxTravel;
+    dy = (joy.cy - touchY) / joy.maxTravel;
+    if (controlMode == 1) {  // direct-touch: drag from where the finger landed, dead zone 8/sens, full speed at 70/sens
+        const float ddx = touchX - touchSX, ddy = touchSY - touchY, m = std::hypot(ddx, ddy);
+        const float dead = std::max(2.0f, 8.0f / directSens), maxd = std::max(8.0f, 70.0f / directSens);
+        dx = dy = 0;
+        if (m > dead) { const float k = std::min(1.0f, (m - dead) / (maxd - dead)) / m; dx = ddx * k; dy = ddy * k; }
+    }
+}
+
 void Game::updatePlayer(float dt, float aspect) {
     if (touchActive && dashT <= 0) {  // dash.js: movement input is ignored while dashing
-        const JoystickGeometry joy = joystick();
-        float dx = (touchX - joy.cx) / joy.maxTravel;
-        float dy = (joy.cy - touchY) / joy.maxTravel;
+        float dx, dy;
+        moveInput(dx, dy);
         const float magnitude = std::hypot(dx, dy);
         if (magnitude > 1.0f) { dx /= magnitude; dy /= magnitude; }
         if (magnitude > .15f) { moveDx = dx / std::max(magnitude, 1.0f); moveDy = dy / std::max(magnitude, 1.0f); }

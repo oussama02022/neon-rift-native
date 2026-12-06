@@ -404,7 +404,7 @@ class MainActivity : Activity() {
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
-        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
+        settingsView = NativeSettingsView(this, selectedLanguage, { audio?.applySettings(); gameView?.applyControls() },
             onLanguage = { }, onClose = { frame.removeView(settingsView) })
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }

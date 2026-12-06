@@ -85,6 +85,10 @@ echo "== cues_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/cues_test.cpp $UNITS -o "$OUT/cues_test"
 "$OUT/cues_test"
 
+echo "== controls_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/controls_test.cpp $UNITS -o "$OUT/controls_test"
+"$OUT/controls_test"
+
 echo "== relics_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/relics_test.cpp $UNITS -o "$OUT/relics_test"
 "$OUT/relics_test"

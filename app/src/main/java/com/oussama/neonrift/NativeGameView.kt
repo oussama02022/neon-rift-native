@@ -22,6 +22,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         setRenderer(gameRenderer)
         renderMode = RENDERMODE_CONTINUOUSLY
         setOnTouchListener(this)
+        applyControls()
     }
 
     private data class JoystickGeometry(val centerX: Float, val centerY: Float, val radius: Float)
@@ -49,9 +50,21 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         )
     }
 
+    /** input.js: controlType (static / direct / dynamic), joyPos and directSensitivity from the settings; call before and during a run. */
+    fun applyControls() {
+        controlMode = when (SettingsStore.str(context, "controlType")) { "direct-touch" -> 1; "joystick-dynamic" -> 2; else -> 0 }
+        joyRight = SettingsStore.str(context, "joyPos") == "right"
+        val sens = SettingsStore.int(context, "directSensitivity") / 100f
+        queueEvent { try { nativeSetControls(controlMode, joyRight, sens) } catch (e: UnsatisfiedLinkError) { } }
+    }
+    private var controlMode = 0
+    private var joyRight = false
+    private external fun nativeSetControls(mode: Int, right: Boolean, sens: Float)
+
     private fun isInsideDefaultJoystick(x: Float, y: Float): Boolean {
+        if (controlMode != 0) return true  // direct / dynamic: any touch that reaches the game view (the HUD buttons are separate views)
         val joy = joystickGeometry()
-        val dx = x - joy.centerX
+        val dx = x - (if (joyRight) width - joy.centerX else joy.centerX)
         val dy = y - joy.centerY
         return dx * dx + dy * dy <= joy.radius * joy.radius
     }
