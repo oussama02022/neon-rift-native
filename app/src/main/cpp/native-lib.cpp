@@ -375,10 +375,13 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
     std::lock_guard<std::mutex> lock(g_mu);
     using namespace neon;
     const int ids[6] = {UP_PIERCE, UP_LIFESTEAL, UP_EXPLOSIVE, UP_HOMING, UP_REGEN, UP_XPBOOST};
-    float v[6];
+    float v[9];
     for (int i = 0; i < 6; i++) v[i] = (g_game.tempTimer[ids[i]] > 0 && g_game.upLevel[ids[i]] > 0) ? g_game.tempTimer[ids[i]] : 0.0f;
-    jfloatArray out = env->NewFloatArray(6);
-    env->SetFloatArrayRegion(out, 0, 6, v);
+    v[6] = g_game.tOverdrive > 0 ? g_game.tOverdrive : 0.0f;  // extras.js xFxHud chips (dur 10 s each)
+    v[7] = g_game.tShield > 0 ? g_game.tShield : 0.0f;
+    v[8] = g_game.tMagnet > 0 ? g_game.tMagnet : 0.0f;
+    jfloatArray out = env->NewFloatArray(9);
+    env->SetFloatArrayRegion(out, 0, 9, v);
     return out;
 }
 

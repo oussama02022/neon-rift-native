@@ -123,7 +123,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
         powers?.let { pw ->
             val icons = arrayOf("⋙", "♥", "✹", "◉", "✚", "✧")
             var py = 86f
-            fade(c, 5, RectF(w - 66f, 84f, w - 8f, 84f + 21f * pw.count { it > 0f })) {
+            fade(c, 5, RectF(w - 66f, 84f, w - 8f, 84f + 21f * pw.take(6).count { it > 0f })) {
             for (i in 0 until minOf(6, pw.size)) {
                 if (pw[i] <= 0f) continue
                 val br = RectF(w - 10f - 56f, py, w - 10f, py + 18f)
@@ -132,6 +132,22 @@ class InGameHudView(context: Context, private val language: String) : View(conte
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
             }
+            }
+        }
+        // extras.js xFxHud chips: name + time bar (dur 10 s), border/text in the power colour
+        powers?.let { pw ->
+            if (pw.size < 9) return@let
+            val kinds = arrayOf("overdrive" to Color.rgb(255, 217, 61), "shield" to Color.rgb(82, 247, 255), "magnet" to Color.rgb(255, 92, 214))
+            var cy = 86f + pw.take(6).count { it > 0f } * 21f
+            for (k in 0 until 3) {
+                val t = pw[6 + k]; if (t <= 0f) continue
+                val br = RectF(w - 10f - 56f, cy, w - 10f, cy + 22f)
+                NeonUi.round(c, br, 8f, Color.argb(153, 6, 12, 26), kinds[k].second, 1f, p)
+                NeonUi.label(c, XFxStrings.name(kinds[k].first, language), br.centerX(), br.top + 11f, 9f, kinds[k].second, NeonUi.black, Paint.Align.CENTER, 0f, p)
+                val bar = RectF(br.left + 6f, br.bottom - 6f, br.right - 6f, br.bottom - 3f)
+                NeonUi.round(c, bar, 1.5f, Color.argb(60, 255, 255, 255), 0, 0f, p)
+                NeonUi.round(c, RectF(bar.left, bar.top, bar.left + bar.width() * (t / 10f).coerceIn(0f, 1f), bar.bottom), 1.5f, kinds[k].second, 0, 0f, p)
+                cy += 25f
             }
         }
         // vfx.js combo badge (left edge, 44% of the height): x N + label + time bar; milestone pop-up above it for 1.1 s
@@ -181,7 +197,7 @@ class InGameHudView(context: Context, private val language: String) : View(conte
             }
         }
         if (relicIcons.isNotEmpty()) {  // relicsHud: icons wrap right-to-left under the power badges
-            var py = 86f + (powers?.count { it > 0f } ?: 0) * 21f + 2f
+            var py = 86f + (powers?.take(6)?.count { it > 0f } ?: 0) * 21f + (powers?.let { pw -> if (pw.size >= 9) pw.drop(6).count { it > 0f } * 25f else 0f } ?: 0f) + 2f
             var px = w - 10f - 9f; var col = 0
             for ((icon, tint) in relicIcons.take(12)) {
                 EmojiIcons.draw(c, icon, px, py + 9f, 14f, p, tint)
