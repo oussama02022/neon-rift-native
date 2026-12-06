@@ -109,7 +109,9 @@ class NativeSettingsView(
         }
 
         // content card (clipped & scrollable)
-        val items = tabItems[tabs[tab]] ?: emptyList()
+        // settings.js: the joystick side shows only for the static stick, the touch sensitivity only for direct touch
+        val ctl = SettingsStore.str(context, "controlType").ifEmpty { "joystick-static" }
+        val items = (tabItems[tabs[tab]] ?: emptyList()).filter { !(it is Seg && it.key == "joyPos" && ctl != "joystick-static") && !(it is Slider && it.key == "directSensitivity" && ctl != "direct-touch") }
         val top = 139f; val clip = RectF(10f, top, 350f, panel.bottom - 6f)
         c.save(); c.clipRect(clip)
         val cl = 20f; val cr = 340f; var y = top + 10f - scroll
