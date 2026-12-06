@@ -134,7 +134,10 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     const auto now = std::chrono::steady_clock::now();
     const float dt = std::chrono::duration<float>(now - g_last).count();
     g_last = now;
-    g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
+    // juice.js hit-stop (main.js `_hitStopUntil`): the simulation freezes for a moment after a hit / elite kill / boss kill while
+    // effects and rendering keep running; the freeze is counted down in real time and the fixed-step accumulator is not fed meanwhile.
+    if (g_fx.hitStop > 0) g_fx.hitStop = std::max(0.0f, g_fx.hitStop - dt);
+    else g_step.frame(dt, [](float d) { g_game.update(d); });  // a >0.1s stall (e.g. back from background) resets inside frame()
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
     g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
     g_fx.particleCap = (size_t)std::max(150.0, 700.0 * g_autoQ.maxParticles() / 250.0);  // quality budget (desktop profile = full)
