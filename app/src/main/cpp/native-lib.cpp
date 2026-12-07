@@ -186,7 +186,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     // juice.js hit-stop (main.js `_hitStopUntil`): the simulation freezes for a moment after a hit / elite kill / boss kill while
     // effects and rendering keep running; the freeze is counted down in real time and the fixed-step accumulator is not fed meanwhile.
     if (g_fx.hitStop > 0) g_fx.hitStop = std::max(0.0f, g_fx.hitStop - dt);
-    else g_step.frame(dt, [](float d) { g_game.update(d); }, g_fps30.load(std::memory_order_relaxed));  // a >0.1s stall (e.g. back from background) resets inside frame()
+    else g_step.frame(dt, [](float d) { g_game.interpCapture(); g_game.update(d); }, g_fps30.load(std::memory_order_relaxed));  // a >0.1s stall (e.g. back from background) resets inside frame()
     const auto t1 = std::chrono::steady_clock::now();
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
     g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
@@ -194,7 +194,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_fx.starFraction = (float)g_autoQ.starCount() / 120.0f;
     g_fx.update(dt, g_game);
     const auto t2 = std::chrono::steady_clock::now();
+    // render interpolation (main.js _interpOn): positions blend between the last two fixed steps; off at fps cap 30
+    const bool interp = !g_fps30.load(std::memory_order_relaxed) && !g_game.gameOver;
+    if (interp) g_game.interpApply((float)g_step.alpha(), 140.0f);
     g_renderer.render(g_game, g_fx);
+    if (interp) g_game.interpRestore();
     {
         using ms = std::chrono::duration<double, std::milli>;
         const auto t3 = std::chrono::steady_clock::now();

@@ -383,6 +383,39 @@ void Game::update(float dt) {
     if (upLevel[UP_REGEN] > 0) playerHp = std::min(playerMaxHp, playerHp + .8f * eff(UP_REGEN) * dt);
 }
 
-}  // namespace neon
 
 // Units (see list at the top). They are part of this translation unit until the build lists them separately.
+
+// ---- render interpolation (main.js _interpCapture / _interpApply / _interpRestore) ----
+namespace {
+struct InterpSave { std::vector<std::pair<float, float>> e, b, o; float px, py, cx, cy; bool on = false; };
+InterpSave g_is;
+}
+void Game::interpCapture() {
+    opx = playerX; opy = playerY; ocx = compX; ocy = compY;
+    for (auto& e : enemies) { e.ox = e.x; e.oy = e.y; }
+    for (auto& b : bullets) { b.ox = b.x; b.oy = b.y; }
+    for (auto& o : orbs) { o.ox = o.x; o.oy = o.y; }
+}
+void Game::interpApply(float a, float maxJump) {
+    auto lp = [&](float& v, float prev) {
+        if (std::isnan(prev) || std::fabs(v - prev) > maxJump) return;
+        v = prev + (v - prev) * a;
+    };
+    g_is.px = playerX; g_is.py = playerY; g_is.cx = compX; g_is.cy = compY;
+    lp(playerX, opx); lp(playerY, opy); lp(compX, ocx); lp(compY, ocy);
+    g_is.e.clear(); g_is.b.clear(); g_is.o.clear();
+    for (auto& e : enemies) { g_is.e.emplace_back(e.x, e.y); lp(e.x, e.ox); lp(e.y, e.oy); }
+    for (auto& b : bullets) { g_is.b.emplace_back(b.x, b.y); lp(b.x, b.ox); lp(b.y, b.oy); }
+    for (auto& o : orbs) { g_is.o.emplace_back(o.x, o.y); lp(o.x, o.ox); lp(o.y, o.oy); }
+    g_is.on = true;
+}
+void Game::interpRestore() {
+    if (!g_is.on) return;
+    g_is.on = false;
+    playerX = g_is.px; playerY = g_is.py; compX = g_is.cx; compY = g_is.cy;
+    for (size_t i = 0; i < enemies.size() && i < g_is.e.size(); i++) { enemies[i].x = g_is.e[i].first; enemies[i].y = g_is.e[i].second; }
+    for (size_t i = 0; i < bullets.size() && i < g_is.b.size(); i++) { bullets[i].x = g_is.b[i].first; bullets[i].y = g_is.b[i].second; }
+    for (size_t i = 0; i < orbs.size() && i < g_is.o.size(); i++) { orbs[i].x = g_is.o[i].first; orbs[i].y = g_is.o[i].second; }
+}
+}  // namespace neon

@@ -2,6 +2,7 @@
 // World units: x spans [-aspect, aspect], y spans [-1, 1] (y up). Pixel/"dp" constants from
 // the original JS game are converted with `px * 2 / height`.
 #pragma once
+#include <cmath>
 #include <string>
 
 #include <random>
@@ -27,6 +28,7 @@ struct Enemy {
     int type;
     float x, y, hp, r, speed, touch, bullet, shot, phase, touchCd;
     int uid = 0;
+    float ox = NAN, oy = NAN;  // render interpolation: position before the last fixed step (main.js _interpCapture)
     float maxHp = 0, timer = 0;  // timer: heal / teleport / dash state timer
     int state = 0;               // dasher: 0 chase/1 wind-up/2 dash; lancer: 0 move/1 aim/2 fire
     int burst = 0;               // lancer shots left in the burst
@@ -77,10 +79,11 @@ struct Bullet {
     bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
     float exR = 0, exDmg = 0;    // mortar shell (companions.js explodeOnHit): blast radius px / damage on first hit or when it expires
     float pHoming = 0;           // companion bolts (firefly 0.4 / owl 0.6): na = cur + diff * pHoming * dt * 4 towards the nearest enemy
+    float ox = NAN, oy = NAN;    // render interpolation (previous step position)
     float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
 };
 
-struct Orb { float x, y, v; int kind; };  // kind 0 = XP
+struct Orb { float x, y, v; int kind; float ox = NAN, oy = NAN; };  // kind 0 = XP
 // Ground power-ups dropped by enemies (original extras.js): timed (overdrive/shield/magnet), instant (nova/heal/freeze/bolt/coins), temp upgrades
 enum PickupKind { PK_OVERDRIVE, PK_SHIELD, PK_MAGNET, PK_NOVA, PK_HEAL, PK_FREEZE, PK_BOLT, PK_COINS,
                   PK_PIERCE, PK_LIFESTEAL, PK_EXPLOSIVE, PK_HOMING, PK_REGEN, PK_XPMULT, kPickupKinds };
@@ -442,6 +445,11 @@ public:
     float touchX = .5f, touchY = .5f;
     bool touchActive = false;
     float playerX = 0, playerY = 0, playerHp = 100, hitTimer = 0;
+    // main.js _interpCapture/_interpApply/_interpRestore: render-only interpolation between the last two fixed steps
+    float opx = NAN, opy = NAN, ocx = NAN, ocy = NAN;
+    void interpCapture();
+    void interpApply(float alpha, float maxJump);
+    void interpRestore();
     int companionIndex = 1;
     bool companionOn = true;  // state.companions.active is non-empty (the app sets it from the equipped companion; tests keep the drone)
     float companionAngle = 0;
