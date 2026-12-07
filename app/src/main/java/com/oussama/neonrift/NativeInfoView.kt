@@ -26,12 +26,19 @@ class NativeInfoView(context: Context, private val language: String, private val
         "orbiter" to 9, "healer" to 10, "ghost" to 11, "elite" to 12, "dasher" to 13, "minelayer" to 14, "vortex" to 15, "lancer" to 16, "hive" to 17)  // Data.h EnemyType order
     private fun isSeen(e: InfoData.Entry): Boolean {
         InfoSeen.get(context)
+        if (e.id.startsWith("story_")) return if (tab == 0) true else InfoStoryData.bossIds.indexOf(e.id).let { it >= 0 && InfoSeen.storyBosses and (1L shl it) != 0L }
         return if (tab == 0) enemyType[e.id]?.let { InfoSeen.enemies and (1L shl it) != 0L } ?: false
         else e.id.removePrefix("boss_").toIntOrNull()?.let { InfoSeen.bosses and (1L shl it) != 0L } ?: false
     }
     /** info.js stats row: enemies hp / speed / dmg / touch / bullet; bosses speed / bullet (or ?) / touch. */
     private fun statChips(e: InfoData.Entry): List<Pair<Int, String>> {
         val cyan = Color.rgb(82, 247, 255); val gold = Color.rgb(255, 209, 102); val white = Color.WHITE; val org = Color.rgb(255, 159, 67); val red = Color.rgb(255, 77, 109)
+        if (e.id.startsWith("story_")) {
+            if (tab == 0) { val v = InfoStoryData.enemyStats[e.id] ?: return emptyList()
+                return buildList { add(red to "${v[0]}"); add(gold to "${v[1]}"); add(white to "${v[2]}"); if (v[3] > 0) add(org to "${v[3]}"); if (v[4] > 0) add(red to "${v[4]}") } }
+            val b = InfoStoryData.bossStats[e.id] ?: return emptyList()
+            return buildList { add(gold to "${b[0]}"); add(white to (if (b[1] > 0) "${b[1]}" else "?")) }
+        }
         if (tab == 0) {
             val v = InfoStats.enemy[e.id] ?: return emptyList()
             return buildList { add(red to "${v[0]}"); add(gold to "${v[1]}"); add(white to "${v[2]}"); if (v[3] > 0) add(org to "${v[3]}"); if (v[4] > 0) add(red to "${v[4]}") }
@@ -86,9 +93,11 @@ class NativeInfoView(context: Context, private val language: String, private val
         val top = 132f
         c.save(); c.clipRect(0f, top, 360f, lh)
         var y = top + 4f - scroll
-        val list = if (tab == 0) InfoData.enemies else InfoData.bosses
-        EmojiIcons.draw(c, "🌌", if (rtl) 334f else 26f, y + 9f, 16f, p)
-        NeonUi.label(c, (if (tab == 0) s("info_endlessEnemies") else s("info_endlessBosses")), if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
+        val sections = if (tab == 0) listOf(Triple("🌌", s("info_endlessEnemies"), InfoData.enemies), Triple("📖", InfoStoryData.titleEnemies[language] ?: InfoStoryData.titleEnemies["en"] ?: "", InfoStoryData.enemies))
+        else listOf(Triple("🌌", s("info_endlessBosses"), InfoData.bosses), Triple("📖", InfoStoryData.titleBosses[language] ?: InfoStoryData.titleBosses["en"] ?: "", InfoStoryData.bosses))
+        for ((emoji, title, list) in sections) {
+        EmojiIcons.draw(c, emoji, if (rtl) 334f else 26f, y + 9f, 16f, p)
+        NeonUi.label(c, title, if (rtl) 320f else 42f, y + 14f, 12f, NeonUi.cyan, NeonUi.black, al(true), .05f, p)
         run {  // info-section-count pill: seen / total
             InfoSeen.get(context)
             val seenN = list.count { isSeen(it) }
@@ -152,6 +161,8 @@ class NativeInfoView(context: Context, private val language: String, private val
                 }
             }
             y += ch + 10f
+        }
+        y += 6f
         }
         maxScroll = max(0f, y + scroll - lh + 10f)
         c.restore()
