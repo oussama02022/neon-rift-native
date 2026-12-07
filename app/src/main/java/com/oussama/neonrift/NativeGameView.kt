@@ -62,7 +62,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
         uiScale = SettingsStore.int(context, "buttonsSize").coerceIn(60, 150) / 100f
         val aq = SettingsStore.bool(context, "autoQuality")
-        queueEvent { try { nativeSetAutoQuality(aq); nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
+        queueEvent { try { nativeSetAutoQuality(aq); nativeSetFps30(fps30); nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
         applyResolution()
     }
     private var controlMode = 0
@@ -174,6 +174,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun stats(): FloatArray = nativeStats()
     /** [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12] of the current run (lifetime achievements). */
     private external fun nativePerf(): FloatArray
+    private external fun nativeSetFps30(on: Boolean)
     fun perf(): FloatArray? = try { nativePerf() } catch (e: UnsatisfiedLinkError) { null }
     fun runStats(): FloatArray? = try { nativeRunStats() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeRunStats(): FloatArray
