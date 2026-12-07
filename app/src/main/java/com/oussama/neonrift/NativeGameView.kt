@@ -52,7 +52,11 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     /** input.js: controlType (static / direct / dynamic), joyPos and directSensitivity from the settings; call before and during a run. */
+    /** settings.js fpsCap: 30 = draw every other vsync; the simulation keeps its fixed 60 Hz step, only the number of frames changes. */
+    @Volatile private var fps30 = false
+    private var lastFrameNs = 0L
     fun applyControls() {
+        fps30 = SettingsStore.str(context, "fpsCap") == "30"
         controlMode = when (SettingsStore.str(context, "controlType")) { "direct-touch" -> 1; "joystick-dynamic" -> 2; else -> 0 }
         joyRight = SettingsStore.str(context, "joyPos") == "right"
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
@@ -261,6 +265,11 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
+            if (fps30) {
+                val wait = lastFrameNs + 33_333_000L - 4_000_000L - System.nanoTime()
+                if (wait > 0L) try { Thread.sleep(wait / 1_000_000L, (wait % 1_000_000L).toInt()) } catch (e: InterruptedException) { }
+            }
+            lastFrameNs = System.nanoTime()
             nativeRender()
         }
     }
