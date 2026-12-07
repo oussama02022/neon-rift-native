@@ -26,7 +26,7 @@ class NativeInfoView(context: Context, private val language: String, private val
         "orbiter" to 9, "healer" to 10, "ghost" to 11, "elite" to 12, "dasher" to 13, "minelayer" to 14, "vortex" to 15, "lancer" to 16, "hive" to 17)  // Data.h EnemyType order
     private fun isSeen(e: InfoData.Entry): Boolean {
         InfoSeen.get(context)
-        if (e.id.startsWith("story_")) return if (tab == 0) true else InfoStoryData.bossIds.indexOf(e.id).let { it >= 0 && InfoSeen.storyBosses and (1L shl it) != 0L }
+        if (e.id.startsWith("story_")) return if (tab == 0) InfoStoryData.enemies.indexOfFirst { it.id == e.id }.let { it >= 0 && InfoSeen.enemies and (1L shl (18 + it)) != 0L } else InfoStoryData.bossIds.indexOf(e.id).let { it >= 0 && InfoSeen.storyBosses and (1L shl it) != 0L }
         return if (tab == 0) enemyType[e.id]?.let { InfoSeen.enemies and (1L shl it) != 0L } ?: false
         else e.id.removePrefix("boss_").toIntOrNull()?.let { InfoSeen.bosses and (1L shl it) != 0L } ?: false
     }
