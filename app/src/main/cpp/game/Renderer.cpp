@@ -22,21 +22,31 @@ uniform vec2 u_off;
 out vec3 v_uvk; out vec4 v_col;
 void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })";
 
-// kind: 0 disc, 1 soft glow, 2 ring, 3 streak (head at u=+1), 4 flat/vertex colour
+// kind: 0 disc, 1 soft glow, 2 ring, 3 streak (head at u=+1), 4 flat/vertex colour, 5+cell atlas sprite.
+// kind + 200 marks an additive primitive. Normal and additive draws share ONE blend state (ONE, ONE_MINUS_SRC_ALPHA) with
+// premultiplied output: normal = (rgb*a, a) -> rgb*a + dst*(1-a); additive = (rgb*a, 0) -> rgb*a + dst. Same pixels as the old
+// per-mode blend functions, but a whole layer is now a single draw call instead of one per blend-mode switch.
 const char* kFragmentSrc = R"(#version 300 es
 precision mediump float;
 in vec3 v_uvk; in vec4 v_col; out vec4 o;
 uniform sampler2D u_tex; uniform float u_n;
 void main(){
   float k=v_uvk.z;
+  float add=k>=150.0?1.0:0.0;
+  k-=add*200.0;
+  vec4 c;
   if(k>4.5){ float cell=floor(k-4.5); float cx=mod(cell,u_n); float cy=floor(cell/u_n);
     vec2 l=clamp(v_uvk.xy*0.5+0.5,0.004,0.996); vec4 t=texture(u_tex,(vec2(cx,cy)+l)/u_n);
-    o=vec4(t.rgb/max(t.a,0.001)*v_col.rgb, t.a*v_col.a); return; } vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
-  if(k<0.5){ a=1.0-smoothstep(0.84,1.0,d); }
-  else if(k<1.5){ float t=clamp(1.0-d,0.0,1.0); a=t*t*t*(t*(t*6.0-15.0)+10.0); a=pow(t,2.0)*0.9+a*0.1; }
-  else if(k<2.5){ a=smoothstep(0.66,0.84,d)*(1.0-smoothstep(0.92,1.0,d)); }
-  else if(k<3.5){ a=smoothstep(-1.0,0.55,uv.x)*(1.0-smoothstep(0.88,1.0,uv.x))*(1.0-smoothstep(0.15,1.0,abs(uv.y))); }
-  o=vec4(v_col.rgb, v_col.a*a);
+    c=vec4(t.rgb/max(t.a,0.001)*v_col.rgb, t.a*v_col.a);
+  } else {
+    vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
+    if(k<0.5){ a=1.0-smoothstep(0.84,1.0,d); }
+    else if(k<1.5){ float t=clamp(1.0-d,0.0,1.0); a=t*t*t*(t*(t*6.0-15.0)+10.0); a=pow(t,2.0)*0.9+a*0.1; }
+    else if(k<2.5){ a=smoothstep(0.66,0.84,d)*(1.0-smoothstep(0.92,1.0,d)); }
+    else if(k<3.5){ a=smoothstep(-1.0,0.55,uv.x)*(1.0-smoothstep(0.88,1.0,uv.x))*(1.0-smoothstep(0.15,1.0,abs(uv.y))); }
+    c=vec4(v_col.rgb, v_col.a*a);
+  }
+  o=vec4(c.rgb*c.a, add>0.5?0.0:c.a);
 })";
 
 GLuint compile(GLenum type, const char* src) {
@@ -96,8 +106,7 @@ void Renderer::flush() {
     if (atlas_) { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atlas_); }
     glUniform1i(texU_, 0);
     glUniform1f(nU_, (float)(atlasN_ > 0 ? atlasN_ : 1));
-    if (additive_) glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-    else glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // premultiplied output for both normal and additive primitives (see the fragment shader)
     glBindBuffer(GL_ARRAY_BUFFER, vbo_);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(verts_.size() * sizeof(float)), verts_.data(), GL_DYNAMIC_DRAW);
     const GLsizei stride = kStride * sizeof(float);
@@ -115,12 +124,12 @@ void Renderer::flush() {
     verts_.clear();
 }
 
-void Renderer::setMode(bool additive) {
-    if (additive != additive_) { flush(); additive_ = additive; }
-}
+// Switching between normal and additive no longer flushes: the mode is stored per vertex (kind + 200), so submission order is
+// kept and each layer goes out as one batch.
+void Renderer::setMode(bool additive) { additive_ = additive; }
 
 void Renderer::push(float px, float py, float u, float v, float kind, Col c) {
-    const float data[kStride] = {px / vw_ * 2.0f - 1.0f, 1.0f - py / vh_ * 2.0f, u, v, kind, c.r, c.g, c.b, c.a};
+    const float data[kStride] = {px / vw_ * 2.0f - 1.0f, 1.0f - py / vh_ * 2.0f, u, v, kind + (additive_ ? 200.0f : 0.0f), c.r, c.g, c.b, c.a};
     verts_.insert(verts_.end(), data, data + kStride);
 }
 
