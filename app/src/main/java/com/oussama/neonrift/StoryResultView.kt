@@ -28,17 +28,23 @@ class StoryResultView(
         c.save(); c.scale(d, d)
         p.reset(); p.color = Color.argb(235, 4, 6, 14); c.drawRect(0f, 0f, w, h, p)
         c.scale(scale, scale)
-        val ww = w / scale; val top = (h / scale - 470f) / 2f
+        val ww = w / scale; val top = 3f  // original #storyResult content starts at the top
         val col = if (win) Color.rgb(77, 255, 184) else Color.rgb(255, 77, 109)
         NeonUi.label(c, s(if (win) "storyLevelDone" else "storyLevelFail"), ww / 2f, top + 40f, 26f, col, NeonUi.black, Paint.Align.CENTER, if (language == "ar") 0f else .1f, p)
         NeonUi.label(c, s("levelPrefix") + level, ww / 2f, top + 68f, 14f, Color.rgb(174, 185, 213), NeonUi.bold, Paint.Align.CENTER, 0f, p)
         for (i in 1..3) {
             val on = win && stars >= i
             val cx = ww / 2f + (i - 2) * 64f
+            if (on) NeonIcons.draw(c, "star", cx, top + 128f, 64f, Color.argb(70, 255, 209, 102), p)  // glow
             NeonIcons.draw(c, "star", cx, top + 128f, 54f, if (on) Color.rgb(255, 209, 102) else Color.rgb(42, 48, 80), p)
         }
-        NeonUi.label(c, if (win) "💎 +$reward" else "💀 " + s("story_tryAgain"), ww / 2f, top + 196f, 16f, if (win) NeonUi.gold else NeonUi.slate, NeonUi.black, Paint.Align.CENTER, 0f, p)
-        var y = top + 226f
+        if (win) {
+            val pill = RectF(ww / 2f - 40f, top + 175f, ww / 2f + 40f, top + 215f)
+            NeonUi.round(c, pill, 20f, Color.rgb(12, 20, 40), Color.argb(150, 255, 209, 102), 1.4f, p)
+            NeonIcons.draw(c, "gem", pill.left + 22f, pill.centerY(), 20f, NeonUi.cyan, p)
+            NeonUi.label(c, "+$reward", pill.right - 22f, pill.centerY() + 6f, 17f, NeonUi.gold, NeonUi.black, Paint.Align.CENTER, 0f, p)
+        } else NeonUi.label(c, "💀 " + s("story_tryAgain"), ww / 2f, top + 196f, 16f, NeonUi.slate, NeonUi.black, Paint.Align.CENTER, 0f, p)
+        var y = top + 228f
         val items = ArrayList<Triple<Int, String, String>>()
         if (win && hasNext) items.add(Triple(0, s("nextLevel"), "play"))
         items.add(Triple(1, s("retry"), "undo"))
@@ -53,8 +59,10 @@ class StoryResultView(
                 c.drawRoundRect(r, 14f, 14f, p); p.shader = null
             } else NeonUi.round(c, r, 14f, Color.rgb(8, 14, 28), Color.rgb(28, 40, 62), 1f, p)
             val fg = if (primary) Color.rgb(8, 12, 24) else Color.rgb(200, 212, 235)
-            NeonIcons.draw(c, icon, r.centerX() - 50f, r.centerY(), 18f, fg, p)
-            NeonUi.label(c, label, r.centerX() + 6f, r.centerY() + 6f, 15f, fg, NeonUi.black, Paint.Align.CENTER, 0f, p)
+            val lw = p.also { it.reset(); it.textSize = 15f; it.typeface = NeonUi.black }.measureText(label)
+            val ix = if (language == "ar") r.centerX() + lw / 2f + 20f else r.centerX() - lw / 2f - 20f  // icon on the start side
+            NeonIcons.draw(c, icon, ix, r.centerY(), 20f, fg, p)
+            NeonUi.label(c, label, r.centerX(), r.centerY() + 6f, 15f, fg, NeonUi.black, Paint.Align.CENTER, 0f, p)
             y += 58f
         }
         c.restore()
