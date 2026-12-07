@@ -352,11 +352,14 @@ class MainActivity : Activity() {
             setTextColor(0xCCFFFFFF.toInt()); setBackgroundColor(0x66000000); textSize = 9f; typeface = android.graphics.Typeface.MONOSPACE; setPadding(6, 2, 6, 2)
             isClickable = false
         }.also { frame.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) }) }
+        // original body.joy-right: dash / weapon / nuke buttons mirror to the left side
+        val joyR = SettingsStore.str(this, "joyPos") == "right"
+        val sideG = if (joyR) Gravity.START else Gravity.END
         val dashBtn = DashButtonView(this).apply {
             contentDescription = "Dash"
             setOnClickListener { view.dash() }  // the core plays the dash sound
         }
-        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(52); rightMargin = dp(126) })
+        frame.addView(dashBtn, FrameLayout.LayoutParams(dp(54), dp(54), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(52); if (joyR) leftMargin = dp(126) else rightMargin = dp(126) })
         if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
         dashButton = dashBtn
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
@@ -371,7 +374,7 @@ class MainActivity : Activity() {
                 else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
             }
         }
-        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(60), dp(60), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(48); rightMargin = dp(118) })
+        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(60), dp(60), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(48); if (joyR) leftMargin = dp(118) else rightMargin = dp(118) })
         weaponButton = wsBtn
         val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
@@ -379,7 +382,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setOnClickListener { if (view.nuke()) audio?.click() }
         }
-        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(36); rightMargin = dp(24) })
+        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(36); if (joyR) leftMargin = dp(24) else rightMargin = dp(24) })
         nukeButton = nukeBtn
         var hb: HudButtonsView? = null
         hb = HudButtonsView(this) { which ->
