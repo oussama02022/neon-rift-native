@@ -30,7 +30,7 @@ class NativeLoadingView(context: Context) : View(context) {
     private val pink = Color.rgb(236, 72, 153)
     private val green = Color.rgb(77, 255, 184)
 
-    private val segs = 28
+    private val segs = 56
     private val rnd = Random(20260)
     private val jagL = FloatArray(segs + 1) { rnd.nextFloat() * 2f - 1f }
     private val jagR = FloatArray(segs + 1) { rnd.nextFloat() * 2f - 1f }
@@ -39,6 +39,8 @@ class NativeLoadingView(context: Context) : View(context) {
     private val inner = List(34) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), .08f + rnd.nextFloat() * .22f, rnd.nextFloat(), (it % 4).toFloat()) }
     private val sparks = List(36) { floatArrayOf(rnd.nextFloat(), rnd.nextFloat(), .5f + rnd.nextFloat(), rnd.nextFloat()) }
     private val beams = List(7) { floatArrayOf(rnd.nextFloat() * 6.28f, .4f + rnd.nextFloat() * .9f, .3f + rnd.nextFloat() * .7f) }
+    // hairline lightning cracks branching from the edges: t, side, length(dp), angle, seed
+    private val cracks = List(9) { floatArrayOf(.12f + rnd.nextFloat() * .76f, if (rnd.nextFloat() < .5f) -1f else 1f, 40f + rnd.nextFloat() * 90f, (rnd.nextFloat() - .5f) * 1.1f, rnd.nextFloat()) }
     private val colors = intArrayOf(cyan, purple, pink, green)
 
     private var current = 0f
@@ -73,7 +75,7 @@ class NativeLoadingView(context: Context) : View(context) {
     /** Half width of the rift at normalised height t (0 top .. 1 bottom). */
     private fun halfW(t: Float, open: Float, maxHalf: Float, side: FloatArray, i: Int, tsec: Float): Float {
         val lens = sin(PI.toFloat() * t.coerceIn(0f, 1f)).coerceAtLeast(0f).pow(.7f)
-        val jag = 1f + .22f * side[i] + .08f * sin(tsec * 3f + i * 1.7f)
+        val jag = 1f + .09f * side[i] + .04f * sin(tsec * 3f + i * 1.7f)
         return (dp(1.4f) + maxHalf * open) * lens * jag
     }
 
@@ -101,7 +103,7 @@ class NativeLoadingView(context: Context) : View(context) {
         }
 
         val cx = w / 2f
-        val top = h * .07f; val bot = h * .66f; val rh = bot - top
+        val top = h * .06f; val bot = h * .67f; val rh = bot - top
         val maxHalf = min(w * .40f, dp(150f)) * (1f + finE * 6f)
         val open = (progress / 100f).pow(.85f)
         // ambient glow around the rift
@@ -114,13 +116,13 @@ class NativeLoadingView(context: Context) : View(context) {
         path.reset()
         for (i in 0..segs) {
             val t = i / segs.toFloat()
-            val x = cx + jagC[i] * dp(7f) * (1f - open * .6f) - halfW(t, open, maxHalf, jagL, i, tsec)
+            val x = cx + jagC[i] * dp(5f) * (1f - open * .6f) - halfW(t, open, maxHalf, jagL, i, tsec)
             val y = top + rh * t
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         for (i in segs downTo 0) {
             val t = i / segs.toFloat()
-            path.lineTo(cx + jagC[i] * dp(7f) * (1f - open * .6f) + halfW(t, open, maxHalf, jagR, i, tsec), top + rh * t)
+            path.lineTo(cx + jagC[i] * dp(5f) * (1f - open * .6f) + halfW(t, open, maxHalf, jagR, i, tsec), top + rh * t)
         }
         path.close()
 
@@ -128,10 +130,21 @@ class NativeLoadingView(context: Context) : View(context) {
         canvas.save()
         canvas.clipPath(path)
         p.reset(); p.isAntiAlias = true
-        p.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(0xff1b0b45.toInt(), 0xff4c1280.toInt(), 0xff0b2e63.toInt()), null, Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(0xff12062f.toInt(), 0xff3d0f6e.toInt(), 0xff07204a.toInt()), null, Shader.TileMode.CLAMP)
         canvas.drawRect(cx - maxHalf * 2f, top, cx + maxHalf * 2f, bot, p); p.shader = null
-        val core = max(dp(70f), maxHalf * 1.3f)
-        p.shader = RadialGradient(cx, top + rh * .5f, core * 1.6f, intArrayOf(0xffffffff.toInt(), 0xcc52f7ff.toInt(), 0x66a78bfa, 0x00000000), floatArrayOf(0f, .25f, .6f, 1f), Shader.TileMode.CLAMP)
+        // perspective tunnel rings rushing towards the viewer + radial guide lines
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1f)
+        for (k in 0 until 9) {
+            val z = ((k + tsec * .35f) % 9f) / 9f
+            val sc = z.pow(2.2f)
+            p.color = ((min(1f, z * 1.6f) * .22f * 255f).toInt() shl 24) or 0x00A78BFA
+            canvas.drawOval(cx - (maxHalf * 1.8f * sc + dp(4f)), top + rh / 2f - (rh * .5f * sc + dp(6f)), cx + (maxHalf * 1.8f * sc + dp(4f)), top + rh / 2f + (rh * .5f * sc + dp(6f)), p)
+        }
+        p.color = 0x1A52F7FF
+        for (k in -5..5) canvas.drawLine(cx, top + rh / 2f, cx + k * maxHalf * .5f, if (k % 2 != 0) top else bot, p)
+        p.style = Paint.Style.FILL
+        val core = max(dp(45f), maxHalf * .8f)
+        p.shader = RadialGradient(cx, top + rh * .5f, core * 1.6f, intArrayOf(0xbfffffff.toInt(), 0x8c96f0ff.toInt(), 0x597c5afa, 0x00000000), floatArrayOf(0f, .25f, .6f, 1f), Shader.TileMode.CLAMP)
         canvas.drawRect(cx - maxHalf * 2f, top, cx + maxHalf * 2f, bot, p); p.shader = null
         p.style = Paint.Style.FILL
         for (b in beams) {  // soft vertical light beams drifting sideways
@@ -152,13 +165,37 @@ class NativeLoadingView(context: Context) : View(context) {
         // edge glow (layered strokes: shadow layers do not work on shapes with hardware acceleration)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeJoin = Paint.Join.MITER
         val pulse = .85f + .15f * sin(tsec * 4f)
-        canvas.save(); canvas.translate(dp(3f), 0f)
-        p.strokeWidth = dp(7f); p.color = 0x44ec4899; canvas.drawPath(path, p)
+        canvas.save(); canvas.translate(-dp(1.6f), 0f)
+        p.strokeWidth = dp(2f); p.color = 0x8c52f7ff.toInt(); canvas.drawPath(path, p)
+        canvas.translate(dp(3.2f), 0f); p.color = 0x8cec4899.toInt(); canvas.drawPath(path, p)
         canvas.restore()
         p.strokeWidth = dp(18f); p.color = ((0x1c * pulse).toInt() shl 24) or 0x0052F7FF; canvas.drawPath(path, p)
         p.strokeWidth = dp(10f); p.color = ((0x30 * pulse).toInt() shl 24) or 0x0052F7FF; canvas.drawPath(path, p)
         p.strokeWidth = dp(4.5f); p.color = ((0x70 * pulse).toInt() shl 24) or 0x0052F7FF; canvas.drawPath(path, p)
         p.strokeWidth = dp(1.6f); p.color = 0xffe6fdff.toInt(); canvas.drawPath(path, p)
+
+        // hairline lightning cracks
+        if (open > .12f) {
+            val f = min(1f, (open - .12f) * 1.6f)
+            for (c in cracks) {
+                val t = c[0]; val i = (t * segs).toInt().coerceIn(0, segs)
+                var x = cx + c[1] * halfW(t, open, maxHalf, if (c[1] < 0f) jagL else jagR, i, tsec)
+                var y = top + rh * t
+                var a = c[3] + if (c[1] < 0f) PI.toFloat() else 0f
+                var sd = c[4] * 1000f
+                val cp = Path(); cp.moveTo(x, y)
+                for (n in 1..7) {
+                    sd = (sd * 9301f + 49297f) % 233280f
+                    a += (sd / 233280f - .5f) * .9f
+                    val l = dp(c[2]) * f / 7f
+                    x += kotlin.math.cos(a) * l; y += sin(a) * l * .9f
+                    cp.lineTo(x, y)
+                }
+                val al = .55f * (.7f + .3f * sin(tsec * 3f + c[4] * 9f))
+                p.strokeWidth = dp(3f); p.color = ((al * .4f * 255f).toInt() shl 24) or 0x00A78BFA; canvas.drawPath(cp, p)
+                p.strokeWidth = dp(1f); p.color = ((al * 255f).toInt() shl 24) or 0x0078EBFF; canvas.drawPath(cp, p)
+            }
+        }
 
         // tip beams above and below the rift
         p.style = Paint.Style.FILL
@@ -185,11 +222,16 @@ class NativeLoadingView(context: Context) : View(context) {
             }
         }
 
+        // vignette
+        p.reset(); p.isAntiAlias = true
+        p.shader = RadialGradient(cx, h * .45f, h * .8f, intArrayOf(0x00000000, 0x00000000, 0x8c000000.toInt()), floatArrayOf(0f, .375f, 1f), Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, w, h, p); p.shader = null
+
         // title, subtitle
         val small = w / density <= 420f
         val tSize = if (small) 34f else 44f
         val bold = Typeface.create("sans-serif", Typeface.BOLD)
-        val titleY = h * .765f
+        val titleY = h * .775f
         p.reset(); p.isAntiAlias = true; p.typeface = bold; p.textSize = dp(tSize); p.letterSpacing = .08f
         val gap = dp(if (small) 8f else 12f)
         val nw = p.measureText("NEON"); val rw = p.measureText("RIFT")
@@ -203,10 +245,10 @@ class NativeLoadingView(context: Context) : View(context) {
         else centeredText(canvas, "ARENA ROGUELITE", titleY + dp(24f), 10f, 0xff64748b.toInt(), bold, if (small) 4f else 6f)
 
         // percent + thin bar
-        val percentY = h * .865f
+        val percentY = h * .873f
         centeredText(canvas, "$progress%", percentY, if (small) 22f else 26f, if (progress >= 100) 0xff4dffb8.toInt() else 0xfff8fafc.toInt(),
             Typeface.create("monospace", Typeface.BOLD), 2f)
-        val barW = min(w - dp(64f), dp(300f)); val barX = (w - barW) / 2f; val barY = percentY + dp(14f); val bh = dp(3f)
+        val barW = min(w - dp(64f), dp(300f)); val barX = (w - barW) / 2f; val barY = percentY + dp(14f); val bh = dp(2f)
         p.reset(); p.isAntiAlias = true; p.color = 0xff1e293b.toInt()
         canvas.drawRoundRect(barX, barY, barX + barW, barY + bh, bh, bh, p)
         val fw = barW * progress / 100f
@@ -219,13 +261,13 @@ class NativeLoadingView(context: Context) : View(context) {
             p.color = Color.WHITE; canvas.drawCircle(hx, barY + bh / 2f, dp(2.6f), p)
         }
         val stage = when {
-            progress < 25 -> if (rtl) "تجهيز الساحة…" else "Preparing the arena…"
-            progress < 55 -> if (rtl) "بناء الأعداء والبوسات…" else "Building enemies & bosses…"
-            progress < 85 -> if (rtl) "تحميل المؤثرات…" else "Loading effects…"
-            progress < 100 -> if (rtl) "لحظات…" else "Almost there…"
-            else -> if (rtl) "جاهز!" else "Ready!"
+            progress < 25 -> if (rtl) "تجهيز الساحة…" else "PREPARING THE ARENA"
+            progress < 55 -> if (rtl) "بناء الأعداء والبوسات…" else "BUILDING ENEMIES & BOSSES"
+            progress < 85 -> if (rtl) "تحميل المؤثرات…" else "LOADING EFFECTS"
+            progress < 100 -> if (rtl) "لحظات…" else "ALMOST THERE"
+            else -> if (rtl) "جاهز!" else "READY"
         }
-        centeredText(canvas, stage, barY + dp(30f), 12f, 0xff94a3b8.toInt(), bold)
+        centeredText(canvas, stage, barY + dp(26f), 11f, 0xff94a3b8.toInt(), bold, if (rtl) 0f else 1.5f)
         val tips = if (rtl) arrayOf("اجمع الكرات الزرقاء لترفع مستواك", "الدرع يحميك من ضربة واحدة", "التحرك المستمر يبقيك حياً", "البوسات تظهر كل عدة موجات")
                    else arrayOf("Collect blue orbs to level up", "Shields absorb a hit", "Keep moving to stay alive", "Bosses appear every few waves")
         val ph = nowMs % 3000
