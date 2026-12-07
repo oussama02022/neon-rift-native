@@ -19,6 +19,8 @@ class Renderer {
 public:
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
+    /// Perf probe of the last frame (shown by the owner's on-screen overlay): ms inside flush() (buffer upload + draw submit), ms building vertices, vertices, draw calls.
+    double perfFlushMs = 0, perfBuildMs = 0; int perfVerts = 0, perfDraws = 0;
     void setSkin(int idx) { skinIdx_ = idx; }
     void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
     TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
@@ -97,6 +99,8 @@ private:
 
     TextureManager textures_;
     GLuint program_ = 0, vbo_ = 0;
+    GLuint vboRing_[4] = {0, 0, 0, 0};  // rotated per flush so an upload never touches a buffer the GPU may still be reading
+    int vboNext_ = 0;
     GLint offsetU_ = -1, texU_ = -1, nU_ = -1;
     GLuint atlas_ = 0;
     int atlasN_ = 0;

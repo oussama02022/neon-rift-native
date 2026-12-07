@@ -5,6 +5,7 @@
 #include <android/log.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <string>
 
@@ -95,6 +96,7 @@ bool Renderer::init() {
     texU_ = glGetUniformLocation(program_, "u_tex");
     nU_ = glGetUniformLocation(program_, "u_n");
     glGenBuffers(1, &vbo_);
+    glGenBuffers(4, vboRing_);
     verts_.reserve(kStride * 6 * 4096);
     textures_.init();  // rebuild atlas/PNG textures after a context (re)creation
     return true;
@@ -107,7 +109,9 @@ void Renderer::flush() {
     glUniform1i(texU_, 0);
     glUniform1f(nU_, (float)(atlasN_ > 0 ? atlasN_ : 1));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // premultiplied output for both normal and additive primitives (see the fragment shader)
-    glBindBuffer(GL_ARRAY_BUFFER, vbo_);
+    const auto tf0 = std::chrono::steady_clock::now();
+    glBindBuffer(GL_ARRAY_BUFFER, vboRing_[vboNext_]);
+    vboNext_ = (vboNext_ + 1) & 3;
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(verts_.size() * sizeof(float)), verts_.data(), GL_DYNAMIC_DRAW);
     const GLsizei stride = kStride * sizeof(float);
     glEnableVertexAttribArray(0);
@@ -121,6 +125,8 @@ void Renderer::flush() {
     glDisableVertexAttribArray(1);
     glDisableVertexAttribArray(2);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
+    perfVerts += (int)(verts_.size() / kStride); perfDraws++;
+    perfFlushMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tf0).count();
     verts_.clear();
 }
 
@@ -1489,6 +1495,8 @@ void Renderer::drawMeteorsAir(const Game& g, const Fx&) {
 }
 
 void Renderer::render(const Game& g, const Fx& fx) {
+    const auto tr0 = std::chrono::steady_clock::now();
+    perfFlushMs = 0; perfVerts = 0; perfDraws = 0;
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -1518,6 +1526,7 @@ void Renderer::render(const Game& g, const Fx& fx) {
     flush();
 
     glUseProgram(0);
+    perfBuildMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr0).count() - perfFlushMs;
 }
 
 }  // namespace neon
