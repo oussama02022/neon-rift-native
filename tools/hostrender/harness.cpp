@@ -116,10 +116,10 @@ int main(int argc, char** argv) {
         g.update(dt); fx.update(dt, g);
         if (g.gameOver) { g.restart(); fx.reset(g); }
         g.playerHp = std::max(g.playerHp, g.playerMaxHp * .6f);
-        if (scene == "damaged") { if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); } if (scene == "fly" && i == (int)(seconds * 60) - 12) g.dash(); glViewport(0, 0, W, H); r.render(g, fx); }  // realismFX needs frames to emit puffs
+        if (scene == "damaged") { if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); } if (scene == "fly" && i == (int)(seconds * 60) - 12) g.dash(); glViewport(0, 0, W, H); r.clearFrame(); r.render(g, fx); }  // realismFX needs frames to emit puffs
     }
     glViewport(0, 0, W, H);
-    r.render(g, fx); glFinish();
+    r.clearFrame(); r.render(g, fx); glFinish();
     std::fprintf(stderr, "[perf] scene=%s verts=%d draws=%d overdraw=x%.1f build=%.2fms flush=%.2fms\n", scene.c_str(), r.perfVerts, r.perfDraws, r.perfOver, r.perfBuildMs, r.perfFlushMs);
     std::vector<unsigned char> buf((size_t)W * H * 4);
     glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());

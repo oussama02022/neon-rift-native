@@ -1507,8 +1507,6 @@ void Renderer::render(const Game& g, const Fx& fx) {
     perfFlushMs = 0; perfVerts = 0; perfDraws = 0; perfOver = 0; perfF[0] = perfF[1] = perfF[2] = 0;
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
-    glClear(GL_COLOR_BUFFER_BIT);
-    perfClearMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr0).count();
     if (!program_ || !vbo_) return;
     glEnable(GL_BLEND);
     glUseProgram(program_);

@@ -18,7 +18,10 @@ struct Col { float r, g, b, a; };
 class Renderer {
 public:
     bool init();                                  // call on the GL thread after context (re)creation
-    void render(const Game& game, const Fx& fx);  // one frame
+    /// glClear of the frame. Kept OUT of render(): on Android the first GL call after eglSwapBuffers blocks until the compositor hands back a buffer
+    /// (~11 ms measured on device = a vsync wait), and the caller must not be holding the game mutex while it waits.
+    void clearFrame() { glClear(GL_COLOR_BUFFER_BIT); }
+    void render(const Game& game, const Fx& fx);  // one frame (call clearFrame() first)
     /// Perf probe of the last frame (shown by the owner's on-screen overlay): ms inside flush() (buffer upload + draw submit), ms building vertices, vertices, draw calls.
     double perfFlushMs = 0, perfBuildMs = 0; int perfVerts = 0, perfDraws = 0; float perfOver = 0; double perfClearMs = 0, perfF[3] = {0, 0, 0};  // glClear time and the first three flush() times of the frame  // perfOver: summed triangle area / screen area (1.0 = every pixel shaded once)
     void setSkin(int idx) { skinIdx_ = idx; }

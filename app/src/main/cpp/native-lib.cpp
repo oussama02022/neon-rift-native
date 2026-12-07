@@ -174,6 +174,9 @@ static void publishStats() {
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeRender(JNIEnv*, jobject) {
     const auto t0 = std::chrono::steady_clock::now();
+    g_renderer.clearFrame();  // may block ~a vsync waiting for the next buffer: do it BEFORE taking g_mu so the UI thread (stats, touches, menus) is never stalled behind it
+    g_renderer.perfClearMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    const auto t0b = std::chrono::steady_clock::now();
     std::lock_guard<std::mutex> lock(g_mu);
     const auto now = std::chrono::steady_clock::now();
     const float dt = std::chrono::duration<float>(now - g_last).count();
@@ -196,7 +199,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         using ms = std::chrono::duration<double, std::milli>;
         const auto t3 = std::chrono::steady_clock::now();
         const double hold = ms(t3 - now).count();
-        g_perf.wait += ms(now - t0).count(); g_perf.hold += hold; g_perf.upd += ms(t1 - now).count(); g_perf.ren += ms(t3 - t2).count();
+        g_perf.wait += ms(now - t0b).count(); g_perf.hold += hold; g_perf.upd += ms(t1 - now).count(); g_perf.ren += ms(t3 - t2).count();
         g_perf.maxHold = std::max(g_perf.maxHold, hold); g_perf.n++;
         g_perf.flu += g_renderer.perfFlushMs; g_perf.bld += g_renderer.perfBuildMs; g_perf.verts += g_renderer.perfVerts; g_perf.draws += g_renderer.perfDraws; g_perf.over += g_renderer.perfOver; g_perf.clr += g_renderer.perfClearMs; g_perf.f0 += g_renderer.perfF[0]; g_perf.f1 += g_renderer.perfF[1]; g_perf.f2 += g_renderer.perfF[2];
         if (dt < 0.25f) { g_perf.maxDt = std::max(g_perf.maxDt, (double)dt * 1000); if (dt > 0.020f) g_perf.j20++; if (dt > 0.027f) g_perf.j27++; }
