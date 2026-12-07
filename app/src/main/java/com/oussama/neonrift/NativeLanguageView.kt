@@ -62,7 +62,11 @@ class NativeLanguageView(
             val fx = if (rtl) rr.right - 40f else rr.left + 13f
             NeonUi.label(c, lang.flag, fx, rr.centerY() + 9f, 26f, Color.WHITE, NeonUi.bold, Paint.Align.LEFT, 0f, p)
             val tx = if (rtl) rr.right - 50f else rr.left + 52f; val al = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-            NeonUi.label(c, lang.name, tx, rr.centerY() - 1f, 15f, if (on) Color.WHITE else NeonUi.slate, NeonUi.black, al, 0f, p)
+            // long names ("Bahasa Indonesia") shrink to stay inside the card instead of spilling out of it
+            val maxW = rr.width() - 52f - 14f - (if (on) 22f else 0f)
+            p.reset(); p.typeface = NeonUi.black; p.textSize = 15f
+            val nameSize = (15f * (maxW / p.measureText(lang.name).coerceAtLeast(1f))).coerceIn(9f, 15f)
+            NeonUi.label(c, lang.name, tx, rr.centerY() - 1f, nameSize, if (on) Color.WHITE else NeonUi.slate, NeonUi.black, al, 0f, p)
             NeonUi.label(c, lang.code.uppercase(), tx, rr.centerY() + 14f, 11f, if (on) NeonUi.cyan else Color.rgb(71, 85, 105), NeonUi.mono, al, .2f, p)
             if (on) {
                 val kx = if (rtl) rr.left + 22f else rr.right - 22f
