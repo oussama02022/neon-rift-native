@@ -20,7 +20,7 @@ public:
     bool init();                                  // call on the GL thread after context (re)creation
     void render(const Game& game, const Fx& fx);  // one frame
     /// Perf probe of the last frame (shown by the owner's on-screen overlay): ms inside flush() (buffer upload + draw submit), ms building vertices, vertices, draw calls.
-    double perfFlushMs = 0, perfBuildMs = 0; int perfVerts = 0, perfDraws = 0;
+    double perfFlushMs = 0, perfBuildMs = 0; int perfVerts = 0, perfDraws = 0; float perfOver = 0; double perfClearMs = 0, perfF[3] = {0, 0, 0};  // glClear time and the first three flush() times of the frame  // perfOver: summed triangle area / screen area (1.0 = every pixel shaded once)
     void setSkin(int idx) { skinIdx_ = idx; }
     void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
     TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)

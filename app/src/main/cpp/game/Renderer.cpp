@@ -126,7 +126,15 @@ void Renderer::flush() {
     glDisableVertexAttribArray(2);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     perfVerts += (int)(verts_.size() / kStride); perfDraws++;
-    perfFlushMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tf0).count();
+    for (size_t i = 0; i + 3 * kStride <= verts_.size(); i += 3 * kStride) {  // NDC area (full screen = 4), clipped to the screen box per triangle bounds
+        const float* a = &verts_[i]; const float* b = a + kStride; const float* c = b + kStride;
+        float area = std::fabs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) * .5f;
+        const float minx = std::min({a[0], b[0], c[0]}), maxx = std::max({a[0], b[0], c[0]}), miny = std::min({a[1], b[1], c[1]}), maxy = std::max({a[1], b[1], c[1]});
+        const float bw = maxx - minx, bh = maxy - miny;
+        if (bw > 0 && bh > 0) area *= (std::max(0.0f, std::min(maxx, 1.0f) - std::max(minx, -1.0f)) * std::max(0.0f, std::min(maxy, 1.0f) - std::max(miny, -1.0f))) / (bw * bh);
+        perfOver += area * .25f;
+    }
+    { const double fm = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tf0).count(); perfFlushMs += fm; if (perfDraws >= 1 && perfDraws <= 3) perfF[perfDraws - 1] = fm; }
     verts_.clear();
 }
 
@@ -1496,10 +1504,11 @@ void Renderer::drawMeteorsAir(const Game& g, const Fx&) {
 
 void Renderer::render(const Game& g, const Fx& fx) {
     const auto tr0 = std::chrono::steady_clock::now();
-    perfFlushMs = 0; perfVerts = 0; perfDraws = 0;
+    perfFlushMs = 0; perfVerts = 0; perfDraws = 0; perfOver = 0; perfF[0] = perfF[1] = perfF[2] = 0;
     vw_ = std::max(1, g.width);
     vh_ = std::max(1, g.height);
     glClear(GL_COLOR_BUFFER_BIT);
+    perfClearMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tr0).count();
     if (!program_ || !vbo_) return;
     glEnable(GL_BLEND);
     glUseProgram(program_);

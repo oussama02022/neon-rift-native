@@ -69,10 +69,10 @@ void drainTouches() {  // caller holds g_mu
 }
 // Perf probe for the owner's device report (OWNER 25): time spent waiting for / holding g_mu and in update/fx/render, logged every 2 s
 // to logcat tag NeonPerf (adb logcat -s NeonPerf).
-struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0, maxDt = 0, flu = 0, bld = 0, verts = 0, draws = 0; int n = 0, j20 = 0, j27 = 0; };  // j20/j27: frames that took >20ms / >27ms (a dropped or late vsync)
+struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0, maxDt = 0, flu = 0, bld = 0, verts = 0, draws = 0, over = 0, clr = 0, f0 = 0, f1 = 0, f2 = 0; int n = 0, j20 = 0, j27 = 0; };  // j20/j27: frames that took >20ms / >27ms (a dropped or late vsync)
 std::atomic<bool> g_fps30{false};  // settings fpsCap = 30: the fixed-step frame clamp becomes _dtClamp 0.0405
 PerfAcc g_perf;
-float g_perfShown[14] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  // fps, lockWait, hold, update, render, maxHold, frames (on-screen perf overlay)
+float g_perfShown[19] = {};  // fps, lockWait, hold, update, render, maxHold, frames (on-screen perf overlay)
 double g_perfClock = 0;
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
@@ -198,12 +198,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         const double hold = ms(t3 - now).count();
         g_perf.wait += ms(now - t0).count(); g_perf.hold += hold; g_perf.upd += ms(t1 - now).count(); g_perf.ren += ms(t3 - t2).count();
         g_perf.maxHold = std::max(g_perf.maxHold, hold); g_perf.n++;
-        g_perf.flu += g_renderer.perfFlushMs; g_perf.bld += g_renderer.perfBuildMs; g_perf.verts += g_renderer.perfVerts; g_perf.draws += g_renderer.perfDraws;
+        g_perf.flu += g_renderer.perfFlushMs; g_perf.bld += g_renderer.perfBuildMs; g_perf.verts += g_renderer.perfVerts; g_perf.draws += g_renderer.perfDraws; g_perf.over += g_renderer.perfOver; g_perf.clr += g_renderer.perfClearMs; g_perf.f0 += g_renderer.perfF[0]; g_perf.f1 += g_renderer.perfF[1]; g_perf.f2 += g_renderer.perfF[2];
         if (dt < 0.25f) { g_perf.maxDt = std::max(g_perf.maxDt, (double)dt * 1000); if (dt > 0.020f) g_perf.j20++; if (dt > 0.027f) g_perf.j27++; }
         g_perfClock += dt;
         if (g_perfClock >= 2.0 && g_perf.n > 0) {
             const double n = g_perf.n;
-            { std::lock_guard<std::mutex> ps(g_snapMu); g_perfShown[0] = (float)(n / g_perfClock); g_perfShown[1] = (float)(g_perf.wait / n); g_perfShown[2] = (float)(g_perf.hold / n); g_perfShown[3] = (float)(g_perf.upd / n); g_perfShown[4] = (float)(g_perf.ren / n); g_perfShown[5] = (float)g_perf.maxHold; g_perfShown[6] = (float)n; g_perfShown[7] = (float)g_perf.j20; g_perfShown[8] = (float)g_perf.j27; g_perfShown[9] = (float)g_perf.maxDt; g_perfShown[10] = (float)g_perf.flu / n; g_perfShown[11] = (float)g_perf.bld / n; g_perfShown[12] = (float)g_perf.verts / n; g_perfShown[13] = (float)g_perf.draws / n; }
+            { std::lock_guard<std::mutex> ps(g_snapMu); g_perfShown[0] = (float)(n / g_perfClock); g_perfShown[1] = (float)(g_perf.wait / n); g_perfShown[2] = (float)(g_perf.hold / n); g_perfShown[3] = (float)(g_perf.upd / n); g_perfShown[4] = (float)(g_perf.ren / n); g_perfShown[5] = (float)g_perf.maxHold; g_perfShown[6] = (float)n; g_perfShown[7] = (float)g_perf.j20; g_perfShown[8] = (float)g_perf.j27; g_perfShown[9] = (float)g_perf.maxDt; g_perfShown[10] = (float)g_perf.flu / n; g_perfShown[11] = (float)g_perf.bld / n; g_perfShown[12] = (float)g_perf.verts / n; g_perfShown[13] = (float)g_perf.draws / n; g_perfShown[14] = (float)g_perf.over / n; g_perfShown[15] = (float)g_perf.clr / n; g_perfShown[16] = (float)g_perf.f0 / n; g_perfShown[17] = (float)g_perf.f1 / n; g_perfShown[18] = (float)g_perf.f2 / n; }
             __android_log_print(ANDROID_LOG_INFO, "NeonPerf", "frames=%d lockWait=%.2fms hold=%.2fms (update+events=%.2f render=%.2f) maxHold=%.2fms",
                                 g_perf.n, g_perf.wait / n, g_perf.hold / n, g_perf.upd / n, g_perf.ren / n, g_perf.maxHold);
             g_perf = PerfAcc(); g_perfClock = 0;
@@ -857,9 +857,9 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetFps30(JNIEnv*, jobject, jboolean on) { g_fps30.store(on != JNI_FALSE); }
 
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePerf(JNIEnv* env, jobject) {
-    float v[14];
-    { std::lock_guard<std::mutex> l(g_snapMu); std::copy(g_perfShown, g_perfShown + 14, v); }
-    jfloatArray out = env->NewFloatArray(14);
-    env->SetFloatArrayRegion(out, 0, 14, v);
+    float v[19];
+    { std::lock_guard<std::mutex> l(g_snapMu); std::copy(g_perfShown, g_perfShown + 19, v); }
+    jfloatArray out = env->NewFloatArray(19);
+    env->SetFloatArrayRegion(out, 0, 19, v);
     return out;
 }

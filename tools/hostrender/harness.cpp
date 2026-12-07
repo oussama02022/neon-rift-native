@@ -120,6 +120,7 @@ int main(int argc, char** argv) {
     }
     glViewport(0, 0, W, H);
     r.render(g, fx); glFinish();
+    std::fprintf(stderr, "[perf] scene=%s verts=%d draws=%d overdraw=x%.1f build=%.2fms flush=%.2fms\n", scene.c_str(), r.perfVerts, r.perfDraws, r.perfOver, r.perfBuildMs, r.perfFlushMs);
     std::vector<unsigned char> buf((size_t)W * H * 4);
     glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
     FILE* o = std::fopen(argv[2], "wb"); std::fprintf(o, "P6\n%d %d\n255\n", W, H);
