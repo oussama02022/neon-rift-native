@@ -18,6 +18,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
 
     init {
         setEGLContextClientVersion(3)
+        setEGLConfigChooser(8, 8, 8, 0, 0, 0)  // the game is 2D: no depth/stencil buffers (the default chooser asks for a 16-bit depth buffer that is cleared/stored every frame)
         preserveEGLContextOnPause = true
         setRenderer(gameRenderer)
         renderMode = RENDERMODE_CONTINUOUSLY
