@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -204,6 +205,7 @@ class MainActivity : Activity() {
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var weaponButton: TextView? = null
+    private var fireButton: TextView? = null
     private var hudView: InGameHudView? = null
     private var bannerView: BannerView? = null
     private var lastWaveEvent = -1
@@ -273,6 +275,11 @@ class MainActivity : Activity() {
                 weaponButton?.let { b ->
                     val ws = view.weaponState()
                     val w = ws?.let { WeaponData.list.getOrNull(it[0]) }
+                    fireButton?.let { fb ->
+                        val show = ws != null && w != null && ws[1] == 1
+                        val nv = if (show) View.VISIBLE else View.GONE
+                        if (fb.visibility != nv) { fb.visibility = nv; if (!show) view.setFire(if (SettingsStore.str(this@MainActivity, "fireMode") == "hybrid") 2 else 1, false) }
+                    }
                     if (ws == null || w == null) b.visibility = View.GONE
                     else { b.visibility = View.VISIBLE; b.text = (if (ws[1] == 1) w.icon else "🔫") + "\n" + ws[2] + "/" + ws[3] }
                 }
@@ -376,6 +383,23 @@ class MainActivity : Activity() {
         }
         frame.addView(wsBtn, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(118); rightMargin = dp(24) })  // hud-rim.css: 46px, right 24, bottom 118
         weaponButton = wsBtn
+        // original #manualFireBtn: 90px red round button (right 24, bottom 150 + 26), only for a secondary weapon in manual / hybrid mode
+        val fireMode = when (SettingsStore.str(this, "fireMode")) { "manual" -> 1; "hybrid" -> 2; else -> 0 }
+        view.setFire(fireMode, false)
+        val fireBtn = text("🔥\n" + (mapOf("ar" to "أطلق", "en" to "Fire", "de" to "Feuer", "id" to "Tembak", "es" to "Disparar", "zh" to "射击", "hi" to "फायर", "tr" to "Ateş", "ja" to "発射", "fr" to "Tirer", "pt" to "Atirar", "ru" to "Стрелять")[selectedLanguage] ?: "Fire"), 12f, Color.rgb(255, 77, 109), true).apply {
+            gravity = Gravity.CENTER
+            background = panelBackground(Color.rgb(255, 77, 109), Color.argb(238, 7, 14, 26)).apply { cornerRadius = dp(45).toFloat() }
+            visibility = View.GONE
+            setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { v.alpha = 1f; view.setFire(fireMode, true) }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { v.alpha = buttonsAlpha; view.setFire(fireMode, false) }
+                }
+                true
+            }
+        }
+        frame.addView(fireBtn, FrameLayout.LayoutParams(dp(90), dp(90), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(176); rightMargin = dp(24) })
+        fireButton = if (fireMode != 0) fireBtn else null
         val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
             background = panelBackground(Color.rgb(255, 80, 80), Color.argb(200, 30, 10, 20))
@@ -477,7 +501,7 @@ class MainActivity : Activity() {
         levelUpOverlay = null
         gameOverOverlay = null
         hudText = null; hudView = null; bannerView = null; perfText = null
-        dashButton = null; weaponButton = null; hudButtons = null
+        dashButton = null; weaponButton = null; fireButton = null; hudButtons = null
         nukeButton = null
         root = null
         gameView?.onPause()

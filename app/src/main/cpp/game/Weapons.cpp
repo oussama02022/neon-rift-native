@@ -52,6 +52,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         fireAt(tx, ty);
         return;
     }
+    if (fireMode != 0 && !manualFireHeld) return;  // player.js: a secondary weapon fires only while the Fire button is held in manual / hybrid
     {  // only one weapon fires at a time: the secondary replaces the pistol while it has charges
         const WeaponDef& w = kWeapons[secondaryIndex_];
         const float aim = std::atan2(ty - playerY, tx - playerX);

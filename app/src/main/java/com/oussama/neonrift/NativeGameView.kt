@@ -161,6 +161,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** 12 weapons x 3 upgrade levels, in WeaponData.list order. */
     fun setWeaponUpgrades(levels: IntArray) = nativeSetWeaponUpgrades(levels)
     private external fun nativeSetWeaponUpgrades(levels: IntArray)
+    fun setFire(mode: Int, held: Boolean) { try { nativeSetFire(mode, held) } catch (e: UnsatisfiedLinkError) {} }
     fun dash(): Boolean = nativeDash()
     fun dashCooldown(): Float = nativeDashCooldown()
     /** Sound bits since last call; bit 8 set while a boss is alive. */
@@ -224,6 +225,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun reroll(adWatched: Boolean): Boolean = nativeReroll(adWatched)
     fun pick(slot: Int) = nativePick(slot)
 
+    private external fun nativeSetFire(mode: Int, held: Boolean)
     private external fun nativeDash(): Boolean
     private external fun nativeDashCooldown(): Float
     private external fun nativeSetRelics(ids: IntArray)

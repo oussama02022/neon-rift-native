@@ -141,6 +141,7 @@ public:
     float uiScale = 1.0f;  // settings "buttonsSize" (60..150 %): scales the joystick like hudCustomizer applies it to the control buttons
     void setUiScale(float k) { uiScale = std::clamp(k, .6f, 1.5f); }
     float touchSX = 0, touchSY = 0;                 // where the current touch started (dp); the dynamic stick is centred there
+    int fireMode = 0; bool manualFireHeld = false;  // state.weaponFireMode (0 auto, 1 manual, 2 hybrid) / state.manualFireHeld
     void setControls(int mode, bool right, float sens) { controlMode = std::clamp(mode, 0, 2); joyRight = right; directSens = std::clamp(sens, 0.5f, 5.0f); touchActive = false; }
     void update(float dt);
     bool dash();  // dash button (Dash.cpp): short burst without damage, 10 s cooldown
