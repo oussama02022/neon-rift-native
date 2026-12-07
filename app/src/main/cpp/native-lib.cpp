@@ -153,6 +153,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.setControls(mode, right == JNI_TRUE, sens);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetFire(JNIEnv*, jobject, jint mode, jboolean held) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.fireMode = mode < 0 ? 0 : mode > 2 ? 2 : mode; g_game.manualFireHeld = held == JNI_TRUE;
+}
+
 // Called with g_mu held (end of every frame and after state-changing calls): copies the stats the UI polls.
 static void publishStats() {
     int ecLeft = -1, ecTotal = 0; g_game.enemyCounter(ecLeft, ecTotal);
