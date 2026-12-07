@@ -71,6 +71,7 @@ void drainTouches() {  // caller holds g_mu
 // to logcat tag NeonPerf (adb logcat -s NeonPerf).
 struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0; int n = 0; };
 PerfAcc g_perf;
+float g_perfShown[7] = {0, 0, 0, 0, 0, 0, 0};  // fps, lockWait, hold, update, render, maxHold, frames (on-screen perf overlay)
 double g_perfClock = 0;
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
@@ -194,6 +195,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         g_perfClock += dt;
         if (g_perfClock >= 2.0 && g_perf.n > 0) {
             const double n = g_perf.n;
+            { std::lock_guard<std::mutex> ps(g_snapMu); g_perfShown[0] = (float)(n / g_perfClock); g_perfShown[1] = (float)(g_perf.wait / n); g_perfShown[2] = (float)(g_perf.hold / n); g_perfShown[3] = (float)(g_perf.upd / n); g_perfShown[4] = (float)(g_perf.ren / n); g_perfShown[5] = (float)g_perf.maxHold; g_perfShown[6] = (float)n; }
             __android_log_print(ANDROID_LOG_INFO, "NeonPerf", "frames=%d lockWait=%.2fms hold=%.2fms (update+events=%.2f render=%.2f) maxHold=%.2fms",
                                 g_perf.n, g_perf.wait / n, g_perf.hold / n, g_perf.upd / n, g_perf.ren / n, g_perf.maxHold);
             g_perf = PerfAcc(); g_perfClock = 0;
@@ -841,4 +843,13 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
     const bool ok = neon::loadStory(t, g_story);
     if (ok) neon::storyCarryFromState(g_game, g_story);
     return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+// On-screen perf overlay (no adb needed): [fps, lockWait ms, hold ms, update ms, render ms, maxHold ms, frames] of the last 2 s.
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePerf(JNIEnv* env, jobject) {
+    float v[7];
+    { std::lock_guard<std::mutex> l(g_snapMu); std::copy(g_perfShown, g_perfShown + 7, v); }
+    jfloatArray out = env->NewFloatArray(7);
+    env->SetFloatArrayRegion(out, 0, 7, v);
+    return out;
 }

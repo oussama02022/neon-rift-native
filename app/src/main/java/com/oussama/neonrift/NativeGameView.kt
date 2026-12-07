@@ -168,6 +168,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     /** [level, xp, xpNext, wave, hp, maxHp, levelUpPending, gameOver, kills, storyLevel, storyWon, storyStars] */
     fun stats(): FloatArray = nativeStats()
     /** [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12] of the current run (lifetime achievements). */
+    private external fun nativePerf(): FloatArray
+    fun perf(): FloatArray? = try { nativePerf() } catch (e: UnsatisfiedLinkError) { null }
     fun runStats(): FloatArray? = try { nativeRunStats() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeRunStats(): FloatArray
     /** [active 0/1, hp, maxHp, phase]; null until the core exposes nativeBoss (plan request 25). */

@@ -241,6 +241,8 @@ class MainActivity : Activity() {
     private var levelUpOverlay: View? = null
     private var seenPoll = 0
     private var gameOverOverlay: View? = null
+    private var perfText: android.widget.TextView? = null
+    private var perfTick = 0
     private val hudTick = object : Runnable {
         override fun run() {
             val view = gameView ?: return
@@ -285,6 +287,7 @@ class MainActivity : Activity() {
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
+                if (++perfTick % 10 == 0) perfText?.let { tv -> view.perf()?.let { q -> if (q[6] > 0) tv.text = "FPS %.0f | wait %.1f hold %.1f | upd %.1f ren %.1f | max %.0f ms".format(q[0], q[1], q[2], q[3], q[4], q[5]) } }
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && s[7] < 0.5f && gameOverOverlay == null && !reviveBusy) {
                     // level cleared (finishStory): result screen with stars + reward, then Next / Retry / Menu (storyResult.js)
                     payRunShards(); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity)
@@ -344,6 +347,11 @@ class MainActivity : Activity() {
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
         lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        // temporary diagnostics (OWNER 25): live frame stats so the phone can be checked without adb; remove once performance is settled
+        perfText = android.widget.TextView(this).apply {
+            setTextColor(0xCCFFFFFF.toInt()); setBackgroundColor(0x66000000); textSize = 9f; typeface = android.graphics.Typeface.MONOSPACE; setPadding(6, 2, 6, 2)
+            isClickable = false
+        }.also { frame.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) }) }
         val dashBtn = DashButtonView(this).apply {
             contentDescription = "Dash"
             setOnClickListener { view.dash() }  // the core plays the dash sound
@@ -465,7 +473,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null; hudView = null; bannerView = null
+        hudText = null; hudView = null; bannerView = null; perfText = null
         dashButton = null; weaponButton = null; hudButtons = null
         nukeButton = null
         root = null
