@@ -365,7 +365,7 @@ class MainActivity : Activity() {
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
         val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = panelBackground(Color.rgb(255, 209, 102), Color.argb(200, 30, 24, 10))
+            background = panelBackground(Color.argb(102, 82, 247, 255), Color.argb(238, 7, 14, 26)).apply { cornerRadius = dp(23).toFloat() }
             visibility = View.GONE
             setOnClickListener {
                 val ok = view.switchWeapon()
@@ -374,7 +374,7 @@ class MainActivity : Activity() {
                 else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
             }
         }
-        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(60), dp(60), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(48); rightMargin = dp(118) })
+        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(118); rightMargin = dp(24) })  // hud-rim.css: 46px, right 24, bottom 118
         weaponButton = wsBtn
         val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
