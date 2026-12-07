@@ -285,7 +285,12 @@ class MainActivity : Activity() {
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
+                if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && s[7] < 0.5f && gameOverOverlay == null && !reviveBusy) {
+                    // level cleared (finishStory): result screen with stars + reward, then Next / Retry / Menu (storyResult.js)
+                    payRunShards(); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity)
+                    showGameOver(view, s)
+                }
+                else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy && tryRevive(s)) { /* revived or prompt shown */ }
                 else if (s[7] > 0.5f && gameOverOverlay == null && !reviveBusy) { if (storyLevel == 0 && challengeItem == null && dailySeed == 0) RunSaveStore.clear(this@MainActivity); payRunShards(); AchStore.addKills(this@MainActivity, s[8].toInt()); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity); if (storyLevel == 0 && challengeItem == null) PlayGamesBridge.submitScore(this@MainActivity, "highest_wave", s[3].toLong()); if (challengeItem != null) showChallengeResult() else showGameOver(view, s) }
                 else if (s[6] > 0.5f && levelUpOverlay == null && gameOverOverlay == null) {
                     val c = view.choices()
@@ -475,7 +480,7 @@ class MainActivity : Activity() {
             val lvl = storyLevel
             val v = StoryResultView(this, selectedLanguage, lvl, win, if (win) s[11].toInt().coerceIn(1, 3) else 0,
                 MetaStore.storyReward(this, lvl), lvl < 200,
-                { stopGame(); showLoadout(lvl + 1) }, { stopGame(); showLoadout(lvl) }, { stopGame(); showMainMenu() })
+                { stopGame(); showLoadout(lvl + 1) }, { stopGame(); showLoadout(lvl) }, { stopGame(); showStory() })  // storyBackToMenu: opens the story level map
             gameOverOverlay = v
             root?.addView(v, FrameLayout.LayoutParams(-1, -1))
             audio?.music(if (win) "victory" else "defeat")  // musicPlayVictory / musicPlayDefeat
