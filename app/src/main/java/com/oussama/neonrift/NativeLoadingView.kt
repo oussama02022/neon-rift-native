@@ -45,6 +45,7 @@ class NativeLoadingView(context: Context) : View(context) {
     /** Language code (the original shows the Arabic subtitle and a right-to-left bar for "ar"). */
     var language: String = "ar"
     private var frame = 0L
+    private var lastParticle = 0L
     private data class Particle(var x: Float, var y: Float, val vx: Float, val vy: Float,
                                 val radius: Float, val alpha: Float, var phase: Float, val color: Int)
 
@@ -77,10 +78,28 @@ class NativeLoadingView(context: Context) : View(context) {
             if (Math.abs(current - target) > 0.5f) current += (target - current) * 0.18f else current = target
         }
         progress = Math.round(current)
-        val now = frame++
+        val now = nowMs / 50f  // rotation units tuned for the original 20 FPS tick, now smooth at display rate
+        val tickParticles = nowMs - lastParticle >= 50
+        if (tickParticles) lastParticle = nowMs
+        val tsec = nowMs / 1000f
+        // background: breathing glow behind the icon + slowly scrolling perspective neon grid
+        val glowR = dp(260f) * (1f + .06f * sin(tsec * 1.6f))
+        p.reset(); p.isAntiAlias = true
+        p.shader = android.graphics.RadialGradient(w / 2f, h * .5f - dp(100f), glowR, 0x3352F7FF, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        canvas.drawCircle(w / 2f, h * .5f - dp(100f), glowR, p); p.shader = null
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1f)
+        val horizon = h * .62f
+        for (i in -8..8) {
+            p.color = 0x14A78BFA; canvas.drawLine(w / 2f + i * dp(14f), horizon, w / 2f + i * dp(70f), h, p)
+        }
+        val scroll = (tsec * .35f) % 1f
+        for (i in 0..9) {
+            val t = (i + scroll) / 10f; val y = horizon + (h - horizon) * t * t
+            p.color = ((t * 38f).toInt() shl 24) or 0x0052F7FF; canvas.drawLine(0f, y, w, y, p)
+        }
         // Original loading.js: 18 softly pulsing particles, updated at 20 FPS.
         particles.forEach { q ->
-            q.x += q.vx; q.y += q.vy; q.phase += .03f
+            if (tickParticles) { q.x += q.vx; q.y += q.vy; q.phase += .03f }
             if (q.x < -.02f) q.x = 1.02f
             if (q.x > 1.02f) q.x = -.02f
             if (q.y < -.02f) q.y = 1.02f
@@ -154,15 +173,45 @@ class NativeLoadingView(context: Context) : View(context) {
         val barW = minOf(w - dp(48f), dp(392f))
         val barX = (w - barW) / 2f
         val barY = percentY + dp(21f)
-        p.color = 0xff1e293b.toInt(); p.style = Paint.Style.FILL
-        canvas.drawRoundRect(barX, barY, barX + barW, barY + dp(4f), dp(4f), dp(4f), p)
-        p.shader = LinearGradient(barX, barY, barX + barW, barY,
-            intArrayOf(cyan, purple, pink), null, Shader.TileMode.CLAMP)
-        if (language == "ar") canvas.drawRoundRect(barX + barW * (100 - progress) / 100f, barY, barX + barW, barY + dp(4f), dp(4f), dp(4f), p)
-        else canvas.drawRoundRect(barX, barY, barX + barW * progress / 100f, barY + dp(4f), dp(4f), dp(4f), p)
-        p.shader = null
+        val bh = dp(6f); val rr = dp(6f)
+        p.reset(); p.isAntiAlias = true; p.color = 0xff1e293b.toInt()
+        canvas.drawRoundRect(barX, barY, barX + barW, barY + bh, rr, rr, p)
+        val fillW = barW * progress / 100f
+        val rtl = language == "ar"
+        val fx0 = if (rtl) barX + barW - fillW else barX
+        val fx1 = fx0 + fillW
+        if (fillW > 1f) {
+            p.shader = LinearGradient(barX, barY, barX + barW, barY, intArrayOf(cyan, purple, pink), null, Shader.TileMode.CLAMP)
+            p.setShadowLayer(dp(8f), 0f, 0f, 0x8852F7FF.toInt())
+            canvas.drawRoundRect(fx0, barY, fx1, barY + bh, rr, rr, p)
+            p.clearShadowLayer(); p.shader = null
+            // shimmer sweeping through the filled part
+            val sx = fx0 + ((tsec * .9f) % 1f) * fillW
+            p.shader = LinearGradient(sx - dp(30f), 0f, sx + dp(30f), 0f, intArrayOf(0, 0x66FFFFFF, 0), null, Shader.TileMode.CLAMP)
+            canvas.save(); canvas.clipRect(fx0, barY, fx1, barY + bh)
+            canvas.drawRect(sx - dp(30f), barY, sx + dp(30f), barY + bh, p); canvas.restore(); p.shader = null
+            // glowing head dot
+            val hx = if (rtl) fx0 else fx1
+            p.color = Color.WHITE; p.setShadowLayer(dp(10f), 0f, 0f, cyan)
+            canvas.drawCircle(hx, barY + bh / 2f, dp(4.5f), p); p.clearShadowLayer()
+        }
+        // stage text + rotating tip
+        val stage = when {
+            progress < 25 -> if (rtl) "تجهيز الساحة…" else "Preparing the arena…"
+            progress < 55 -> if (rtl) "بناء الأعداء والبوسات…" else "Building enemies & bosses…"
+            progress < 85 -> if (rtl) "تحميل المؤثرات…" else "Loading effects…"
+            progress < 100 -> if (rtl) "لحظات…" else "Almost there…"
+            else -> if (rtl) "جاهز!" else "Ready!"
+        }
+        centeredText(canvas, stage, barY + bh + dp(26f), 12f, 0xff94a3b8.toInt(), Typeface.create("sans-serif", Typeface.BOLD))
+        val tips = if (rtl) arrayOf("اجمع الكرات الزرقاء لترفع مستواك", "الدرع يحميك من ضربة واحدة", "التحرك المستمر يبقيك حياً", "البوسات تظهر كل عدة موجات")
+                   else arrayOf("Collect blue orbs to level up", "Shields absorb a hit", "Keep moving to stay alive", "Bosses appear every few waves")
+        val ti = ((nowMs / 3000) % tips.size).toInt()
+        val fade = (1f - kotlin.math.abs(((nowMs % 3000) / 3000f) * 2f - 1f) * .0f).coerceIn(0f, 1f)
+        val tipA = (kotlin.math.min(1f, kotlin.math.min((nowMs % 3000) / 400f, (3000 - nowMs % 3000) / 400f)) * 255f * fade).toInt().coerceIn(0, 255)
+        centeredText(canvas, tips[ti], barY + bh + dp(56f), 11f, (tipA shl 24) or 0x0064748b, Typeface.create("sans-serif", Typeface.NORMAL))
         centeredText(canvas, "v3.5", h - dp(36f) - dp(3f), 11f, 0xff334155.toInt(),
             Typeface.create("monospace", Typeface.NORMAL), 4f)
-        postInvalidateDelayed(50)
+        postInvalidateOnAnimation()
     }
 }
