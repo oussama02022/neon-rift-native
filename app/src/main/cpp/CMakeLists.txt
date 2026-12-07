@@ -36,6 +36,13 @@ add_library(neonrift SHARED
 target_include_directories(neonrift PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(neonrift PRIVATE cxx_std_17)
 
+# PERF: the debug APK (what CI publishes as neon-rift-native-debug, applicationId ...dev) used to be compiled with -O0
+# (Android Gradle runs CMake with CMAKE_BUILD_TYPE=Debug and nothing here raised it). Unoptimised std::vector/lambda code made the
+# render pass cost ~14 ms per frame on a phone (overlay: "ren 14.2"), leaving no headroom for a 16.7 ms frame -> late frames and stutter
+# while the FPS counter still read 59. Target compile options come AFTER CMAKE_CXX_FLAGS_DEBUG on the compile line, so this -O2 wins in
+# debug and is identical to what release already uses. The host tests build with -O1, so optimised code is exercised there too.
+target_compile_options(neonrift PRIVATE -O2)
+
 find_library(android-lib android)
 find_library(log-lib log)
 find_library(gles-lib GLESv3)
