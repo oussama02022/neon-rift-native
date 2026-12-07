@@ -380,7 +380,7 @@ class MainActivity : Activity() {
                 else bannerView?.show("⚔", WeaponSelectStrings.t(selectedLanguage, if (st != null && st[0] >= 0) "weapon_noCharges" else "weapon_noSecondary"), Color.rgb(255, 209, 102))
             }
         }
-        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(118); rightMargin = dp(24) })  // hud-rim.css: 46px, right 24, bottom 118
+        frame.addView(wsBtn, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(118); if (joyR) leftMargin = dp(24) else rightMargin = dp(24) })  // owner 46: mirrors with the joystick side (input.js joyOnRight)  // hud-rim.css: 46px, right 24, bottom 118
         weaponButton = wsBtn
         // original #manualFireBtn: 90px red round button (right 24, bottom 150 + 26), only for a secondary weapon in manual / hybrid mode
         val fireMode = when (SettingsStore.str(this, "fireMode")) { "manual" -> 1; "hybrid" -> 2; else -> 0 }
@@ -397,7 +397,7 @@ class MainActivity : Activity() {
                 true
             }
         }
-        frame.addView(fireBtn, FrameLayout.LayoutParams(dp(90), dp(90), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(176); rightMargin = dp(24) })
+        frame.addView(fireBtn, FrameLayout.LayoutParams(dp(90), dp(90), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(176); if (joyR) leftMargin = dp(24) else rightMargin = dp(24) })  // owner 46: mirrors with the joystick side (input.js joyOnRight)
         fireButton = if (fireMode != 0) fireBtn else null
         val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
@@ -405,7 +405,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setOnClickListener { if (view.nuke()) audio?.click() }
         }
-        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or Gravity.END).apply { bottomMargin = dp(36); rightMargin = dp(24) })
+        frame.addView(nukeBtn, FrameLayout.LayoutParams(dp(72), dp(72), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(36); if (joyR) leftMargin = dp(24) else rightMargin = dp(24) })  // owner 46: mirrors with the joystick side (input.js joyOnRight)
         nukeButton = nukeBtn
         var hb: HudButtonsView? = null
         hb = HudButtonsView(this) { which ->
