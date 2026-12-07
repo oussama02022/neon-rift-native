@@ -52,41 +52,17 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     }
 
     /** input.js: controlType (static / direct / dynamic), joyPos and directSensitivity from the settings; call before and during a run. */
-    /** settings.js fpsCap: 30 = draw every other vsync; the simulation keeps its fixed 60 Hz step, only the number of frames changes. */
-    @Volatile private var fps30 = false
-    private var lastFrameNs = 0L
     fun applyControls() {
-        fps30 = SettingsStore.str(context, "fpsCap") == "30"
         controlMode = when (SettingsStore.str(context, "controlType")) { "direct-touch" -> 1; "joystick-dynamic" -> 2; else -> 0 }
         joyRight = SettingsStore.str(context, "joyPos") == "right"
         val sens = SettingsStore.int(context, "directSensitivity") / 100f
         uiScale = SettingsStore.int(context, "buttonsSize").coerceIn(60, 150) / 100f
-        val aq = SettingsStore.bool(context, "autoQuality")
-        queueEvent { try { nativeSetAutoQuality(aq); nativeSetFps30(fps30); nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
-        applyResolution()
+        queueEvent { try { nativeSetControls(controlMode, joyRight, sens); nativeSetUiScale(uiScale) } catch (e: UnsatisfiedLinkError) { } }
     }
     private var controlMode = 0
     private var joyRight = false
-    /** surface pixels / view pixels: gfxResolution below 1 renders to a smaller surface that the compositor scales up. */
+    /** surface pixels / view pixels (1 = full device resolution). */
     @Volatile private var surfScale = 1f
-    private var wantScale = 1f
-    private external fun nativeSetAutoQuality(on: Boolean)
-    private external fun nativeQuality(): FloatArray
-    /** quality.js gfxResolution: min(user choice 0.5..2, auto-quality cap); the surface is only ever reduced (1 = full device resolution). */
-    fun applyResolution() {
-        val p = SettingsStore.int(context, "gfxResolution").coerceIn(0, 100)
-        val user = if (p <= 50) .5f + p / 50f * .5f else 1f + (p - 50) / 50f
-        val cap = try { nativeQuality()[4] } catch (e: UnsatisfiedLinkError) { 2f }
-        val k = minOf(user, cap, 1f).coerceIn(.5f, 1f)
-        if (kotlin.math.abs(k - wantScale) < .01f) return
-        wantScale = k
-        post {
-            if (k >= .99f) holder.setSizeFromLayout() else holder.setFixedSize((width * k).toInt().coerceAtLeast(2), (height * k).toInt().coerceAtLeast(2))
-        }
-    }
-    private val qualityTick = object : Runnable { override fun run() { applyResolution(); postDelayed(this, 1500) } }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); postDelayed(qualityTick, 1500) }
-    override fun onDetachedFromWindow() { removeCallbacks(qualityTick); super.onDetachedFromWindow() }
     private var uiScale = 1f
     private external fun nativeSetUiScale(k: Float)
     private external fun nativeSetControls(mode: Int, right: Boolean, sens: Float)
@@ -174,7 +150,6 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun stats(): FloatArray = nativeStats()
     /** [bossKills, nukes, noDamageWaves, weaponsUsedMask, bestLevel, weaponKills x12] of the current run (lifetime achievements). */
     private external fun nativePerf(): FloatArray
-    private external fun nativeSetFps30(on: Boolean)
     fun perf(): FloatArray? = try { nativePerf() } catch (e: UnsatisfiedLinkError) { null }
     fun runStats(): FloatArray? = try { nativeRunStats() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeRunStats(): FloatArray
@@ -266,11 +241,6 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
 
         override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
-            if (fps30) {
-                val wait = lastFrameNs + 33_333_000L - 4_000_000L - System.nanoTime()
-                if (wait > 0L) try { Thread.sleep(wait / 1_000_000L, (wait % 1_000_000L).toInt()) } catch (e: InterruptedException) { }
-            }
-            lastFrameNs = System.nanoTime()
             nativeRender()
         }
     }

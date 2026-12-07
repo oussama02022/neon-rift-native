@@ -35,17 +35,13 @@ class NativeSettingsView(
     private class Hint(val label: String) : Item()
     private class Action(val id: String, val label: String) : Item()
 
-    private val tabs = listOf("sound", "gfx", "controls", "general")
+    private val tabs = listOf("sound", "controls", "general")
     private var tab = 0
     private val tabItems: Map<String, List<Item>> = mapOf(
         "sound" to listOf(
             Toggle("sound", "sound"), Toggle("music", "music"),
             Seg("musicStyle", "musicStyle", listOf("calm" to "musicStyleCalm", "classic" to "musicStyleClassic", "rhythm" to "musicStyleRhythm")),
             Slider("musicVolume", "musicVolume", 0, 100, 5), Slider("sfxVolume", "sfxVolume", 0, 100, 5)),
-        "gfx" to listOf(
-            Slider("gfxResolution", "gfxResolution", 0, 100, 5),
-            Toggle("fpsCap", "fpsCap"),  // settings.js fpsCapToggle: on = 30 fps
-            Toggle("autoQuality", "autoQuality"), Hint("autoQualityHint")),
         "controls" to listOf<Item>(
             Seg("controlType", "controlType_title", listOf("joystick-static" to "controlType_static", "direct-touch" to "controlType_direct", "joystick-dynamic" to "controlType_dynamic")),
             Seg("joyPos", "joyPos_title", listOf("left" to "joyPos_left", "right" to "joyPos_right")),
@@ -118,7 +114,7 @@ class NativeSettingsView(
         val cl = 20f; val cr = 340f; var y = top + 10f - scroll
         val cardTop = y
         // section header
-        val hIcon = when (tabs[tab]) { "sound" -> "speaker"; "gfx" -> "sliders"; "controls" -> "gamepad"; else -> "gear" }
+        val hIcon = when (tabs[tab]) { "sound" -> "speaker"; "controls" -> "gamepad"; else -> "gear" }
         NeonIcons.draw(c, hIcon, if (rtl) cr - 26f else cl + 26f, y + 26f, 16f, NeonUi.cyan, p)
         txt(c, s("stgTab_${tabs[tab]}").uppercase(), if (rtl) cr - 44f else cl + 44f, y + 30f, 12.5f, NeonUi.cyan, NeonUi.black, al(true), .2f)
         p.reset(); p.color = Color.rgb(24, 38, 56); c.drawRect(cl + 12f, y + 44f, cr - 12f, y + 45f, p)
@@ -126,7 +122,7 @@ class NativeSettingsView(
         for (it in items) {
             when (it) {
                 is Toggle -> {
-                    val on = if (it.key == "fpsCap") SettingsStore.str(context, "fpsCap") == "30" else SettingsStore.bool(context, it.key)
+                    val on = SettingsStore.bool(context, it.key)
                     val ind = if (it.indent) 14f else 0f
                     txt(c, s(it.label), if (rtl) cr - 16f - ind else cl + 16f + ind, y + 33f, if (it.indent) 14f else 15.5f, if (it.indent) Color.rgb(203, 213, 225) else NeonUi.text, NeonUi.bold, al(true))
                     val tr = RectF(mx(cl + 252f, 52f, cl, cr), y + 12f, mx(cl + 252f, 52f, cl, cr) + 52f, y + 41f); hits.add(Hit(tr, 2, it))
@@ -150,7 +146,7 @@ class NativeSettingsView(
                 is Slider -> {
                     val v = SettingsStore.int(context, it.key)
                     txt(c, s(it.label), if (rtl) cr - 16f else cl + 16f, y + 26f, 15.5f, NeonUi.text, NeonUi.bold, al(true))
-                    val shown = if (it.key == "gfxResolution") "%.1fx".format(java.util.Locale.US, if (v <= 50) .5f + v / 50f * .5f else 1f + (v - 50) / 50f) else "$v%"  // settings.js _gfxResLabel
+                    val shown = "$v%"
                     txt(c, shown, if (rtl) cl + 16f else cr - 16f, y + 26f, 13f, NeonUi.cyan, NeonUi.mono, al(false))
                     val tl = cl + 20f; val tr = cr - 20f; val ty = y + 50f
                     p.reset(); p.isAntiAlias = true; p.color = Color.rgb(24, 32, 52); c.drawRoundRect(RectF(tl, ty - 3f, tr, ty + 3f), 3f, 3f, p)
@@ -229,7 +225,7 @@ class NativeSettingsView(
                     when (h?.kind) {
                         0 -> UiSound.closeThen(onClose)
                         1 -> { tab = h.ref as Int; scroll = 0f; invalidate() }
-                        2 -> { val it = h.ref as Toggle; if (it.key == "fpsCap") SettingsStore.setStr(context, "fpsCap", if (SettingsStore.str(context, "fpsCap") == "30") "60" else "30") else SettingsStore.setBool(context, it.key, !SettingsStore.bool(context, it.key)); onChanged(it.key); invalidate() }
+                        2 -> { val it = h.ref as Toggle; SettingsStore.setBool(context, it.key, !SettingsStore.bool(context, it.key)); onChanged(it.key); invalidate() }
                         3 -> { val it = h.ref as Seg; SettingsStore.setStr(context, it.key, h.extra); onChanged(it.key); invalidate() }
                         5 -> { val it = h.ref as Action; when (it.id) { "language" -> onLanguage(); "controls" -> onControls(); else -> UiSound.closeThen(onClose) } }
                     }

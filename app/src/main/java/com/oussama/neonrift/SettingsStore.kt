@@ -5,15 +5,15 @@ import android.content.Context
 /** Persistent player settings (same keys/defaults as the original settings panel). */
 object SettingsStore {
     private val boolDefaults = mapOf(
-        "sound" to true, "music" to true, "autoQuality" to true, "vibration" to true,
+        "sound" to true, "music" to true, "vibration" to true,
         "dashAuto" to false, "autoPause" to true, "autoPauseBlur" to true, "autoPauseVisibility" to true, "autoPauseAudio" to true
     )
     private val intDefaults = mapOf(
-        "musicVolume" to 35, "sfxVolume" to 90, "gfxResolution" to 50,
+        "musicVolume" to 35, "sfxVolume" to 90,
         "directSensitivity" to 100, "buttonsOpacity" to 100, "buttonsSize" to 100
     )
     private val strDefaults = mapOf(
-        "musicStyle" to "classic", "fpsCap" to "60", "controlType" to "joystick-static", "joyPos" to "left", "fireMode" to "auto", "difficulty" to "normal"
+        "musicStyle" to "classic", "controlType" to "joystick-static", "joyPos" to "left", "fireMode" to "auto", "difficulty" to "normal"
     )
     private fun prefs(c: Context) = c.getSharedPreferences("neon_settings", Context.MODE_PRIVATE)
     fun bool(c: Context, k: String) = prefs(c).getBoolean(k, boolDefaults[k] ?: false)
