@@ -88,7 +88,7 @@ class NativeLoadingView(context: Context) : View(context) {
         lastTick = nowMs
         repeat(steps) { if (Math.abs(current - target) > 0.5f) current += (target - current) * 0.18f else current = target }
         val progress = Math.round(current)
-        if (progress >= 100 && finishAt == 0L) finishAt = nowMs
+        if (progress >= 100 && finishAt == 0L) { finishAt = nowMs; UiSound.sfxName("rift_burst") }
         val fin = if (finishAt == 0L) 0f else ((nowMs - finishAt) / 800f).coerceIn(0f, 1f)
         val finE = fin * fin
         val rtl = language == "ar"
@@ -160,6 +160,23 @@ class NativeLoadingView(context: Context) : View(context) {
             p.color = (a shl 24) or (colors[q[4].toInt()] and 0x00FFFFFF)
             canvas.drawCircle(x, y, dp(1f + q[1] * 2.2f), p)
         }
+        // enemy silhouettes drifting around inside the rift
+        val ea = min(1f, open * 2.2f)
+        for (k in 0 until 4) {
+            val ang = tsec * (.55f + .17f * k) + k * 1.9f
+            val ex = cx + kotlin.math.cos(ang) * maxHalf * (.35f + .12f * k)
+            val ey = top + rh * (.5f + .3f * sin(ang * .8f + k))
+            val er = dp(6f + k * 1.5f)
+            p.style = Paint.Style.FILL
+            p.shader = RadialGradient(ex, ey, er * 2.6f, (((.5f * ea) * 255f).toInt() shl 24) or 0x00EC4899, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            canvas.drawCircle(ex, ey, er * 2.6f, p); p.shader = null
+            p.style = Paint.Style.STROKE; p.strokeWidth = dp(1.6f)
+            p.color = (((.9f * ea) * 255f).toInt() shl 24) or 0x00FF7AB8
+            canvas.drawCircle(ex, ey, er, p)
+            p.style = Paint.Style.FILL; p.color = (((.8f * ea) * 255f).toInt() shl 24) or 0x00FFFFFF
+            canvas.drawCircle(ex + er * .25f, ey - er * .15f, er * .28f, p)
+        }
+        p.style = Paint.Style.FILL
         canvas.restore()
 
         // edge glow (layered strokes: shadow layers do not work on shapes with hardware acceleration)
@@ -195,6 +212,23 @@ class NativeLoadingView(context: Context) : View(context) {
                 p.strokeWidth = dp(3f); p.color = ((al * .4f * 255f).toInt() shl 24) or 0x00A78BFA; canvas.drawPath(cp, p)
                 p.strokeWidth = dp(1f); p.color = ((al * 255f).toInt() shl 24) or 0x0078EBFF; canvas.drawPath(cp, p)
             }
+        }
+
+        // the player ship climbs through the rift as loading advances (its height IS the progress) and shoots out at 100 %
+        run {
+            val pe = (progress / 100f).let { it * it * (3f - 2f * it) }
+            val sy = bot - rh * .08f - rh * .84f * pe - finE * rh * .6f
+            val sx = cx + sin(tsec * 2.2f) * dp(5f) * (1f - finE)
+            val sz = dp(11f) * (1f + finE * 1.5f)
+            val flame = sz * (2.2f + .5f * sin(tsec * 30f))
+            p.reset(); p.isAntiAlias = true
+            p.shader = LinearGradient(0f, sy, 0f, sy + flame, 0xccffffff.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            val fl = Path().apply { moveTo(sx - sz * .35f, sy + sz * .6f); lineTo(sx, sy + flame); lineTo(sx + sz * .35f, sy + sz * .6f); close() }
+            canvas.drawPath(fl, p); p.shader = null
+            p.color = 0x6652F7FF; canvas.drawCircle(sx, sy, sz * 1.9f, p)
+            val ship = Path().apply { moveTo(sx, sy - sz); lineTo(sx + sz * .8f, sy + sz * .7f); lineTo(sx, sy + sz * .3f); lineTo(sx - sz * .8f, sy + sz * .7f); close() }
+            p.color = cyan; canvas.drawPath(ship, p)
+            p.color = Color.WHITE; canvas.drawCircle(sx, sy, sz * .22f, p)
         }
 
         // tip beams above and below the rift

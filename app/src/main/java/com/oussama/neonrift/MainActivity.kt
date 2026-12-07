@@ -54,8 +54,8 @@ class MainActivity : Activity() {
         AdsBridge.init(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         selectedLanguage = prefs.getString("language", "ar") ?: "ar"
-        // Original: music starts with the app (loading screen / menu), not only once a run begins.
-        try { audio = GameAudio(this).also { it.applySettings(); it.music("menu_a") } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
+        // Music now waits for the loading screen to finish (it has its own rift sounds); showLoading() starts the menu track afterwards.
+        try { audio = GameAudio(this).also { it.applySettings() } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
         showLoading()
     }
 
@@ -109,6 +109,7 @@ class MainActivity : Activity() {
         val loading = NativeLoadingView(this)
         loading.language = selectedLanguage
         setContentView(loading)
+        UiSound.sfxName("rift_charge")  // the loading screen's own sound; the game music starts only after it
 
         // Original main.js runStep sequence: each step sets the target, waits 55 ms, runs, waits 35 ms; hide() = 100 then 550 ms.
         val targets = intArrayOf(5, 12, 18, 28, 40, 45, 52, 58, 65, 75, 84, 92, 95, 97)
@@ -130,6 +131,7 @@ class MainActivity : Activity() {
             else {
                 loading.setProgress(100)
                 handler.postDelayed({
+                    audio?.music("menu_a")
                     if (prefs.getBoolean("language_chosen", false)) showMainMenu()
                     else showLanguageSelection()
                 }, 900)

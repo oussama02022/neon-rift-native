@@ -210,6 +210,7 @@ float lengthOf(Sfx id) {  // _LEN, default 0.8 s
         case Sfx::BossSpawn: return 1.6f;  case Sfx::BossDie: return 1.7f;   case Sfx::NukeFire: return 1.6f;
         case Sfx::Gameover: return 1.3f;   case Sfx::LevelWin: return 1.5f;  case Sfx::LevelLose: return 1.1f;
         case Sfx::BossPhase: return .8f;   case Sfx::BiomeRift: return 1.0f; case Sfx::BiomeVolcanic: return 1.1f;
+        case Sfx::RiftCharge: return 2.7f; case Sfx::RiftBurst: return 1.7f;
         case Sfx::BiomeFrozen: return .9f; case Sfx::BiomeVoid: return 1.4f; case Sfx::MeteorAlert: return 1.0f;
         case Sfx::Explode: return .6f;     case Sfx::SkinPulse: return .55f; case Sfx::MeteorFall: return .6f;
         case Sfx::FullHeal: return .7f;    case Sfx::Nuke: return .55f;      case Sfx::WeaponOut: return .4f;
@@ -335,6 +336,21 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::BiomeVolcanic: N(Noise(.9f, .15f, LP, 220).to(120).atk(.2f)); T(Tone(55).to(48).dur(.9f).vol(.2f).atk(.2f)); break;
         case Sfx::BiomeFrozen: { int i = 0; for (float f : {E6, G6, C7}) T(Tone(f).dur(.4f).vol(.06f).at(i++ * .11f)); break; }
         case Sfx::BiomeVoid: T(Tone(55).to(82).dur(1.2f).vol(.2f).atk(.5f)); T(Tone(110).to(164).dur(1.2f).saw().vol(.07f).atk(.55f).lp(500).lpTo(1500)); break;
+        // ---- loading screen: the neon rift opens (charge, ~2.4 s) and bursts (flash into the menu) ----
+        case Sfx::RiftCharge:
+            T(Tone(55).to(120).dur(2.4f).vol(.2f).atk(.5f));                                      // low hum swelling
+            T(Tone(110).to(240).dur(2.4f).saw().vol(.07f).atk(.6f).lp(300).lpTo(2400));            // rising saw
+            T(Tone(330).to(1760).dur(2.2f).tri().vol(.05f).atk(.3f).lp(2000).lpTo(6000));          // riser shimmer
+            N(Noise(2.4f, .09f, BP, 400).to(5000).q(.9f).atk(.5f));                                // wind opening
+            for (int i = 0; i < 9; i++) T(Tone(1500 + 260 * (i % 5)).to(600).at(.35f + i * .22f).dur(.05f).vol(.05f + i * .004f).lp(5000)); // crackles
+            break;
+        case Sfx::RiftBurst:
+            T(Tone(160).to(34).dur(.9f).vol(.34f).atk(.003f));                                     // boom
+            N(Noise(.9f, .26f, LP, 6000).to(180));                                                 // crash
+            T(Tone(220).to(1760).dur(.25f).saw().vol(.1f).lp(1500).lpTo(7000));                    // sweep up
+            s.arp({A5, C6, E6, A6}, .07f, .5f, .13f, Wave::Triangle);                              // bright resolve
+            T(Tone(A5).at(.3f).dur(1.1f).vol(.07f).atk(.05f)); T(Tone(E6).at(.3f).dur(1.1f).vol(.06f).atk(.05f));
+            break;
         // ---- meteors ----
         case Sfx::MeteorWarn: T(Tone(880).to(620).dur(.22f).tri().vol(.07f).lp(3000)); T(Tone(880).at(.16f).dur(.2f).tri().vol(.06f).lp(3000)); break;
         case Sfx::MeteorFall: N(Noise(.5f, .07f, BP, 3200).to(500).q(.8f).atk(.05f)); break;
