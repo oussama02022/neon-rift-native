@@ -149,7 +149,10 @@ class NativeControlsView(context: Context, private val language: String, private
         c.restore()
     }
 
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { Math.max(0f, contentH - height / scale) }, { scale })
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, dragged)
         val lx = e.x / scale; val ly = e.y / scale
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downY = e.y; startScroll = scroll; dragged = false }
