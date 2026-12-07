@@ -149,6 +149,7 @@ class MainActivity : Activity() {
     }
 
     private fun showMainMenu() {
+        exitConfirm = null
         if (screen != "menu" && screen != "loading" && screen != "language") UiSound.close()
         screen = "menu"
         // Native recreation of the original #menu (NativeMenuView).
@@ -171,7 +172,7 @@ class MainActivity : Activity() {
                     SettingsStore.setStr(this, "difficulty", order[(order.indexOf(cur) + 1) % order.size])
                     showMainMenu()
                 }
-                NativeMenuView.Action.EXIT -> finish()
+                NativeMenuView.Action.EXIT -> showExitConfirm()
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
@@ -409,7 +410,7 @@ class MainActivity : Activity() {
         var hb: HudButtonsView? = null
         hb = HudButtonsView(this) { which ->
             if (which == 0) {
-                if (pauseOverlay == null && !quickPaused) { quickPaused = true; gameView?.onPause(); audio?.pause(); hb?.paused = true }
+                if (pauseOverlay == null && !quickPaused) { quickPaused = true; gameView?.onPause(); hb?.paused = true }
                 else { quickPaused = false; gameView?.onResume(); audio?.resume(); hb?.paused = false }
             } else if (which == 1) showStats()
             else showPause(openSettings = true)
@@ -456,7 +457,7 @@ class MainActivity : Activity() {
     private fun showPause(openSettings: Boolean = false) {
         val frame = root ?: return
         if (pauseOverlay != null) return
-        gameView?.onPause(); audio?.pause()
+        gameView?.onPause()  // owner 48: the music keeps playing while paused, like the original (only the app going to the background pauses audio)
         val overlay = PauseView(this, selectedLanguage) { action ->
             when (action) {
                 PauseView.Action.RESUME -> resumeGame()
@@ -476,7 +477,7 @@ class MainActivity : Activity() {
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
         settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
-            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false; if (pauseOverlay != null) audio?.pause() }, showLanguage = false)
+            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = false)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 
@@ -494,6 +495,7 @@ class MainActivity : Activity() {
     }
 
     private fun stopGame() {
+        if (gameView != null) payRunShards()  // owner 59: shards are paid instantly in the original; leaving a run mid-way used to lose them all
         pauseOverlay = null
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
@@ -823,7 +825,19 @@ class MainActivity : Activity() {
         if (resumeInGame) { resumeInGame = false; showPause() }
     }
 
+    private var exitConfirm: View? = null
+    /** exitGame.js: confirmation modal before leaving the game. */
+    private fun showExitConfirm() {
+        if (exitConfirm != null) return
+        UiSound.click()
+        val v = ExitConfirmView(this, selectedLanguage, { finish() }, { exitConfirm?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; exitConfirm = null })
+        exitConfirm = v
+        addContentView(v, android.view.ViewGroup.LayoutParams(-1, -1))
+    }
+
     override fun onBackPressed() {
+        exitConfirm?.let { (it.parent as? android.view.ViewGroup)?.removeView(it); exitConfirm = null; return }
+        if (gameView == null && screen == "menu") { showExitConfirm(); return }
         if (gameView == null && screen != "menu" && screen != "loading") { showMainMenu(); return }
         if (gameView != null) {
             if (pauseOverlay != null) resumeGame() else showPause()
