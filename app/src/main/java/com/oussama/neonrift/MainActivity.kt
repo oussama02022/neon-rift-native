@@ -132,7 +132,7 @@ class MainActivity : Activity() {
                 handler.postDelayed({
                     if (prefs.getBoolean("language_chosen", false)) showMainMenu()
                     else showLanguageSelection()
-                }, 550)
+                }, 900)
             }
         }
         handler.post(step)
