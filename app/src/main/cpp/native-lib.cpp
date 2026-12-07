@@ -37,7 +37,6 @@ neon::Fx g_fx;
 int g_qualityLevel = 1;
 neon::AutoQuality g_autoQ{neon::qualityProfile(1)};
 neon::FrameTimeAverage g_frameAvg;
-double g_qualityAccum = 0;  // seconds since the last AutoQuality::tick
 neon::audio::Mixer g_mixer;
 neon::audio::AudioEngine g_engine{g_mixer};
 neon::audio::AudioBridge g_bridge{g_mixer};
@@ -70,7 +69,6 @@ void drainTouches() {  // caller holds g_mu
 // Perf probe for the owner's device report (OWNER 25): time spent waiting for / holding g_mu and in update/fx/render, logged every 2 s
 // to logcat tag NeonPerf (adb logcat -s NeonPerf).
 struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0, maxDt = 0, flu = 0, bld = 0, verts = 0, draws = 0, over = 0, clr = 0, f0 = 0, f1 = 0, f2 = 0; int n = 0, j20 = 0, j27 = 0; };  // j20/j27: frames that took >20ms / >27ms (a dropped or late vsync)
-std::atomic<bool> g_fps30{false};  // settings fpsCap = 30: the fixed-step frame clamp becomes _dtClamp 0.0405
 PerfAcc g_perf;
 float g_perfShown[19] = {};  // fps, lockWait, hold, update, render, maxHold, frames (on-screen perf overlay)
 double g_perfClock = 0;
@@ -119,7 +117,6 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_qualityLevel = neon::deviceQualityLevel(true, memGb, (int)cores);
     g_autoQ = neon::AutoQuality(neon::qualityProfile(g_qualityLevel));
     g_frameAvg = neon::FrameTimeAverage();
-    g_qualityAccum = 0;
     g_last = std::chrono::steady_clock::now();
     if (!g_engine.running()) {
         if (!g_engine.start()) __android_log_print(ANDROID_LOG_WARN, TAG, "audio engine unavailable, running silent");
@@ -142,11 +139,6 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetUiScale(JNIEnv*, jobject, jfloat k) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_game.setUiScale(k);
-}
-
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetAutoQuality(JNIEnv*, jobject, jboolean on) {
-    std::lock_guard<std::mutex> lock(g_mu);
-    g_autoQ.setOn(on == JNI_TRUE);  // settings "autoQuality"
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetControls(JNIEnv*, jobject, jint mode, jboolean right, jfloat sens) {
@@ -186,7 +178,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     // juice.js hit-stop (main.js `_hitStopUntil`): the simulation freezes for a moment after a hit / elite kill / boss kill while
     // effects and rendering keep running; the freeze is counted down in real time and the fixed-step accumulator is not fed meanwhile.
     if (g_fx.hitStop > 0) g_fx.hitStop = std::max(0.0f, g_fx.hitStop - dt);
-    else g_step.frame(dt, [](float d) { g_game.interpCapture(); g_game.update(d); }, g_fps30.load(std::memory_order_relaxed));  // a >0.1s stall (e.g. back from background) resets inside frame()
+    else g_step.frame(dt, [](float d) { g_game.interpCapture(); g_game.update(d); }, false);  // a >0.1s stall (e.g. back from background) resets inside frame()
     const auto t1 = std::chrono::steady_clock::now();
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
     g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
@@ -195,7 +187,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_fx.update(dt, g_game);
     const auto t2 = std::chrono::steady_clock::now();
     // render interpolation (main.js _interpOn): positions blend between the last two fixed steps; off at fps cap 30
-    const bool interp = !g_fps30.load(std::memory_order_relaxed) && !g_game.gameOver;
+    const bool interp = !g_game.gameOver;
     if (interp) g_game.interpApply((float)g_step.alpha(), 140.0f);
     g_renderer.render(g_game, g_fx);
     if (interp) g_game.interpRestore();
@@ -220,12 +212,6 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     // Frame-time average only while a run is live (render is not called while the UI is paused); tick once per second.
     // A pending level-up counts as the "paused" safe moment, when a deferred resolution change may apply.
     if (!g_game.gameOver) g_frameAvg.add(dt);
-    g_qualityAccum += dt;
-    if (g_qualityAccum >= 1.0) {
-        g_qualityAccum = 0;
-        const double nowMs = std::chrono::duration<double, std::milli>(now.time_since_epoch()).count();
-        g_autoQ.tick(g_frameAvg.ms(), !g_game.gameOver, g_game.levelUpPending || g_game.relicPending || g_game.weaponPending, nowMs);
-    }
 }
 
 // Visual budgets for the renderer/UI (track B applies them): [deviceLevel 0..2, autoTier 0..3, maxParticles, starCount,
@@ -861,7 +847,6 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
 }
 
 // On-screen perf overlay (no adb needed): [fps, lockWait ms, hold ms, update ms, render ms, maxHold ms, frames] of the last 2 s.
-extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetFps30(JNIEnv*, jobject, jboolean on) { g_fps30.store(on != JNI_FALSE); }
 
 extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativePerf(JNIEnv* env, jobject) {
     float v[19];
