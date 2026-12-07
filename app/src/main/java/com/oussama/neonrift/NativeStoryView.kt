@@ -21,6 +21,7 @@ class NativeStoryView(
     private val rtl get() = language == "ar"
     private var scale = 1f
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private var chapterView = 0 // 0 = chapter list, n = levels of chapter n
     private class Hit(val kind: Int, val r: RectF, val n: Int) // 0 close, 1 chapter, 2 level, 3 back
     private val hits = ArrayList<Hit>()
@@ -146,6 +147,7 @@ class NativeStoryView(
 
     private var downX = 0f; private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; moved = false; start = scroll }
             MotionEvent.ACTION_MOVE -> {

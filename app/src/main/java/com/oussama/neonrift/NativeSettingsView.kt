@@ -66,6 +66,7 @@ class NativeSettingsView(
     private val rtl get() = language == "ar"
     private var scale = 1f; private var lh = 780f
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private class Hit(val r: RectF, val kind: Int, val ref: Any?, val extra: String = "")
     private val hits = ArrayList<Hit>()
     private var downX = 0f; private var downY = 0f; private var moved = false
@@ -206,6 +207,7 @@ class NativeSettingsView(
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved)
         val lx = e.x / scale; val ly = e.y / scale
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

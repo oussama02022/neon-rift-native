@@ -20,6 +20,7 @@ class NativeInfoView(context: Context, private val language: String, private val
     private var scale = 1f
     private var tab = 0
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private val closeHit = RectF(); private val tabHits = arrayOf(RectF(), RectF())
     private fun s(k: String) = InfoData.t(language, k)
     private val enemyType = mapOf("chaser" to 0, "speeder" to 1, "swarm" to 2, "shooter" to 3, "tank" to 4, "bomber" to 5, "splitter" to 6, "berserker" to 7, "sniper" to 8,
@@ -58,7 +59,10 @@ class NativeInfoView(context: Context, private val language: String, private val
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun pick(m: Map<String, String>) = m[language] ?: m["en"] ?: m.values.firstOrNull() ?: ""
 
-    private fun wrap(t: String, maxW: Float, size: Float): List<String> {
+    private val wrapCache = HashMap<String, List<String>>()
+    private fun wrap(t: String, maxW: Float, size: Float): List<String> =
+        wrapCache.getOrPut("$language|$maxW|$size|$t") { wrapRaw(t, maxW, size) }
+    private fun wrapRaw(t: String, maxW: Float, size: Float): List<String> {
         p.reset(); p.textSize = size; p.typeface = NeonUi.bold
         val out = ArrayList<String>(); var line = ""
         val cjk = language == "zh" || language == "ja"
@@ -171,6 +175,7 @@ class NativeInfoView(context: Context, private val language: String, private val
 
     private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downY = e.y; moved = false; start = scroll }
             MotionEvent.ACTION_MOVE -> {

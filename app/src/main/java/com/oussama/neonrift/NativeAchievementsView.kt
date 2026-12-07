@@ -16,6 +16,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
     private val rtl get() = language == "ar"
     private var scale = 1f
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private var filter = "all"
     private class Hit(val kind: Int, val r: RectF, val ach: AchData.Ach? = null, val f: String = "") // 0 close, 1 claim, 2 tab, 3 claim all
     private val hits = ArrayList<Hit>()
@@ -150,6 +151,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
 
     private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downY = e.y; moved = false; start = scroll }
             MotionEvent.ACTION_MOVE -> {

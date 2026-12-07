@@ -52,6 +52,7 @@ class NativeDailyView(context: Context, private val language: String, private va
     private val rtl get() = language == "ar"
     private var scale = 1f
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private var toast = ""; private var toastUntil = 0L
     private val closeHit = RectF(); private val claimHit = RectF()
     private fun s(k: String) = DailyStrings.t(language, k)
@@ -168,6 +169,7 @@ class NativeDailyView(context: Context, private val language: String, private va
 
     private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downY = e.y; moved = false; start = scroll }
             MotionEvent.ACTION_MOVE -> {

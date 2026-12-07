@@ -21,6 +21,7 @@ class NativeShopView(
     private val skinSrc = android.graphics.Rect(); private val skinDst = RectF()
     private var scale = 1f
     private var scroll = 0f; private var maxScroll = 0f
+    private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private var tabScroll = 0f; private var maxTabScroll = 0f
     private var tab = 0
     private var shardSub = 0  // _shopV8Sub: 0 = iap (buy directly), 1 = ads (watch for shards)
@@ -401,6 +402,7 @@ class NativeShopView(
     private var downX = 0f; private var downY = 0f; private var moved = false; private var startScroll = 0f; private var startTab = 0f; private var inTabs = false
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        kin.onTouch(e, moved && !inTabs)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; moved = false; startScroll = scroll; startTab = tabScroll; inTabs = (e.y / scale) in 80f..140f; return true }
             MotionEvent.ACTION_MOVE -> {
