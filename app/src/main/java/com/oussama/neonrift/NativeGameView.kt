@@ -17,6 +17,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private var joystickPointerId = MotionEvent.INVALID_POINTER_ID
 
     init {
+        try { nativeNewRun() } catch (e: UnsatisfiedLinkError) { }  // a new view = a new run: the first nativeInit may start endless again, a later context re-creation may not
         setEGLContextClientVersion(3)
         setEGLConfigChooser(8, 8, 8, 0, 0, 0)  // the game is 2D: no depth/stencil buffers (the default chooser asks for a 16-bit depth buffer that is cleared/stored every frame)
         preserveEGLContextOnPause = true
@@ -215,6 +216,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private external fun nativePickRelic(slot: Int)
     private external fun nativeRelicFound(): Int
     private external fun nativeStartDaily(seed: Int)
+    private external fun nativeNewRun()
     private external fun nativeStartStory(level: Int, ngPlus: Int)
     private external fun nativeStartEndless()
     private external fun nativeNuke(): Boolean

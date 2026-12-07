@@ -63,8 +63,6 @@ object AchStore {
             val msg = "🏆 " + (COMPLETED[lang] ?: COMPLETED["en"]!!) + ": " + AchData.t(lang, "ach_" + a.id + "_name")
             act.runOnUiThread {
                 android.widget.Toast.makeText(act, msg, android.widget.Toast.LENGTH_SHORT).show()
-                // vibrate([30,50,30,50,30]) in the original: one haptic tick, same setting as the dash-ready buzz
-                if (SettingsStore.bool(act, "vibration")) act.window?.decorView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             }
             p(act).edit().putBoolean("pg_${a.id}", true).apply()
         }

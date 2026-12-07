@@ -197,8 +197,7 @@ class MainActivity : Activity() {
         screen = "settings"
         if (audio == null) audio = GameAudio(this)
         setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
-            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() },
-            onControls = { setContentView(NativeControlsView(this, selectedLanguage) { showSettings() }) }))
+            onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
     }
 
     private var screen = "loading"
@@ -252,7 +251,6 @@ class MainActivity : Activity() {
             audio?.events(bits and 0xFF)
             if (gameOverOverlay == null) audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")  // the result screen keeps its victory/defeat track
             val cd = view.dashCooldown()
-            if (lastDashCd > 0f && cd <= 0f && SettingsStore.bool(this@MainActivity, "vibration")) gameView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)  // dash ready
             lastDashCd = cd
             dashButton?.setCooldown(cd)
             val ns = view.nukeState()
@@ -478,7 +476,7 @@ class MainActivity : Activity() {
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
         settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
-            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false; if (pauseOverlay != null) audio?.pause() })
+            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false; if (pauseOverlay != null) audio?.pause() }, showLanguage = false)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 

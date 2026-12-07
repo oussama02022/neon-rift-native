@@ -72,6 +72,10 @@ struct PerfAcc { double wait = 0, hold = 0, upd = 0, ren = 0, maxHold = 0, maxDt
 PerfAcc g_perf;
 float g_perfShown[19] = {};  // fps, lockWait, hold, update, render, maxHold, frames (on-screen perf overlay)
 double g_perfClock = 0;
+// A run started from Kotlin (story / daily / challenge / resume / endless) before the GL surface exists must survive nativeInit,
+// which used to call g_game.start() unconditionally and turned every story level into an endless wave run. NativeGameView's init
+// block clears the flag (nativeNewRun) for each new view; every start path sets it; nativeInit only starts an endless run when none was started.
+bool g_runStarted = false;
 std::mutex g_mu;  // game state is touched by the GL thread and (stats/upgrade calls) the UI thread
 std::chrono::steady_clock::time_point g_last;
 
@@ -108,7 +112,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
         __android_log_print(ANDROID_LOG_INFO, TAG, "sfx bank: %d sounds", n);
     }
     if (!g_renderer.init()) __android_log_print(ANDROID_LOG_ERROR, TAG, "renderer init failed");
-    g_game.start();
+    if (!g_runStarted) { g_game.start(); g_runStarted = true; }
     g_fx.reset(g_game);
     g_step.reset();
     // perfDetectDevice: Android is always "mobile"; RAM and core count come from the kernel.
@@ -273,6 +277,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
     neon::Challenge c;
     if (!neon::parseChallenge(line, c)) return JNI_FALSE;
     std::lock_guard<std::mutex> lock(g_mu);
+    g_runStarted = true;
     g_game.startChallenge(c, (unsigned)seed);
     g_fx.reset(g_game);
     g_step.reset();
@@ -323,6 +328,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_oussama_neonrift_NativePlatform_n
     std::lock_guard<std::mutex> lock(g_mu);
     const char* c = env->GetStringUTFChars(text, nullptr);
     const bool ok = g_game.loadRun(c);
+    if (ok) g_runStarted = true;  // a failed load leaves the endless start to nativeInit
     env->ReleaseStringUTFChars(text, c);
     if (ok) { g_fx.reset(g_game); g_step.reset(); }
     return ok ? JNI_TRUE : JNI_FALSE;
@@ -677,13 +683,20 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
 // Start story level 1..200 (chapter = (level+9)/10). Restart then replays the same level; nativeStartEndless returns to endless.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartStory(JNIEnv*, jobject, jint level, jint ng) {
     std::lock_guard<std::mutex> lock(g_mu);
+    g_runStarted = true;
     g_game.startStory(level, ng);
     g_fx.reset(g_game);
     g_step.reset();
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeNewRun(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_runStarted = false;
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartEndless(JNIEnv*, jobject) {
     std::lock_guard<std::mutex> lock(g_mu);
+    g_runStarted = true;
     g_game.start();
     g_fx.reset(g_game);
     g_step.reset();
@@ -712,6 +725,7 @@ extern "C" JNIEXPORT jfloatArray JNICALL Java_com_oussama_neonrift_NativeGameVie
 // Daily challenge: pass e.g. the day number (yyyymmdd) as the seed; the same seed gives the same mutator.
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeStartDaily(JNIEnv*, jobject, jint seed) {
     std::lock_guard<std::mutex> lock(g_mu);
+    g_runStarted = true;
     g_game.startDaily((unsigned)seed);
     g_fx.reset(g_game);
     g_step.reset();

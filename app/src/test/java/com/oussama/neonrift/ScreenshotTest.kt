@@ -68,5 +68,5 @@ class ScreenshotTest {
     @Test fun stats() = shot("13_stats", NativeStatsView(ctx, "ar", mapOf("statLvl" to "7", "statHp" to "80 / 100"), {}))
     @Test fun storyResult() = shot("14_story_result", StoryResultView(ctx, "ar", 7, true, 2, 6, true, {}, {}, {}))
     @Test fun storyResultFail() = shot("14_story_result_fail", StoryResultView(ctx, "en", 7, false, 0, 6, true, {}, {}, {}))
-    @Test fun controls() = shot("15_controls", NativeControlsView(ctx, "ar", {}))
+    @Test fun controls() = shot("15_controls", NativeSettingsView(ctx, "ar", {}, {}, {}).also { it.setTab(1) })
 }
