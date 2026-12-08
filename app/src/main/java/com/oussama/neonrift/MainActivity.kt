@@ -916,6 +916,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         AdsBridge.resumeBanner()
+        BillingBridge.recheck()
         // owner review #14: coming back from the phone's home screen must not restart a run the player had paused
         // (pause menu / in-game settings open, or the quick-pause button); auto-paused runs return to the pause menu
         val stayPaused = gameView != null && (pauseOverlay != null || quickPaused || resumeInGame)

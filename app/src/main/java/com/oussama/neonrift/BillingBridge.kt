@@ -61,11 +61,15 @@ object BillingBridge {
     private val details = HashMap<String, ProductDetails>()
     private val callbacks = HashMap<String, (Result) -> Unit>()
     private var activeProduct: String? = null
+    private val inFlight = HashSet<String>()  // transactions being verified right now (a resume re-query must not verify the same token twice)
 
     private val listener = PurchasesUpdatedListener { result, purchases ->
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> purchases?.forEach { handlePurchase(it) }
             BillingClient.BillingResponseCode.USER_CANCELED -> finish(activeProduct, Result.Cancelled)
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {  // an earlier purchase was never consumed (verify was unreachable, app killed...): process it now
+                queryPending(); finish(activeProduct, Result.Error("pending"))
+            }
             else -> finish(activeProduct, Result.Error("billing_${result.responseCode}"))
         }
     }
@@ -96,22 +100,37 @@ object BillingBridge {
     fun price(productId: String): String =
         details[productId]?.oneTimePurchaseOfferDetails?.formattedPrice ?: PRODUCTS.firstOrNull { it.id == productId }?.priceText ?: ""
 
-    /** iapPurchase. [onResult] is called once (success after the shards were granted and saved). */
+    /** iapPurchase. [onResult] is called once (success after the shards were granted and saved).
+     *  Like the original it waits up to 8 s for the store to become ready (reconnecting if the service dropped) and refuses a second purchase while one is open. */
     fun purchase(activity: Activity, productId: String, onResult: (Result) -> Unit) {
         val product = PRODUCTS.firstOrNull { it.id == productId }
         if (product == null) { onResult(Result.Error("product_not_found")); return }
+        if (activeProduct != null && callbacks.isNotEmpty()) { onResult(Result.Error("busy")); return }
         init(activity)
-        val c = client
-        val pd = details[productId]
-        if (c == null || !c.isReady || pd == null) { onResult(Result.Error("not_ready")); return }
-        callbacks[productId] = onResult
         activeProduct = productId
-        val params = BillingFlowParams.newBuilder()
+        callbacks[productId] = onResult
+        waitReady(activity, productId, 0)
+    }
+
+    private fun waitReady(activity: Activity, productId: String, waited: Int) {
+        val c = client; val pd = details[productId]
+        if (c != null && c.isReady && pd != null) { launch(activity, c, pd, productId); return }
+        if (waited >= 40) { finish(productId, Result.Error("not_ready")); return }  // 40 × 200 ms
+        if (waited % 10 == 0) init(activity)
+        handler.postDelayed({ waitReady(activity, productId, waited + 1) }, 200)
+    }
+
+    private fun launch(activity: Activity, c: BillingClient, pd: ProductDetails, productId: String) {
+        val uuid = appContext?.getSharedPreferences("neon_iap", Context.MODE_PRIVATE)?.getString("uuid", null)
+        val b = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd).build()))
-            .build()
-        val r = c.launchBillingFlow(activity, params)
+        if (uuid != null) b.setObfuscatedAccountId(uuid)  // lets Google correlate purchases with this install (fraud checks)
+        val r = c.launchBillingFlow(activity, b.build())
         if (r.responseCode != BillingClient.BillingResponseCode.OK) finish(productId, Result.Error("launch_${r.responseCode}"))
     }
+
+    /** Re-checks purchases that were paid while the app was in the background (PENDING -> PURCHASED) or left unverified. Call from onResume. */
+    fun recheck() { if (client?.isReady == true) queryPending() else appContext?.let { init(it) } }
 
     private fun loadDetails() {
         val c = client ?: return
@@ -131,18 +150,20 @@ object BillingBridge {
     }
 
     private fun handlePurchase(p: Purchase) {
-        if (p.purchaseState != Purchase.PurchaseState.PURCHASED) return  // PENDING: Play re-delivers it when paid
+        if (p.purchaseState != Purchase.PurchaseState.PURCHASED) { p.products.firstOrNull()?.let { finish(it, Result.Error("pending")) }; return }  // PENDING: Play re-delivers it when paid
         val product = PRODUCTS.firstOrNull { it.id in p.products } ?: run { Log.w(TAG, "unknown product ${p.products}"); return }
         val ctx = appContext ?: return
         val txId = p.orderId ?: p.purchaseToken
         if (txId in doneIds(ctx)) { consume(p); finish(product.id, Result.Success(product)); return }
+        if (!inFlight.add(txId)) return
         Thread {
             val res = verify(ctx, product.id, p.purchaseToken, txId)
             handler.post {
+                inFlight.remove(txId)
                 when (res) {
                     "ok" -> grant(ctx, p, product, txId)
                     "invalid" -> finish(product.id, Result.Error("invalid_purchase"))
-                    else -> finish(product.id, Result.Error("verify_unreachable"))  // left unconsumed: re-delivered next start
+                    else -> { finish(product.id, Result.Error("verify_unreachable")); handler.postDelayed({ queryPending() }, 60_000L) }  // left unconsumed: retried in a minute and at the next start
                 }
             }
         }.start()
@@ -157,7 +178,7 @@ object BillingBridge {
             .putInt("earned", MetaStore.totalEarned(ctx) + product.shards)
             .putString(DONE_KEY, (done + txId).takeLast(DONE_MAX).joinToString("\n"))
             .commit()
-        if (ok) { consume(p); finish(product.id, Result.Success(product)) }
+        if (ok) { SecurityGuard.sign(ctx); consume(p); finish(product.id, Result.Success(product)) }
         else finish(product.id, Result.Error("save_failed"))  // not consumed: Play re-delivers it
     }
 
@@ -172,6 +193,7 @@ object BillingBridge {
 
     private fun finish(productId: String?, result: Result) {
         val cb = productId?.let { callbacks.remove(it) } ?: return
+        if (callbacks.isEmpty()) activeProduct = null
         try { cb(result) } catch (e: Throwable) { Log.w(TAG, "callback failed", e) }
     }
 

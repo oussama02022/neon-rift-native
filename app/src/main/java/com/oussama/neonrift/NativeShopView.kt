@@ -470,7 +470,7 @@ class NativeShopView(
                             when (res) {
                                 is BillingBridge.Result.Success -> say("+${res.product.shards} 💎")
                                 is BillingBridge.Result.Cancelled -> say(IapStrings.t(language, "iap_purchase_cancelled"))
-                                is BillingBridge.Result.Error -> say(IapStrings.t(language, if (res.reason == "not_ready") "iap_not_available" else "iap_purchase_failed"))
+                                is BillingBridge.Result.Error -> say(IapStrings.t(language, when (res.reason) { "not_ready" -> "iap_not_available"; "pending", "busy" -> "iap_processing"; else -> "iap_purchase_failed" }))
                             }
                             invalidate()
                         }
