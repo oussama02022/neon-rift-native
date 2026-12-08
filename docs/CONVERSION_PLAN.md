@@ -450,3 +450,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-08 | Claude | Owner 61 | (هذا الدمج) | ArtSheet comp PNGs | ⏳ CI | صور الرفقاء في المتجر (تحميل comp_N في ArtSheet) |
 | 2026-12-08 | Claude | Owner 62 | (هذا الدمج) | shop relic slots | ⏳ CI | صف خانات القطع الأثرية الثلاث في المتجر |
 | 2026-12-08 | Claude | Owner 45 | (هذا الدمج) | Renderer enemy halo | ⏳ CI | إزالة هالة/حلقة زائدة حول الأعداء |
+| 2026-12-08 | Claude | Owner 49 | (هذا الدمج) | AutoPauseView | ⏳ CI | شاشة استئناف بعد العودة من الخلفية كالأصل |

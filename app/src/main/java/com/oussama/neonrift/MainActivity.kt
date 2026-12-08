@@ -472,6 +472,16 @@ class MainActivity : Activity() {
         if (openSettings) showInGameSettings()
     }
 
+    /** autoPauseOverlay: the short "game paused - tap to resume" screen after returning from the background. */
+    private fun showAutoPause() {
+        val frame = root ?: return
+        if (pauseOverlay != null) return
+        gameView?.onPause()
+        val v = AutoPauseView(this, selectedLanguage) { resumeGame() }
+        pauseOverlay = v
+        frame.addView(v, FrameLayout.LayoutParams(-1, -1))
+    }
+
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
@@ -839,7 +849,7 @@ class MainActivity : Activity() {
         if (!stayPaused) gameView?.onResume()
         if (!stayPaused || settingsOpen) audio?.resume()
         applyImmersiveMode()
-        if (resumeInGame) { resumeInGame = false; showPause() }
+        if (resumeInGame) { resumeInGame = false; showAutoPause() }
     }
 
     private var exitConfirm: View? = null
