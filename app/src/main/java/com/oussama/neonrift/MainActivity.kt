@@ -178,6 +178,9 @@ class MainActivity : Activity() {
                 else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
+        // original #pgCorner: Play Games achievements + leaderboard buttons, top-right of the menu
+        addContentView(PgCornerView(this, { PlayGamesBridge.showAchievements(this) }, { PlayGamesBridge.showLeaderboard(this) }),
+            FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(12) })
     }
 
     /** story.js storyStartLevel: the loadout screen opens before every story level (start, retry, next). */
@@ -418,7 +421,7 @@ class MainActivity : Activity() {
             } else if (which == 1) showStats()
             else showPause(openSettings = true)
         }
-        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (joyR) Gravity.END else Gravity.START)).apply { topMargin = dp(44); if (joyR) rightMargin = dp(8) else leftMargin = dp(8) })  // owner 46: body.joy-right #ctrlBtns moves to the right
+        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })  // hud-rim.css: #ctrlBtns stays top-left even with body.joy-right
         hb.rtl = selectedLanguage == "ar"
         hudButtons = hb
         root = frame
