@@ -868,6 +868,15 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        if (e.golden) {  // owner 55: gold chaser dart (enemy.js 'chaser' texture in #ffd166) that points along its flight path
+            const float gf = (e.goldVx != 0 || e.goldVy != 0) ? std::atan2(-e.goldVy, e.goldVx) : face;
+            static const float P[8] = {.9f, 0, -.7f, -.7f, -.3f, 0, -.7f, .7f};
+            const Rgb gold{1.0f, .82f, .40f};
+            fillPoly(px, py, P, 4, e.r * 1.2f, gf, C(scale(gold, .42f), alpha));
+            fillPoly(px, py, P, 4, e.r * 1.0f, gf, C(gold, alpha));
+            disc(px + std::cos(gf) * e.r * .2f, py + std::sin(gf) * e.r * .2f, e.r * .22f, C(lighten(gold, .5f), alpha));
+            disc(px + std::cos(gf) * e.r * .22f, py + std::sin(gf) * e.r * .22f, e.r * .1f, C({1, 1, 1}, alpha));
+        } else
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
@@ -1154,6 +1163,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const float aim = -g.shipAngle();  // main.js p._visAngle (world y is up, the screen y down)
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
+        if (g.playerHp > 0) drawFlames(g, fx, ppx, ppy, aim);
         // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
         float spin = 0, st = 0;
         if (g.dashT > 0) {
@@ -1171,6 +1181,66 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
     }
     drawPlayerSignature(g, fx, ppx, ppy);
+}
+
+// js/systems/playerFX.js flames(): per-skin nozzles, 4 layered plumes whose length follows the speed (idle ~9 px .. full ~36 px).
+// Drawn before the hull so it shows behind it. JS px -> ours: x0.78125 (40.625 / 52).
+void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim) {
+    (void)g;
+    struct Cfg { unsigned hot, mid, out; int n; float nz[3][3]; float len; };
+    static const Cfg kCfg[8] = {
+        {0xffffff, 0x7ff3ff, 0x1fa8ff, 2, {{-20, -6.2f, 1}, {-20, 6.2f, 1}, {0, 0, 0}}, 1.0f},
+        {0xfff0c0, 0xff6a4d, 0xc0143c, 3, {{-24, 0, 1.3f}, {-18, -7, .8f}, {-18, 7, .8f}}, 1.1f},
+        {0xffffff, 0xbfe6ff, 0x4b92e0, 2, {{-17, -5, .9f}, {-17, 5, .9f}, {0, 0, 0}}, .9f},
+        {0xf0ffe0, 0x5dffb8, 0x12a070, 3, {{-25, 0, 1.2f}, {-23, -10, .8f}, {-23, 10, .8f}}, 1.0f},
+        {0xfffbe0, 0xffd166, 0xff9a1f, 2, {{-23, -4.5f, 1}, {-23, 4.5f, 1}, {0, 0, 0}}, 1.0f},
+        {0xf0e0ff, 0xa070ff, 0x4a1fc0, 1, {{-16, 0, 1.1f}, {0, 0, 0}, {0, 0, 0}}, 1.0f},
+        {0xfff6b0, 0xffa030, 0xe02800, 3, {{-17, -8, 1}, {-17, 8, 1}, {-20, 0, 1.3f}}, 1.25f},
+        {0xffffff, 0xd8d8ff, 0x7878e0, 1, {{-22, 0, .9f}, {0, 0, 0}, {0, 0, 0}}, .8f}};
+    const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+    const Cfg& cf = kCfg[si];
+    const float t = fx.time, ks = 40.625f / 52.0f, VIS = .4f;
+    const float cs = std::cos(aim), sn = std::sin(aim);
+    const float power = std::max(.18f, lxPw_);
+    const float ph = 2 * kPi * (t * (14 + power * 10)) / 6.0f;
+    const Rgb hot = hexRgb(cf.hot), mid = hexRgb(cf.mid), out = hexRgb(cf.out), white{1, 1, 1};
+    struct Layer { float lenK, widK; Rgb c0, c1, c2; float a, turb; };
+    for (int ni = 0; ni < cf.n; ni++) {
+        const float* nz = cf.nz[ni];
+        const float flick = .9f + .07f * std::sin(t * 38 + ni * 1.7f) + .04f * std::sin(t * 91 + ni);
+        const float lenPx = (9 + power * 27) * cf.len * nz[2] * flick * ks;
+        const float sy = (.34f + power * .18f) * nz[2] * (.94f + .06f * std::sin(t * 57 + ni * 2.3f)) * ks;
+        const float ox = nz[0] * VIS * ks, oy = nz[1] * VIS * ks;
+        const float x = ppx + cs * ox - sn * oy, y = ppy + sn * ox + cs * oy;
+        const Layer layers[4] = {{1.0f, 1.0f, mid, out, out, .55f, 1.0f}, {.78f, .7f, mid, mid, out, .8f, .8f},
+                                 {.52f, .42f, hot, mid, mid, .95f, .5f}, {.26f, .22f, white, hot, hot, 1.0f, .3f}};
+        for (const Layer& ly : layers) {
+            const float L = lenPx * ly.lenK;
+            const int N = 12;
+            float tx[N + 1], ty[N + 1], bx[N + 1], by[N + 1];
+            Col col[N + 1];
+            for (int i = 0; i <= N; i++) {
+                const float s = (float)i / N;
+                float w = 9 * ly.widK * std::pow(1 - s, .85f) * (.55f + .45f * std::sin(std::min(1.0f, s * 3) * kPi / 2));
+                w *= 1 + ly.turb * (.13f * std::sin(s * 14 - ph) + .08f * std::sin(s * 27 + ph * 2));
+                w *= sy;
+                const float yc = ly.turb * 2.4f * s * std::sin(s * 9 - ph) * sy;
+                const float lx = -s * L;
+                tx[i] = x + cs * lx - sn * (yc - w); ty[i] = y + sn * lx + cs * (yc - w);
+                bx[i] = x + cs * lx - sn * (yc + w); by[i] = y + sn * lx + cs * (yc + w);
+                Rgb cc; float aa;
+                if (s < .3f) { cc = mix(ly.c0, ly.c1, s / .3f); aa = ly.a * (1 - .3f * (s / .3f)); }
+                else { cc = mix(ly.c1, ly.c2, (s - .3f) / .7f); aa = ly.a * .7f * (1 - (s - .3f) / .7f); }
+                col[i] = C(cc, aa);
+            }
+            setMode(true);
+            for (int i = 0; i < N; i++) {
+                push(tx[i], ty[i], 0, 0, 4, col[i]); push(bx[i], by[i], 0, 0, 4, col[i]); push(tx[i + 1], ty[i + 1], 0, 0, 4, col[i + 1]);
+                push(bx[i], by[i], 0, 0, 4, col[i]); push(bx[i + 1], by[i + 1], 0, 0, 4, col[i + 1]); push(tx[i + 1], ty[i + 1], 0, 0, 4, col[i + 1]);
+            }
+        }
+        glow(x, y, 12 * ks * std::max(.6f, nz[2]) * 1.6f, C(mid, .55f));  // base glow
+    }
 }
 
 // js/systems/playerSignature.js `common()` (the per-ship rotating signatures were removed from the original by the user's request).

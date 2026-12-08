@@ -92,6 +92,7 @@ private:
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
     void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
     void drawBoss(const Game& g, const Fx& fx);
+    void drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim);  // playerFX.js flames(): per-skin engine plumes
     void drawPlayerSignature(const Game& g, const Fx& fx, float px, float py);
     void drawOrbs(const Game& g, const Fx& fx);
     void drawBullets(const Game& g, const Fx& fx);
