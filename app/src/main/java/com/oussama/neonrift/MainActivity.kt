@@ -214,7 +214,9 @@ class MainActivity : Activity() {
             onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
     }
 
+    // admob.js admobEnforceBanner: the banner is visible only while the main menu is shown
     private var screen = "loading"
+        set(v) { field = v; if (v == "menu") AdsBridge.showBanner(this) else AdsBridge.hideBanner() }
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
     private var weaponButton: TextView? = null
@@ -362,6 +364,7 @@ class MainActivity : Activity() {
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
         lastSaveSeq = -1; shardsPaidWhole = -1
+        screen = "game"
         boostActive = AdHelperStore.boostArmed(this); boostCarry = 0.0
         if (boostActive) { AdHelperStore.setBoostArmed(this, false); android.widget.Toast.makeText(this, "⚡ ×1.5 💎", android.widget.Toast.LENGTH_SHORT).show() }
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })

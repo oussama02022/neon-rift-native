@@ -36,13 +36,56 @@ object DailyStore {
     fun nextStreak(c: Context): Int { val l = last(c); return if (l == 0L || SecurityGuard.trustedNow(c) - l >= 48L * 3600_000L) 1 else streak(c) + 1 }
     fun bonusPct(streak: Int) = minOf(0.30, maxOf(0, streak - 1) * 0.03)
 
+    // ---- ad-related parts of daily.js: ×2 with an ad after a claim, missed days (pending) recovered with 3 ads (DAILY_CONFIG.recoverAds)
+    const val RECOVER_ADS = 3
+    private const val MAX_PENDING = 7
+    class Pending(val day: Int, val shards: Int, val isBig: Boolean)
+    fun bonus(c: Context) = p(c).getInt("bonus", 0)
+    fun takeBonus(c: Context): Int { val b = bonus(c); if (b <= 0) return 0; p(c).edit().putInt("bonus", 0).apply(); MetaStore.addShards(c, b); return b }
+    fun pending(c: Context): List<Pending> {
+        val a = try { org.json.JSONArray(p(c).getString("pending", "[]")) } catch (e: Exception) { org.json.JSONArray() }
+        return (0 until a.length()).map { val o = a.getJSONObject(it); Pending(o.getInt("day"), o.getInt("shards"), o.optBoolean("big")) }
+    }
+    private fun savePending(c: Context, l: List<Pending>) {
+        val a = org.json.JSONArray(); l.forEach { a.put(org.json.JSONObject().put("day", it.day).put("shards", it.shards).put("big", it.isBig)) }
+        p(c).edit().putString("pending", a.toString()).apply()
+    }
+    /** dailyProcessTime: days skipped since the last claim become pending (max 7). Days already recovered since the last claim are not re-added
+     *  (the original re-adds them on every open, which would let a recovered day be recovered again). */
+    fun processTime(c: Context) {
+        val l = last(c); if (l == 0L) return
+        val hours = (SecurityGuard.trustedNow(c) - l) / 3600_000.0
+        if (hours < 24) return
+        val passed = Math.floor(hours / 24).toInt(); if (passed <= 1) return
+        val list = pending(c).toMutableList(); val rec = p(c).getString("recovered", "") ?: ""
+        for (i in 0 until passed - 1) {
+            val md = ((currentDay(c) + i) % 28) + 1
+            if (list.any { it.day == md } || (",$rec,").contains(",$md,")) continue
+            list.add(Pending(md, reward(md), md % 7 == 0))
+        }
+        savePending(c, if (list.size > MAX_PENDING) list.takeLast(MAX_PENDING) else list)
+    }
+    /** Recovery in progress (adsWatched survives leaving the app, like state.daily.recovering): day, ads watched. */
+    fun recoveringDay(c: Context) = p(c).getInt("recDay", 0)
+    fun recoveringAds(c: Context) = p(c).getInt("recAds", 0)
+    fun startRecover(c: Context, day: Int) { p(c).edit().putInt("recDay", day).putInt("recAds", 0).apply() }
+    fun adWatched(c: Context) { p(c).edit().putInt("recAds", recoveringAds(c) + 1).apply() }
+    fun cancelRecover(c: Context) { p(c).edit().putInt("recDay", 0).putInt("recAds", 0).apply() }
+    fun completeRecover(c: Context): Int {
+        val day = recoveringDay(c); val list = pending(c).toMutableList(); val pd = list.firstOrNull { it.day == day } ?: run { cancelRecover(c); return 0 }
+        list.remove(pd); savePending(c, list)
+        val rec = (p(c).getString("recovered", "") ?: "") + (if ((p(c).getString("recovered", "") ?: "").isEmpty()) "" else ",") + day
+        p(c).edit().putString("recovered", rec).apply()
+        MetaStore.addShards(c, pd.shards); cancelRecover(c); return pd.shards
+    }
+
     /** Returns shards granted, or 0 when not available. */
     fun claim(c: Context): Int {
         if (!available(c)) return 0
         val day = currentDay(c); val st = nextStreak(c)
         val give = Math.round(reward(day) * (1 + bonusPct(st))).toInt()
         MetaStore.addShards(c, give)
-        p(c).edit().putLong("last", SecurityGuard.trustedNow(c)).putInt("streak", st).putInt("day", if (day >= 28) 1 else day + 1).apply()
+        p(c).edit().putLong("last", SecurityGuard.trustedNow(c)).putInt("bonus", give).putString("recovered", "").putInt("streak", st).putInt("day", if (day >= 28) 1 else day + 1).apply()
         return give
     }
 }
@@ -55,6 +98,11 @@ class NativeDailyView(context: Context, private val language: String, private va
     private val kin = KineticScroll(this, { scroll }, { scroll = it }, { maxScroll }, { scale })
     private var toast = ""; private var toastUntil = 0L
     private val closeHit = RectF(); private val claimHit = RectF()
+    private val dblHit = RectF(); private val cancelHit = RectF(); private val recoverHits = ArrayList<Pair<RectF, Int>>()
+    private var adBusy = false
+    private fun a(k: String) = AdsStrings.t(language, k)
+    private fun say(m: String) { toast = m; toastUntil = System.currentTimeMillis() + 1800; invalidate() }
+    init { DailyStore.processTime(context) }  // dailyOpen -> dailyProcessTime
     private fun s(k: String) = DailyStrings.t(language, k)
     private fun x(k: String) = DailyExtraStrings.t(language, k)
     private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
@@ -114,6 +162,17 @@ class NativeDailyView(context: Context, private val language: String, private va
         // two-line right side would clash with a long text: show it under the bonus text on narrow widths
         NeonUi.label(c, "\uD83C\uDFC6 " + bigTxt, if (rtl) sb.left + 12f else sb.right - 12f, sb.top + 24f, 10.5f, gold, NeonUi.black, ar, 0f, p)
         y += 70f
+        dblHit.setEmpty()
+        val bonus = DailyStore.bonus(ctx)
+        if (bonus > 0) {  // daily-double-btn: «Double with an ad (+n)», once per claim
+            dblHit.set(L - 2f, y, R + 2f, y + 44f)
+            p.reset(); p.isAntiAlias = true
+            p.shader = android.graphics.LinearGradient(dblHit.left, 0f, dblHit.right, 0f, Color.rgb(255, 209, 102), Color.rgb(255, 159, 67), android.graphics.Shader.TileMode.CLAMP)
+            p.alpha = if (adBusy) 128 else 255
+            c.drawRoundRect(dblHit, 12f, 12f, p); p.shader = null
+            NeonUi.label(c, "\uD83D\uDCFA " + a("daily_double").replace("{n}", bonus.toString()), dblHit.centerX(), dblHit.centerY() + 5f, 14f, Color.rgb(5, 8, 20), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            y += 54f
+        }
         // grid
         val gw = R - L; val gap = 8f; val cw = (gw - 3 * gap) / 4f; val ch = 82f
         var day = 1; var row = 0
@@ -144,6 +203,40 @@ class NativeDailyView(context: Context, private val language: String, private va
             day++
         }
         y = gridTop + 8 * (ch + gap)
+        recoverHits.clear(); cancelHit.setEmpty()
+        val pend = DailyStore.pending(ctx); val recDay = DailyStore.recoveringDay(ctx)
+        if (pend.isNotEmpty() || recDay > 0) {  // dailyPendingSection: missed days, each recovered by watching RECOVER_ADS ads
+            y += 6f
+            NeonUi.label(c, a("daily_pending_title"), if (rtl) R else L, y + 14f, 13f, purple, NeonUi.black, al, 0f, p); y += 26f
+            if (recDay > 0) {
+                val rb = RectF(L - 2f, y, R + 2f, y + 112f)
+                NeonUi.round(c, rb, 14f, Color.rgb(26, 22, 10), Color.argb(170, 255, 209, 102), 1.4f, p)
+                NeonUi.label(c, "\uD83D\uDCFA " + a("daily_recovering"), if (rtl) rb.right - 12f else rb.left + 12f, rb.top + 22f, 13f, gold, NeonUi.black, al, 0f, p)
+                NeonUi.label(c, DailyStore.recoveringAds(ctx).toString() + " / " + DailyStore.RECOVER_ADS, if (rtl) rb.left + 12f else rb.right - 12f, rb.top + 22f, 13f, gold, NeonUi.mono, ar, 0f, p)
+                val rp = pend.firstOrNull { it.day == recDay }
+                NeonUi.label(c, s("daily_day_short") + " " + recDay + " · +" + (rp?.shards ?: 0), rb.centerX(), rb.top + 42f, 12f, Color.rgb(174, 185, 213), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                for (i in 0 until DailyStore.RECOVER_ADS) {
+                    val px = rb.centerX() - (DailyStore.RECOVER_ADS * 26f) / 2f + i * 26f + 3f
+                    p.reset(); p.isAntiAlias = true; p.color = if (i < DailyStore.recoveringAds(ctx)) Color.rgb(77, 255, 184) else Color.rgb(40, 52, 78)
+                    c.drawRoundRect(RectF(px, rb.top + 52f, px + 20f, rb.top + 58f), 3f, 3f, p)
+                }
+                cancelHit.set(rb.centerX() - 70f, rb.top + 68f, rb.centerX() + 70f, rb.top + 100f)
+                NeonUi.round(c, cancelHit, 10f, Color.rgb(35, 12, 24), Color.argb(150, 255, 77, 109), 1f, p)
+                NeonUi.label(c, "\u2715 " + a("daily_cancel"), cancelHit.centerX(), cancelHit.centerY() + 5f, 12f, Color.rgb(255, 120, 140), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                y += 122f
+            } else for (pd in pend) {
+                val ib = RectF(L - 2f, y, R + 2f, y + 52f)
+                NeonUi.round(c, ib, 14f, Color.rgb(14, 18, 40), dim(DailyStore.color(pd.day), .5f), 1.2f, p)
+                NeonIcons.draw(c, if (pd.isBig) "trophy" else "gem", if (rtl) ib.right - 22f else ib.left + 22f, ib.centerY(), 20f, DailyStore.color(pd.day), p)
+                NeonUi.label(c, s("daily_day_short") + " " + pd.day, if (rtl) ib.right - 42f else ib.left + 42f, ib.top + 21f, 11f, Color.rgb(174, 185, 213), NeonUi.black, al, 0f, p)
+                NeonUi.label(c, "+" + pd.shards, if (rtl) ib.right - 42f else ib.left + 42f, ib.top + 40f, 14f, gold, NeonUi.mono, al, 0f, p)
+                val br = RectF(if (rtl) ib.left + 8f else ib.right - 140f, ib.top + 8f, if (rtl) ib.left + 140f else ib.right - 8f, ib.bottom - 8f)
+                NeonUi.round(c, br, 10f, Color.rgb(36, 26, 80), dim(purple, .6f), 1f, p)
+                NeonUi.label(c, "\uD83D\uDCFA " + a("daily_recover") + " (" + DailyStore.RECOVER_ADS + ")", br.centerX(), br.centerY() + 5f, 11.5f, Color.rgb(200, 165, 255), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                recoverHits.add(br to pd.day)
+                y += 60f
+            }
+        }
         maxScroll = maxOf(0f, y + scroll - (card.bottom - 10f))
         c.restore()
         // claim button
@@ -167,6 +260,35 @@ class NativeDailyView(context: Context, private val language: String, private va
         c.restore()
     }
 
+    private fun handlerPost(ms: Long, f: () -> Unit) { postDelayed({ f() }, ms) }
+    private fun act() = context as? android.app.Activity
+
+    /** dailyDoubleWithAd: one rewarded ad doubles today's claim (adds the amount once more). */
+    private fun doubleWithAd() {
+        val ac = act() ?: return
+        if (adBusy || DailyStore.bonus(context) <= 0) return
+        adBusy = true; invalidate()
+        AdsBridge.showRewarded(ac) { ok, _ ->
+            adBusy = false
+            if (ok) { val n = DailyStore.takeBonus(context); NativeAudio.sfx("achievement"); say("\uD83D\uDCFA ×2  \uD83D\uDC8E +$n") } else invalidate()
+        }
+    }
+
+    /** dailyRecoverPlayNextAd: RECOVER_ADS ads in a row; a failed ad cancels the recovery; the last one pays the day. */
+    private fun recoverNextAd() {
+        val ac = act() ?: return
+        if (DailyStore.recoveringDay(context) == 0) return
+        if (DailyStore.recoveringAds(context) >= DailyStore.RECOVER_ADS) {
+            val g = DailyStore.completeRecover(context); NativeAudio.sfx("achievement"); UiSound.coin()
+            say("\uD83C\uDF89 +$g (" + a("daily_recovered") + ")"); return
+        }
+        AdsBridge.showRewarded(ac) { ok, _ ->
+            if (DailyStore.recoveringDay(context) == 0) return@showRewarded
+            if (ok) { DailyStore.adWatched(context); invalidate(); handlerPost(400) { recoverNextAd() } }
+            else { say("\u274C " + a("daily_recover_cancelled")); DailyStore.cancelRecover(context); UiSound.error() }
+        }
+    }
+
     private var downY = 0f; private var moved = false; private var start = 0f
     override fun onTouchEvent(e: MotionEvent): Boolean {
         kin.onTouch(e, moved)
@@ -178,7 +300,13 @@ class NativeDailyView(context: Context, private val language: String, private va
             }
             MotionEvent.ACTION_UP -> if (!moved) {
                 val x = e.x / scale; val y = e.y / scale
-                if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
+                if (closeHit.contains(x, y)) { if (DailyStore.recoveringDay(context) > 0) say("\u23F3 " + a("daily_recover_in_progress")) else UiSound.closeThen(onClose) }
+                else if (!dblHit.isEmpty && dblHit.contains(x, y)) doubleWithAd()
+                else if (!cancelHit.isEmpty && cancelHit.contains(x, y)) { DailyStore.cancelRecover(context); UiSound.error(); invalidate() }
+                else if (recoverHits.any { it.first.contains(x, y) && y > 68f && y < height / scale - 72f }) {
+                    val day = recoverHits.first { it.first.contains(x, y) }.second
+                    if (DailyStore.recoveringDay(context) > 0) say("\u23F3 " + a("daily_recover_in_progress")) else { DailyStore.startRecover(context, day); invalidate(); handlerPost(300) { recoverNextAd() } }
+                }
                 else if (claimHit.contains(x, y)) {
                     val dayBefore = DailyStore.currentDay(context)
                     val g = DailyStore.claim(context)

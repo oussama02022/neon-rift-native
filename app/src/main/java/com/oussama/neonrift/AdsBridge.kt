@@ -128,11 +128,33 @@ object AdsBridge {
     // ---------------------------------------------------------------- rewarded
     /** [onDone] runs once on the main thread: (true, null) = reward earned; (false, reason) otherwise
      *  with reason in cooldown / offline / not_ready / load_failed / show_failed / timeout / closed. */
-    fun showRewarded(activity: Activity, onDone: (Boolean, String?) -> Unit) {
+    private var showing = false
+    private fun lang(c: Context): String? = c.getSharedPreferences("neon_rift", Context.MODE_PRIVATE).getString("language", "ar")
+
+    /** ads.js showRewardAd: the same guards (offline, already showing, 2 s cooldown, SDK not ready) with the original's toast texts. */
+    private fun toastFail(a: Activity, key: String, n: Int = 0) {
+        val txt = AdsStrings.t(lang(a) ?: "en", key).replace("{n}", n.toString())
+        android.widget.Toast.makeText(a, txt, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    fun showRewarded(activity: Activity, onDone0: (Boolean, String?) -> Unit) {
+        val onDone: (Boolean, String?) -> Unit = { ok, why ->
+            showing = false
+            if (ok) try { NativeAudio.sfx("coin") } catch (e: Throwable) {}
+            if (!ok) when (why) {
+                "load_failed" -> toastFail(activity, "adsErrorLoadFailed")
+                "show_failed" -> toastFail(activity, "adsErrorShowFailed")
+                "timeout" -> toastFail(activity, "adsErrorTimeout")
+                "closed" -> toastFail(activity, "adsErrorNotCompleted")
+            }
+            onDone0(ok, why)
+        }
         val now = System.currentTimeMillis()
-        if (now - lastShowAt < COOLDOWN_MS) { onDone(false, "cooldown"); return }
-        if (!online(activity)) { onDone(false, "offline"); return }
-        if (!sdkReady) { onDone(false, "not_ready"); return }
+        if (!online(activity)) { toastFail(activity, "adsNoInternet"); onDone0(false, "offline"); return }
+        if (showing) { toastFail(activity, "adsShowing"); onDone0(false, "already_showing"); return }
+        if (now - lastShowAt < COOLDOWN_MS) { toastFail(activity, "adsWaitSeconds", Math.ceil((COOLDOWN_MS - (now - lastShowAt)) / 1000.0).toInt()); onDone0(false, "cooldown"); return }
+        if (!sdkReady) { toastFail(activity, "adsLoading"); onDone0(false, "not_ready"); return }
+        showing = true
         lastShowAt = now
         val finished = AtomicBoolean(false)
         var earned = false
