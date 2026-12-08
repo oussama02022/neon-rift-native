@@ -356,7 +356,7 @@ void Renderer::buildBg(int scene) {
     const BgScene& sc = kBgScenes[scene];
     bgSeed_ = (unsigned)bgHash(kSceneKeys[scene]) % 2147483647u; if (!bgSeed_) bgSeed_ = 1;
     bgStars_.clear(); bgBand_.clear(); bgParts_.clear(); bgNear_.clear(); bgGal_.clear(); bgMeteor_ = {false, 0, 0, 0};
-    static const float L[3][4] = {{64, .7f, 3, .45f}, {30, 1.1f, 7, .7f}, {11, 1.5f, 13, 1}};
+    static const float L[3][4] = {{34, .7f, 3, .32f}, {14, 1.0f, 7, .45f}, {4, 1.3f, 13, .6f}};  // owner 43: far fewer, dimmer stars
     for (int l = 0; l < 3; l++)
         for (int i = 0; i < (int)L[l][0]; i++) {
             BgStar st{};
@@ -364,7 +364,7 @@ void Renderer::buildBg(int scene) {
             st.ph = bgR() * 6.28f; st.w = .5f + bgR() * 1.4f; st.accent = bgR() < .4f;
             bgStars_.push_back(st);
         }
-    for (int i = 0; i < 60; i++) {
+    for (int i = 0; i < 36; i++) {
         BgBand b{}; b.u = bgR(); const float o1 = bgR(), o2 = bgR(), o3 = bgR(); b.off = (o1 + o2 + o3 - 1.5f) * 22; b.s = .5f + bgR() * .5f; b.a = .1f + bgR() * .18f;
         bgBand_.push_back(b);
     }
@@ -393,29 +393,25 @@ void Renderer::drawBgLandmark(int idx, float t, float px, float py) {
     const Rgb c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto body = [&](float cx, float cy, float r, float fa, float sa) {  // radial fill fa (lit upper-left) fading to fa/4, plus a 1px rim
         disc(cx, cy, r, C(c, fa * .45f)); disc(cx - r * .12f, cy - r * .12f, r * .78f, C(c, fa * .4f)); disc(cx - r * .25f, cy - r * .25f, r * .4f, C(c, fa * .3f));
-        strokeCircle(cx, cy, r, 1.0f, C(c, sa));
+        (void)sa;
     };
     switch (m.t) {
         case LM_PLANET: case LM_MOON:
             body(LX, LY, LR, m.t == LM_PLANET ? .13f : .11f, .16f);
-            if (m.bands) for (int k = -3; k <= 3; k++) ellipseStroke(LX, LY + k * LR * .26f, LR * std::sqrt(1 - std::pow(k * .26f, 2.0f)), LR * .07f, 0, 1.0f, C(c, .07f));
             if (m.t == LM_MOON) { static const float cr[3][3] = {{-.3f, -.2f, .2f}, {.25f, .15f, .14f}, {-.1f, .4f, .1f}}; for (auto& q : cr) disc(LX + q[0] * LR, LY + q[1] * LR, q[2] * LR, C({0, 0, 0}, .08f)); }
-            if (m.ring) { ellipseStroke(LX, LY, LR * 1.9f, LR * .46f, -.4f, 1.4f, C(c2, .14f)); ellipseStroke(LX, LY, LR * 2.3f, LR * .56f, -.4f, 1.4f, C(c2, .14f)); }
+            if (m.ring) glow(LX, LY, LR * 1.7f, C(c2, .07f));
             break;
         case LM_SUN: {
             const float r = LR * (1 + std::sin(t * .5f) * .01f);
             const Rgb col = m.col ? hexRgb(m.col) : c;
             glow(LX, LY, r * 2.0f, C(col, .16f * 2.2f));
             disc(LX, LY, r, C(col, .2f));
-            strokeCircle(LX, LY, r * 1.12f, 1.0f, C(c2, .14f));
             break;
         }
         case LM_HOLE: {
             const float rr = LR * .42f;
-            ellipseStroke(LX, LY, rr * 2.6f, rr * .7f, -.3f, 1.6f, C(c2, .22f));
-            ellipseStroke(LX, LY, rr * 3.6f, rr, -.3f, 1.0f, C(c, .12f));
+            glow(LX, LY, rr * 3.2f, C(c2, .16f));
             disc(LX, LY, rr, C({0, 0, 0}, 1));
-            strokeCircle(LX, LY, rr, 1.0f, C({1, 1, 1}, .2f));
             break;
         }
         case LM_GALAXY: {
@@ -431,14 +427,11 @@ void Renderer::drawBgLandmark(int idx, float t, float px, float py) {
         }
         case LM_ECLIPSE:
             disc(LX, LY, LR, C({0, 0, 0}, 1));
-            arc(LX, LY, LR, 1.6f, -2.5f, 1.9f, C(c2, .28f));
-            strokeCircle(LX, LY, LR * 1.08f, 1.0f, C(c, .1f));
+            glow(LX, LY, LR * 1.5f, C(c2, .14f));
             break;
         case LM_BIGSTAR: {
             const float beat = std::max(0.0f, std::sin(t * 1.6f)) * std::max(0.0f, std::sin(t * 3.2f + .6f)), rs = LR * (1 + beat * .5f);
             glow(LX, LY, rs * 2.2f, C(c2, .3f * 2.2f));
-            line(LX - rs * 1.6f, LY, LX + rs * 1.6f, LY, 1.0f, C({1, 1, 1}, .5f));
-            line(LX, LY - rs * 1.6f, LX, LY + rs * 1.6f, 1.0f, C({1, 1, 1}, .5f));
             disc(LX, LY, 2.2f, C({1, 1, 1}, .85f));
             break;
         }
@@ -465,18 +458,6 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         const float bx = wr(b.u * W * 1.3f - W * .15f + bw * .3f - px * .03f, W), by = wr(H * .82f - b.u * H * .62f + b.off - py * .03f, H);
         quad(bx + b.s * .5f, by + b.s * .5f, b.s * .5f, b.s * .5f, 0, 4, C(c, b.a), false);
     }
-    const float rb[2][4] = {{.16f, 18, .9f, 0}, {.84f, 22, .7f, 2.2f}};  // two thin energy ribbons
-    for (int i = 0; i < 2; i++) {
-        const Rgb col = i ? c2 : c;
-        for (int k = 0; k < 3; k++) {
-            float lx = 0, ly = 0;
-            for (float qx = 0; qx <= W; qx += 14) {
-                const float wy = H * rb[i][0] + std::sin(qx * .008f + t * .25f * rb[i][2] + rb[i][3] + k * .5f) * rb[i][1] + k * 7;
-                if (qx > 0) line(lx, ly, qx, wy, 1.2f, C(col, .42f * std::sin(3.14159265f * qx / W) * (.3f - k * .08f)));
-                lx = qx; ly = wy;
-            }
-        }
-    }
     for (BgStar& s : bgStars_) {  // three parallax star layers
         static const float f[3] = {.04f, .12f, .3f};
         s.dx -= s.sp * .3f * dt; s.dy += s.sp * dt;
@@ -484,7 +465,6 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         const float tw = .55f + .45f * std::sin(t * s.w + s.ph);
         const Rgb col = s.accent ? c : Rgb{1, 1, 1};
         disc(sx, sy, std::max(.6f, s.s), C(col, s.a * tw));
-        if (s.L == 2) { const float Ln = 3 + s.s * 5 * tw; line(sx - Ln, sy, sx + Ln, sy, 1.0f, C(col, s.a * tw)); line(sx, sy - Ln, sx, sy + Ln, 1.0f, C(col, s.a * tw)); }
     }
     for (int i = 0; i < sc.nlm; i++) drawBgLandmark(i, t, px, py);
 
@@ -505,7 +485,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                 disc(X(), Y(), q.s * 1.1f, C(c, .3f + .2f * std::sin(t * 2 + q.ph))); break;
             case SG_BUBBLE:
                 q.y -= q.v * 10 * dt; q.x += std::sin(t * .9f + q.ph) * 5 * dt; if (q.y < -8) { q.y = H + 8; q.x = bgR() * W; }
-                strokeCircle(X(), Y(), 2 + q.s * 2, 1.0f, C(c, .35f)); break;
+                disc(X(), Y(), 1.5f + q.s * 1.4f, C(c, .2f)); break;
             case SG_FIREFLY:
                 q.x += std::cos(q.ph + t * .4f) * 8 * dt; q.y += std::sin(q.ph * 1.7f + t * .35f) * 7 * dt;
                 disc(X(), Y(), 1.4f, C(c, .6f * std::pow(.5f + .5f * std::sin(t * 1.3f + q.ph * 2), 2.0f))); break;
@@ -514,7 +494,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                 disc(X(), Y(), q.s * .6f, C(c, .24f)); break;
             case SG_SPARKLE: {
                 const float a = std::pow(std::max(0.0f, std::sin(t * q.v * .9f + q.ph)), 3.0f);
-                if (a > .03f) { const float s = 2 + q.s * 2.2f, sx = X(), sy = Y(); line(sx - s, sy, sx + s, sy, 1.0f, C(c, a * .85f)); line(sx, sy - s, sx, sy + s, 1.0f, C(c, a * .85f)); }
+                if (a > .03f) glow(X(), Y(), 3 + q.s * 2.2f, C(c, a * .5f));
                 break;
             }
             case SG_CODE: {
@@ -540,7 +520,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
     if (pulse) {
         bgPulseT_ += dt;
         const float T = 5.5f, u = std::fmod(bgPulseT_, T) / T;
-        strokeCircle(bgCx0_, bgCy0_ > H ? H * .4f : bgCy0_ + H * .15f, 12 + u * W * .6f, 1.2f, C(c, .2f * (1 - u)));
+        (void)u;  // owner 43: the expanding ring was a hard geometric line; scene identity comes from its colours and soft body
     }
     if (sc.meteor) {
         bgNextM_ -= dt;
