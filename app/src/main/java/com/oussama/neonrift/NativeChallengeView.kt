@@ -120,11 +120,26 @@ class NativeChallengeView(context: Context, private val language: String, privat
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
         NeonUi.gradientTitle(c, ChallengeStrings.t(language, "dc_title").uppercase(), 180f, 52f, 22f, .06f, p)
-        val d = DailyChallenges.today()
-        NeonUi.label(c, "%04d-%02d-%02d  •  %d/3".format(d / 10000, d / 100 % 100, d % 100, DailyChallenges.doneCount(context)), 180f, 86f, 12f, NeonUi.slate, NeonUi.mono, Paint.Align.CENTER, .1f, p)
+        NeonUi.label(c, DcBarStrings.t(language, "dc_sub"), 180f, 82f, 11.5f, NeonUi.slate, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+        run {  // dc-streak-bar: Streak | Best | Time left (to local midnight)
+            val cal = java.util.Calendar.getInstance(); val now = cal.timeInMillis
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0); cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0); cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            val left = ((cal.timeInMillis - now) / 1000).coerceAtLeast(0)
+            val tl = "%02d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60)
+            val bar = RectF(16f, 96f, 344f, 136f)
+            NeonUi.round(c, bar, 14f, Color.rgb(10, 20, 36), Color.rgb(30, 50, 70), 1.2f, p)
+            val labs = arrayOf("dc_streak", "dc_best_streak", "dc_time_left")
+            val vals = arrayOf(DailyChallenges.streak(context).toString(), DailyChallenges.bestStreak(context).toString(), tl)
+            for (k in 0 until 3) {
+                val cx = bar.left + (bar.width() / 3f) * (k + .5f)
+                NeonUi.label(c, DcBarStrings.t(language, labs[k]), cx, bar.top + 15f, 9.5f, NeonUi.slate, NeonUi.bold, Paint.Align.CENTER, 0f, p)
+                NeonUi.label(c, vals[k], cx, bar.top + 32f, 14f, if (k == 2) NeonUi.cyan else NeonUi.gold, NeonUi.black, Paint.Align.CENTER, 0f, p)
+            }
+            postInvalidateDelayed(1000)
+        }
         for (i in 0 until 3) {
             val it = items.getOrNull(i) ?: continue
-            val top = 104f + i * 118f
+            val top = 148f + i * 118f
             val r = cardHits[i]; r.set(16f, top, 344f, top + 108f)
             val done = DailyChallenges.done(context, it.id)
             val col = DailyText.diffColor(it.difficulty)
@@ -138,7 +153,6 @@ class NativeChallengeView(context: Context, private val language: String, privat
             if (m.isNotEmpty()) NeonUi.label(c, m, 74f, top + 100f, 10.5f, NeonUi.cyan, NeonUi.bold, Paint.Align.LEFT, 0f, p)
             NeonUi.label(c, if (done) "✓" else "💎 ${it.reward}", 332f, top + 24f, 13f, if (done) Color.rgb(77, 255, 184) else NeonUi.gold, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         }
-        NeonUi.label(c, "🎁 3/3: +30 💎" + "   " + (ChallengeStrings.t(language, "dc_streak") + ": ") + DailyChallenges.streak(context), 180f, 470f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
         c.restore()
     }
 
