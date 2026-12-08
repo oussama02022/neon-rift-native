@@ -857,8 +857,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         // enemyVisuals.accent(): very dark bodies (assassin #1a1a2e) get a violet rim so they stay visible
         const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
         const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
-        glow(px, py, e.r * gl, C(halo, .28f * alpha));
-        if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
+        (void)gl;  // owner 45: the original has no halo disc or rim ring behind enemies (glow lives inside their textures)
         if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
             const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
             glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));

@@ -449,3 +449,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-08 | Claude | Owner 39 test | (هذا الدمج) | storycarry_test | ⏳ CI | اختبار أن مرحلة القصة تنتهي بـstoryWon بلا موجات لانهائية |
 | 2026-12-08 | Claude | Owner 61 | (هذا الدمج) | ArtSheet comp PNGs | ⏳ CI | صور الرفقاء في المتجر (تحميل comp_N في ArtSheet) |
 | 2026-12-08 | Claude | Owner 62 | (هذا الدمج) | shop relic slots | ⏳ CI | صف خانات القطع الأثرية الثلاث في المتجر |
+| 2026-12-08 | Claude | Owner 45 | (هذا الدمج) | Renderer enemy halo | ⏳ CI | إزالة هالة/حلقة زائدة حول الأعداء |
