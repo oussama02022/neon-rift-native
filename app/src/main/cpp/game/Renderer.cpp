@@ -161,6 +161,12 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
 }
 
 
+// Player ship look (owner 75/76): drawn half-size per skin (narrow hulls get a little more so they don't look thin next to enemies),
+// and the bullet colour of each ship (crits stay one shared colour, see drawBullets).
+static constexpr float kShipHalf = 45.0f;
+static const float kShipScale[8] = {1.08f, 1.16f, 1.03f, .95f, 1.0f, 1.03f, 1.0f, 1.0f};
+static const float kSkinBullet[8][3] = {{.35f, .85f, 1}, {1, .35f, .3f}, {.6f, .88f, 1}, {.3f, 1, .5f}, {1, .84f, .3f}, {.75f, .45f, 1}, {1, .55f, .15f}, {.7f, .65f, 1}};
+
 // Spectral ship: the atlas cell drawn as a 12x12 grid whose wing vertices sway like a spirit (centre line stays rigid).
 void Renderer::skinMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float t, float amp) {
     if (c.a <= 0.003f) return;
@@ -727,7 +733,7 @@ void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float
     lxKick_ *= std::exp(-dt * 16); lxFlash_ = std::max(0.0f, lxFlash_ - dt * 14);
     const float alt = .5f + .5f * std::sin(t * 2.3f);
     const bool dashing = g.dashT > 0;
-    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = 40.625f;
+    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = kShipHalf * kShipScale[(skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_] * 1.06f;
     quad(ppx + off * .62f, ppy + off, half * 1.1f, half * 1.1f, aim, 5.0f + (float)cell, C({0, 0, 0}, .3f * vis * (1 - alt * .2f)), false);
     quad(ppx + off * .5f, ppy + off * .82f, half * 1.02f, half * 1.02f, aim, 5.0f + (float)cell, C({0, 0, 0}, .2f * vis), false);
     if (dashing) {
@@ -764,8 +770,8 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
         ov(ppx - cs * 15 + kx, ppy - sn * 15 + ky, 32 * (.42f + pw * .38f), (.16f + .34f * pw) * fl);
     }
     if (lxFlash_ > .02f) {  // muzzle flash: glow + crossed sparks
-        ov(ppx + cs * 28 + kx, ppy + sn * 28 + ky, 32 * (.3f + .35f * lxFlash_), .85f * lxFlash_);
-        const float mx = ppx + cs * 27 + kx, my = ppy + sn * 27 + ky, l = 22 * (.55f * lxFlash_ + .15f), l2 = 22 * (.4f * lxFlash_ + .1f);
+        ov(ppx + cs * 33 + kx, ppy + sn * 33 + ky, 32 * (.3f + .35f * lxFlash_), .85f * lxFlash_);
+        const float mx = ppx + cs * 32 + kx, my = ppy + sn * 32 + ky, l = 22 * (.55f * lxFlash_ + .15f), l2 = 22 * (.4f * lxFlash_ + .1f);
         quad(mx, my, l, 1.4f, aim, 4, C({1, 1, 1}, lxFlash_), true);
         quad(mx, my, l2, 1.4f, aim + 1.5707963f, 4, C({1, 1, 1}, lxFlash_), true);
     }
@@ -1166,7 +1172,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float tt = fx.time, cs0 = std::cos(aim), sn0 = std::sin(aim);
             const float lat = std::clamp((-sn0 * lxVx_ + cs0 * lxVy_) / base::SPEED, -1.0f, 1.0f);  // sideways speed in the ship frame
             const float hov = 1 + .014f * std::sin(tt * 2.3f) + .006f * std::sin(tt * 5.1f);
-            const float hxs = 38.0f * hov * (1 + st), hys = 38.0f * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat));
+            const float hs = kShipHalf * kShipScale[si], hxs = hs * hov * (1 + st), hys = hs * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat));
             const float pul = .5f + .5f * std::sin(tt * 3.2f + si);
             const Col hull = hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis);
             if (si == 7) skinMesh(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
@@ -1214,7 +1220,7 @@ void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, flo
         const float flick = .9f + .07f * std::sin(t * 38 + ni * 1.7f) + .04f * std::sin(t * 91 + ni);
         const float lenPx = (9 + power * 27) * cf.len * nz[2] * flick * ks;
         const float sy = (.34f + power * .18f) * nz[2] * (.94f + .06f * std::sin(t * 57 + ni * 2.3f)) * ks;
-        const float ox = nz[0] * VIS * ks, oy = nz[1] * VIS * ks;
+        const float ox = nz[0] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f), oy = nz[1] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f);
         const float x = ppx + cs * ox - sn * oy, y = ppy + sn * ox + cs * oy;
         const Layer layers[4] = {{1.0f, 1.0f, mid, out, out, .55f, 1.0f}, {.78f, .7f, mid, mid, out, .8f, .8f},
                                  {.52f, .42f, hot, mid, mid, .95f, .5f}, {.26f, .22f, white, hot, hot, 1.0f, .3f}};
@@ -1353,6 +1359,9 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             c = w.color; streak = w.streak; glowK = w.glow; widthK = w.width;
         } else if (b.kind == KIND_COMPANION) {
             c = kCompanionColors[g.companionIndex]; widthK = .9f;
+        } else {  // main gun: the colour of the equipped ship (owner 76)
+            const int bsi = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+            c = Rgb{kSkinBullet[bsi][0], kSkinBullet[bsi][1], kSkinBullet[bsi][2]};
         }
         const float speed = std::hypot(b.vx, b.vy) * halfH;
         if (b.crit) { c = {1.0f, .82f, .3f}; glowK *= 1.4f; }
