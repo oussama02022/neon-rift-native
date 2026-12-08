@@ -582,9 +582,20 @@ class MainActivity : Activity() {
             if (challengeItem == null && diff != "normal" && diff.isNotEmpty()) sumChips.add(Triple(if (diff == "hard") "◆" else "☠", RunSummaryStrings.t(L, "difficulty"), RunSummaryStrings.t(L, "diff_")))
         }
         lateinit var overlay: View
+        var doubling = false
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
             { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; beginRunBoost(storyLevel == 0 && dailySeed == 0 && challengeItem == null); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
-            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
+            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null,
+            {  // gameover.js setupDoubleRewardButton: one rewarded ad pays the run's shards a second time (state._rewardDoubled)
+                if (!doubling) {
+                    doubling = true; (overlay as GameOverView).setDoubleBusy(true)
+                    AdsBridge.showRewarded(this) { ok, _ ->
+                        doubling = false; val go = overlay as GameOverView
+                        if (ok) { MetaStore.addShards(this, run); go.markDoubled(run * 2, MetaStore.shards(this)); UiSound.coin(); android.widget.Toast.makeText(this, "💎 +$run", android.widget.Toast.LENGTH_SHORT).show() }
+                        else { go.setDoubleBusy(false); android.widget.Toast.makeText(this, "❌ " + ChallengeStrings.t(selectedLanguage, "revive_ad_failed"), android.widget.Toast.LENGTH_SHORT).show() }
+                    }
+                }
+            })
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         audio?.music("defeat")
