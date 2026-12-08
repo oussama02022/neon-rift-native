@@ -788,28 +788,7 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
 void Renderer::drawWorld(const Game& g, const Fx& fx) {
     const float t = fx.time;
     rxBegin(g, fx);
-    {   // flow.js: 18 parallax speed streaks sliding against the player's motion (only visible when moving fast)
-        constexpr int N = 18;
-        if (!flowInit_) { for (int i = 0; i < N; i++) { flowU_[i] = std::fmod(i * .618034f, 1.0f); flowV_[i] = std::fmod(i * .381966f + .25f, 1.0f); } flowInit_ = true; }
-        const float dt = std::clamp(lxDt_, .001f, .05f), vx = lxVx_, vy = lxVy_, sp = std::hypot(vx, vy);
-        const float tgt = std::clamp((sp - 120) / 360, 0.0f, 1.0f);
-        flowA_ += (tgt - flowA_) * std::min(1.0f, dt * 6);
-        if (flowA_ >= .02f && sp > 1) {
-            static const Rgb tints[4] = {{.749f, .965f, 1}, {.561f, .914f, 1}, {1, 1, 1}, {.851f, .784f, 1}};
-            const float nx = vx / sp, ny = vy / sp;
-            for (int i = 0; i < N; i++) {
-                const float d = .35f + (i % 6) * .13f;
-                flowU_[i] -= nx * sp * d * dt / vw_ * .9f; flowV_[i] -= ny * sp * d * dt / vh_ * .9f;
-                flowU_[i] -= std::floor(flowU_[i]); flowV_[i] -= std::floor(flowV_[i]);
-                const float hx = flowU_[i] * vw_, hy = flowV_[i] * vh_, len = 14 + sp * .12f * d, w = (.22f + d * .22f) * 8;
-                const float al = flowA_ * (.12f + d * .22f);
-                for (int s = 0; s < 3; s++) {  // tail -> head gradient (alpha 0 -> 1) in three segments
-                    const float a0 = s / 3.0f, a1 = (s + 1) / 3.0f;
-                    line(hx - nx * len * (1 - a0), hy - ny * len * (1 - a0), hx - nx * len * (1 - a1), hy - ny * len * (1 - a1), w * (.2f + .8f * a1), C(tints[i % 4], al * a1), true);
-                }
-            }
-        }
-    }
+    // flow.js parallax speed streaks removed (owner: lines moving with the player's motion are unwanted)
     for (const Game::WpArc& a : g.wpArcs) {  // weaponProcs.js: 3 jagged segments (+-9 px jitter on the inner points), alpha min(1, t/0.1)
         float x1, y1, x2, y2; toPx(g, a.x1, a.y1, x1, y1); toPx(g, a.x2, a.y2, x2, y2);
         float px = x1, py = y1;
@@ -855,10 +834,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
         // enemyVisuals.accent(): very dark bodies (assassin #1a1a2e) get a violet rim so they stay visible
-        const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
-        const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
+        const Rgb halo = c;  // owner: no violet halo/ring around dark-bodied enemies
         glow(px, py, e.r * gl, C(halo, .28f * alpha));
-        if (darkBody) ringShape(px, py, e.r * 1.05f, C(halo, .8f * alpha));
         if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
             const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
             glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));
@@ -867,11 +844,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
-        const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        const float face = e.golden ? std::atan2(-std::sin(e.goldHead), std::cos(e.goldHead)) : std::atan2(-(g.playerY - e.y), g.playerX - e.x);  // owner 55: the golden one faces its flight direction (extras.js _gHead), not the player
+        if (e.golden) c = Rgb{1.0f, .82f, .40f};  // extras.js e.color = '#ffd166'
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
-            const Rgb tint = e.type >= MINELAYER ? c : Rgb{1, 1, 1};
+            const Rgb tint = (e.type >= MINELAYER || e.golden) ? c : Rgb{1, 1, 1};
             if (atlasN_ >= 10 && bt == SWARM && e.type < MINELAYER)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
                 quad(px, py, 64 * (e.r / 20.0f), 64 * (e.r / 20.0f) * (.55f + .45f * std::fabs(std::sin(fx.time * 26 + e.phase))), face, 5.0f + 85, C({1, 1, 1}, .9f * alpha), false);
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)

@@ -118,6 +118,7 @@ void Game::goldenMove(Enemy& e, float dt) {
     const float sm = 1 - std::exp(-5 * dt);
     e.goldVx += (dvx - e.goldVx) * sm; e.goldVy += (dvy - e.goldVy) * sm;
     float vm = std::hypot(e.goldVx, e.goldVy); if (vm == 0) vm = 1;
+    e.goldHead = std::atan2(e.goldVy / vm, e.goldVx / vm);
     e.x += e.goldVx / vm * sp * k * dt; e.y += e.goldVy / vm * sp * k * dt;
     if (rnd(0, 1) < dt * .35f) e.goldDir = -e.goldDir;
 }

@@ -25,7 +25,6 @@ float Game::fireInterval() const {
     return iv;
 }
 float Game::magnetRadius() const {
-    if (tMagnet > 0) return 6000.0f;  // magnet pickup: everything flies to the player
     const float r = base::MAGNET * std::min(base::MAGNET_MUL_CAP, 1.0f + base::MAGNET_STEP * eff(UP_MAGNET) + skinBonus().magnet + metaPlayer(M_MAGNET));
     return std::min(base::MAGNET * base::MAGNET_MUL_CAP, r * (1.0f + .25f * eff(UP_ORBMAGNET) + rb[RB_MAGNET]));
 }

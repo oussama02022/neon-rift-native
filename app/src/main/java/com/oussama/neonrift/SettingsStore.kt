@@ -13,7 +13,7 @@ object SettingsStore {
         "directSensitivity" to 100, "buttonsOpacity" to 100, "buttonsSize" to 100
     )
     private val strDefaults = mapOf(
-        "musicStyle" to "classic", "controlType" to "joystick-static", "joyPos" to "left", "fireMode" to "auto", "difficulty" to "normal"
+        "controlType" to "joystick-static", "joyPos" to "left", "fireMode" to "auto", "difficulty" to "normal"
     )
     private fun prefs(c: Context) = c.getSharedPreferences("neon_settings", Context.MODE_PRIVATE)
     fun bool(c: Context, k: String) = prefs(c).getBoolean(k, boolDefaults[k] ?: false)

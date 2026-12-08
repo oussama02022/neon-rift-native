@@ -45,6 +45,7 @@ struct Enemy {
     float tkCd = -1, tkT = 0, tkAng = 0, tkAim = 0;
     int guardIndex = 0;  // boss guard slot 0..9 (boss.js guardIndex)
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
+    float goldHead = 0;      // extras.js _gHead: flight direction the golden enemy faces (world y-up angle)
     bool golden = false;     // extras.js golden enemy (Extras.cpp)
     bool xDrop = false;      // titan hunt target: always drops a power-up
     float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;

@@ -123,6 +123,15 @@ void Game::updateOrbs(float dt) {
             orbs.resize(w);
         }
     }
+    if (tMagnet > 0 && dt > 0) {  // extras.js magnet pickup: every orb flies straight to the player at up to 760 px/s (no overshoot: min(d/dt, 760))
+        const float k = 2.0f / height;
+        for (Orb& o : orbs) {
+            const float dx = playerX - o.x, dy = playerY - o.y;
+            float d = std::hypot(dx, dy); if (d == 0) d = 1;
+            const float sp = std::min(d / dt, 760.0f * k);
+            o.x += dx / d * sp * dt; o.y += dy / d * sp * dt;
+        }
+    }
     const float mag = magnetRadius() * 2.0f / height, pickup = (16 + 9) * 2.0f / height;
     for (int i = (int)orbs.size() - 1; i >= 0; i--) {
         Orb& o = orbs[i];
