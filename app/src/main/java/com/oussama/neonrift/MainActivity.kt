@@ -216,12 +216,12 @@ class MainActivity : Activity() {
     private var lastDashCd = 0f
     private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
-    private var runShardsPaid = false
-    /** The native economy (kills, wave starts, coins, extras) is paid once per run, like metaAddShards in the original. */
+    private var shardsPaidWhole = -1  // whole shards of this run already added to the balance (-1: not yet synced with the native run)
+    /** Shards are paid LIVE as the run earns them (original: metaAddShards adds to the saved balance at each kill/wave/coin), so leaving a run keeps them. */
     private fun payRunShards() {
-        if (runShardsPaid) return
-        runShardsPaid = true
-        MetaStore.addShards(this, NativePlatform.nativeRunShards().toInt())
+        val whole = Math.floor(NativePlatform.nativeRunShards().toDouble()).toInt()
+        if (shardsPaidWhole < 0) { shardsPaidWhole = whole; return }  // a continued run restores shards that were already paid
+        if (whole > shardsPaidWhole) { MetaStore.addShards(this, whole - shardsPaidWhole); shardsPaidWhole = whole }
     }
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -294,6 +294,7 @@ class MainActivity : Activity() {
                 }
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
+                payRunShards()
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (++perfTick % 10 == 0) perfText?.let { tv -> view.perf()?.let { q -> if (q[6] > 0) tv.text = "FPS %.0f | wait %.1f hold %.1f | upd %.1f ren %.1f | max %.0f ms\nframes>20ms: %.0f  >27ms: %.0f  longest: %.0f ms (2s)\nbuild %.1f flush %.1f ms | verts %.0f draws %.0f | overdraw x%.1f\nclear %.1f  flush1 %.1f  flush2 %.1f  flush3 %.1f ms".format(q[0], q[1], q[2], q[3], q[4], q[5], q.getOrElse(7) { 0f }, q.getOrElse(8) { 0f }, q.getOrElse(9) { 0f }, q.getOrElse(11) { 0f }, q.getOrElse(10) { 0f }, q.getOrElse(12) { 0f }, q.getOrElse(13) { 0f }, q.getOrElse(14) { 0f }, q.getOrElse(15) { 0f }, q.getOrElse(16) { 0f }, q.getOrElse(17) { 0f }, q.getOrElse(18) { 0f }) } }
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && s[7] < 0.5f && gameOverOverlay == null && !reviveBusy) {
@@ -332,7 +333,7 @@ class MainActivity : Activity() {
     private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
-        lastSaveSeq = -1; runShardsPaid = false
+        lastSaveSeq = -1; shardsPaidWhole = -1
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
@@ -562,7 +563,7 @@ class MainActivity : Activity() {
         }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { runPrevBest = prefs.getInt("best_wave", 1); runShardsPaid = false; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
