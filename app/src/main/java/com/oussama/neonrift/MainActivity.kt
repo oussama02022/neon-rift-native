@@ -797,7 +797,7 @@ class MainActivity : Activity() {
         val cur = view.weaponState()?.get(0) ?: -1
         // weaponSelect.js buildWeaponCard + game-screens.css § 3 (.weapon-choice): accent bar, 56dp icon box, name / tag chip / desc / stat chips
         val lang = selectedLanguage
-        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 8, 15)); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false; layoutDirection = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 8, 15)); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false }
         val overlay = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(14), dp(18), dp(14), dp(14)) }
         scroll.addView(overlay, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         fun close() { root?.removeView(scroll); levelUpOverlay = null }
@@ -812,25 +812,33 @@ class MainActivity : Activity() {
                 background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(14), dp(14), dp(14)) }
-            row.addView(text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginEnd = dp(14) })
+            // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
+            val side = if (ar) Gravity.END else Gravity.START
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (ar) 14 else 16), dp(14), dp(if (ar) 16 else 14), dp(14)) }
+            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }
             val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            info.addView(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), LinearLayout.LayoutParams(-2, -2))
-            info.addView(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(5) })
-            info.addView(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(5) })
+            fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2, g).apply { topMargin = dp(top) }) }
+            add(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), 0)
+            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, 5)
+            add(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)).apply { gravity = side }, 5)
             val st = WeaponData.cardStats[w.id]
             if (st != null) {
-                val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR }
+                val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
-                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(5, 8, 15), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-                info.addView(chips, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(7) })
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(5, 8, 15), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                add(chips, 7)
             }
-            row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
+            val infoLp = LinearLayout.LayoutParams(0, -2, 1f)
+            if (ar) { row.addView(info, infoLp); row.addView(iconBox, iconLp) } else { row.addView(iconBox, iconLp); row.addView(info, infoLp) }
             card.addView(row, FrameLayout.LayoutParams(-1, -2))
-            card.addView(View(this).apply { setBackgroundColor(w.color) }, FrameLayout.LayoutParams(dp(3), -1, Gravity.START))
+            // the accent bar must not be match_parent in a wrap_content FrameLayout (it stretched the whole card): size it to the row after layout
+            val bar = View(this).apply { setBackgroundColor(w.color) }
+            card.addView(bar, FrameLayout.LayoutParams(dp(3), dp(1), side))
+            row.addOnLayoutChangeListener { _, _, t, _, bt, _, _, _, _ -> if (bar.layoutParams.height != bt - t) { bar.layoutParams.height = bt - t; bar.requestLayout() } }
             if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(5, 8, 15), true).apply {
                 setPadding(dp(8), dp(3), dp(8), dp(3)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 209, 102), Color.rgb(255, 159, 67))).apply { cornerRadius = dp(6).toFloat() }
-            }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(8); marginEnd = dp(8) })
+            }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (ar) Gravity.START else Gravity.END)).apply { topMargin = dp(8); leftMargin = dp(8); rightMargin = dp(8) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         if (!forced) {
