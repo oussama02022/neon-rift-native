@@ -94,7 +94,7 @@ class NativeShopView(
         var y = card.top + 12f - scroll
         if (tab == 3) {
             val cl = card.left + 12f; val cr = card.right - 12f
-            txt(c, "${RelicStore.equippedCount(ctx)}/${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 12f, NeonUi.cyan, NeonUi.mono, al(true))
+            txt(c, RelicSlotStrings.title(language).uppercase() + " · ${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 11f, NeonUi.cyan, NeonUi.black, al(true))
             y += 20f
             run {  // relicsUI.js shop-slots: the 3 permanent slots (filled = icon + name, tap to remove; empty = ◇)
                 val eqList = RelicData.list.filter { RelicStore.equipped(ctx, it.id) }
@@ -112,7 +112,8 @@ class NativeShopView(
                             hits.add(Hit(sr, 4, rl))
                         } else {
                             NeonUi.round(c, sr, 14f, Color.rgb(8, 14, 26), Color.rgb(40, 56, 78), 1f, p)
-                            txt(c, "◇", sr.centerX(), sr.centerY() + 8f, 24f, dim, NeonUi.black, Paint.Align.CENTER)
+                            txt(c, "◇", sr.centerX(), sr.top + 36f, 24f, dim, NeonUi.black, Paint.Align.CENTER)
+                            txt(c, RelicSlotStrings.empty(language), sr.centerX(), sr.top + 58f, 10.5f, dim, NeonUi.bold, Paint.Align.CENTER)
                         }
                     }
                 }
