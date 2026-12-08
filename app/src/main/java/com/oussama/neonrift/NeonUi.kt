@@ -79,12 +79,24 @@ object NeonUi {
     }
 
     /** Gradient glowing title (cyan → purple → pink) as in `.lang-select-title`. */
+    private class TitleBmp(val bmp: Bitmap, val x: Float, val y: Float)
+    private val titleCache = HashMap<String, TitleBmp>()
     fun gradientTitle(c: Canvas, s: String, cx: Float, y: Float, size: Float, spacing: Float, p: Paint) {
-        p.reset(); p.isAntiAlias = true; p.textSize = size; p.typeface = black; p.letterSpacing = spacing; p.textAlign = Paint.Align.LEFT
-        val w = p.measureText(s); val x = cx - w / 2f
-        p.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(cyan, purple, pink), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
-        p.setShadowLayer(size * .5f, 0f, 0f, cyan and 0x00FFFFFF or 0x66000000)
-        c.drawText(s, x, y, p)
+        // owner 63: the blurred glow is rendered once per (text,size) into a bitmap instead of every frame
+        val m = c.matrix; val sc = FloatArray(9).also { m.getValues(it) }[android.graphics.Matrix.MSCALE_X].coerceAtLeast(.5f)
+        val key = "$s|$size|$spacing|$sc"
+        var tb = titleCache[key]
+        if (tb == null) {
+            val q = Paint(); q.isAntiAlias = true; q.textSize = size; q.typeface = black; q.letterSpacing = spacing; q.textAlign = Paint.Align.LEFT
+            val w = q.measureText(s); val pad = size * .8f
+            val bw = ((w + pad * 2f) * sc).toInt().coerceAtLeast(1); val bh = ((size * 1.4f + pad * 2f) * sc).toInt().coerceAtLeast(1)
+            val bm = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888); val bc = Canvas(bm); bc.scale(sc, sc)
+            q.shader = LinearGradient(pad, 0f, pad + w, 0f, intArrayOf(cyan, purple, pink), floatArrayOf(0f, .5f, 1f), Shader.TileMode.CLAMP)
+            q.setShadowLayer(size * .5f, 0f, 0f, cyan and 0x00FFFFFF or 0x66000000)
+            bc.drawText(s, pad, pad + size, q)
+            tb = TitleBmp(bm, w / 2f + pad, pad + size); titleCache[key] = tb
+        }
+        c.save(); c.translate(cx - tb.x, y - tb.y); c.scale(1f / sc, 1f / sc); c.drawBitmap(tb.bmp, 0f, 0f, null); c.restore()
     }
 
     /** Round emblem: dashed outer ring, two rotating gradient arcs, dark core with an icon (`.menu-icon` / `.lang-select-icon`). */
