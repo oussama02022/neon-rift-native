@@ -923,7 +923,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                 default: break;
             }
         }
-        if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
+        // owner 71: no ring around ranged enemies
+        //        if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
         if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
         if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
         if (e.maxHp > 0 && e.hp < e.maxHp) {  // enemy.js draw: HP bar (engineDrawBar, layer hpbars): 70% black back + enemy-colour fill, 3 px, r+11 above; guards gold
