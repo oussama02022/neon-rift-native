@@ -26,8 +26,8 @@ void renderAtlasCells(uint8_t* rgba, int cell, int cellsPerRow, bool premultipli
         c.toRGBA8(buf.data(), premultiplied);
         blit(rgba, atlasW, i % cellsPerRow, i / cellsPerRow, buf, cell);
     }
-    // player (14 = default ship) and skin_* (47..54): +-64 units per cell.
-    for (int k = -1; k < 8; k++) {
+    // player (14 = fallback ship): +-64 units per cell. The skin_* cells (47..54) now come from the designed PNG sprites (tools/make_ship_sprites.py).
+    for (int k = -1; k < 0; k++) {
         const int idx = k < 0 ? 14 : 47 + k;
         Canvas2D c(cell, cell);
         c.translate(cell * .5f, cell * .5f);

@@ -160,6 +160,31 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
     }
 }
 
+
+// Spectral ship: the atlas cell drawn as a 12x12 grid whose wing vertices sway like a spirit (centre line stays rigid).
+void Renderer::skinMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float t, float amp) {
+    if (c.a <= 0.003f) return;
+    setMode(additive);
+    const int N = 12;
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    float X[(N + 1) * (N + 1)], Y[(N + 1) * (N + 1)];
+    for (int j = 0; j <= N; j++) for (int i = 0; i <= N; i++) {
+        const float lx = -1.0f + 2.0f * i / N, ly = -1.0f + 2.0f * j / N, al = std::fabs(ly);
+        const float w = std::clamp((al - .2f) / .8f, 0.0f, 1.0f), w2 = w * w * (3 - 2 * w);
+        float dx = amp * w2 * (.05f * std::sin(t * 3.1f + al * 4.0f + lx * 1.5f) + .035f * ly * std::sin(t * 1.7f)) * hx;
+        float dy = amp * w2 * .075f * std::sin(t * 2.6f + lx * 2.2f - al * 2.2f) * hy * (ly < 0 ? -1.0f : 1.0f);
+        const float lxp = lx * hx + dx, lyp = ly * hy + dy;
+        X[j * (N + 1) + i] = cx + lxp * ca - lyp * sa;
+        Y[j * (N + 1) + i] = cy + lxp * sa + lyp * ca;
+    }
+    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
+        const int a = j * (N + 1) + i, b = a + 1, d = a + N + 1, e = d + 1;
+        const float u0 = -1.0f + 2.0f * i / N, u1 = -1.0f + 2.0f * (i + 1) / N, v0 = -1.0f + 2.0f * j / N, v1 = -1.0f + 2.0f * (j + 1) / N;
+        push(X[a], Y[a], u0, v0, kind, c); push(X[b], Y[b], u1, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c);
+        push(X[a], Y[a], u0, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c); push(X[d], Y[d], u0, v1, kind, c);
+    }
+}
+
 void Renderer::sprite(int cell, float cx, float cy, float half, Col c, float ang) {
     quad(cx, cy, half, half, ang, 5.0f + (float)cell, c, false);
 }
@@ -1118,7 +1143,9 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
     // player
     const bool hit = g.hitTimer > 0;
-    const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{.08f, .88f, 1.0f};
+    static const float kGlow[8][3] = {{.08f, .78f, 1}, {1, .3f, .25f}, {.35f, .75f, 1}, {.2f, 1, .55f}, {1, .8f, .3f}, {.7f, .4f, 1}, {1, .5f, .15f}, {.55f, .5f, 1}};
+    const int gsi = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+    const Rgb pc = hit ? Rgb{1.0f, .22f, 1.0f * .6f} : Rgb{kGlow[gsi][0], kGlow[gsi][1], kGlow[gsi][2]};
     glow(ppx, ppy, 46, C(pc, hit ? .55f : .35f));
     if (atlas_) {
         const float aim = -g.shipAngle();  // main.js p._visAngle (world y is up, the screen y down)
@@ -1134,7 +1161,23 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             st = std::sin(pr * kPi) * .16f;
         }
         const float vis = (g.dashT > 0 || g.dashGrace > 0) ? .65f : 1.0f;
-        quad(ppx, ppy, 40.625f * (1 + st), 40.625f * (1 - st * .6f), aim + spin, 5.0f + (float)cell, hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis), false);
+        {   // designed ship sprites: idle hover + banking squash, and an additive "lit" pass so the emissive parts breathe
+            const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+            const float tt = fx.time, cs0 = std::cos(aim), sn0 = std::sin(aim);
+            const float lat = std::clamp((-sn0 * lxVx_ + cs0 * lxVy_) / base::SPEED, -1.0f, 1.0f);  // sideways speed in the ship frame
+            const float hov = 1 + .014f * std::sin(tt * 2.3f) + .006f * std::sin(tt * 5.1f);
+            const float hxs = 38.0f * hov * (1 + st), hys = 38.0f * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat));
+            const float pul = .5f + .5f * std::sin(tt * 3.2f + si);
+            const Col hull = hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis);
+            if (si == 7) skinMesh(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
+            else quad(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, hull, false);
+            if (!hit) {
+                static const float kLit[8][3] = {{.4f, .85f, 1}, {1, .45f, .35f}, {.55f, .85f, 1}, {.4f, 1, .7f}, {1, .85f, .45f}, {.75f, .5f, 1}, {1, .6f, .25f}, {.7f, .65f, 1}};
+                const Col lit = C({kLit[si][0], kLit[si][1], kLit[si][2]}, (.10f + .10f * pul) * vis);
+                if (si == 7) { skinMesh(ppx, ppy, hxs * 1.04f, hys * 1.04f, aim + spin, 5.0f + (float)cell, lit, true, tt + 1.3f, 1.35f); }
+                else quad(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, lit, true);
+            }
+        }
         lxAfter(g, fx, ppx, ppy, aim, pc);
     } else {
     disc(ppx, ppy, 16, C(scale(pc, .6f), 1));
@@ -1149,15 +1192,15 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim) {
     (void)g;
     struct Cfg { unsigned hot, mid, out; int n; float nz[3][3]; float len; };
-    static const Cfg kCfg[8] = {
-        {0xffffff, 0x7ff3ff, 0x1fa8ff, 2, {{-20, -6.2f, 1}, {-20, 6.2f, 1}, {0, 0, 0}}, 1.0f},
-        {0xfff0c0, 0xff6a4d, 0xc0143c, 3, {{-24, 0, 1.3f}, {-18, -7, .8f}, {-18, 7, .8f}}, 1.1f},
-        {0xffffff, 0xbfe6ff, 0x4b92e0, 2, {{-17, -5, .9f}, {-17, 5, .9f}, {0, 0, 0}}, .9f},
-        {0xf0ffe0, 0x5dffb8, 0x12a070, 3, {{-25, 0, 1.2f}, {-23, -10, .8f}, {-23, 10, .8f}}, 1.0f},
-        {0xfffbe0, 0xffd166, 0xff9a1f, 2, {{-23, -4.5f, 1}, {-23, 4.5f, 1}, {0, 0, 0}}, 1.0f},
-        {0xf0e0ff, 0xa070ff, 0x4a1fc0, 1, {{-16, 0, 1.1f}, {0, 0, 0}, {0, 0, 0}}, 1.0f},
-        {0xfff6b0, 0xffa030, 0xe02800, 3, {{-17, -8, 1}, {-17, 8, 1}, {-20, 0, 1.3f}}, 1.25f},
-        {0xffffff, 0xd8d8ff, 0x7878e0, 1, {{-22, 0, .9f}, {0, 0, 0}, {0, 0, 0}}, .8f}};
+    static const Cfg kCfg[8] = {  // owner: nozzle positions measured on the new ship sprites (tools/make_ship_sprites.py): 128-unit cell x 2.032
+        {0xffffff, 0x7ff3ff, 0x1fa8ff, 2, {{-99.6f, -20.9f, 1.1f}, {-99.6f, 20.9f, 1.1f}, {0, 0, 0}}, 1.15f},
+        {0xfff0c0, 0xff7a3d, 0xc0143c, 2, {{-99.6f, -20.3f, 1.0f}, {-99.6f, 19.3f, 1.0f}, {0, 0, 0}}, 1.15f},
+        {0xffffff, 0xbfe6ff, 0x4b92e0, 2, {{-89.4f, -18.3f, 1.1f}, {-89.4f, 17.7f, 1.1f}, {0, 0, 0}}, 1.00f},
+        {0xf0ffe0, 0x5dffb8, 0x12a070, 3, {{-103.6f, 0.0f, 1.4f}, {-93.5f, -36.6f, 1.0f}, {-93.5f, 36.6f, 1.0f}}, 1.10f},
+        {0xfffbe0, 0xffd166, 0xff9a1f, 2, {{-89.4f, -26.4f, 1.1f}, {-89.4f, 25.8f, 1.1f}, {0, 0, 0}}, 1.10f},
+        {0xf0e0ff, 0xb070ff, 0x4a1fc0, 2, {{-91.4f, -25.4f, 1.1f}, {-91.4f, 25.4f, 1.1f}, {0, 0, 0}}, 1.10f},
+        {0xfff6b0, 0xffa030, 0xe02800, 2, {{-99.6f, -27.0f, 1.1f}, {-99.6f, 27.0f, 1.1f}, {0, 0, 0}}, 1.25f},
+        {0xf4f0ff, 0x9ab8ff, 0x6a3fe0, 2, {{-91.4f, -21.7f, 1.0f}, {-91.4f, 21.7f, 1.0f}, {0, 0, 0}}, 1.00f}};
     const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
     const Cfg& cf = kCfg[si];
     const float t = fx.time, ks = 40.625f / 52.0f, VIS = .4f;

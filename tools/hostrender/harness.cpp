@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1408, 1408, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-        r.setAtlas(tex, 11);
+        r.setAtlas(tex, 11); if (const char* sk = std::getenv("SKIN")) r.setSkin(std::atoi(sk));
     }
     neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
     neon::Fx fx; g.start(); fx.reset(g);

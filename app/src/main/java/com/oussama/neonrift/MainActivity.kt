@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SaveManager.onStart(this)  // D7: restore from backup if the stores are empty (before anything reads them)
+        // TEST GRANT (owner request 2026-12-08, debug builds only, once): 9,999,999 shards to try every new ship skin. Remove before release.
+        if (BuildConfig.DEBUG) try { val tp = getSharedPreferences("neon_testgrant", MODE_PRIVATE); if (!tp.getBoolean("ships_v1", false)) { MetaStore.addShards(this, 9_999_999 - MetaStore.shards(this)); tp.edit().putBoolean("ships_v1", true).apply() } } catch (e: Throwable) {}
         applyImmersiveMode()
         PlayGamesBridge.init(this)
         AdsBridge.init(this)

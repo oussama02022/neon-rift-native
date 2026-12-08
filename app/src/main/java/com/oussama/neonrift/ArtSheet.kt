@@ -26,6 +26,9 @@ object ArtSheet {
             for (i in 0..11) try { ctx.assets.open("sprites/comp_$i.png").use { st ->  // companions (cells 35..46), shop/info
                 BitmapFactory.decodeStream(st)?.let { b -> val k = 35 + i; val x = (k % CELLS) * CELL; val y = (k / CELLS) * CELL; cv.drawBitmap(b, null, Rect(x, y, x + CELL, y + CELL), pt); b.recycle() }
             } } catch (e: Throwable) {}
+            for (i in skinIds.indices) try { ctx.assets.open("sprites/skin_${skinIds[i]}.png").use { st ->  // designed ship sprites (cells 47..54)
+                BitmapFactory.decodeStream(st)?.let { b -> val k = 47 + i; val x = (k % CELLS) * CELL; val y = (k / CELLS) * CELL; cv.drawBitmap(b, null, Rect(x, y, x + CELL, y + CELL), pt) }
+            } } catch (e: Throwable) {}
             val buf = java.nio.ByteBuffer.allocateDirect(bm.byteCount)
             bm.copyPixelsToBuffer(buf); buf.rewind()
             nativeArtSheet(buf, CELL, CELLS)

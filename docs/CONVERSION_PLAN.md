@@ -216,6 +216,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
 | — | S12 | HUD | شارات xFxHud (تسارع/درع/مغناطيس) باسم القدرة وشريط الوقت | extras.js | Kotlin + nativePowers[9]؛ CI قيد التحقق | سجل git |
+| 2026-12-08 | Claude | OWNER 74: سفن اللاعب الثمانية بصور مصمّمة + نيران/تحليق/ميلان/توهّج + أجنحة طيفية متموّجة + منحة اختبار (debug) | (هذا الدمج) | sim_test ✅؛ Renderer يُترجم على المضيف؛ لقطة hostrender تؤكد الشكل | ⏳ CI | `tools/make_ship_sprites.py`، `Renderer::skinMesh`، `ArtAtlas.cpp`، `ArtSheet.kt` |
 | 2026-12-08 | Claude | OWNER 70–73: حذف خطوط السرعة وحلقة الأعداء، إصلاح سحب المغناطيس، حذف أنماط الموسيقى | (هذا الدمج) | sim_test ✅ محلياً | ⏳ CI | `Renderer.cpp`، `Orbs.cpp`/`Progression.cpp`، `MusicStyle.kt`، `NativeSettingsView.kt` |
 | 2026-12-07 | Claude | OWNER 46: أزرار اللعب تنعكس مع جهة العصا | (هذا الدمج) | Kotlin غير مُترجَم محلياً | ⏳ CI | `MainActivity` (nuke/fire/weapon) |
 | 2026-12-07 | Claude | OWNER 48/59/64: الموسيقى تستمر أثناء الإيقاف، دفع الشظايا عند الخروج للقائمة، شاشة تأكيد الخروج | (هذا الدمج) | Kotlin غير مُترجَم محلياً | ⏳ CI | `ExitConfirmView`، `ExitStrings`، `stopGame` يدفع الشظايا |
