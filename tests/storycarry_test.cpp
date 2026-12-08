@@ -8,6 +8,17 @@ static int fails = 0;
 #define CHECK(c, msg) do { if (!(c)) { std::printf("FAIL: %s\n", msg); fails++; } } while (0)
 
 int main() {
+    {   // Owner 39: a story level ends (storyWon) when every stage enemy is dead; no endless wave++.
+        neon::Game g(9); g.resize(1920, 1080, 2); g.startStory(1);
+        g.playerHp = g.playerMaxHp = 1e9f;
+        int w0 = g.wave; int guard = 0;
+        while (!g.storyWon && guard++ < 60 * 300) {
+            for (auto& e : g.enemies) e.hp = 0;
+            g.update(1.f / 60);
+        }
+        CHECK(g.storyWon, "story level 1 reaches storyWon");
+        CHECK(g.wave == w0, "story does not advance endless waves");
+    }
     neon::Game a(3);
     a.resize(1920, 1080, 2);
     neon::StoryState st;
