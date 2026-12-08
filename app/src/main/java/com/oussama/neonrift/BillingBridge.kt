@@ -61,6 +61,7 @@ object BillingBridge {
     private val details = HashMap<String, ProductDetails>()
     private val callbacks = HashMap<String, (Result) -> Unit>()
     private var activeProduct: String? = null
+    private val rejected = HashSet<String>()  // refused by the server this session: not re-verified on every resume (Google refunds unconsumed purchases)
     private val inFlight = HashSet<String>()  // transactions being verified right now (a resume re-query must not verify the same token twice)
 
     private val listener = PurchasesUpdatedListener { result, purchases ->
@@ -155,14 +156,14 @@ object BillingBridge {
         val ctx = appContext ?: return
         val txId = p.orderId ?: p.purchaseToken
         if (txId in doneIds(ctx)) { consume(p); finish(product.id, Result.Success(product)); return }
-        if (!inFlight.add(txId)) return
+        if (txId in rejected || !inFlight.add(txId)) return
         Thread {
             val res = verify(ctx, product.id, p.purchaseToken, txId)
             handler.post {
                 inFlight.remove(txId)
                 when (res) {
                     "ok" -> grant(ctx, p, product, txId)
-                    "invalid" -> finish(product.id, Result.Error("invalid_purchase"))
+                    "invalid" -> { rejected.add(txId); finish(product.id, Result.Error("invalid_purchase")) }
                     else -> { finish(product.id, Result.Error("verify_unreachable")); handler.postDelayed({ queryPending() }, 60_000L) }  // left unconsumed: retried in a minute and at the next start
                 }
             }

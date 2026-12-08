@@ -76,10 +76,12 @@ object AdsBridge {
         }
     }
 
+    private var sdkStarting = false
     private fun startSdk(activity: Activity) {
-        if (sdkReady) return
-        sdkReady = true
+        if (sdkReady || sdkStarting) return
+        sdkStarting = true
         MobileAds.initialize(activity.applicationContext) {
+            sdkReady = true  // admobIsReady(): true only after the SDK finished initializing (rewarded requests before that fail)
             Log.i(TAG, "Mobile Ads SDK ready")
             handler.postDelayed({ if (bannerWanted) showBanner(activity) }, 500)
         }
@@ -96,6 +98,7 @@ object AdsBridge {
     // ---------------------------------------------------------------- banner (menu only in the original)
     fun showBanner(activity: Activity) {
         bannerWanted = true
+        if ((activity.getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) return  // admobShowBanner: no banners on TV (a remote cannot tap them)
         if (!sdkReady) return
         try {
             val existing = banner
@@ -170,9 +173,10 @@ object AdsBridge {
         val finished = AtomicBoolean(false)
         var earned = false
         val timeout = Runnable { if (finished.compareAndSet(false, true)) onDone(false, "timeout") }
+        val longTimeout = Runnable { if (finished.compareAndSet(false, true)) onDone(false, "timeout") }  // 10 min safety once the ad is on screen
         fun finish(ok: Boolean, reason: String?) {
             if (!finished.compareAndSet(false, true)) return
-            handler.removeCallbacks(timeout)
+            handler.removeCallbacks(timeout); handler.removeCallbacks(longTimeout)
             NativeAudio.hold(false)
             onDone(ok, reason)
         }
@@ -183,8 +187,15 @@ object AdsBridge {
                 override fun onAdLoaded(ad: RewardedAd) {
                     if (finished.get()) return
                     ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdShowedFullScreenContent() { NativeAudio.hold(true) }
-                        override fun onAdDismissedFullScreenContent() { if (earned) AchStore.adWatched(activity); finish(earned, if (earned) null else "closed") }
+                        override fun onAdShowedFullScreenContent() {
+                            NativeAudio.hold(true)
+                            handler.removeCallbacks(timeout); handler.postDelayed(longTimeout, 600_000L)  // the 120 s load timeout no longer applies once shown
+                        }
+                        override fun onAdDismissedFullScreenContent() {
+                            // the reward event can land a moment after the close event: wait 1.8 s before judging "not completed" (admob.js grace)
+                            val judge = { if (earned) AchStore.adWatched(activity); finish(earned, if (earned) null else "closed") }
+                            if (earned) judge() else handler.postDelayed({ judge() }, 1800)
+                        }
                         override fun onAdFailedToShowFullScreenContent(e: AdError) { finish(false, "show_failed") }
                     }
                     ad.show(activity) { earned = true }

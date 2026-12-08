@@ -17,27 +17,31 @@ class GameOverView(
     private val won: Boolean = false,  // endless: all 200 waves cleared (state._endlessVictory)
     private val summary: List<Triple<String, String, String>> = emptyList(),  // runSummary chips: icon, label, value
     private val record: String? = null,  // 'New best wave!' line
-    private val onDouble: ((done: (Boolean) -> Unit) -> Unit)? = null  // doubleRewardBtn: rewarded ad, then the run shards are added once more
+    private val onDouble: ((done: (Boolean) -> Unit) -> Unit)? = null,  // doubleRewardBtn: rewarded ad, then the run shards are added once more
+    private val reviveLeft: Int = 0,  // watchAdBtn: «Watch Ad (n)» revive from the game-over screen (3 per run); 0 = hidden
+    private val onRevive: ((done: (Boolean) -> Unit) -> Unit)? = null
 ) : View(context) {
     private val d = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ar = language == "ar"
     private var scale = 1f; private var offY = 0f
-    private val retryR = RectF(); private val menuR = RectF(); private val dblR = RectF()
+    private val retryR = RectF(); private val menuR = RectF(); private val dblR = RectF(); private val revR = RectF(); private var revBusy = false
     private var doubled = false; private var dblBusy = false
     private fun dblShown() = onDouble != null && runShards > 0 && !doubled
+    private fun revShown() = onRevive != null && reviveLeft > 0 && !won
+    private fun extras() = (if (dblShown()) 1 else 0) + (if (revShown()) 1 else 0)
     private var down = 0
     private fun t(en: String, a: String) = if (ar) a else en
     init { isClickable = true }
 
     override fun onDraw(c: Canvas) {
         val h = height / d; val w = width / d
-        scale = minOf(1f, h / (if (dblShown()) 770f else 700f))
+        scale = minOf(1f, h / (700f + 70f * extras()))
         c.save(); c.scale(d, d)
         p.reset(); p.color = Color.argb(235, 4, 6, 14); c.drawRect(0f, 0f, w, h, p)
         c.save(); c.scale(scale, scale)
         val ww = w / scale; val hh = h / scale
-        val top = (hh - (if (dblShown()) 708f else 640f)) / 2f
+        val top = (hh - (640f + 68f * extras())) / 2f
         val title = if (won) "\uD83C\uDFC6 " + (WIN_TITLES[language] ?: WIN_TITLES.getValue("en")) else MenuStrings.t(language, "gameover")
         NeonUi.label(c, title, ww / 2f, top + 36f, if (won) 22f else 26f, if (won) Color.rgb(255, 209, 102) else Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
         val tiles = listOf(
@@ -71,14 +75,23 @@ class GameOverView(
         }
         if (record != null) { NeonUi.label(c, "🏆 ", ww / 2f, sy + 14f, 13f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.CENTER, 0f, p); sy += 26f }
         val shift = if (summary.isEmpty() && record == null) 0f else sy - (top + 350f) + 6f
-        val dy = if (dblShown()) {  // 🎬 «Double Shards ×2 (+run)» button above Try Again (gameover.js doubleRewardBtn)
-            dblR.set(20f, top + 372f + shift, ww - 20f, top + 426f + shift)
+        var dy = 0f
+        if (revShown()) {  // 📺 Watch Ad (n): revive and keep playing
+            revR.set(20f, top + 372f + shift, ww - 20f, top + 426f + shift)
+            p.reset(); p.isAntiAlias = true
+            NeonUi.round(c, revR, 14f, Color.argb(40, 82, 247, 255), Color.argb(200, 82, 247, 255), 1.5f, p)
+            val lab = if (revBusy) "\u23F3 " + AdHelperStrings.t(language, "adLoading") else "\uD83D\uDCFA " + AdHelperStrings.t(language, "watchAd").removePrefix("◆ ") + " (" + reviveLeft + ")"
+            NeonUi.label(c, lab, revR.centerX(), revR.centerY() + 6f, 15f, Color.rgb(82, 247, 255), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            dy += 68f
+        } else revR.setEmpty()
+        if (dblShown()) {  // 🎬 «Double Shards ×2 (+run)» button above Try Again (gameover.js doubleRewardBtn)
+            dblR.set(20f, top + 372f + shift + dy, ww - 20f, top + 426f + shift + dy)
             p.reset(); p.isAntiAlias = true
             NeonUi.round(c, dblR, 14f, Color.argb(40, 255, 209, 102), Color.argb(200, 255, 209, 102), 1.5f, p)
             val lab = if (dblBusy) "\u23F3 " + AdHelperStrings.t(language, "adLoading") else "\uD83C\uDFAC " + AdHelperStrings.t(language, "doubleReward") + " (+" + runShards + ")"
             NeonUi.label(c, lab, dblR.centerX(), dblR.centerY() + 6f, 15f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.CENTER, 0f, p)
-            68f
-        } else { dblR.setEmpty(); 0f }
+            dy += 68f
+        } else dblR.setEmpty()
         retryR.set(20f, top + 372f + shift + dy, ww - 20f, top + 426f + shift + dy)
         menuR.set(20f, top + 440f + shift + dy, ww - 20f, top + 494f + shift + dy)
         p.reset(); p.isAntiAlias = true
@@ -93,12 +106,13 @@ class GameOverView(
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val x = e.x / d / scale; val y = e.y / d / scale
-        val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else if (dblShown() && dblR.contains(x, y)) 3 else 0
+        val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else if (dblShown() && dblR.contains(x, y)) 3 else if (revShown() && revR.contains(x, y)) 4 else 0
         if (e.actionMasked == MotionEvent.ACTION_DOWN) down = hit
         if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) {
             UiSound.click()
             when (hit) {
                 1 -> onRetry(); 2 -> onMenu()
+                4 -> if (!revBusy) { revBusy = true; invalidate(); onRevive?.invoke { ok -> revBusy = false; invalidate() } }
                 3 -> if (!dblBusy && !doubled) { dblBusy = true; invalidate(); onDouble?.invoke { ok -> dblBusy = false; if (ok) { doubled = true; totalShards += runShards; runShards *= 2 }; invalidate() } }
             }
         }; down = 0 }

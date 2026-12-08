@@ -466,14 +466,14 @@ class NativeShopView(
                         val pr = h.ref as BillingBridge.Product
                         val act = context as? android.app.Activity
                         if (act == null) say(IapStrings.t(language, "iap_not_available"))
-                        else BillingBridge.purchase(act, pr.id) { res ->
+                        else { say("💰 " + IapStrings.t(language, "iap_processing")); BillingBridge.purchase(act, pr.id) { res ->
                             when (res) {
-                                is BillingBridge.Result.Success -> say("+${res.product.shards} 💎")
+                                is BillingBridge.Result.Success -> { say("+${res.product.shards} 💎"); NativeAudio.sfx("coin"); postDelayed({ NativeAudio.sfx("achievement") }, 200) }
                                 is BillingBridge.Result.Cancelled -> say(IapStrings.t(language, "iap_purchase_cancelled"))
                                 is BillingBridge.Result.Error -> say(IapStrings.t(language, when (res.reason) { "not_ready" -> "iap_not_available"; "pending", "busy" -> "iap_processing"; else -> "iap_purchase_failed" }))
                             }
                             invalidate()
-                        }
+                        } }
                     }
                     9 -> { shardSub = h.ref as Int; scroll = 0f }
                     10 -> {

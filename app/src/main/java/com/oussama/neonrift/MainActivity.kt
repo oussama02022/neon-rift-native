@@ -365,7 +365,7 @@ class MainActivity : Activity() {
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
         lastSaveSeq = -1; shardsPaidWhole = -1
         screen = "game"
-        boostActive = AdHelperStore.boostArmed(this); boostCarry = 0.0
+        boostActive = story == 0 && daily == 0 && challenge == null && AdHelperStore.boostArmed(this); boostCarry = 0.0  // adHelper wraps endlessStart only
         if (boostActive) { AdHelperStore.setBoostArmed(this, false); android.widget.Toast.makeText(this, "⚡ ×1.5 💎", android.widget.Toast.LENGTH_SHORT).show() }
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
@@ -606,13 +606,20 @@ class MainActivity : Activity() {
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
             { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; boostActive = AdHelperStore.boostArmed(this); boostCarry = 0.0; if (boostActive) AdHelperStore.setBoostArmed(this, false); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null,
-            if (run > 0 && storyLevel == 0) { done -> AdsBridge.showRewarded(this) { ok, _ -> if (ok) MetaStore.addShards(this, run); done(ok) } } else null)
+            if (run > 0 && storyLevel == 0) { done -> AdsBridge.showRewarded(this) { ok, _ -> if (ok) MetaStore.addShards(this, run); done(ok) } } else null,
+            if (endlessRun() && adUsed < 3) 3 - adUsed else 0,
+            if (endlessRun()) { done -> AdsBridge.showRewarded(this) { ok, _ ->  // gameover.js setupWatchAdButton: revive from the game-over screen
+                if (ok && NativePlatform.nativeRevive()) { adUsed++; root?.removeView(overlay); gameOverOverlay = null; done(true) } else done(false)
+            } } else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         audio?.music("defeat")
     }
 
     /** gameover.js / dailyChallengeHandleDeath: extra life from the shop first, then up to 3 rewarded-ad revives. True when the death was handled here. */
+    /** Plain endless run (no story level, daily-challenge or seeded daily): its revive button lives on the game-over screen, like the original. */
+    private fun endlessRun() = storyLevel == 0 && challengeItem == null && dailySeed == 0
+
     private fun tryRevive(s: FloatArray): Boolean {
         val won = (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f) || (challengeItem != null && NativePlatform.nativeChallengeState()[1] > 0.5f)
         if (won || challengeItem?.line?.contains("noRevive=1") == true) return false
@@ -623,7 +630,7 @@ class MainActivity : Activity() {
             android.widget.Toast.makeText(this, ("💖 " + ChallengeStrings.t(selectedLanguage, "extraLife") + " ") + extraUsed + "/" + MetaStore.level(this, "extraLife"), android.widget.Toast.LENGTH_SHORT).show()
             return true
         }
-        if (adUsed >= 3) return false
+        if (adUsed >= 3 || endlessRun()) return false  // endless: the game-over screen offers «Watch Ad (n)» instead of a popup
         reviveBusy = true
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
