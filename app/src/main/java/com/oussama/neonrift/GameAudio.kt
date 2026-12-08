@@ -34,11 +34,14 @@ class GameAudio(private val context: Context) {
     // E6: audio focus. A call / another media app takes focus -> everything pauses; it returns -> resume (only while the app is in front).
     private val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var focusLost = false
+    /** set by the activity: audio focus taken away (call / other media app). */
+    var onInterrupt: (() -> Unit)? = null
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 focusLost = true
                 player?.pause(); pool.autoPause(); NativeAudio.pause()
+                onInterrupt?.invoke()  // settings.js onAudioInterruption: the game auto-pauses too
             }
             AudioManager.AUDIOFOCUS_GAIN -> if (focusLost) {
                 focusLost = false
