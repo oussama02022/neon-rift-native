@@ -88,6 +88,11 @@ int main(int argc, char** argv) {
         g.firePatches.push_back({px - .1f, py - .6f, 50, 1.0f, 2.0f, 0, 0});
         g.blackHoles.push_back({px + .55f, py - .5f, 220, 400, 2.5f, 3.0f, 0, 0, 1.0f});
     }
+    else if (scene == "pickups") {  // owner 56/41: every power-up icon and the three orb kinds
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 1;
+        for (int k = 0; k < neon::kPickupKinds; k++) g.pickups.push_back({k, -.36f + (k % 5) * .18f, .14f + (k / 5) * .12f, 14.0f, 0.0f});
+        g.orbs.push_back({-.15f, -.2f, 5, 0}); g.orbs.push_back({0, -.2f, 5, 1}); g.orbs.push_back({.15f, -.2f, 0, 2});
+    }
     else if (scene == "story") {  // story enemies (B2): grunt..healer2 in a row
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
         for (int i = 0; i < 10; i++) {
