@@ -161,4 +161,10 @@ object WeaponSelectStrings {
         ),
     )
     fun t(lang: String, key: String): String = data[lang]?.get(key) ?: data["en"]?.get(key) ?: key
+
+    /** weaponSelect_sub (original i18n). */
+    private val sub = mapOf("ar" to "السلاح الثانوي يُستبدل بسلاحك الحالي", "en" to "Replaces current", "de" to "Ersetzt aktuelle", "id" to "Mengganti yang sekarang",
+        "es" to "El arma secundaria reemplaza la actual", "zh" to "副武器将替换当前武器", "ja" to "サブ武器が現在を置き換え", "fr" to "L'arme secondaire remplace l'actuelle",
+        "pt" to "A arma secundária substitui a atual", "ru" to "Вторичное заменяет текущее", "hi" to "मौजूदा बदल जाएगा", "tr" to "Mevcut olanla değişir")
+    fun sub(lang: String) = sub[lang] ?: sub["en"]!!
 }
