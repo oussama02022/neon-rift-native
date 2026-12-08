@@ -143,7 +143,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
             val r = cardHits[i]; r.set(16f, top, 344f, top + 108f)
             val done = DailyChallenges.done(context, it.id)
             val col = DailyText.diffColor(it.difficulty)
-            NeonUi.round(c, r, 18f, Color.rgb(10, 20, 36), if (done) Color.rgb(77, 255, 184) else col, 1.6f, p)
+            NeonUi.round(c, r, 18f, Color.rgb(10, 20, 36), if (done) Color.rgb(77, 255, 184) else if (it.isDouble) Color.rgb(255, 0, 255) else col, 1.6f, p)
             EmojiIcons.draw(c, if (it.isDouble) "✨" else DailyText.icon(it.type), 44f, top + 34f, 30f, p)
             NeonUi.label(c, DailyText.diffName(it.difficulty, language), 44f, top + 66f, 10f, col, NeonUi.black, Paint.Align.CENTER, .06f, p)
             var y = top + 24f
@@ -151,6 +151,11 @@ class NativeChallengeView(context: Context, private val language: String, privat
             for (g in it.goals) { NeonUi.label(c, "• " + DailyText.goal(g, language), 74f, y, 11.5f, NeonUi.slate, NeonUi.bold, Paint.Align.LEFT, 0f, p); y += 15f }
             val m = DailyText.modifier(it.modifier, language)
             if (m.isNotEmpty()) NeonUi.label(c, m, 74f, top + 100f, 10.5f, NeonUi.cyan, NeonUi.bold, Paint.Align.LEFT, 0f, p)
+            if (it.isDouble) {  // dailyChallengeUI.js doubleBadge: magenta "✨ DOUBLE" tag
+                val bd = RectF(r.right - 74f, r.bottom - 22f, r.right - 10f, r.bottom - 6f)
+                NeonUi.round(c, bd, 6f, Color.rgb(150, 20, 190), Color.rgb(255, 0, 255), 1f, p, Color.argb(120, 255, 0, 255))
+                NeonUi.label(c, "✨ DOUBLE", bd.centerX(), bd.centerY() + 3.5f, 9f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, .05f, p)
+            }
             NeonUi.label(c, if (done) "✓" else "💎 ${it.reward}", 332f, top + 24f, 13f, if (done) Color.rgb(77, 255, 184) else NeonUi.gold, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         }
         c.restore()

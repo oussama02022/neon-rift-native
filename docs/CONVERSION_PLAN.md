@@ -452,3 +452,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-08 | Claude | Owner 45 | (هذا الدمج) | Renderer enemy halo | ⏳ CI | إزالة هالة/حلقة زائدة حول الأعداء |
 | 2026-12-08 | Claude | Owner 49 | (هذا الدمج) | AutoPauseView | ⏳ CI | شاشة استئناف بعد العودة من الخلفية كالأصل |
 | 2026-12-08 | Claude | Owner 60 (جزئي) | (هذا الدمج) | NativeChallengeView + DcBarStrings | ⏳ CI | شريط السلسلة والوصف في شاشة التحديات اليومية |
+| 2026-12-08 | Claude | Owner 60 (جزئي 2) | (هذا الدمج) | NativeChallengeView | ⏳ CI | شارة DOUBLE |
