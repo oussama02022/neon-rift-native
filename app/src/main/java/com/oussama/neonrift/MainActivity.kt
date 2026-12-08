@@ -817,7 +817,7 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (ar) 14 else 16), dp(14), dp(if (ar) 16 else 14), dp(14)) }
             val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }
             val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2, g).apply { topMargin = dp(top) }) }
+            fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2).apply { gravity = g; topMargin = dp(top) }) }
             add(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), 0)
             add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, 5)
             add(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)).apply { gravity = side }, 5)
