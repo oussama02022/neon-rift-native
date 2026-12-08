@@ -471,7 +471,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         for (int k = 0; k < 3; k++) {
             float lx = 0, ly = 0;
             for (float qx = 0; qx <= W; qx += 14) {
-                const float wy = H * rb[i][0] - py * .05f + std::sin((qx + px * .08f) * .008f + t * .25f * rb[i][2] + rb[i][3] + k * .5f) * rb[i][1] + k * 7;
+                const float wy = H * rb[i][0] + std::sin(qx * .008f + t * .25f * rb[i][2] + rb[i][3] + k * .5f) * rb[i][1] + k * 7;
                 if (qx > 0) line(lx, ly, qx, wy, 1.2f, C(col, .42f * std::sin(3.14159265f * qx / W) * (.3f - k * .08f)));
                 lx = qx; ly = wy;
             }
@@ -1149,10 +1149,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
     for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
         float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);
-        glow(bx, by, 26, C({.49f, .98f, 1}, .35f));
-        disc(bx, by, 11, C({.9f, 1, 1}, .9f));
-        for (int k = 0; k < 6; k++) { const float a = t * 7 + k * kPi / 3; disc(bx + std::cos(a) * 12, by + std::sin(a) * 12, 2.6f, C({1, 1, 1}, .95f), true); }
-        ringShape(bx, by, 13, C({.49f, .98f, 1}, .8f));
+        // perks.js _draw: faint disc, 6 saw teeth orbiting the rim (alternating spin per blade), cyan ring, white hub
+        const float pul = .5f + .5f * std::sin(t * 8 + i);
+        disc(bx, by, 18, C({.49f, .976f, 1}, .14f + .08f * pul), false);
+        for (int k = 0; k < 6; k++) { const float a = t * 7 * (i % 2 ? -1.0f : 1.0f) + k * kPi / 3; disc(bx + std::cos(a) * 11, by + std::sin(a) * 11, 2.6f, C({.9f, 1, 1}, .9f), false); }
+        ringShape(bx, by, 9, C({.49f, .976f, 1}, .85f));
+        disc(bx, by, 3.5f, C({1, 1, 1}, .95f), false);
     }
 
     // player
