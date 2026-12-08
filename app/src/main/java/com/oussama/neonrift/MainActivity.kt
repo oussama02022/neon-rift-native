@@ -613,219 +613,53 @@ class MainActivity : Activity() {
         val st = NativePlatform.nativeChallengeState()
         val win = st[1] > 0.5f
         val paid = if (win && !dailyRecorded) { dailyRecorded = true; DailyChallenges.complete(this, item) } else 0
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            isClickable = true
-        }
-        overlay.addView(text(if (win) "🏆 " + ChallengeStrings.t(selectedLanguage, "dc_completed_msg") else "💀 " + ChallengeStrings.t(selectedLanguage, "revive_failed"), 28f, if (win) cyan else Color.rgb(255, 77, 109), true), LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(DailyText.title(item, selectedLanguage), 14f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        if (win) overlay.addView(text("💎 +$paid", 22f, Color.rgb(255, 209, 102), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
-        fun button(label: String, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
-            background = panelBackground(cyan, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
-        }
-        if (!win) overlay.addView(button(MenuStrings.t(selectedLanguage, "retry").uppercase()) { stopGame(); startGame(challenge = item) }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(18) })
-        overlay.addView(button(MenuStrings.t(selectedLanguage, "backToMenu").uppercase()) { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
-        gameOverOverlay = overlay
-        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
-        audio?.music(if (win) "victory" else "defeat")
-    }
-
-    private fun showLevelUp(view: NativeGameView, choices: IntArray, level: Int) {
-        val ar = selectedLanguage == "ar"
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            isClickable = true
-        }
-        overlay.addView(text(MenuStrings.t(selectedLanguage, "levelup"), 30f, cyan, true).apply { setShadowLayer(dp(10).toFloat(), 0f, 0f, 0x8852F7FF.toInt()) }, LinearLayout.LayoutParams(-1, -2))
-        overlay.addView(text(HudStrings.choose(selectedLanguage), 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-        val rarNames = arrayOf("common", "rare", "epic", "legendary").map { SkinData.t(selectedLanguage, "rarity_$it") }
-        val rarCols = intArrayOf(Color.rgb(174, 185, 213), Color.rgb(82, 247, 255), Color.rgb(167, 139, 250), Color.rgb(255, 209, 102))
-        var pendingIdx = -1
-        val cardViews = HashMap<Int, Triple<LinearLayout, TextView, (Boolean) -> GradientDrawable>>()
-        fun clearPending() {
-            cardViews[pendingIdx]?.let { (cd, ct, bg) -> cd.background = bg(false); ct.visibility = View.GONE }
-            pendingIdx = -1
-        }
-        val pendingTimer = Runnable { clearPending() }
-        for (i in 0 until choices.size / 3) {
-            val info = UpgradeStrings.list.getOrNull(choices[i * 3]) ?: continue
-            val lvl = choices[i * 3 + 1]
-            val rar = choices[i * 3 + 2].coerceIn(0, 3)
-            val rc = rarCols[rar]
-            val surface = Color.rgb(10, 16, 32)
-            fun cardBg(pending: Boolean) = GradientDrawable().apply {  // game-screens.css .choice.card-<rarity> / .pending-confirm
-                cornerRadius = dp(16).toFloat()
-                if (pending) { setColor(Color.rgb(8, 32, 26)); setStroke(dp(1) + 1, Color.rgb(77, 255, 184)) }
-                else {
-                    val tint = if (rar >= 2) (if (rar == 3) .09f else .08f) else 0f
-                    if (tint > 0f) { orientation = GradientDrawable.Orientation.TL_BR; colors = intArrayOf(Color.rgb((10 + (Color.red(rc) - 10) * tint).toInt(), (16 + (Color.green(rc) - 16) * tint).toInt(), (32 + (Color.blue(rc) - 32) * tint).toInt()), surface) }
-                    else setColor(surface)
-                    setStroke(dp(1) + 1, (rc and 0xFFFFFF) or (if (rar == 0) 0x33000000 else if (rar == 1) 0x77000000 else if (rar == 2) 0x88000000.toInt() else 0xAA000000.toInt()))
-                }
-            }
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = if (ar) Gravity.END else Gravity.START
-                background = cardBg(false)
-                if (rar == 3) elevation = dp(6).toFloat()
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-            }
-            val rtlDir = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
-            head.addView(text(rarNames[rar], 10f, Color.rgb(5, 8, 15), true).apply {  // .rar-ribbon
-                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(rc) }
-                setPadding(dp(8), dp(3), dp(8), dp(3))
-            })
-            val bonus = UpgradeKinds.bonusPct[rar]
-            if (bonus > 0) head.addView(text("+$bonus%", 10f, Color.rgb(77, 255, 184), true).apply {  // .rar-bonus
-                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(Color.argb(24, 77, 255, 184)); setStroke(1, Color.argb(102, 77, 255, 184)) }
-                setPadding(dp(7), dp(3), dp(7), dp(3))
-            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(6) })
-            head.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            val kc = UpgradeKinds.color(info.id)
-            head.addView(text(UpgradeKinds.label(selectedLanguage, info.id), 10f, kc, true).apply {  // .kind
-                background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(Color.TRANSPARENT); setStroke(1, (kc and 0xFFFFFF) or 0x66000000) }
-                setPadding(dp(8), dp(3), dp(8), dp(3))
-            })
-            card.addView(head, LinearLayout.LayoutParams(-1, -2))
-            val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
-            titleRow.addView(text(info.icon, 18f, Color.WHITE).apply {  // .card-icon
-                gravity = Gravity.CENTER
-                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(dp(1) + 1, rc) }
-            }, LinearLayout.LayoutParams(dp(34), dp(34)))
-            titleRow.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, rc, true).apply { setPadding(dp(10), 0, dp(10), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(titleRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            val lvRow = LinearLayout(this).apply {  // .card-level
-                orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(1, Color.rgb(28, 42, 68)) }
-                setPadding(dp(9), dp(5), dp(9), dp(5))
-            }
-            lvRow.addView(text("Lv", 11f, Color.rgb(127, 140, 173), true), LinearLayout.LayoutParams(0, -2, 1f))
-            lvRow.addView(text("$lvl → ${lvl + 1} / ${info.max}", 11f, Color.rgb(174, 185, 213), true))
-            card.addView(lvRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-            val confirmTxt = text(MenuStrings.t(selectedLanguage, "levelup_confirm"), 11f, Color.rgb(77, 255, 184), true).apply { visibility = View.GONE; gravity = Gravity.CENTER }
-            card.addView(confirmTxt, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            cardViews[i] = Triple(card, confirmTxt) { p: Boolean -> cardBg(p) }
-            card.setOnClickListener {  // levelup.js double-tap confirm: first tap arms (3 s), the second confirms
-                if (pendingIdx != i) {
-                    clearPending()
-                    pendingIdx = i
-                    card.background = cardBg(true); confirmTxt.visibility = View.VISIBLE
-                    audio?.click()
-                    handler.postDelayed(pendingTimer, 3000)
-                } else {
-                    handler.removeCallbacks(pendingTimer)
-                    view.pick(i); root?.removeView(overlay); levelUpOverlay = null
-                }
-            }
-            overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-        }
-        // reroll: luck (level 4) / free / rewarded ad / used up
-        val state = view.rerollState()
-        val key = arrayOf("levelup_reroll_luck", "levelup_reroll", "levelup_reroll_ad", "levelup_reroll_used")[state.coerceIn(0, 3)]
-        val icon = arrayOf("🍀 ", "🔄 ", "🎬 ", "✕ ")[state.coerceIn(0, 3)]
-        fun redraw(adWatched: Boolean) {
-            if (levelUpOverlay !== overlay || !view.reroll(adWatched)) return
-            root?.removeView(overlay); levelUpOverlay = null
-            val c = view.choices()
-            if (c.isNotEmpty()) showLevelUp(view, c, level)
-        }
-        var busy = false
-        val reroll = text(icon + RerollStrings.t(selectedLanguage, key), 15f, Color.WHITE, true)
-        reroll.background = panelBackground(Color.rgb(35, 55, 78), Color.argb(200, 10, 18, 36))
-        reroll.setPadding(dp(18), dp(12), dp(18), dp(12))
-        reroll.setOnClickListener {
-            when (state) {
-                0, 1 -> redraw(false)
-                2 -> if (!busy) { busy = true; AdsBridge.showRewarded(this) { ok, _ -> busy = false; if (ok) redraw(true) } }
-            }
-        }
-        if (state == 3) { reroll.isEnabled = false; reroll.alpha = .5f }
-        overlay.addView(reroll, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(4) })
-        levelUpOverlay = overlay
-        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
-    }
-
-    /** relics.js _relicsShowChoice; shares levelUpOverlay so the two choice screens never stack. */
-    private fun showRelicChoice(view: NativeGameView, choices: IntArray) {
-        val ar = selectedLanguage == "ar"
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            isClickable = true
-        }
-        overlay.addView(text(RelicData.t(selectedLanguage, "relic_choose_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-        val evos = view.relicEvolutions()
-        choices.forEachIndexed { slot, i ->
-            val r = RelicData.list.getOrNull(i) ?: return@forEachIndexed
-            val lvl = RelicStore.level(this, r.id)
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), r.color) }
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-                setOnClickListener { view.pickRelic(slot); root?.removeView(overlay); levelUpOverlay = null }
-            }
-            val name = r.icon + "  " + RelicData.t(selectedLanguage, r.id + "_name") + if (lvl > 1) " · " + RelicData.t(selectedLanguage, "relic_level") + " " + lvl else ""
-            card.addView(text(name, 15f, Color.rgb(232, 244, 255), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(RelicData.t(selectedLanguage, r.id + "_desc"), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            EvoStrings.list.getOrNull(evos.getOrElse(slot * 2) { -1 })?.let { e ->
-                val matches = evos.getOrElse(slot * 2 + 1) { 0 } == 1
-                val weapon = WeaponData.list.firstOrNull { it.id == e.weapon }?.let { WeaponData.t(selectedLanguage, it.nameKey) } ?: e.weapon
-                val line = if (matches) "⚡ " + EvoStrings.t(selectedLanguage, "relic_evolves_yours")
-                    else "⚡ " + EvoStrings.t(selectedLanguage, "relic_evolves") + ": " + weapon + " → " + EvoStrings.t(selectedLanguage, "evo_" + e.id + "_name")
-                card.addView(text(line, 11f, if (matches) Color.rgb(255, 209, 102) else Color.rgb(127, 140, 173), true).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
-            }
-            overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-        }
-        levelUpOverlay = overlay
-        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
-    }
-
-    /** weaponSelect.js openWeaponSelect; offer = [forced, w0, w1, w2]. Shares levelUpOverlay like the relic choice. */
-    private fun showWeaponSelect(view: NativeGameView, offer: IntArray) {
-        val ar = selectedLanguage == "ar"
-        val forced = offer[0] == 1
-        val cur = view.weaponState()?.get(0) ?: -1
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            isClickable = true
-        }
-        fun close() { root?.removeView(overlay); levelUpOverlay = null }
-        overlay.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        // weaponSelect.js buildWeaponCard + game-screens.css § 3 (.weapon-choice): accent bar, 56dp icon box, name / tag chip / desc / stat chips
+        val lang = selectedLanguage
+        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 8, 15)); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false; layoutDirection = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+        val overlay = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(14), dp(18), dp(14), dp(14)) }
+        scroll.addView(overlay, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        fun close() { root?.removeView(scroll); levelUpOverlay = null }
+        fun box(fill: Int, stroke: Int, r: Float, sw: Float = 1f) = GradientDrawable().apply { cornerRadius = dp(r.toInt()).toFloat(); setColor(fill); setStroke(maxOf(1, (sw * resources.displayMetrics.density).toInt()), stroke) }
+        val gold = Color.rgb(255, 209, 102)
+        overlay.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_title"), 26f, gold, true).apply { gravity = Gravity.CENTER; letterSpacing = .1f; setShadowLayer(24f, 0f, 0f, 0x88FFD166.toInt()) }, LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(WeaponSelectStrings.sub(lang), 11f, Color.rgb(100, 116, 139), true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(16) })
         for (slot in 0 until offer.size - 1) {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
-                setPadding(dp(16), dp(12), dp(16), dp(12))
+            val isCur = offer[slot + 1] == cur
+            val card = FrameLayout(this).apply {
+                background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
-            val g = if (ar) Gravity.END else Gravity.START
-            if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(w.icon + "  " + WeaponData.t(selectedLanguage, w.nameKey), 16f, Color.rgb(232, 244, 255), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(WeaponData.t(selectedLanguage, w.tagKey), 11f, w.color, true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(WeaponData.t(selectedLanguage, w.descKey), 12f, Color.rgb(174, 185, 213)).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16), dp(14), dp(14), dp(14)) }
+            row.addView(text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginEnd = dp(14) })
+            val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            info.addView(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), LinearLayout.LayoutParams(-2, -2))
+            info.addView(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(5) })
+            info.addView(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)), LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(5) })
+            val st = WeaponData.cardStats[w.id]
+            if (st != null) {
+                val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR }
+                for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(5, 8, 15), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+                info.addView(chips, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(7) })
+            }
+            row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(row, FrameLayout.LayoutParams(-1, -2))
+            card.addView(View(this).apply { setBackgroundColor(w.color) }, FrameLayout.LayoutParams(dp(3), -1, Gravity.START))
+            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(5, 8, 15), true).apply {
+                setPadding(dp(8), dp(3), dp(8), dp(3)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 209, 102), Color.rgb(255, 159, 67))).apply { cornerRadius = dp(6).toFloat() }
+            }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(8); marginEnd = dp(8) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         if (!forced) {
-            val label = if (cur >= 0) WeaponSelectStrings.t(selectedLanguage, "weaponSelect_keep") + " (" + WeaponData.t(selectedLanguage, WeaponData.list[cur].nameKey) + ")"
-                else WeaponSelectStrings.t(selectedLanguage, "weaponSelect_skip")
-            overlay.addView(text(label, 14f, Color.rgb(174, 185, 213), true).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() } }, LinearLayout.LayoutParams(-2, -2))
+            val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
+            overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 14f, 1.5f)
+                setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
+            }, LinearLayout.LayoutParams(-1, -2))
         }
-        levelUpOverlay = overlay
-        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        levelUpOverlay = scroll
+        root?.addView(scroll, FrameLayout.LayoutParams(-1, -1))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
