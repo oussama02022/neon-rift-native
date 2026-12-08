@@ -91,7 +91,7 @@ class NativeSettingsView(
         val clip = RectF(10f, top, 350f, panel.bottom - 4f)
         c.save(); c.clipRect(clip)
         var y = top + 6f - scroll
-        val ctl = SettingsStore.str(context, "controlType").ifEmpty { "joystick-static" }
+        val ctl = SettingsStore.str(context, "controlType").ifEmpty { "joystick-dynamic" }
 
         var cardTop = 0f
         fun begin(title: String, icon: String) {
@@ -178,7 +178,7 @@ class NativeSettingsView(
             "controls" -> {
                 begin(s("stgTab_controls"), "gamepad")
                 txt(c, s("controlType_title"), lx, y + 26f, 15f, NeonUi.text, NeonUi.bold, al(true)); y += 36f
-                val cur = SettingsStore.str(context, "controlType").ifEmpty { "joystick-static" }
+                val cur = SettingsStore.str(context, "controlType").ifEmpty { "joystick-dynamic" }
                 for ((v, lk) in listOf("joystick-static" to "controlType_static", "direct-touch" to "controlType_direct", "joystick-dynamic" to "controlType_dynamic")) {
                     val r = RectF(cl + 14f, y, cr - 14f, y + 44f); hits.add(Hit(r, 3, "controlType", v))
                     val on = cur == v
