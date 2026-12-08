@@ -418,7 +418,7 @@ class MainActivity : Activity() {
             } else if (which == 1) showStats()
             else showPause(openSettings = true)
         }
-        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
+        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (joyR) Gravity.END else Gravity.START)).apply { topMargin = dp(44); if (joyR) rightMargin = dp(8) else leftMargin = dp(8) })  // owner 46: body.joy-right #ctrlBtns moves to the right
         hb.rtl = selectedLanguage == "ar"
         hudButtons = hb
         root = frame
