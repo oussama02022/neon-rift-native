@@ -94,8 +94,31 @@ class NativeShopView(
         var y = card.top + 12f - scroll
         if (tab == 3) {
             val cl = card.left + 12f; val cr = card.right - 12f
-            txt(c, "${RelicStore.equippedCount(ctx)}/${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 12f, NeonUi.cyan, NeonUi.mono, al(true))
+            txt(c, RelicSlotStrings.title(language).uppercase() + " · ${RelicStore.SLOTS}", if (rtl) cr else cl, y + 12f, 11f, NeonUi.cyan, NeonUi.black, al(true))
             y += 20f
+            run {  // relicsUI.js shop-slots: the 3 permanent slots (filled = icon + name, tap to remove; empty = ◇)
+                val eqList = RelicData.list.filter { RelicStore.equipped(ctx, it.id) }
+                val sw = (cr - cl - 16f) / 3f; val sh = 76f
+                for (i in 0 until RelicStore.SLOTS) {
+                    val sx = if (rtl) cr - sw - i * (sw + 8f) else cl + i * (sw + 8f)
+                    val sr = RectF(sx, y, sx + sw, y + sh)
+                    val rl = eqList.getOrNull(i)
+                    if (sr.bottom > card.top && sr.top < card.bottom) {
+                        if (rl != null) {
+                            NeonUi.round(c, sr, 14f, Color.rgb(10, 20, 36), rl.color and 0x00FFFFFF or 0xAA000000.toInt(), 1.6f, p)
+                            EmojiIcons.draw(c, rl.icon, sr.centerX(), sr.top + 28f, 26f, p)
+                            txt(c, RelicData.t(language, relicName(rl.id)), sr.centerX(), sr.top + 58f, 10.5f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER)
+                            txt(c, "×", sr.right - 10f, sr.top + 15f, 15f, dim, NeonUi.black, Paint.Align.CENTER)
+                            hits.add(Hit(sr, 4, rl))
+                        } else {
+                            NeonUi.round(c, sr, 14f, Color.rgb(8, 14, 26), Color.rgb(40, 56, 78), 1f, p)
+                            txt(c, "◇", sr.centerX(), sr.top + 36f, 24f, dim, NeonUi.black, Paint.Align.CENTER)
+                            txt(c, RelicSlotStrings.empty(language), sr.centerX(), sr.top + 58f, 10.5f, dim, NeonUi.bold, Paint.Align.CENTER)
+                        }
+                    }
+                }
+                y += sh + 12f
+            }
             val rarCol = intArrayOf(Color.rgb(148, 163, 184), NeonUi.cyan, NeonUi.purple, NeonUi.gold)
             val gw = (cr - cl - 8f) / 2f; val gh = 178f
             for ((n, r0) in RelicData.list.withIndex()) {  // 2-column grid like the original

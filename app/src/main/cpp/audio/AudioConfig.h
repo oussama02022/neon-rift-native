@@ -34,7 +34,7 @@ namespace neon::audio {
     X(MeteorWarn, "meteor_warn", 200, 0) X(MeteorFall, "meteor_fall", 180, 0) X(MeteorAlert, "meteor_alert", 0, 2)    \
     X(Unlock, "unlock", 0, 1) X(Power, "power", 0, 1) X(WeaponEquip, "weapon_equip", 0, 1) X(WeaponSwap, "weapon_swap", 0, 1) \
     X(WeaponOut, "weapon_out", 0, 1) X(WeaponCharge, "weapon_charge", 0, 1) X(WeaponDiscard, "weapon_discard", 0, 1) X(Error, "error", 0, 1) \
-    X(BiomeRift, "biome_rift", 0, 1) X(BiomeVolcanic, "biome_volcanic", 0, 1) X(BiomeFrozen, "biome_frozen", 0, 1) X(BiomeVoid, "biome_void", 0, 1) \
+    X(BiomeRift, "biome_rift", 0, 1) X(BiomeVolcanic, "biome_volcanic", 0, 1) X(BiomeFrozen, "biome_frozen", 0, 1) X(BiomeVoid, "biome_void", 0, 1) X(RiftCharge, "rift_charge", 0, 2) X(RiftBurst, "rift_burst", 0, 2) \
     X(CompSkillPixie, "companions/skill_pixie", 600, 2) X(CompSkillDrone, "companions/skill_drone", 600, 2) X(CompSkillFirefly, "companions/skill_firefly", 600, 2) X(CompSkillMedic, "companions/skill_medic", 600, 2) \
     X(CompSkillAegis, "companions/skill_aegis", 600, 2) X(CompSkillBat, "companions/skill_bat", 600, 2) X(CompSkillWolf, "companions/skill_wolf", 600, 2) X(CompSkillFrost, "companions/skill_frost", 600, 2) \
     X(CompSkillMortar, "companions/skill_mortar", 600, 2) X(CompSkillOwl, "companions/skill_owl", 600, 2) X(CompSkillTesla, "companions/skill_tesla", 600, 2) X(CompSkillPhoenix, "companions/skill_phoenix", 600, 2) \

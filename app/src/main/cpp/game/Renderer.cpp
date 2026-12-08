@@ -356,7 +356,7 @@ void Renderer::buildBg(int scene) {
     const BgScene& sc = kBgScenes[scene];
     bgSeed_ = (unsigned)bgHash(kSceneKeys[scene]) % 2147483647u; if (!bgSeed_) bgSeed_ = 1;
     bgStars_.clear(); bgBand_.clear(); bgParts_.clear(); bgNear_.clear(); bgGal_.clear(); bgMeteor_ = {false, 0, 0, 0};
-    static const float L[3][4] = {{64, .7f, 3, .45f}, {30, 1.1f, 7, .7f}, {11, 1.5f, 13, 1}};
+    static const float L[3][4] = {{34, .7f, 3, .32f}, {14, 1.0f, 7, .45f}, {4, 1.3f, 13, .6f}};  // owner 43: far fewer, dimmer stars
     for (int l = 0; l < 3; l++)
         for (int i = 0; i < (int)L[l][0]; i++) {
             BgStar st{};
@@ -364,7 +364,7 @@ void Renderer::buildBg(int scene) {
             st.ph = bgR() * 6.28f; st.w = .5f + bgR() * 1.4f; st.accent = bgR() < .4f;
             bgStars_.push_back(st);
         }
-    for (int i = 0; i < 60; i++) {
+    for (int i = 0; i < 36; i++) {
         BgBand b{}; b.u = bgR(); const float o1 = bgR(), o2 = bgR(), o3 = bgR(); b.off = (o1 + o2 + o3 - 1.5f) * 22; b.s = .5f + bgR() * .5f; b.a = .1f + bgR() * .18f;
         bgBand_.push_back(b);
     }
@@ -393,29 +393,25 @@ void Renderer::drawBgLandmark(int idx, float t, float px, float py) {
     const Rgb c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto body = [&](float cx, float cy, float r, float fa, float sa) {  // radial fill fa (lit upper-left) fading to fa/4, plus a 1px rim
         disc(cx, cy, r, C(c, fa * .45f)); disc(cx - r * .12f, cy - r * .12f, r * .78f, C(c, fa * .4f)); disc(cx - r * .25f, cy - r * .25f, r * .4f, C(c, fa * .3f));
-        strokeCircle(cx, cy, r, 1.0f, C(c, sa));
+        (void)sa;
     };
     switch (m.t) {
         case LM_PLANET: case LM_MOON:
             body(LX, LY, LR, m.t == LM_PLANET ? .13f : .11f, .16f);
-            if (m.bands) for (int k = -3; k <= 3; k++) ellipseStroke(LX, LY + k * LR * .26f, LR * std::sqrt(1 - std::pow(k * .26f, 2.0f)), LR * .07f, 0, 1.0f, C(c, .07f));
             if (m.t == LM_MOON) { static const float cr[3][3] = {{-.3f, -.2f, .2f}, {.25f, .15f, .14f}, {-.1f, .4f, .1f}}; for (auto& q : cr) disc(LX + q[0] * LR, LY + q[1] * LR, q[2] * LR, C({0, 0, 0}, .08f)); }
-            if (m.ring) { ellipseStroke(LX, LY, LR * 1.9f, LR * .46f, -.4f, 1.4f, C(c2, .14f)); ellipseStroke(LX, LY, LR * 2.3f, LR * .56f, -.4f, 1.4f, C(c2, .14f)); }
+            if (m.ring) glow(LX, LY, LR * 1.7f, C(c2, .07f));
             break;
         case LM_SUN: {
             const float r = LR * (1 + std::sin(t * .5f) * .01f);
             const Rgb col = m.col ? hexRgb(m.col) : c;
             glow(LX, LY, r * 2.0f, C(col, .16f * 2.2f));
             disc(LX, LY, r, C(col, .2f));
-            strokeCircle(LX, LY, r * 1.12f, 1.0f, C(c2, .14f));
             break;
         }
         case LM_HOLE: {
             const float rr = LR * .42f;
-            ellipseStroke(LX, LY, rr * 2.6f, rr * .7f, -.3f, 1.6f, C(c2, .22f));
-            ellipseStroke(LX, LY, rr * 3.6f, rr, -.3f, 1.0f, C(c, .12f));
+            glow(LX, LY, rr * 3.2f, C(c2, .16f));
             disc(LX, LY, rr, C({0, 0, 0}, 1));
-            strokeCircle(LX, LY, rr, 1.0f, C({1, 1, 1}, .2f));
             break;
         }
         case LM_GALAXY: {
@@ -431,14 +427,11 @@ void Renderer::drawBgLandmark(int idx, float t, float px, float py) {
         }
         case LM_ECLIPSE:
             disc(LX, LY, LR, C({0, 0, 0}, 1));
-            arc(LX, LY, LR, 1.6f, -2.5f, 1.9f, C(c2, .28f));
-            strokeCircle(LX, LY, LR * 1.08f, 1.0f, C(c, .1f));
+            glow(LX, LY, LR * 1.5f, C(c2, .14f));
             break;
         case LM_BIGSTAR: {
             const float beat = std::max(0.0f, std::sin(t * 1.6f)) * std::max(0.0f, std::sin(t * 3.2f + .6f)), rs = LR * (1 + beat * .5f);
             glow(LX, LY, rs * 2.2f, C(c2, .3f * 2.2f));
-            line(LX - rs * 1.6f, LY, LX + rs * 1.6f, LY, 1.0f, C({1, 1, 1}, .5f));
-            line(LX, LY - rs * 1.6f, LX, LY + rs * 1.6f, 1.0f, C({1, 1, 1}, .5f));
             disc(LX, LY, 2.2f, C({1, 1, 1}, .85f));
             break;
         }
@@ -465,18 +458,6 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         const float bx = wr(b.u * W * 1.3f - W * .15f + bw * .3f - px * .03f, W), by = wr(H * .82f - b.u * H * .62f + b.off - py * .03f, H);
         quad(bx + b.s * .5f, by + b.s * .5f, b.s * .5f, b.s * .5f, 0, 4, C(c, b.a), false);
     }
-    const float rb[2][4] = {{.16f, 18, .9f, 0}, {.84f, 22, .7f, 2.2f}};  // two thin energy ribbons
-    for (int i = 0; i < 2; i++) {
-        const Rgb col = i ? c2 : c;
-        for (int k = 0; k < 3; k++) {
-            float lx = 0, ly = 0;
-            for (float qx = 0; qx <= W; qx += 14) {
-                const float wy = H * rb[i][0] - py * .05f + std::sin((qx + px * .08f) * .008f + t * .25f * rb[i][2] + rb[i][3] + k * .5f) * rb[i][1] + k * 7;
-                if (qx > 0) line(lx, ly, qx, wy, 1.2f, C(col, .42f * std::sin(3.14159265f * qx / W) * (.3f - k * .08f)));
-                lx = qx; ly = wy;
-            }
-        }
-    }
     for (BgStar& s : bgStars_) {  // three parallax star layers
         static const float f[3] = {.04f, .12f, .3f};
         s.dx -= s.sp * .3f * dt; s.dy += s.sp * dt;
@@ -484,7 +465,6 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         const float tw = .55f + .45f * std::sin(t * s.w + s.ph);
         const Rgb col = s.accent ? c : Rgb{1, 1, 1};
         disc(sx, sy, std::max(.6f, s.s), C(col, s.a * tw));
-        if (s.L == 2) { const float Ln = 3 + s.s * 5 * tw; line(sx - Ln, sy, sx + Ln, sy, 1.0f, C(col, s.a * tw)); line(sx, sy - Ln, sx, sy + Ln, 1.0f, C(col, s.a * tw)); }
     }
     for (int i = 0; i < sc.nlm; i++) drawBgLandmark(i, t, px, py);
 
@@ -505,7 +485,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                 disc(X(), Y(), q.s * 1.1f, C(c, .3f + .2f * std::sin(t * 2 + q.ph))); break;
             case SG_BUBBLE:
                 q.y -= q.v * 10 * dt; q.x += std::sin(t * .9f + q.ph) * 5 * dt; if (q.y < -8) { q.y = H + 8; q.x = bgR() * W; }
-                strokeCircle(X(), Y(), 2 + q.s * 2, 1.0f, C(c, .35f)); break;
+                disc(X(), Y(), 1.5f + q.s * 1.4f, C(c, .2f)); break;
             case SG_FIREFLY:
                 q.x += std::cos(q.ph + t * .4f) * 8 * dt; q.y += std::sin(q.ph * 1.7f + t * .35f) * 7 * dt;
                 disc(X(), Y(), 1.4f, C(c, .6f * std::pow(.5f + .5f * std::sin(t * 1.3f + q.ph * 2), 2.0f))); break;
@@ -514,7 +494,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                 disc(X(), Y(), q.s * .6f, C(c, .24f)); break;
             case SG_SPARKLE: {
                 const float a = std::pow(std::max(0.0f, std::sin(t * q.v * .9f + q.ph)), 3.0f);
-                if (a > .03f) { const float s = 2 + q.s * 2.2f, sx = X(), sy = Y(); line(sx - s, sy, sx + s, sy, 1.0f, C(c, a * .85f)); line(sx, sy - s, sx, sy + s, 1.0f, C(c, a * .85f)); }
+                if (a > .03f) glow(X(), Y(), 3 + q.s * 2.2f, C(c, a * .5f));
                 break;
             }
             case SG_CODE: {
@@ -540,7 +520,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
     if (pulse) {
         bgPulseT_ += dt;
         const float T = 5.5f, u = std::fmod(bgPulseT_, T) / T;
-        strokeCircle(bgCx0_, bgCy0_ > H ? H * .4f : bgCy0_ + H * .15f, 12 + u * W * .6f, 1.2f, C(c, .2f * (1 - u)));
+        (void)u;  // owner 43: the expanding ring was a hard geometric line; scene identity comes from its colours and soft body
     }
     if (sc.meteor) {
         bgNextM_ -= dt;
@@ -834,8 +814,9 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
         // enemyVisuals.accent(): very dark bodies (assassin #1a1a2e) get a violet rim so they stay visible
-        const Rgb halo = c;  // owner: no violet halo/ring around dark-bodied enemies
-        glow(px, py, e.r * gl, C(halo, .28f * alpha));
+        const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
+        const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
+        (void)gl;  // owner 45: the original has no halo disc or rim ring behind enemies (glow lives inside their textures)
         if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
             const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
             glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));
@@ -844,8 +825,16 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
-        const float face = e.golden ? std::atan2(-std::sin(e.goldHead), std::cos(e.goldHead)) : std::atan2(-(g.playerY - e.y), g.playerX - e.x);  // owner 55: the golden one faces its flight direction (extras.js _gHead), not the player
-        if (e.golden) c = Rgb{1.0f, .82f, .40f};  // extras.js e.color = '#ffd166'
+        const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        if (e.golden) {  // owner 55: gold chaser dart (enemy.js 'chaser' texture in #ffd166) that points along its flight path
+            const float gf = (e.goldVx != 0 || e.goldVy != 0) ? std::atan2(-e.goldVy, e.goldVx) : face;
+            static const float P[8] = {.9f, 0, -.7f, -.7f, -.3f, 0, -.7f, .7f};
+            const Rgb gold{1.0f, .82f, .40f};
+            fillPoly(px, py, P, 4, e.r * 1.2f, gf, C(scale(gold, .42f), alpha));
+            fillPoly(px, py, P, 4, e.r * 1.0f, gf, C(gold, alpha));
+            disc(px + std::cos(gf) * e.r * .2f, py + std::sin(gf) * e.r * .2f, e.r * .22f, C(lighten(gold, .5f), alpha));
+            disc(px + std::cos(gf) * e.r * .22f, py + std::sin(gf) * e.r * .22f, e.r * .1f, C({1, 1, 1}, alpha));
+        } else
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
@@ -1118,10 +1107,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
     for (int i = 0; i < g.bladeCount(); i++) {  // orbiting saw blades
         float bx, by; g.bladePos(i, bx, by); toPx(g, bx, by, bx, by);
-        glow(bx, by, 26, C({.49f, .98f, 1}, .35f));
-        disc(bx, by, 11, C({.9f, 1, 1}, .9f));
-        for (int k = 0; k < 6; k++) { const float a = t * 7 + k * kPi / 3; disc(bx + std::cos(a) * 12, by + std::sin(a) * 12, 2.6f, C({1, 1, 1}, .95f), true); }
-        ringShape(bx, by, 13, C({.49f, .98f, 1}, .8f));
+        // perks.js _draw: faint disc, 6 saw teeth orbiting the rim (alternating spin per blade), cyan ring, white hub
+        const float pul = .5f + .5f * std::sin(t * 8 + i);
+        disc(bx, by, 18, C({.49f, .976f, 1}, .14f + .08f * pul), false);
+        for (int k = 0; k < 6; k++) { const float a = t * 7 * (i % 2 ? -1.0f : 1.0f) + k * kPi / 3; disc(bx + std::cos(a) * 11, by + std::sin(a) * 11, 2.6f, C({.9f, 1, 1}, .9f), false); }
+        ringShape(bx, by, 9, C({.49f, .976f, 1}, .85f));
+        disc(bx, by, 3.5f, C({1, 1, 1}, .95f), false);
     }
 
     // player
@@ -1132,6 +1123,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const float aim = -g.shipAngle();  // main.js p._visAngle (world y is up, the screen y down)
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
+        if (g.playerHp > 0) drawFlames(g, fx, ppx, ppy, aim);
         // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
         float spin = 0, st = 0;
         if (g.dashT > 0) {
@@ -1149,6 +1141,66 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     disc(ppx - 3, ppy - 4, 5, C({1, 1, 1}, .85f));
     }
     drawPlayerSignature(g, fx, ppx, ppy);
+}
+
+// js/systems/playerFX.js flames(): per-skin nozzles, 4 layered plumes whose length follows the speed (idle ~9 px .. full ~36 px).
+// Drawn before the hull so it shows behind it. JS px -> ours: x0.78125 (40.625 / 52).
+void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim) {
+    (void)g;
+    struct Cfg { unsigned hot, mid, out; int n; float nz[3][3]; float len; };
+    static const Cfg kCfg[8] = {
+        {0xffffff, 0x7ff3ff, 0x1fa8ff, 2, {{-20, -6.2f, 1}, {-20, 6.2f, 1}, {0, 0, 0}}, 1.0f},
+        {0xfff0c0, 0xff6a4d, 0xc0143c, 3, {{-24, 0, 1.3f}, {-18, -7, .8f}, {-18, 7, .8f}}, 1.1f},
+        {0xffffff, 0xbfe6ff, 0x4b92e0, 2, {{-17, -5, .9f}, {-17, 5, .9f}, {0, 0, 0}}, .9f},
+        {0xf0ffe0, 0x5dffb8, 0x12a070, 3, {{-25, 0, 1.2f}, {-23, -10, .8f}, {-23, 10, .8f}}, 1.0f},
+        {0xfffbe0, 0xffd166, 0xff9a1f, 2, {{-23, -4.5f, 1}, {-23, 4.5f, 1}, {0, 0, 0}}, 1.0f},
+        {0xf0e0ff, 0xa070ff, 0x4a1fc0, 1, {{-16, 0, 1.1f}, {0, 0, 0}, {0, 0, 0}}, 1.0f},
+        {0xfff6b0, 0xffa030, 0xe02800, 3, {{-17, -8, 1}, {-17, 8, 1}, {-20, 0, 1.3f}}, 1.25f},
+        {0xffffff, 0xd8d8ff, 0x7878e0, 1, {{-22, 0, .9f}, {0, 0, 0}, {0, 0, 0}}, .8f}};
+    const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+    const Cfg& cf = kCfg[si];
+    const float t = fx.time, ks = 40.625f / 52.0f, VIS = .4f;
+    const float cs = std::cos(aim), sn = std::sin(aim);
+    const float power = std::max(.18f, lxPw_);
+    const float ph = 2 * kPi * (t * (14 + power * 10)) / 6.0f;
+    const Rgb hot = hexRgb(cf.hot), mid = hexRgb(cf.mid), out = hexRgb(cf.out), white{1, 1, 1};
+    struct Layer { float lenK, widK; Rgb c0, c1, c2; float a, turb; };
+    for (int ni = 0; ni < cf.n; ni++) {
+        const float* nz = cf.nz[ni];
+        const float flick = .9f + .07f * std::sin(t * 38 + ni * 1.7f) + .04f * std::sin(t * 91 + ni);
+        const float lenPx = (9 + power * 27) * cf.len * nz[2] * flick * ks;
+        const float sy = (.34f + power * .18f) * nz[2] * (.94f + .06f * std::sin(t * 57 + ni * 2.3f)) * ks;
+        const float ox = nz[0] * VIS * ks, oy = nz[1] * VIS * ks;
+        const float x = ppx + cs * ox - sn * oy, y = ppy + sn * ox + cs * oy;
+        const Layer layers[4] = {{1.0f, 1.0f, mid, out, out, .55f, 1.0f}, {.78f, .7f, mid, mid, out, .8f, .8f},
+                                 {.52f, .42f, hot, mid, mid, .95f, .5f}, {.26f, .22f, white, hot, hot, 1.0f, .3f}};
+        for (const Layer& ly : layers) {
+            const float L = lenPx * ly.lenK;
+            const int N = 12;
+            float tx[N + 1], ty[N + 1], bx[N + 1], by[N + 1];
+            Col col[N + 1];
+            for (int i = 0; i <= N; i++) {
+                const float s = (float)i / N;
+                float w = 9 * ly.widK * std::pow(1 - s, .85f) * (.55f + .45f * std::sin(std::min(1.0f, s * 3) * kPi / 2));
+                w *= 1 + ly.turb * (.13f * std::sin(s * 14 - ph) + .08f * std::sin(s * 27 + ph * 2));
+                w *= sy;
+                const float yc = ly.turb * 2.4f * s * std::sin(s * 9 - ph) * sy;
+                const float lx = -s * L;
+                tx[i] = x + cs * lx - sn * (yc - w); ty[i] = y + sn * lx + cs * (yc - w);
+                bx[i] = x + cs * lx - sn * (yc + w); by[i] = y + sn * lx + cs * (yc + w);
+                Rgb cc; float aa;
+                if (s < .3f) { cc = mix(ly.c0, ly.c1, s / .3f); aa = ly.a * (1 - .3f * (s / .3f)); }
+                else { cc = mix(ly.c1, ly.c2, (s - .3f) / .7f); aa = ly.a * .7f * (1 - (s - .3f) / .7f); }
+                col[i] = C(cc, aa);
+            }
+            setMode(true);
+            for (int i = 0; i < N; i++) {
+                push(tx[i], ty[i], 0, 0, 4, col[i]); push(bx[i], by[i], 0, 0, 4, col[i]); push(tx[i + 1], ty[i + 1], 0, 0, 4, col[i + 1]);
+                push(bx[i], by[i], 0, 0, 4, col[i]); push(bx[i + 1], by[i + 1], 0, 0, 4, col[i + 1]); push(tx[i + 1], ty[i + 1], 0, 0, 4, col[i + 1]);
+            }
+        }
+        glow(x, y, 12 * ks * std::max(.6f, nz[2]) * 1.6f, C(mid, .55f));  // base glow
+    }
 }
 
 // js/systems/playerSignature.js `common()` (the per-ship rotating signatures were removed from the original by the user's request).
@@ -1271,16 +1323,58 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
 void Renderer::drawOrbs(const Game& g, const Fx& fx) {
     static const Rgb kPk[kPickupKinds] = {{1, .85f, .24f}, {.32f, .97f, 1}, {1, .36f, .84f}, {1, .54f, .24f}, {.3f, 1, .72f}, {.61f, .91f, 1}, {1, .95f, .42f},
                                           {1, .82f, .4f}, {.48f, .66f, 1}, {1, .35f, .43f}, {1, .48f, .24f}, {.78f, .49f, 1}, {.36f, 1, .6f}, {1, .88f, .4f}};
-    for (const Pickup& c : g.pickups) {  // power-up drops: pulsing diamond with a halo, blinking when about to vanish
+    // extras.js _pkTexture/_draw: every power-up is a dark disc with a coloured ring and its OWN vector icon (JS px units), bobbing and pulsing
+    for (const Pickup& c : g.pickups) {
         float px, py;
         toPx(g, c.x, c.y, px, py);
-        const float blink = c.life < 3.0f ? (.4f + .6f * std::fabs(std::sin(c.life * 9))) : 1.0f;
-        const float pulse = 1.0f + .15f * std::sin(fx.time * 6 + c.t);
+        const float tt = fx.time + c.t;
+        py += std::sin(tt * 4) * 3;
+        const float sc = 1.0f + std::sin(tt * 6) * .07f;
+        const float blink = c.life < 3.0f ? (.4f + .6f * std::fabs(std::sin(tt * 10))) : 1.0f;
         const Rgb col = kPk[c.kind % kPickupKinds];
-        glow(px, py, 26 * pulse, C(col, .5f * blink));
-        quad(px, py, 10 * pulse, 10 * pulse, kPi / 4, 0, C(col, blink), true);
-        disc(px, py, 3.5f, C({1, 1, 1}, blink), true);
-        ringShape(px, py, 15 * pulse, C(col, .8f * blink));
+        const Col cc = C(col, blink), white = C({1, 1, 1}, blink), dark = C({.027f, .063f, .11f}, blink);
+        auto poly = [&](const float* pts, int n, Col k) { fillPoly(px, py, pts, n, sc, 0, k); };
+        auto line = [&](float x0, float y0, float x1, float y1, float w, Col k) {
+            const float mx = (x0 + x1) * .5f, my = (y0 + y1) * .5f, len = std::hypot(x1 - x0, y1 - y0) * .5f + w * .5f, ang = std::atan2(y1 - y0, x1 - x0);
+            quad(px + mx * sc, py + my * sc, len * sc, w * .5f * sc, ang, 4, k, false);
+        };
+        auto box = [&](float x0, float y0, float x1, float y1, Col k) { rect(px + x0 * sc, py + y0 * sc, px + x1 * sc, py + y1 * sc, k, k, k, k, false); };
+        auto dot = [&](float x, float y, float r, Col k) { disc(px + x * sc, py + y * sc, r * sc, k, false); };
+        auto star = [&](float ro, float ri, Col k) {
+            float pts[32];
+            for (int i = 0; i < 16; i++) { const float a = (i / 16.0f) * 2 * kPi - kPi / 2, r = (i % 2 == 0) ? ro : ri; pts[i * 2] = std::cos(a) * r; pts[i * 2 + 1] = std::sin(a) * r; }
+            poly(pts, 16, k);
+        };
+        glow(px, py, 34 * sc, C(col, .42f * blink));
+        dot(0, 0, 18, dark);
+        ringShape(px, py, 18 * sc, cc);
+        switch (c.kind) {
+            case PK_OVERDRIVE: { static const float P[12] = {3, -11, -7, 2, -1, 2, -4, 11, 7, -3, 1, -3}; poly(P, 6, cc); break; }
+            case PK_SHIELD: {
+                static const float P[12] = {0, -11, 9, -7, 8, 3, 0, 11, -8, 3, -9, -7}, Q[12] = {0, -6, 4, -4, 3, 2, 0, 6, -3, 2, -4, -4};
+                poly(P, 6, cc); poly(Q, 6, dark); break; }
+            case PK_MAGNET: {
+                line(-7, -8, -7, 0, 4.5f, cc); line(7, -8, 7, 0, 4.5f, cc);
+                for (int i = 0; i < 8; i++) { const float a0 = kPi - kPi * i / 8, a1 = kPi - kPi * (i + 1) / 8; line(std::cos(a0) * 7, std::sin(a0) * 7, std::cos(a1) * 7, std::sin(a1) * 7, 4.5f, cc); }
+                box(-9.5f, -10, -4.5f, -6, white); box(4.5f, -10, 9.5f, -6, white); break; }
+            case PK_NOVA: star(12, 5, cc); dot(0, 0, 3, white); break;
+            case PK_HEAL: box(-3.2f, -10, 3.2f, 10, cc); box(-10, -3.2f, 10, 3.2f, cc); break;
+            case PK_FREEZE: for (int i = 0; i < 3; i++) { const float a = (i / 3.0f) * kPi; line(std::cos(a) * -11, std::sin(a) * -11, std::cos(a) * 11, std::sin(a) * 11, 2.4f, cc); } break;
+            case PK_BOLT: { static const float P[12] = {5, -12, -6, 1, 0, 1, -5, 12, 7, -2, 1, -2}; poly(P, 6, cc); dot(0, 0, 2.2f, white); break; }
+            case PK_COINS: {
+                static const float P[8] = {0, -11, 8, 0, 0, 11, -8, 0}, Q[8] = {0, -6, 3, -1, 0, 0, -3, -1};
+                poly(P, 4, cc); poly(Q, 4, white); break; }
+            case PK_PIERCE: line(-9, -7, -2, 0, 3.2f, cc); line(-2, 0, -9, 7, 3.2f, cc); line(-1, -7, 6, 0, 3.2f, cc); line(6, 0, -1, 7, 3.2f, cc); line(8, -5, 8, 5, 3.2f, cc); break;
+            case PK_LIFESTEAL: { static const float P[20] = {0, 10, -6, 5, -11, -2, -9, -8, -4, -9, 0, -5, 4, -9, 9, -8, 11, -2, 6, 5}; poly(P, 10, cc); break; }
+            case PK_EXPLOSIVE: star(12, 5.5f, cc); dot(0, 0, 2.4f, white); break;
+            case PK_HOMING: {
+                ringShape(px, py, 8 * sc, cc); dot(0, 0, 3.4f, cc);
+                line(-12, 0, -6, 0, 2.4f, cc); line(6, 0, 12, 0, 2.4f, cc); line(0, -12, 0, -6, 2.4f, cc); line(0, 6, 0, 12, 2.4f, cc); break; }
+            case PK_REGEN: box(-2.8f, -10, 2.8f, 10, cc); box(-10, -2.8f, 10, 2.8f, cc); break;
+            default: {  // PK_XPMULT: four-point sparkle
+                static const float P[16] = {0, -12, 1.6f, -1.6f, 12, 0, 1.6f, 1.6f, 0, 12, -1.6f, 1.6f, -12, 0, -1.6f, -1.6f};
+                poly(P, 8, cc); dot(0, 0, 2, white); break; }
+        }
     }
     if (g.tShield > 0) {  // shield bubble around the player
         float sx, sy; toPx(g, g.playerX, g.playerY, sx, sy);
@@ -1288,21 +1382,25 @@ void Renderer::drawOrbs(const Game& g, const Fx& fx) {
         glow(sx, sy, 40, C({.32f, .97f, 1}, .25f * a));
         ringShape(sx, sy, 24, C({.32f, .97f, 1}, a));
     }
+    // orb.js textures (static, no pulse): purple orb with a white dot, golden rare orb, pink heart with a white cross
     for (const Orb& o : g.orbs) {
         float px, py;
         toPx(g, o.x, o.y, px, py);
-        const float pulse = 1.0f + .18f * std::sin(fx.time * 5.0f + o.x * 9.0f);
-        const float r = 4.5f + std::min(4.0f, o.v * .06f);  // bigger when merged
-        if (o.kind == 2) {  // orb.js heart: pink glow, white cross
-            glow(px, py, 18 * pulse, C({1.0f, .36f, .60f}, .55f));
-            disc(px, py, 6, C({1.0f, .50f, .70f}, 1), true);
-            rect(px - 1.2f, py - 4.5f, px + 1.2f, py + 4.5f, C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), false); rect(px - 4.5f, py - 1.2f, px + 4.5f, py + 1.2f, C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), C({1, 1, 1}, 1), false);
+        const Col W = C({1, 1, 1}, 1);
+        if (o.kind == 2) {
+            glow(px, py, 18, C({1.0f, .36f, .60f}, .85f));
+            glow(px, py, 6, C({1, 1, 1}, .9f));
+            rect(px - 2, py - 7, px + 2, py + 7, W, W, W, W, false); rect(px - 7, py - 2, px + 7, py + 2, W, W, W, W, false);
             continue;
         }
-        const bool rare = o.kind == 1;  // orb.js rare: golden
-        glow(px, py, r * 3.2f * pulse, rare ? C({1.0f, .82f, .40f}, .55f) : C({.32f, .95f, 1.0f}, .45f));
-        disc(px, py, r, rare ? C({1.0f, .88f, .55f}, 1) : C({.55f, 1.0f, 1.0f}, 1), true);
-        disc(px, py, r * .45f, C({1, 1, 1}, 1), true);
+        if (o.kind == 1) {
+            glow(px, py, 18, C({1.0f, .82f, .40f}, .85f));
+            glow(px, py, 6, C({1, 1, 1}, .9f));
+            continue;
+        }
+        glow(px, py, 14, C({.61f, .42f, 1.0f}, .75f));
+        disc(px, py, 5, C({.61f, .42f, 1.0f}, 1), false);
+        disc(px - 1, py - 1, 2, W, false);
     }
 }
 

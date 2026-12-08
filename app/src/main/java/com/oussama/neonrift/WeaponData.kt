@@ -2,6 +2,11 @@ package com.oussama.neonrift
 
 // Generated from the original WEAPONS / WEAPON_UPGRADE_DEFS and 12-language i18n.
 object WeaponData {
+    /** config.js WEAPONS: id -> (damage, maxCharges, fireRate seconds) shown on the weapon-choice cards. */
+    val cardStats = mapOf("shotgun" to Triple(22, 8, .7f), "smg" to Triple(7, 30, .10f), "flame" to Triple(5, 20, .12f), "railgun" to Triple(150, 6, 1.5f),
+        "cryo" to Triple(22, 10, .7f), "rocket" to Triple(70, 6, 1.2f), "disc" to Triple(38, 6, .9f), "chain" to Triple(50, 5, .6f),
+        "swarm" to Triple(26, 5, 1.4f), "grenade" to Triple(40, 5, 2.0f), "sniper" to Triple(150, 4, 1.0f), "rift" to Triple(220, 3, 2.5f))
+
     class Up(val key: String, val icon: String, val fmt: List<String>)
     class Weapon(val id: String, val icon: String, val color: Int, val nameKey: String, val descKey: String, val tagKey: String, val ups: List<Up>)
     const val MAX = 5

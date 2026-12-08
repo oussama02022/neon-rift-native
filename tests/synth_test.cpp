@@ -43,7 +43,7 @@ int main() {
         const double dur = s.data.size() / (double)s.sampleRate;
         CHECK(finite, "finite samples");
         CHECK(pk > 0.02 && pk < 1.0, "peak in range");
-        CHECK(dur > 0.02 && dur < 1.8, "duration in range");
+        CHECK(dur > 0.02 && dur < 3.0, "duration in range");  // rift_charge (loading screen) is ~2.7 s
         CHECK(s.channels == 1 && s.sampleRate == 22050, "mono 22050 Hz like the original");
     }
 

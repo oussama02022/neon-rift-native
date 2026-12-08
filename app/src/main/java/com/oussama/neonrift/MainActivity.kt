@@ -54,8 +54,8 @@ class MainActivity : Activity() {
         AdsBridge.init(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         selectedLanguage = prefs.getString("language", "ar") ?: "ar"
-        // Original: music starts with the app (loading screen / menu), not only once a run begins.
-        try { audio = GameAudio(this).also { it.applySettings(); it.music("menu_a") } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
+        // Music now waits for the loading screen to finish (it has its own rift sounds); showLoading() starts the menu track afterwards.
+        try { audio = GameAudio(this).also { it.applySettings() } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
         showLoading()
     }
 
@@ -109,6 +109,7 @@ class MainActivity : Activity() {
         val loading = NativeLoadingView(this)
         loading.language = selectedLanguage
         setContentView(loading)
+        UiSound.sfxName("rift_charge")  // the loading screen's own sound; the game music starts only after it
 
         // Original main.js runStep sequence: each step sets the target, waits 55 ms, runs, waits 35 ms; hide() = 100 then 550 ms.
         val targets = intArrayOf(5, 12, 18, 28, 40, 45, 52, 58, 65, 75, 84, 92, 95, 97)
@@ -130,6 +131,7 @@ class MainActivity : Activity() {
             else {
                 loading.setProgress(100)
                 handler.postDelayed({
+                    audio?.music("menu_a")
                     if (prefs.getBoolean("language_chosen", false)) showMainMenu()
                     else showLanguageSelection()
                 }, 900)
@@ -214,12 +216,12 @@ class MainActivity : Activity() {
     private var lastDashCd = 0f
     private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
-    private var runShardsPaid = false
-    /** The native economy (kills, wave starts, coins, extras) is paid once per run, like metaAddShards in the original. */
+    private var shardsPaidWhole = -1  // whole shards of this run already added to the balance (-1: not yet synced with the native run)
+    /** Shards are paid LIVE as the run earns them (original: metaAddShards adds to the saved balance at each kill/wave/coin), so leaving a run keeps them. */
     private fun payRunShards() {
-        if (runShardsPaid) return
-        runShardsPaid = true
-        MetaStore.addShards(this, NativePlatform.nativeRunShards().toInt())
+        val whole = Math.floor(NativePlatform.nativeRunShards().toDouble()).toInt()
+        if (shardsPaidWhole < 0) { shardsPaidWhole = whole; return }  // a continued run restores shards that were already paid
+        if (whole > shardsPaidWhole) { MetaStore.addShards(this, whole - shardsPaidWhole); shardsPaidWhole = whole }
     }
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -292,6 +294,7 @@ class MainActivity : Activity() {
                 }
                 if (view.hazAlert()) bannerView?.show(BannerStrings.t(selectedLanguage, "hz_meteor_alert"), "", 0xFFFF7A59.toInt())
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
+                payRunShards()
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
                 if (++perfTick % 10 == 0) perfText?.let { tv -> view.perf()?.let { q -> if (q[6] > 0) tv.text = "FPS %.0f | wait %.1f hold %.1f | upd %.1f ren %.1f | max %.0f ms\nframes>20ms: %.0f  >27ms: %.0f  longest: %.0f ms (2s)\nbuild %.1f flush %.1f ms | verts %.0f draws %.0f | overdraw x%.1f\nclear %.1f  flush1 %.1f  flush2 %.1f  flush3 %.1f ms".format(q[0], q[1], q[2], q[3], q[4], q[5], q.getOrElse(7) { 0f }, q.getOrElse(8) { 0f }, q.getOrElse(9) { 0f }, q.getOrElse(11) { 0f }, q.getOrElse(10) { 0f }, q.getOrElse(12) { 0f }, q.getOrElse(13) { 0f }, q.getOrElse(14) { 0f }, q.getOrElse(15) { 0f }, q.getOrElse(16) { 0f }, q.getOrElse(17) { 0f }, q.getOrElse(18) { 0f }) } }
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && s[7] < 0.5f && gameOverOverlay == null && !reviveBusy) {
@@ -330,7 +333,7 @@ class MainActivity : Activity() {
     private var reviveBusy = false
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
-        lastSaveSeq = -1; runShardsPaid = false
+        lastSaveSeq = -1; shardsPaidWhole = -1
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
@@ -415,7 +418,7 @@ class MainActivity : Activity() {
             } else if (which == 1) showStats()
             else showPause(openSettings = true)
         }
-        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(44); leftMargin = dp(8) })
+        frame.addView(hb, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (joyR) Gravity.END else Gravity.START)).apply { topMargin = dp(44); if (joyR) rightMargin = dp(8) else leftMargin = dp(8) })  // owner 46: body.joy-right #ctrlBtns moves to the right
         hb.rtl = selectedLanguage == "ar"
         hudButtons = hb
         root = frame
@@ -470,6 +473,16 @@ class MainActivity : Activity() {
         if (openSettings) showInGameSettings()
     }
 
+    /** autoPauseOverlay: the short "game paused - tap to resume" screen after returning from the background. */
+    private fun showAutoPause() {
+        val frame = root ?: return
+        if (pauseOverlay != null) return
+        gameView?.onPause()
+        val v = AutoPauseView(this, selectedLanguage) { resumeGame() }
+        pauseOverlay = v
+        frame.addView(v, FrameLayout.LayoutParams(-1, -1))
+    }
+
     private fun showInGameSettings() {
         val frame = root ?: return
         var settingsView: View? = null
@@ -477,7 +490,22 @@ class MainActivity : Activity() {
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
         settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
-            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = false)
+            onLanguage = {
+                // owner 51: change the language during a run; the settings, the HUD and the pause screen follow immediately
+                var langView: View? = null
+                langView = NativeLanguageView(this, selectedLanguage) { code ->
+                    frame.removeView(langView)
+                    selectedLanguage = code
+                    prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
+                    (settingsView as? NativeSettingsView)?.setLanguage(code)
+                    hudView?.setLanguage(code)
+                    pauseOverlay?.let { frame.removeView(it) }; pauseOverlay = null
+                    showPause()
+                    settingsView?.bringToFront()
+                }
+                frame.addView(langView, FrameLayout.LayoutParams(-1, -1))
+            },
+            onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = true)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 
@@ -535,7 +563,7 @@ class MainActivity : Activity() {
         }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { runPrevBest = prefs.getInt("best_wave", 1); runShardsPaid = false; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
@@ -768,37 +796,61 @@ class MainActivity : Activity() {
         val ar = selectedLanguage == "ar"
         val forced = offer[0] == 1
         val cur = view.weaponState()?.get(0) ?: -1
-        val overlay = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            isClickable = true
-        }
-        fun close() { root?.removeView(overlay); levelUpOverlay = null }
-        overlay.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_title"), 24f, cyan, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        // weaponSelect.js buildWeaponCard + game-screens.css § 3 (.weapon-choice): accent bar, 56dp icon box, name / tag chip / desc / stat chips
+        val lang = selectedLanguage
+        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 8, 15)); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false }
+        val overlay = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(14), dp(18), dp(14), dp(14)) }
+        scroll.addView(overlay, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        fun close() { root?.removeView(scroll); levelUpOverlay = null }
+        fun box(fill: Int, stroke: Int, r: Float, sw: Float = 1f) = GradientDrawable().apply { cornerRadius = dp(r.toInt()).toFloat(); setColor(fill); setStroke(maxOf(1, (sw * resources.displayMetrics.density).toInt()), stroke) }
+        val gold = Color.rgb(255, 209, 102)
+        overlay.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_title"), 26f, gold, true).apply { gravity = Gravity.CENTER; letterSpacing = .1f; setShadowLayer(24f, 0f, 0f, 0x88FFD166.toInt()) }, LinearLayout.LayoutParams(-1, -2))
+        overlay.addView(text(WeaponSelectStrings.sub(lang), 11f, Color.rgb(100, 116, 139), true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8); bottomMargin = dp(16) })
         for (slot in 0 until offer.size - 1) {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), w.color) }
-                setPadding(dp(16), dp(12), dp(16), dp(12))
+            val isCur = offer[slot + 1] == cur
+            val card = FrameLayout(this).apply {
+                background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
-            val g = if (ar) Gravity.END else Gravity.START
-            if (offer[slot + 1] == cur) card.addView(text(WeaponSelectStrings.t(selectedLanguage, "weaponSelect_current"), 11f, Color.rgb(255, 209, 102), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(w.icon + "  " + WeaponData.t(selectedLanguage, w.nameKey), 16f, Color.rgb(232, 244, 255), true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(WeaponData.t(selectedLanguage, w.tagKey), 11f, w.color, true).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2))
-            card.addView(text(WeaponData.t(selectedLanguage, w.descKey), 12f, Color.rgb(174, 185, 213)).apply { gravity = g }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
+            val side = if (ar) Gravity.END else Gravity.START
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (ar) 14 else 16), dp(14), dp(if (ar) 16 else 14), dp(14)) }
+            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }
+            val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2).apply { gravity = g; topMargin = dp(top) }) }
+            add(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), 0)
+            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, 5)
+            add(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)).apply { gravity = side }, 5)
+            val st = WeaponData.cardStats[w.id]
+            if (st != null) {
+                val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(5, 8, 15), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                add(chips, 7)
+            }
+            val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
+            val infoLp = LinearLayout.LayoutParams(0, -2, 1f)
+            if (ar) { row.addView(info, infoLp); row.addView(iconBox, iconLp) } else { row.addView(iconBox, iconLp); row.addView(info, infoLp) }
+            card.addView(row, FrameLayout.LayoutParams(-1, -2))
+            // the accent bar must not be match_parent in a wrap_content FrameLayout (it stretched the whole card): size it to the row after layout
+            val bar = View(this).apply { setBackgroundColor(w.color) }
+            card.addView(bar, FrameLayout.LayoutParams(dp(3), dp(1), side))
+            row.addOnLayoutChangeListener { _, _, t, _, bt, _, _, _, _ -> if (bar.layoutParams.height != bt - t) { bar.layoutParams.height = bt - t; bar.requestLayout() } }
+            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(5, 8, 15), true).apply {
+                setPadding(dp(8), dp(3), dp(8), dp(3)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 209, 102), Color.rgb(255, 159, 67))).apply { cornerRadius = dp(6).toFloat() }
+            }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (ar) Gravity.START else Gravity.END)).apply { topMargin = dp(8); leftMargin = dp(8); rightMargin = dp(8) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         if (!forced) {
-            val label = if (cur >= 0) WeaponSelectStrings.t(selectedLanguage, "weaponSelect_keep") + " (" + WeaponData.t(selectedLanguage, WeaponData.list[cur].nameKey) + ")"
-                else WeaponSelectStrings.t(selectedLanguage, "weaponSelect_skip")
-            overlay.addView(text(label, 14f, Color.rgb(174, 185, 213), true).apply { setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() } }, LinearLayout.LayoutParams(-2, -2))
+            val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
+            overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 14f, 1.5f)
+                setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
+            }, LinearLayout.LayoutParams(-1, -2))
         }
-        levelUpOverlay = overlay
-        root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
+        levelUpOverlay = scroll
+        root?.addView(scroll, FrameLayout.LayoutParams(-1, -1))
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -822,7 +874,7 @@ class MainActivity : Activity() {
         if (!stayPaused) gameView?.onResume()
         if (!stayPaused || settingsOpen) audio?.resume()
         applyImmersiveMode()
-        if (resumeInGame) { resumeInGame = false; showPause() }
+        if (resumeInGame) { resumeInGame = false; showAutoPause() }
     }
 
     private var exitConfirm: View? = null

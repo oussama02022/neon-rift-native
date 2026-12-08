@@ -23,6 +23,9 @@ object ArtSheet {
             for (i in 0..19) ctx.assets.open("sprites/boss_$i.png").use { st ->
                 BitmapFactory.decodeStream(st)?.let { b -> val k = 15 + i; val x = (k % CELLS) * CELL; val y = (k / CELLS) * CELL; cv.drawBitmap(b, null, Rect(x, y, x + CELL, y + CELL), pt); b.recycle() }
             }
+            for (i in 0..11) try { ctx.assets.open("sprites/comp_$i.png").use { st ->  // companions (cells 35..46), shop/info
+                BitmapFactory.decodeStream(st)?.let { b -> val k = 35 + i; val x = (k % CELLS) * CELL; val y = (k / CELLS) * CELL; cv.drawBitmap(b, null, Rect(x, y, x + CELL, y + CELL), pt); b.recycle() }
+            } } catch (e: Throwable) {}
             val buf = java.nio.ByteBuffer.allocateDirect(bm.byteCount)
             bm.copyPixelsToBuffer(buf); buf.rewind()
             nativeArtSheet(buf, CELL, CELLS)

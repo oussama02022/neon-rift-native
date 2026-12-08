@@ -110,9 +110,9 @@ void Game::updateOrbs(float dt) {
         if (n >= 20) {
             const float rad = 48.0f * 2.0f / height;
             std::vector<char> dead(n, 0);
-            for (int i = 0; i < n && i < 300; i++) {
+            for (int i = 0; i < n; i++) {
                 if (dead[i]) continue;
-                for (int j = i + 1; j < n && j < 300; j++)
+                for (int j = i + 1; j < n; j++)
                     if (!dead[j] && orbs[i].kind != 2 && orbs[i].kind == orbs[j].kind && std::hypot(orbs[i].x - orbs[j].x, orbs[i].y - orbs[j].y) < rad) {
                         orbs[i].v += orbs[j].v;
                         dead[j] = 1;
