@@ -120,6 +120,17 @@ object AdsBridge {
         banner?.let { it.visibility = android.view.View.GONE; it.pause() }
     }
 
+    fun pauseBanner() { try { banner?.pause() } catch (e: Throwable) {} }
+    fun resumeBanner() { try { if (bannerWanted) banner?.resume() } catch (e: Throwable) {} }
+
+    /** UMP privacy options (Google policy: EEA/UK users must be able to change their ad consent later). */
+    fun privacyOptionsRequired(a: Activity): Boolean = try {
+        UserMessagingPlatform.getConsentInformation(a).privacyOptionsRequirementStatus == com.google.android.ump.ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    } catch (e: Throwable) { false }
+    fun showPrivacyOptions(a: Activity) {
+        try { UserMessagingPlatform.showPrivacyOptionsForm(a) { err -> if (err != null) Log.w(TAG, "privacy form: ${err.message}") } } catch (e: Throwable) { Log.w(TAG, "privacy options failed", e) }
+    }
+
     fun destroy() {
         banner?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         banner = null

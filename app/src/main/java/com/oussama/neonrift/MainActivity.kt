@@ -901,10 +901,13 @@ class MainActivity : Activity() {
         else autoPauseNow("autoPauseBlur")  // onBlur
     }
 
+    override fun onDestroy() { AdsBridge.destroy(); super.onDestroy() }
+
     override fun onPause() {
         resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause") &&
             SettingsStore.bool(this, "autoPauseVisibility")  // settings.js onBlur / onVisibilityChange: both are "app left the foreground" on Android
         audio?.pause()
+        AdsBridge.pauseBanner()
         gameView?.onPause()
         SaveManager.backup(this)  // D7
         super.onPause()
@@ -912,6 +915,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        AdsBridge.resumeBanner()
         // owner review #14: coming back from the phone's home screen must not restart a run the player had paused
         // (pause menu / in-game settings open, or the quick-pause button); auto-paused runs return to the pause menu
         val stayPaused = gameView != null && (pauseOverlay != null || quickPaused || resumeInGame)

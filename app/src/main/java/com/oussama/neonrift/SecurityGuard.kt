@@ -38,7 +38,7 @@ object SecurityGuard {
     const val EXPECTED_CERT_SHA256 = ""
 
     /** Progress stores (settings/controls/audio are intentionally unprotected, as in the original PROTECTED regex). */
-    private val PROTECTED = listOf("neon_meta", "neon_ach", "neon_comps", "neon_relics", "neon_story", "neon_daily", "neon_challenge", "neon_storystate")
+    private val PROTECTED = listOf("neon_meta", "neon_ach", "neon_comps", "neon_relics", "neon_story", "neon_daily", "neon_challenge", "neon_storystate", "neon_adpacks", "neon_adhelper_v1")
 
     @Volatile var tampered = false; private set
     val reasons: MutableMap<String, Int> = HashMap()
@@ -111,6 +111,9 @@ object SecurityGuard {
 
     /** Correct (never wipe) a store whose signature did not match. */
     private fun correct(c: Context, file: String) {
+        if (file == "neon_adhelper_v1") {  // ad-helper limits edited outside the app: lock today's offers and drop an armed boost
+            c.getSharedPreferences(file, Context.MODE_PRIVATE).edit().putInt("count", AdHelperStore.DAILY_CAP).putBoolean("boostArmed", false).commit(); flag("adhelper"); return
+        }
         if (file != "neon_meta") return
         val p = c.getSharedPreferences(file, Context.MODE_PRIVATE)
         val shards = p.getInt("shards", 0)

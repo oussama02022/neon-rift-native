@@ -24,13 +24,15 @@ object AdHelperStore {
     const val GIFT_MIN = 15
     const val GIFT_MAX = 30
     private fun p(c: Context) = c.getSharedPreferences("neon_adhelper_v1", Context.MODE_PRIVATE)
-    private fun today(): String { val d = Calendar.getInstance(); return "${d.get(Calendar.YEAR)}-${d.get(Calendar.MONTH) + 1}-${d.get(Calendar.DAY_OF_MONTH)}" }
-    private fun roll(c: Context) { if (p(c).getString("date", "") != today()) p(c).edit().putString("date", today()).putInt("count", 0).apply() }
+    // trusted clock (SecurityGuard.trustedNow): rolling the phone's date back must not reset the daily cap or the cooldown
+    private fun now(c: Context) = SecurityGuard.trustedNow(c)
+    private fun today(c: Context): String { val d = Calendar.getInstance().apply { timeInMillis = now(c) }; return "${d.get(Calendar.YEAR)}-${d.get(Calendar.MONTH) + 1}-${d.get(Calendar.DAY_OF_MONTH)}" }
+    private fun roll(c: Context) { if (p(c).getString("date", "") != today(c)) p(c).edit().putString("date", today(c)).putInt("count", 0).apply() }
     fun remaining(c: Context): Int { roll(c); return maxOf(0, DAILY_CAP - p(c).getInt("count", 0)) }
-    fun cooldownLeft(c: Context): Int = maxOf(0, Math.ceil((p(c).getLong("lastAt", 0L) + COOLDOWN_MS - System.currentTimeMillis()) / 1000.0).toInt())
+    fun cooldownLeft(c: Context): Int = maxOf(0, Math.ceil((p(c).getLong("lastAt", 0L) + COOLDOWN_MS - now(c)) / 1000.0).toInt())
     fun boostArmed(c: Context) = p(c).getBoolean("boostArmed", false)
-    fun setBoostArmed(c: Context, v: Boolean) { p(c).edit().putBoolean("boostArmed", v).apply() }
-    fun used(c: Context) { roll(c); p(c).edit().putInt("count", p(c).getInt("count", 0) + 1).putLong("lastAt", System.currentTimeMillis()).apply() }
+    fun setBoostArmed(c: Context, v: Boolean) { p(c).edit().putBoolean("boostArmed", v).apply(); SecurityGuard.sign(c) }
+    fun used(c: Context) { roll(c); p(c).edit().putInt("count", p(c).getInt("count", 0) + 1).putLong("lastAt", now(c)).apply(); SecurityGuard.sign(c) }
     fun giftAmount() = GIFT_MIN + (Math.random() * (GIFT_MAX - GIFT_MIN + 1)).toInt()
 }
 
@@ -100,6 +102,11 @@ class AdHelperPanel(private val act: Activity, private val lang: String, private
         giftRow = offer("💎", T("adh_gift"), giftS) { offerGift() }
         boostRow = offer("⚡", T("adh_boost"), boostS) { offerBoost() }
         card.addView(giftRow); card.addView(boostRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        if (AdsBridge.privacyOptionsRequired(act)) {  // UMP privacy options entry (required for EEA/UK users)
+            card.addView(tv("\uD83D\uDD12 " + privacyLabel(), 12f, 0xFF94A3B8.toInt()).apply {
+                gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0); setOnClickListener { AdsBridge.showPrivacyOptions(act) }
+            })
+        }
         foot = tv("", 12f, 0xFF94A3B8.toInt()).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) }
         card.addView(foot)
         addView(card, LayoutParams(minOf(dp(420), (resources.displayMetrics.widthPixels * .94f).toInt()), -2, Gravity.CENTER))
@@ -109,6 +116,10 @@ class AdHelperPanel(private val act: Activity, private val lang: String, private
     override fun onAttachedToWindow() { super.onAttachedToWindow(); handler.post(tick) }
     override fun onDetachedFromWindow() { handler.removeCallbacks(tick); super.onDetachedFromWindow() }
     private fun close() { handler.removeCallbacks(tick); onClose() }
+    private fun privacyLabel() = when (lang) {
+        "ar" -> "خيارات خصوصية الإعلانات"; "es" -> "Privacidad de anuncios"; "fr" -> "Confidentialité des pubs"; "de" -> "Werbe-Datenschutz"
+        "pt" -> "Privacidade de anúncios"; "ru" -> "Конфиденциальность рекламы"; "tr" -> "Reklam gizliliği"; "id" -> "Privasi iklan"
+        "zh" -> "广告隐私选项"; "ja" -> "広告のプライバシー"; "hi" -> "विज्ञापन गोपनीयता"; else -> "Ad privacy options" }
     private fun toast(s: String) = Toast.makeText(act, s, Toast.LENGTH_SHORT).show()
 
     private fun refresh() {
