@@ -61,7 +61,7 @@ public:
     unsigned sfx = 0;  // sound bits (shoot,hit,die,xp,level,hurt,bossSpawn,bossDie); polled by Kotlin
     std::vector<Particle> particles;
     std::vector<BgStar> stars;
-    size_t particleCap = 700;   // quality budget (Quality.h): lowered by auto-quality on weak devices
+    size_t particleCap = 700;   // fixed visual budget (set by native-lib.cpp; owner 40 removed auto-quality)
     float starFraction = 1.0f;  // share of the background stars drawn (quality budget)
     std::vector<BgMote> motes;
 
