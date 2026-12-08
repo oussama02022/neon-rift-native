@@ -1,9 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateX="27.6" android:translateY="27.6" android:scaleX="2.2" android:scaleY="2.2">
-        <path android:fillColor="#4452F7FF" android:strokeColor="#52F7FF" android:strokeWidth="1.8"
-            android:strokeLineCap="round" android:strokeLineJoin="round"
-            android:pathData="M13,2L4,13h7l-1,9L20,10h-7z" />
-    </group>
-</vector>
+<!-- Owner: the game icon is the supplied artwork (ship over a planet). Full-bleed 108dp layer; the launcher mask shows the central ~66%. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/ic_launcher_art" android:gravity="fill" />
