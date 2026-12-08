@@ -12,29 +12,32 @@ import android.view.View
 class GameOverView(
     context: Context, private val language: String,
     private val kills: Int, private val waves: Int, private val level: Int,
-    private val runShards: Int, private val totalShards: Int,
+    private var runShards: Int, private var totalShards: Int,
     private val onRetry: () -> Unit, private val onMenu: () -> Unit,
     private val won: Boolean = false,  // endless: all 200 waves cleared (state._endlessVictory)
     private val summary: List<Triple<String, String, String>> = emptyList(),  // runSummary chips: icon, label, value
-    private val record: String? = null  // 'New best wave!' line
+    private val record: String? = null,  // 'New best wave!' line
+    private val onDouble: ((done: (Boolean) -> Unit) -> Unit)? = null  // doubleRewardBtn: rewarded ad, then the run shards are added once more
 ) : View(context) {
     private val d = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ar = language == "ar"
     private var scale = 1f; private var offY = 0f
-    private val retryR = RectF(); private val menuR = RectF()
+    private val retryR = RectF(); private val menuR = RectF(); private val dblR = RectF()
+    private var doubled = false; private var dblBusy = false
+    private fun dblShown() = onDouble != null && runShards > 0 && !doubled
     private var down = 0
     private fun t(en: String, a: String) = if (ar) a else en
     init { isClickable = true }
 
     override fun onDraw(c: Canvas) {
         val h = height / d; val w = width / d
-        scale = minOf(1f, h / 700f)
+        scale = minOf(1f, h / (if (dblShown()) 770f else 700f))
         c.save(); c.scale(d, d)
         p.reset(); p.color = Color.argb(235, 4, 6, 14); c.drawRect(0f, 0f, w, h, p)
         c.save(); c.scale(scale, scale)
         val ww = w / scale; val hh = h / scale
-        val top = (hh - 640f) / 2f
+        val top = (hh - (if (dblShown()) 708f else 640f)) / 2f
         val title = if (won) "\uD83C\uDFC6 " + (WIN_TITLES[language] ?: WIN_TITLES.getValue("en")) else MenuStrings.t(language, "gameover")
         NeonUi.label(c, title, ww / 2f, top + 36f, if (won) 22f else 26f, if (won) Color.rgb(255, 209, 102) else Color.rgb(255, 77, 109), NeonUi.black, Paint.Align.CENTER, if (ar) 0f else .12f, p)
         val tiles = listOf(
@@ -68,8 +71,16 @@ class GameOverView(
         }
         if (record != null) { NeonUi.label(c, "🏆 ", ww / 2f, sy + 14f, 13f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.CENTER, 0f, p); sy += 26f }
         val shift = if (summary.isEmpty() && record == null) 0f else sy - (top + 350f) + 6f
-        retryR.set(20f, top + 372f + shift, ww - 20f, top + 426f + shift)
-        menuR.set(20f, top + 440f + shift, ww - 20f, top + 494f + shift)
+        val dy = if (dblShown()) {  // 🎬 «Double Shards ×2 (+run)» button above Try Again (gameover.js doubleRewardBtn)
+            dblR.set(20f, top + 372f + shift, ww - 20f, top + 426f + shift)
+            p.reset(); p.isAntiAlias = true
+            NeonUi.round(c, dblR, 14f, Color.argb(40, 255, 209, 102), Color.argb(200, 255, 209, 102), 1.5f, p)
+            val lab = if (dblBusy) "\u23F3 " + AdHelperStrings.t(language, "adLoading") else "\uD83C\uDFAC " + AdHelperStrings.t(language, "doubleReward") + " (+" + runShards + ")"
+            NeonUi.label(c, lab, dblR.centerX(), dblR.centerY() + 6f, 15f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            68f
+        } else { dblR.setEmpty(); 0f }
+        retryR.set(20f, top + 372f + shift + dy, ww - 20f, top + 426f + shift + dy)
+        menuR.set(20f, top + 440f + shift + dy, ww - 20f, top + 494f + shift + dy)
         p.reset(); p.isAntiAlias = true
         p.shader = android.graphics.LinearGradient(retryR.left, 0f, retryR.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
         c.drawRoundRect(retryR, 14f, 14f, p); p.shader = null
@@ -82,9 +93,15 @@ class GameOverView(
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val x = e.x / d / scale; val y = e.y / d / scale
-        val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else 0
+        val hit = if (retryR.contains(x, y)) 1 else if (menuR.contains(x, y)) 2 else if (dblShown() && dblR.contains(x, y)) 3 else 0
         if (e.actionMasked == MotionEvent.ACTION_DOWN) down = hit
-        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) { UiSound.click(); if (hit == 1) onRetry() else onMenu() }; down = 0 }
+        if (e.actionMasked == MotionEvent.ACTION_UP) { if (down != 0 && down == hit) {
+            UiSound.click()
+            when (hit) {
+                1 -> onRetry(); 2 -> onMenu()
+                3 -> if (!dblBusy && !doubled) { dblBusy = true; invalidate(); onDouble?.invoke { ok -> dblBusy = false; if (ok) { doubled = true; totalShards += runShards; runShards *= 2 }; invalidate() } }
+            }
+        }; down = 0 }
         return true
     }
 }

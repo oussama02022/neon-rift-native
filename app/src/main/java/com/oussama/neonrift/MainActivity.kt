@@ -181,6 +181,14 @@ class MainActivity : Activity() {
         // original #pgCorner: Play Games achievements + leaderboard buttons, top-right of the menu
         addContentView(PgCornerView(this, { PlayGamesBridge.showAchievements(this) }, { PlayGamesBridge.showLeaderboard(this) }),
             FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(10); rightMargin = dp(12) })
+        // original #adhCorner (menu-corner-left): Ad Helper button, shown only when a rewarded ad can be requested
+        var adhPanel: View? = null
+        addContentView(AdHelperCornerView(this) {
+            if (adhPanel != null) return@AdHelperCornerView
+            val panel = AdHelperPanel(this, selectedLanguage) { adhPanel?.let { (it.parent as? ViewGroup)?.removeView(it) }; adhPanel = null }
+            adhPanel = panel
+            addContentView(panel, FrameLayout.LayoutParams(-1, -1))
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = dp(10); leftMargin = dp(12) })
     }
 
     /** story.js storyStartLevel: the loadout screen opens before every story level (start, retry, next). */
@@ -219,12 +227,18 @@ class MainActivity : Activity() {
     private var lastDashCd = 0f
     private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
+    private var boostActive = false; private var boostCarry = 0.0
     private var shardsPaidWhole = -1  // whole shards of this run already added to the balance (-1: not yet synced with the native run)
     /** Shards are paid LIVE as the run earns them (original: metaAddShards adds to the saved balance at each kill/wave/coin), so leaving a run keeps them. */
     private fun payRunShards() {
         val whole = Math.floor(NativePlatform.nativeRunShards().toDouble()).toInt()
         if (shardsPaidWhole < 0) { shardsPaidWhole = whole; return }  // a continued run restores shards that were already paid
-        if (whole > shardsPaidWhole) { MetaStore.addShards(this, whole - shardsPaidWhole); shardsPaidWhole = whole }
+        if (whole > shardsPaidWhole) {
+            val delta = whole - shardsPaidWhole
+            var pay = delta
+            if (boostActive) { boostCarry += delta * (AdHelperStore.BOOST_MULT - 1.0); val extra = boostCarry.toInt(); boostCarry -= extra; pay += extra }  // adHelper boost: ×1.5 run shards
+            MetaStore.addShards(this, pay); shardsPaidWhole = whole
+        }
     }
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -348,6 +362,8 @@ class MainActivity : Activity() {
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
         lastSaveSeq = -1; shardsPaidWhole = -1
+        boostActive = AdHelperStore.boostArmed(this); boostCarry = 0.0
+        if (boostActive) { AdHelperStore.setBoostArmed(this, false); android.widget.Toast.makeText(this, "⚡ ×1.5 💎", android.widget.Toast.LENGTH_SHORT).show() }
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this).also { it.onInterrupt = { handler.post { autoPauseNow("autoPauseAudio") } } }
@@ -559,6 +575,7 @@ class MainActivity : Activity() {
     }
 
     private fun showGameOver(view: NativeGameView, s: FloatArray) {
+        boostActive = false  // adHelper: the boost only lasts for the run it was armed for
         if (storyLevel > 0) {
             val win = s.size >= 12 && s[10] > 0.5f
             val lvl = storyLevel
@@ -584,8 +601,9 @@ class MainActivity : Activity() {
         }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
-            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
+            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; boostActive = AdHelperStore.boostArmed(this); boostCarry = 0.0; if (boostActive) AdHelperStore.setBoostArmed(this, false); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null,
+            if (run > 0 && storyLevel == 0) { done -> AdsBridge.showRewarded(this) { ok, _ -> if (ok) MetaStore.addShards(this, run); done(ok) } } else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         audio?.music("defeat")
