@@ -55,7 +55,7 @@ class MainActivity : Activity() {
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         selectedLanguage = prefs.getString("language", "ar") ?: "ar"
         // Music now waits for the loading screen to finish (it has its own rift sounds); showLoading() starts the menu track afterwards.
-        try { audio = GameAudio(this).also { it.applySettings() } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
+        try { audio = GameAudio(this).also { it.applySettings(); it.onInterrupt = { handler.post { autoPauseNow("autoPauseAudio") } } } } catch (e: Exception) { android.util.Log.w("NeonRift", "audio init failed", e) }
         showLoading()
     }
 
@@ -201,7 +201,7 @@ class MainActivity : Activity() {
 
     private fun showSettings() {
         screen = "settings"
-        if (audio == null) audio = GameAudio(this)
+        if (audio == null) audio = GameAudio(this).also { it.onInterrupt = { handler.post { autoPauseNow("autoPauseAudio") } } }
         setContentView(NativeSettingsView(this, selectedLanguage, { audio?.applySettings() },
             onLanguage = { showLanguageSelection(fromSettings = true) }, onClose = { showMainMenu() }))
     }
@@ -245,6 +245,17 @@ class MainActivity : Activity() {
         for (v in listOf<View?>(dashButton, weaponButton, nukeButton, hudButtons)) v?.apply { scaleX = k; scaleY = k }
     }
     private var nukeButton: TextView? = null
+    /** joy-right: the action buttons mirror to the other side at once (the margin stays, only the anchored side changes). */
+    private fun applyJoyPosition() {
+        val g = if (SettingsStore.str(this, "joyPos") == "right") Gravity.START else Gravity.END
+        for (v in listOf<View?>(dashButton, weaponButton, fireButton, nukeButton)) {
+            val lp = v?.layoutParams as? FrameLayout.LayoutParams ?: continue
+            val mg = maxOf(lp.leftMargin, lp.rightMargin)
+            lp.gravity = Gravity.BOTTOM or g
+            if (g == Gravity.START) { lp.leftMargin = mg; lp.rightMargin = 0 } else { lp.rightMargin = mg; lp.leftMargin = 0 }
+            v.layoutParams = lp
+        }
+    }
     private var levelUpOverlay: View? = null
     private var seenPoll = 0
     private var gameOverOverlay: View? = null
@@ -339,7 +350,7 @@ class MainActivity : Activity() {
         lastSaveSeq = -1; shardsPaidWhole = -1
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
-        if (audio == null) audio = GameAudio(this)
+        if (audio == null) audio = GameAudio(this).also { it.onInterrupt = { handler.post { autoPauseNow("autoPauseAudio") } } }
         audio?.applySettings()
         val view = NativeGameView(this)
         gameView = view
@@ -476,6 +487,13 @@ class MainActivity : Activity() {
         if (openSettings) showInGameSettings()
     }
 
+    /** settings.js autoPause: pause a running game when [key] (autoPauseBlur / autoPauseVisibility / autoPauseAudio) fired and both it and the master switch are on. */
+    private fun autoPauseNow(key: String) {
+        if (gameView == null || pauseOverlay != null || quickPaused || settingsOpen || levelUpOverlay != null || gameOverOverlay != null) return
+        if (!SettingsStore.bool(this, "autoPause") || !SettingsStore.bool(this, key)) return
+        showAutoPause()
+    }
+
     /** autoPauseOverlay: the short "game paused - tap to resume" screen after returning from the background. */
     private fun showAutoPause() {
         val frame = root ?: return
@@ -492,7 +510,7 @@ class MainActivity : Activity() {
         // the pause froze the sound engine, so volume changes were inaudible until the run resumed (owner review #8):
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
-        settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
+        settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting(); if (key == "joyPos") applyJoyPosition() },
             onLanguage = {
                 // owner 51: change the language during a run; the settings, the HUD and the pause screen follow immediately
                 var langView: View? = null
@@ -859,11 +877,12 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) applyImmersiveMode()
+        else autoPauseNow("autoPauseBlur")  // onBlur
     }
 
     override fun onPause() {
         resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause") &&
-            (SettingsStore.bool(this, "autoPauseBlur") || SettingsStore.bool(this, "autoPauseVisibility"))  // settings.js onBlur / onVisibilityChange: both are "app left the foreground" on Android
+            SettingsStore.bool(this, "autoPauseVisibility")  // settings.js onBlur / onVisibilityChange: both are "app left the foreground" on Android
         audio?.pause()
         gameView?.onPause()
         SaveManager.backup(this)  // D7
