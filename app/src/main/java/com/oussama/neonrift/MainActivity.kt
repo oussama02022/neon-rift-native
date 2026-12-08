@@ -508,7 +508,7 @@ class MainActivity : Activity() {
                 }
                 frame.addView(langView, FrameLayout.LayoutParams(-1, -1))
             },
-            onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = true)
+            onClose = { frame.removeView(settingsView); settingsOpen = false; resumeGame(); stopGame(); showMainMenu() }, showLanguage = true)  // owner: the "Menu" button of the in-game settings goes to the main menu (as the pause screen's Menu action)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 
@@ -862,7 +862,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
-        resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause")
+        resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause") &&
+            (SettingsStore.bool(this, "autoPauseBlur") || SettingsStore.bool(this, "autoPauseVisibility"))  // settings.js onBlur / onVisibilityChange: both are "app left the foreground" on Android
         audio?.pause()
         gameView?.onPause()
         SaveManager.backup(this)  // D7
