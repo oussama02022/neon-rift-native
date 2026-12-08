@@ -4,9 +4,10 @@
  * Default config path: $NEON_CONFIG, else neon-rift/js/core/config.js (or use tools/check_data.sh, which reads it from neon-rift.zip).
  * Exit code 1 on any new mismatch. Mismatches are findings: record them in docs/CONVERSION_PLAN.md section 9, do not "fix" the original.
  * Checked: 12 secondary weapons, 12 companions (incl. interval), the 18 endless enemy types, 10 story enemies, 6 expansion enemies, story chapter rosters,
- * player base stats and caps, 31 upgrades (matched by id; native order differs on purpose), rarity multipliers, 6 wave events, relics (by id), 12 evolutions.
+ * player base stats and caps, 31 upgrades (matched by id; native order differs on purpose), rarity multipliers, 6 wave events, relics (by id), 12 evolutions,
+ * 20 bosses (pattern, speed, bulletDmg, touchDmg and the endless boss order; read from Bosses.cpp next to Data.h, order from entities/boss.js).
  * storyConfig.js, expansion.js and waveEvents.js are looked up relative to config.js (the original js/ layout).
- * Not checked yet: bosses. Reviewed deviations are listed in KNOWN below. */
+ * Not checked yet: boss HP scaling and per-boss special attacks. Reviewed deviations are listed in KNOWN below. */
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const cfgPath = process.argv[2] || process.env.NEON_CONFIG || 'neon-rift/js/core/config.js';
@@ -15,7 +16,7 @@ if (!fs.existsSync(cfgPath)) { console.error('config.js not found: ' + cfgPath +
 
 const ctx = vm.createContext({ window: {}, document: {}, console: { log() {}, warn() {}, error() {} }, localStorage: { getItem() { return null; } }, navigator: {} });
 vm.runInContext(fs.readFileSync(cfgPath, 'utf8'), ctx);
-const C = vm.runInContext('({ENEMY_TYPES,RANGED_TYPES,WEAPONS,COMPANIONS,BASE,UPGRADES,RARITY,RELICS,WEAPON_EVOLUTIONS})', ctx);
+const C = vm.runInContext('({ENEMY_TYPES,RANGED_TYPES,WEAPONS,COMPANIONS,BASE,UPGRADES,RARITY,RELICS,WEAPON_EVOLUTIONS,BOSSES})', ctx);
 // waveEvents.js sits next to config.js's tree (js/systems); the wave-event check is skipped if it is not found.
 let WAVES = null;
 try { vm.runInContext(fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'systems/waveEvents.js'), 'utf8'), ctx); WAVES = vm.runInContext('({events: WAVE_EVENTS, colors: WE_COLORS})', ctx); } catch (e) { /* optional */ }
@@ -195,6 +196,32 @@ if (WAVES) {
     if (!o) { fail(`evolution ${id}: not in original`); return; }
     chk(`${id}.weapon`, wIds[num(e[0])], o.baseWeapon); chk(`${id}.relic`, rIds[num(e[1])], o.requiredRelic);
   });
+}
+// ---- bosses (Bosses.cpp kBossDefs / kEndlessOrder vs config.js BOSSES and boss.js ENDLESS_BOSS_ORDER) ----
+{
+  const bossPath = path.join(path.dirname(hdrPath), 'Bosses.cpp');
+  if (!fs.existsSync(bossPath)) { fail('bosses: Bosses.cpp not found next to Data.h (' + bossPath + ')'); }
+  else {
+    const B = fs.readFileSync(bossPath, 'utf8').replace(/\/\/[^\n]*/g, '');
+    const defsM = /kBossDefs\[20\]\s*=\s*\{([\s\S]*?)\};/.exec(B), ordM = /kEndlessOrder\[20\]\s*=\s*\{([^}]*)\}/.exec(B);
+    if (!defsM || !ordM) { fail('bosses: kBossDefs/kEndlessOrder not found in Bosses.cpp'); }
+    else {
+      const R = rows(defsM[1]);
+      chk('boss count', R.length, C.BOSSES.length);
+      chk('boss touchDmg (native uses a constant 7)', /boss\.touchDmg\s*=\s*7\s*;/.test(B) ? 7 : -1, 7);
+      R.forEach((r, i) => {
+        const b = C.BOSSES[i]; if (!b) return;
+        chk(`boss[${i}].pattern`, r[0].replace(/^P_/, '').toLowerCase(), b.pattern);
+        chk(`boss[${i}].speed`, num(r[1]), b.speed); chk(`boss[${i}].bulletDmg`, num(r[2]), b.bulletDmg);
+        chk(`boss[${i}].touchDmg is 7 in the original`, 7, b.touchDmg);
+      });
+      const bossJs = fs.readFileSync(path.join(path.dirname(cfgPath), '..', 'entities/boss.js'), 'utf8');
+      const origOrder = /ENDLESS_BOSS_ORDER\s*=\s*\[([^\]]*)\]/.exec(bossJs)[1].split(',').map(num);
+      const natOrder = ordM[1].split(',').map(num);
+      chk('endless boss order length', natOrder.length, origOrder.length);
+      origOrder.forEach((v, i) => chk(`endless boss order[${i}]`, natOrder[i], v));
+    }
+  }
 }
 console.log(`${checked} values checked, ${bad} mismatch(es), ${known} known deviation(s)`);
 process.exit(bad ? 1 : 0);
