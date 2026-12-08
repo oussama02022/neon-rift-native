@@ -157,7 +157,7 @@ class MainActivity : Activity() {
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
-            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.CONTINUE && action != NativeMenuView.Action.EXIT && action != NativeMenuView.Action.PG_ACH && action != NativeMenuView.Action.PG_LB) UiSound.open()  // menu.js: menu_open on every panel
+            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.CONTINUE && action != NativeMenuView.Action.EXIT && action != NativeMenuView.Action.PG_ACH && action != NativeMenuView.Action.PG_LB && action != NativeMenuView.Action.AD_HELPER) UiSound.open()  // menu.js: menu_open on every panel
             when (action) {
                 NativeMenuView.Action.CONTINUE -> startGame(resume = true)  // menu.js #continueBtn -> loadGame()
                 NativeMenuView.Action.ENDLESS -> startGame()  // "start" is always a new run; the old save is overwritten at the first wave start, as in the original
@@ -167,6 +167,7 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { item -> startGame(challenge = item) }, { showMainMenu() })) }
                 NativeMenuView.Action.PG_ACH -> PlayGamesBridge.showAchievements(this)  // playGamesUI.js: signs in first when needed
                 NativeMenuView.Action.PG_LB -> PlayGamesBridge.showLeaderboard(this)
+                NativeMenuView.Action.AD_HELPER -> addContentView(AdHelperPanel(this, selectedLanguage) { showMainMenu() }, FrameLayout.LayoutParams(-1, -1))  // adHelper.js openPanel; closing refreshes the shard counter
                 NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
@@ -223,7 +224,23 @@ class MainActivity : Activity() {
     private fun payRunShards() {
         val whole = Math.floor(NativePlatform.nativeRunShards().toDouble()).toInt()
         if (shardsPaidWhole < 0) { shardsPaidWhole = whole; return }  // a continued run restores shards that were already paid
-        if (whole > shardsPaidWhole) { MetaStore.addShards(this, whole - shardsPaidWhole); shardsPaidWhole = whole }
+        if (whole > shardsPaidWhole) {
+            val delta = whole - shardsPaidWhole
+            MetaStore.addShards(this, delta); shardsPaidWhole = whole
+            if (boostActive) {  // adHelper.js wrapMeta: shards earned while the boosted run is live are x1.5 (fractions are carried)
+                boostFrac += delta * (AdHelperStore.BOOST_MULT - 1.0)
+                val extra = Math.floor(boostFrac).toInt()
+                if (extra > 0) { MetaStore.addShards(this, extra); boostFrac -= extra }
+            }
+        }
+    }
+    private var boostActive = false
+    private var boostFrac = 0.0
+    /** adHelper.js endlessStart hook: a new endless run consumes the armed boost; every other start (story, daily, challenge, continue) is unboosted. */
+    private fun beginRunBoost(newEndless: Boolean) {
+        boostFrac = 0.0
+        boostActive = newEndless && AdHelperStore.armed(this)
+        if (boostActive) { AdHelperStore.setArmed(this, false); android.widget.Toast.makeText(this, "⚡ ×1.5 💎", android.widget.Toast.LENGTH_SHORT).show() }
     }
     private val weIds = arrayOf("rush", "elite", "horde", "surround", "bounty", "supply")
     private val weColors = intArrayOf(0xFF52F7FF.toInt(), 0xFFFFD166.toInt(), 0xFFFF7A59.toInt(), 0xFFFF4D6D.toInt(), 0xFFFFE066.toInt(), 0xFF7DFFB0.toInt())
@@ -336,6 +353,7 @@ class MainActivity : Activity() {
 
     private fun startGame(story: Int = 0, daily: Int = 0, challenge: DailyItem? = null, resume: Boolean = false) {
         lastSaveSeq = -1; shardsPaidWhole = -1
+        beginRunBoost(!resume && story == 0 && daily == 0 && challenge == null)
         NativePlatform.nativeSetMeta(IntArray(MetaData.upgrades.size) { MetaStore.level(this, MetaData.upgrades[it].id) })
         runPrevBest = prefs.getInt("best_wave", 1) - 0; extraUsed = 0; adUsed = 0; reviveBusy = false; storyLevel = story; storyRecorded = false; dailySeed = daily; dailyRecorded = false; challengeItem = challenge
         if (audio == null) audio = GameAudio(this)
@@ -565,7 +583,7 @@ class MainActivity : Activity() {
         }
         lateinit var overlay: View
         overlay = GameOverView(this, selectedLanguage, s[8].toInt(), s[3].toInt(), s[0].toInt(), run, MetaStore.shards(this),
-            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; view.restart(); root?.removeView(overlay); gameOverOverlay = null },
+            { runPrevBest = prefs.getInt("best_wave", 1); shardsPaidWhole = -1; beginRunBoost(storyLevel == 0 && dailySeed == 0 && challengeItem == null); view.restart(); root?.removeView(overlay); gameOverOverlay = null },
             { stopGame(); showMainMenu() }, s.size >= 13 && s[12] > 0.5f, sumChips, if (challengeItem == null && s[3].toInt() > runPrevBest && runPrevBest > 1) RunSummaryStrings.t(selectedLanguage, "sumRecord") else null)
         gameOverOverlay = overlay
         root?.addView(overlay, FrameLayout.LayoutParams(-1, -1))

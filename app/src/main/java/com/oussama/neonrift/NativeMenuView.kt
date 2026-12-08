@@ -24,7 +24,7 @@ class NativeMenuView(
     private val onAction: (Action) -> Unit
 ) : View(context) {
 
-    enum class Action { CONTINUE, ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY, PG_ACH, PG_LB }
+    enum class Action { CONTINUE, ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY, PG_ACH, PG_LB, AD_HELPER }
 
     private val density = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -148,6 +148,14 @@ class NativeMenuView(
                 NeonUi.round(c, r, 18f, NeonUi.panel, if (pr) NeonUi.gold else NeonUi.border, 1.5f, p)
                 NeonIcons.draw(c, ic, r.centerX(), r.centerY(), 18f, if (off) Color.rgb(100, 116, 139) else NeonUi.gold, p)
             }
+        }
+
+        // adHelper.js corner button (#adHelperBtn, left corner): opens the Ad Helper panel
+        run {
+            val bx = if (rtl) l + cw - 36f else l
+            val r = RectF(bx, 8f, bx + 36f, 44f); buttons.add(Btn(Action.AD_HELPER, r))
+            NeonUi.round(c, r, 18f, NeonUi.panel, if (pressed == Action.AD_HELPER) NeonUi.cyan else NeonUi.border, 1.5f, p)
+            NeonIcons.draw(c, "ad", r.centerX(), r.centerY(), 18f, NeonUi.cyan, p)
         }
 
         // hero buttons
