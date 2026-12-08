@@ -59,6 +59,10 @@ object DcBarStrings {
             "hi" to "हर दिन नए चैलेंज — खास इनाम",
             "tr" to "Her gün yeni görevler — özel ödüller",
         ),
+        "dc_play_now" to mapOf(
+            "ar" to "العب الآن", "en" to "Play Now", "es" to "Jugar Ahora", "zh" to "立即游玩", "ja" to "今すぐプレイ", "fr" to "Jouer",
+            "pt" to "Jogar Agora", "ru" to "Играть", "de" to "Jetzt spielen", "id" to "Main Sekarang", "hi" to "अभी खेलें", "tr" to "Şimdi Oyna",
+        ),
     )
     fun t(lang: String, key: String): String = data[key]?.get(lang) ?: data[key]?.get("en") ?: key
 }

@@ -95,6 +95,8 @@ class NativeChallengeView(context: Context, private val language: String, privat
     private var scale = 1f
     private val closeHit = RectF()
     private val cardHits = Array(3) { RectF() }
+    private var sel = ""  // dailyChallengeUI _dcSelectedId: tapping a card selects it, the bottom bar starts it
+    private val startHit = RectF()
     private val items = DailyChallenges.list(context)
     private fun mx(l: Float, w: Float) = if (rtl) 360f - l - w else l
     private val ar get() = language == "ar"
@@ -143,7 +145,8 @@ class NativeChallengeView(context: Context, private val language: String, privat
             val r = cardHits[i]; r.set(16f, top, 344f, top + 108f)
             val done = DailyChallenges.done(context, it.id)
             val col = DailyText.diffColor(it.difficulty)
-            NeonUi.round(c, r, 18f, Color.rgb(10, 20, 36), if (done) Color.rgb(77, 255, 184) else if (it.isDouble) Color.rgb(255, 0, 255) else col, 1.6f, p)
+            val on = sel == it.id
+            NeonUi.round(c, r, 18f, if (on) Color.rgb(14, 30, 52) else Color.rgb(10, 20, 36), if (done) Color.rgb(77, 255, 184) else if (it.isDouble) Color.rgb(255, 0, 255) else col, if (on) 2.6f else 1.6f, p, if (on) (col and 0x00FFFFFF) or 0x66000000 else 0)
             EmojiIcons.draw(c, if (it.isDouble) "✨" else DailyText.icon(it.type), 44f, top + 34f, 30f, p)
             NeonUi.label(c, DailyText.diffName(it.difficulty, language), 44f, top + 66f, 10f, col, NeonUi.black, Paint.Align.CENTER, .06f, p)
             var y = top + 24f
@@ -158,6 +161,18 @@ class NativeChallengeView(context: Context, private val language: String, privat
             }
             NeonUi.label(c, if (done) "✓" else "💎 ${it.reward}", 332f, top + 24f, 13f, if (done) Color.rgb(77, 255, 184) else NeonUi.gold, NeonUi.black, Paint.Align.RIGHT, 0f, p)
         }
+        items.firstOrNull { it.id == sel }?.let { it ->  // dcStartBar: icon + name + "▶ Play now"
+            val bar = RectF(12f, lh - 72f, 348f, lh - 14f)
+            NeonUi.round(c, bar, 18f, Color.argb(240, 8, 16, 32), NeonUi.cyan, 1.4f, p, Color.argb(70, 82, 247, 255))
+            EmojiIcons.draw(c, if (it.isDouble) "✨" else DailyText.icon(it.type), mx(30f, 0f), bar.centerY(), 22f, p)
+            val al = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+            NeonUi.label(c, DailyText.title(it, language), if (rtl) 330f - 22f else 30f + 22f, bar.centerY() + 5f, 13f, NeonUi.text, NeonUi.black, al, 0f, p)
+            val bw = 118f; val bx = if (rtl) bar.left + 8f else bar.right - 8f - bw
+            startHit.set(bx, bar.top + 8f, bx + bw, bar.bottom - 8f)
+            p.reset(); p.isAntiAlias = true; p.shader = android.graphics.LinearGradient(startHit.left, 0f, startHit.right, 0f, NeonUi.cyan, NeonUi.purple, android.graphics.Shader.TileMode.CLAMP)
+            c.drawRoundRect(startHit, 14f, 14f, p); p.shader = null
+            NeonUi.label(c, "▶ " + DcBarStrings.t(language, "dc_play_now"), startHit.centerX(), startHit.centerY() + 5f, 12.5f, Color.rgb(4, 8, 20), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        } ?: startHit.setEmpty()
         c.restore()
     }
 
@@ -165,9 +180,10 @@ class NativeChallengeView(context: Context, private val language: String, privat
         if (e.actionMasked == MotionEvent.ACTION_UP) {
             val x = e.x / scale; val y = e.y / scale
             if (closeHit.contains(x, y)) UiSound.closeThen(onClose)
+            else if (!startHit.isEmpty && startHit.contains(x, y)) { items.firstOrNull { it.id == sel }?.let { UiSound.click(); onPlay(it) } }
             else for (i in 0 until 3) {
                 val it = items.getOrNull(i) ?: continue
-                if (cardHits[i].contains(x, y) && !DailyChallenges.done(context, it.id)) { UiSound.click(); onPlay(it) }
+                if (cardHits[i].contains(x, y) && !DailyChallenges.done(context, it.id)) { UiSound.click(); sel = if (sel == it.id) "" else it.id; invalidate() }
             }
         }
         return true
