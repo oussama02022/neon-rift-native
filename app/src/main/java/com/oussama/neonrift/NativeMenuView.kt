@@ -33,13 +33,14 @@ class NativeMenuView(
     private var pressed: Action? = null
     private var scale = 1f; private var ox = 0f; private var oy = 0f; private var lw = 360f
     private class Btn(val action: Action, val rect: RectF)
+    private var brandBmp: android.graphics.Bitmap? = null; private var brandScale = 0f
     private var curShift = 0f  // vertical offset of everything below the optional continue row (hit rects are in untranslated space)
     private fun btn(a: Action, r: RectF) = Btn(a, RectF(r).also { it.offset(0f, curShift) })
     private val buttons = ArrayList<Btn>()
     private val tick = object : Runnable { override fun run() { t += 1f / 60f; invalidate(); postOnAnimation(this) } }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); postOnAnimation(tick) }
-    override fun onDetachedFromWindow() { removeCallbacks(tick); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { removeCallbacks(tick); brandBmp?.recycle(); brandBmp = null; super.onDetachedFromWindow() }
 
     private fun s(key: String) = MenuStrings.t(language, key)
     private fun x(l: Float, w: Float, cw: Float) = if (rtl) l + cw - w else l
@@ -113,9 +114,18 @@ class NativeMenuView(
         p.reset(); p.isAntiAlias = true; p.textSize = 38f; p.typeface = NeonUi.black; p.letterSpacing = .1f; p.textAlign = Paint.Align.CENTER
         val brandW = p.measureText(brand); val brandX = cx - brandW / 2f
         val brandSplit = (p.measureText("NEON ") / brandW).coerceIn(.3f, .7f)
-        p.setShadowLayer(18f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x77000000)
-        p.shader = LinearGradient(brandX, 0f, brandX + brandW, 0f, intArrayOf(NeonUi.cyan, NeonUi.cyan, NeonUi.purple, NeonUi.pink), floatArrayOf(0f, brandSplit - .02f, brandSplit, 1f), Shader.TileMode.CLAMP)
-        c.drawText(brand, cx, 132f, p)
+        // owner 63: the blurred glow made every frame expensive; render the title once into a bitmap and blit it
+        if (brandBmp == null || brandScale != scale) {
+            brandBmp?.recycle(); brandScale = scale
+            val pad = 30f; val bw = ((brandW + pad * 2f) * scale).toInt().coerceAtLeast(1); val bh = ((38f + pad * 2f) * scale).toInt().coerceAtLeast(1)
+            val bm = android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888); val bc = Canvas(bm); bc.scale(scale, scale)
+            val q = Paint(p)
+            q.setShadowLayer(18f, 0f, 0f, NeonUi.cyan and 0x00FFFFFF or 0x77000000)
+            q.shader = LinearGradient(pad, 0f, pad + brandW, 0f, intArrayOf(NeonUi.cyan, NeonUi.cyan, NeonUi.purple, NeonUi.pink), floatArrayOf(0f, brandSplit - .02f, brandSplit, 1f), Shader.TileMode.CLAMP)
+            bc.drawText(brand, pad + brandW / 2f, pad + 38f * .78f, q)
+            brandBmp = bm
+        }
+        c.save(); c.translate(brandX - 30f, 132f - 30f - 38f * .78f); c.scale(1f / scale, 1f / scale); c.drawBitmap(brandBmp!!, 0f, 0f, null); c.restore()
         // subtitle with side lines
         NeonUi.label(c, "ARENA ROGUELITE", cx, 156f, 10f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, .4f, p)
         p.reset(); p.color = Color.rgb(51, 65, 85); c.drawRect(l + 8f, 152.5f, l + 48f, 153.5f, p); c.drawRect(l + cw - 48f, 152.5f, l + cw - 8f, 153.5f, p)
