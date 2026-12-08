@@ -134,7 +134,7 @@ void Game::tankShellImpact(const Bullet& b, bool expired) {
     const float k = 2.0f / height, blast = b.blast > 0 ? b.blast : kTkBlast;
     emit(EvType::Explosion, b.x, b.y, blast, 1.0f, .55f, .2f);
     if (expired && std::hypot(b.x - playerX, b.y - playerY) < (blast + 16) * k) {
-        const float mul = (companionOn && shieldActive(companionIndex)) ? .45f : 1.0f;
+        const float mul = 1.0f  /* companions.js has no aegis damage reduction: only _compShield deletes bullets */;
         hurtPlayer(std::round(b.damage * .6f) * mul);
     }
 }
@@ -185,7 +185,7 @@ void Game::guardCannon(Enemy& g, float dt) {  // boss guards shoot too, but keep
 }
 
 void Game::updateEnemies(float dt) {
-    const float damageMul = (companionOn && shieldActive(companionIndex)) ? .45f : 1.0f;
+    const float damageMul = 1.0f  /* companions.js has no aegis damage reduction: only _compShield deletes bullets */;
     const float k = 2.0f / height;  // px -> world
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     aiDirector();                   // enemyAI.js: grid + attack tokens

@@ -253,7 +253,7 @@ static void testCompanions() {
     g = quiet(); g.companionIndex = 4;  // aegis
     g.bullets.push_back({0, 0, 0, 0, 1.0f, 6, 20, true});
     run(g, 1);
-    CHECK(near(g.playerHp, 100 - 20 * .45f), "aegis shields the player");
+    CHECK(near(g.playerHp, 80), "aegis companion has no damage reduction (original: it only deletes bullets)");
 }
 
 static void testBoss() {
