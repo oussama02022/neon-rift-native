@@ -9,7 +9,10 @@ import android.graphics.Shader
 import android.view.View
 
 /** Non-interactive in-game HUD: XP bar across the top, HP bar, level / wave / kills chips (stats() layout: level,xp,xpNext,wave,hp,maxHp,...,kills). */
-class InGameHudView(context: Context, private val language: String) : View(context) {
+class InGameHudView(context: Context, private var language: String) : View(context) {
+    /** owner 51: the language can be changed during a run; the HUD texts follow at once. */
+    fun setLanguage(code: String) { language = code; invalidate() }
+
     private val d = resources.displayMetrics.density
     private val p = Paint()
     private var s = FloatArray(12)

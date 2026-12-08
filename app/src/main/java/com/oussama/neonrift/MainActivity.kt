@@ -479,7 +479,22 @@ class MainActivity : Activity() {
         // keep audio running while the settings are open, and give the sfx slider an audible preview
         audio?.resume(); settingsOpen = true
         settingsView = NativeSettingsView(this, selectedLanguage, { key -> audio?.applySettings(); if (key == "sfxVolume") UiSound.click(); gameView?.applyControls(); applyButtonsOpacity(); applyButtonsSize(); applyDashSetting() },
-            onLanguage = { }, onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = false)
+            onLanguage = {
+                // owner 51: change the language during a run; the settings, the HUD and the pause screen follow immediately
+                var langView: View? = null
+                langView = NativeLanguageView(this, selectedLanguage) { code ->
+                    frame.removeView(langView)
+                    selectedLanguage = code
+                    prefs.edit().putString("language", code).putBoolean("language_chosen", true).apply()
+                    (settingsView as? NativeSettingsView)?.setLanguage(code)
+                    hudView?.setLanguage(code)
+                    pauseOverlay?.let { frame.removeView(it) }; pauseOverlay = null
+                    showPause()
+                    settingsView?.bringToFront()
+                }
+                frame.addView(langView, FrameLayout.LayoutParams(-1, -1))
+            },
+            onClose = { frame.removeView(settingsView); settingsOpen = false }, showLanguage = true)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 
