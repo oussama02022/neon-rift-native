@@ -18,10 +18,15 @@ object PlayGamesBridge {
     @Volatile var signedIn = false
         private set
 
+    /** True once the SDK initialised without error (playGamesUI.js shows its corner buttons only when Play Games is available). */
+    @Volatile var available = false
+        private set
+
     /** Call once from MainActivity.onCreate: initialises the SDK and tries a silent sign-in. */
     fun init(activity: Activity) {
         try {
             PlayGamesSdk.initialize(activity.applicationContext)
+            available = true
             PlayGames.getGamesSignInClient(activity).isAuthenticated.addOnCompleteListener { task ->
                 signedIn = task.isSuccessful && task.result.isAuthenticated
                 if (!signedIn) Log.i(TAG, "not signed in (silent)")

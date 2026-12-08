@@ -24,7 +24,7 @@ class NativeMenuView(
     private val onAction: (Action) -> Unit
 ) : View(context) {
 
-    enum class Action { CONTINUE, ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY }
+    enum class Action { CONTINUE, ENDLESS, STORY, DAILY_CHALLENGES, SHOP, SETTINGS, REWARDS, ACHIEVEMENTS, EXIT, INFO, DIFFICULTY, PG_ACH, PG_LB }
 
     private val density = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -137,6 +137,18 @@ class NativeMenuView(
         NeonUi.round(c, info, 22f, NeonUi.panel, NeonUi.border, 1.5f, p)
         NeonIcons.draw(c, "info", info.centerX(), info.centerY(), 22f, NeonUi.cyan, p)
         stat(c, RectF(info.right + 10f, 171f, l + cw, 215f), "shard", shards.toString(), NeonUi.gold, false)
+
+        // playGamesUI.js corner buttons (Play achievements + leaderboard): only where Play Games initialised; dimmed while signed out (.pg-off)
+        if (PlayGamesBridge.available) {
+            val off = !PlayGamesBridge.signedIn
+            listOf(Action.PG_ACH to "star", Action.PG_LB to "trophy").forEachIndexed { i, (a, ic) ->
+                val bx = if (rtl) l + i * 44f else l + cw - 36f - i * 44f
+                val r = RectF(bx, 8f, bx + 36f, 44f); buttons.add(Btn(a, r))  // top bar area, above the design content (not shifted by the continue row)
+                val pr = pressed == a
+                NeonUi.round(c, r, 18f, NeonUi.panel, if (pr) NeonUi.gold else NeonUi.border, 1.5f, p)
+                NeonIcons.draw(c, ic, r.centerX(), r.centerY(), 18f, if (off) Color.rgb(100, 116, 139) else NeonUi.gold, p)
+            }
+        }
 
         // hero buttons
         if (hasSave) hero(c, RectF(l, 229f, l + cw, 301f), Action.CONTINUE, "play", ContinueStrings.t(language), Color.rgb(74, 222, 128))

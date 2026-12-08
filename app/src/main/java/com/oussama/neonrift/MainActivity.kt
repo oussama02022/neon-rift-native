@@ -157,7 +157,7 @@ class MainActivity : Activity() {
         // Native recreation of the original #menu (NativeMenuView).
         val ar = selectedLanguage == "ar"
         setContentView(NativeMenuView(this, selectedLanguage, prefs.getInt("best_wave", 1), MetaStore.shards(this)) { action ->
-            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.CONTINUE && action != NativeMenuView.Action.EXIT) UiSound.open()  // menu.js: menu_open on every panel
+            if (action != NativeMenuView.Action.ENDLESS && action != NativeMenuView.Action.CONTINUE && action != NativeMenuView.Action.EXIT && action != NativeMenuView.Action.PG_ACH && action != NativeMenuView.Action.PG_LB) UiSound.open()  // menu.js: menu_open on every panel
             when (action) {
                 NativeMenuView.Action.CONTINUE -> startGame(resume = true)  // menu.js #continueBtn -> loadGame()
                 NativeMenuView.Action.ENDLESS -> startGame()  // "start" is always a new run; the old save is overwritten at the first wave start, as in the original
@@ -165,6 +165,8 @@ class MainActivity : Activity() {
                 NativeMenuView.Action.SHOP -> showShop()
                 NativeMenuView.Action.STORY -> if (NgPlus.current(this) > 0 || NgPlus.unlocked(this) > 0) { screen = "ngplus"; setContentView(NgPlusView(this, selectedLanguage, { showMainMenu() }, { showStory() })) } else showStory()
                 NativeMenuView.Action.DAILY_CHALLENGES -> { screen = "challenge"; setContentView(NativeChallengeView(this, selectedLanguage, { item -> startGame(challenge = item) }, { showMainMenu() })) }
+                NativeMenuView.Action.PG_ACH -> PlayGamesBridge.showAchievements(this)  // playGamesUI.js: signs in first when needed
+                NativeMenuView.Action.PG_LB -> PlayGamesBridge.showLeaderboard(this)
                 NativeMenuView.Action.INFO -> { screen = "info"; setContentView(NativeInfoView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.REWARDS -> { screen = "daily"; setContentView(NativeDailyView(this, selectedLanguage) { showMainMenu() }) }
                 NativeMenuView.Action.ACHIEVEMENTS -> { screen = "ach"; setContentView(NativeAchievementsView(this, selectedLanguage) { showMainMenu() }) }
