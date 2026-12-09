@@ -740,8 +740,8 @@ void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float
         lxGhostT_ -= dt;
         if (lxGhostT_ <= 0) { lxGhostT_ = .018f; lxGhosts_.push_back({jx, jy, aim, 0}); if (lxGhosts_.size() > 18) lxGhosts_.erase(lxGhosts_.begin()); }
     }
-    if (dashing && !dashPrev_) dashRings_.push_back({jx, jy, 0});  // burst ring where the dash starts
-    dashPrev_ = dashing;
+    // dash burst rings: already drawn by playerSignature (shockT_); no extra ring here
+    dashRingPrev_ = dashing;
     for (size_t i = dashRings_.size(); i-- > 0;) {
         dashRings_[i].life += dt;
         if (dashRings_[i].life >= .38f) { dashRings_.erase(dashRings_.begin() + i); continue; }

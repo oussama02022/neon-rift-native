@@ -82,7 +82,6 @@ private:
     std::unordered_map<int, float> spawnSeen_;  // enemy uid -> render time first seen (spawn-in animation)
     struct DashRing { float x, y, life; };
     std::vector<DashRing> dashRings_;
-    bool dashPrev_ = false;
     std::vector<LxStreak> lxStreaks_;
     float lxPw_ = 0, lxKick_ = 0, lxFlash_ = 0, lxGhostT_ = 0, lxAcc_ = 0, lxLast_ = -1, lxDt_ = .016f, lxLastShot_ = -10, lxPX_ = 0, lxPY_ = 0, lxVx_ = 0, lxVy_ = 0, bankS_ = 0, fwdS_ = 0;
     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
@@ -114,7 +113,7 @@ private:
     GLuint atlas_ = 0;
     int atlasN_ = 0;
     float shockT_[3] = {-9, -9, -9}, shockX_[3] = {0, 0, 0}, shockY_[3] = {0, 0, 0};  // playerSignature.js dash shock rings
-    bool dashPrev_ = false;
+    bool dashPrev_ = false, dashRingPrev_ = false;
     float bossSpin_ = 0, bossSpinT_ = 0;  // accumulated rotation of the boss ornament layer (e._nvSpin)
     int skinIdx_ = 0;  // equipped skin; player sprite = cell 47+idx in the 8x8 atlas (cell 14 when the atlas is older)
     std::vector<float> verts_;
