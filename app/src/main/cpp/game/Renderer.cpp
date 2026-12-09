@@ -738,14 +738,24 @@ void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float
     quad(ppx + off * .5f, ppy + off * .82f, half * 1.02f, half * 1.02f, aim, 5.0f + (float)cell, C({0, 0, 0}, .2f * vis), false);
     if (dashing) {
         lxGhostT_ -= dt;
-        if (lxGhostT_ <= 0) { lxGhostT_ = .028f; lxGhosts_.push_back({jx, jy, aim, 0}); if (lxGhosts_.size() > 12) lxGhosts_.erase(lxGhosts_.begin()); }
+        if (lxGhostT_ <= 0) { lxGhostT_ = .018f; lxGhosts_.push_back({jx, jy, aim, 0}); if (lxGhosts_.size() > 18) lxGhosts_.erase(lxGhosts_.begin()); }
+    }
+    if (dashing && !dashPrev_) dashRings_.push_back({jx, jy, 0});  // burst ring where the dash starts
+    dashPrev_ = dashing;
+    for (size_t i = dashRings_.size(); i-- > 0;) {
+        dashRings_[i].life += dt;
+        if (dashRings_[i].life >= .38f) { dashRings_.erase(dashRings_.begin() + i); continue; }
+        const float u = dashRings_[i].life / .38f, e1 = 1 - (1 - u) * (1 - u);
+        const float rx = vw_ * .5f + (dashRings_[i].x - jx), ry = vh_ * .5f + (dashRings_[i].y - jy);
+        ringShape(rx, ry, 14 + e1 * 58, C(pc, .75f * (1 - u)));
+        glow(rx, ry, 30 + e1 * 40, C(pc, .22f * (1 - u)));
     }
     for (size_t i = lxGhosts_.size(); i-- > 0;) {
         lxGhosts_[i].life += dt;
-        if (lxGhosts_[i].life >= .32f) lxGhosts_.erase(lxGhosts_.begin() + i);
+        if (lxGhosts_[i].life >= .4f) lxGhosts_.erase(lxGhosts_.begin() + i);
     }
     for (const LxGhost& gh : lxGhosts_) {  // additive tinted copies fading out
-        const float u = gh.life / .32f;
+        const float u = gh.life / .4f;
         quad(vw_ * .5f + (gh.x - jx), vh_ * .5f + (gh.y - jy), half * (1 + u * .12f), half * (1 + u * .12f), gh.rot, 5.0f + (float)cell, C(pc, .38f * (1 - u) * (1 - u)), true);
     }
     for (size_t i = lxStreaks_.size(); i-- > 0;) {  // wing-tip streaks (stepParts)
@@ -871,6 +881,18 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
         const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        // spawn-in: pop with a small overshoot + fade over 0.4 s, and a ring flash; idle breathing afterwards
+        float spawnK = 1.0f, spawnA = 1.0f;
+        {
+            auto it = spawnSeen_.find(e.uid);
+            if (it == spawnSeen_.end()) { if (spawnSeen_.size() > 600) spawnSeen_.clear(); it = spawnSeen_.emplace(e.uid, fx.time).first; }
+            const float age = fx.time - it->second;
+            if (age >= 0 && age < .4f) {
+                const float u = age / .4f, bk = 1 + 2.70158f * std::pow(u - 1, 3.0f) + 1.70158f * std::pow(u - 1, 2.0f);  // easeOutBack
+                spawnK = .25f + .75f * bk; spawnA = std::min(1.0f, u * 2.2f);
+                ringShape(px, py, e.r * (1.0f + (1 - u) * 1.8f), C(c, .55f * (1 - u)));
+            } else spawnK = 1 + .025f * std::sin(fx.time * 3.1f + e.phase);
+        }
         if (e.golden) {  // owner 55: gold chaser dart (enemy.js 'chaser' texture in #ffd166) that points along its flight path
             const float gf = (e.goldVx != 0 || e.goldVy != 0) ? std::atan2(-e.goldVy, e.goldVx) : face;
             static const float P[8] = {.9f, 0, -.7f, -.7f, -.3f, 0, -.7f, .7f};
@@ -889,7 +911,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)
                 drawEnemyShape(g, fx, e, px, py, face, c, alpha);  // own designs (no sprite cell for these)
             else
-                sprite(kSp[e.type], px, py, e.r * 2.0f, C(e.owner > 0 ? c : tint, alpha), face);
+                sprite(kSp[e.type], px, py, e.r * 2.0f * spawnK, C(e.owner > 0 ? c : tint, alpha * spawnA), face);
         } else {
         disc(px, py, e.r, C(scale(c, .5f), alpha));
         disc(px, py, e.r * .74f, C(c, alpha));
@@ -1178,7 +1200,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float pr = std::clamp(1 - g.dashT / .36f, 0.0f, 1.0f);
             const float io = pr < .5f ? 4 * pr * pr * pr : 1 - std::pow(-2 * pr + 2, 3.0f) / 2;
             spin = io * 2 * kPi * (g.dashDx >= 0 ? 1.0f : -1.0f);
-            st = std::sin(pr * kPi) * .16f;
+            st = std::sin(pr * kPi) * .26f;
         }
         const float vis = (g.dashT > 0 || g.dashGrace > 0) ? .65f : 1.0f;
         {   // designed ship sprites: idle hover + banking squash, and an additive "lit" pass so the emissive parts breathe
