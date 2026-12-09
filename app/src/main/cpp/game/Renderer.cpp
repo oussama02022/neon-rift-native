@@ -1475,6 +1475,30 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
 }
 
 void Renderer::drawBullets(const Game& g, const Fx& fx) {
+    if (fx.time - fx.lastShot < .14f && fx.lastShotKind >= KIND_WEAPON && fx.lastShotKind < KIND_WEAPON + kWeaponCount && g.playerHp > 0) {  // per-weapon muzzle effects
+        const int wi = fx.lastShotKind - KIND_WEAPON;
+        const float u = (fx.time - fx.lastShot) / .14f, fa = 1 - u;
+        float mx, my; toPx(g, g.playerX, g.playerY, mx, my);
+        const float an = -fx.lastShotAim, ca = std::cos(an), sa = std::sin(an);  // screen angle (y down)
+        mx += ca * 20; my += sa * 20;
+        const Rgb wc = kWeaponFx[wi].color;
+        auto ray = [&](float ang, float l0, float l1, float w, Col c) { line(mx + std::cos(ang) * l0, my + std::sin(ang) * l0, mx + std::cos(ang) * l1, my + std::sin(ang) * l1, w, c, true); };
+        glow(mx, my, 26 * fa + 8, C(wc, .6f * fa));
+        switch (wi) {
+            case 0: for (int k = -3; k <= 3; k++) ray(an + k * .13f, 4, 30 + 26 * u, 2.4f, C(wc, .9f * fa)); break;                              // shotgun: wide blast cone
+            case 1: for (int k = 0; k < 4; k++) ray(an + k * 1.5708f + .4f, 2, 9 * fa + 3, 1.6f, C({1, 1, 1}, .9f * fa)); break;               // smg: tiny star flash
+            case 2: for (int k = 0; k < 4; k++) glow(mx + ca * (8 + k * 12 * u) + (k - 1.5f) * sa * -3, my + sa * (8 + k * 12 * u) + (k - 1.5f) * ca * 3, 11 - k * 1.5f, C(k < 2 ? Rgb{1, .8f, .3f} : Rgb{1, .3f, .05f}, .6f * fa)); break;  // flame jet
+            case 3: ray(an, 0, 150 * (.3f + u), 3.0f, C({.8f, 1, 1}, .9f * fa)); ray(an, 0, 150 * (.3f + u), 9.0f, C(wc, .3f * fa)); ringShape(mx, my, 10 + 22 * u, C(wc, .8f * fa)); break;  // railgun beam flash
+            case 4: for (int k = 0; k < 6; k++) { const float a2 = an + (k - 2.5f) * .22f; disc(mx + std::cos(a2) * (8 + 26 * u), my + std::sin(a2) * (8 + 26 * u), 2.4f, C({.85f, .95f, 1}, .9f * fa), true); } break;  // frost puff
+            case 5: ringShape(mx - ca * 34, my - sa * 34, 8 + 24 * u, C({.7f, .7f, .75f}, .5f * fa), false); glow(mx - ca * 30, my - sa * 30, 24 * fa + 6, C({1, .6f, .25f}, .5f * fa)); break;  // backblast
+            case 6: ringShape(mx, my, 6 + 26 * u, C(wc, .9f * fa)); ringShape(mx, my, 3 + 14 * u, C({1, 1, 1}, .7f * fa)); break;           // disc: spinning ring
+            case 7: { float px2 = mx, py2 = my; for (int k = 1; k <= 5; k++) { const float nx = mx + ca * k * 9 + sa * ((k * 37) % 7 - 3) * 2.2f * fa, ny = my + sa * k * 9 - ca * ((k * 37) % 7 - 3) * 2.2f * fa; line(px2, py2, nx, ny, 1.8f, C({1, 1, .85f}, .9f * fa), true); px2 = nx; py2 = ny; } break; }  // chain: zigzag arc
+            case 8: for (int k = 0; k < 5; k++) { const float a2 = an + (k - 2) * .45f; glow(mx + std::cos(a2) * (6 + 16 * u), my + std::sin(a2) * (6 + 16 * u), 6, C(wc, .8f * fa)); } break;  // swarm: spawning pods
+            case 9: ringShape(mx, my, 8 + 28 * u, C(wc, .8f * fa)); disc(mx, my, 7 * fa, C({1, 1, 1}, .8f * fa), true); break;            // grenade thump
+            case 10: ray(an, 0, 190 * (.3f + u), 1.8f, C({1, .95f, 1}, .95f * fa)); ray(an, 0, 190 * (.3f + u), 6.0f, C(wc, .3f * fa)); line(mx - 7 * fa, my, mx + 7 * fa, my, 1.4f, C({1, 1, 1}, fa), true); break;  // sniper: thin tracer
+            default: ringShape(mx, my, 12 + 30 * u, C(wc, .9f * fa)); ringShape(mx, my, 5 + 18 * u, C({1, .7f, 1}, .6f * fa)); break;         // rift: portal pulse
+        }
+    }
     if (g.rocketLockT() > 0) {  // rocket lock-on: a shrinking reticle with a rotating bracket ring and cross-hair on the target, plus a charging glow at the ship
         float lx, ly, sx, sy; g.rocketLockPos(lx, ly); toPx(g, lx, ly, sx, sy);
         const float u = 1 - g.rocketLockT() / .45f, R = 46 - 22 * u, a = .5f + .5f * u, rot = fx.time * 5;

@@ -111,7 +111,7 @@ void Fx::update(float dt, Game& g) {
             case EvType::Cue: break;  // audio only
             case EvType::Shot: {
                 sfx |= 1u<<0;
-                lastShot = time;
+                lastShot = time; lastShotKind = e.a; lastShotAim = g.lastAim();
                 const Rgb w = weaponColor(e.a, g);
                 burst(g, e.x, e.y, e.a >= KIND_WEAPON ? 5 : 2, e.a >= KIND_WEAPON ? 170.f : 90.f, 3.0f, w, .18f);
                 break;

@@ -37,6 +37,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     const float sp = 650 * (1.0f + rb[RB_BSPEED] + metaEff(M_BULLETSPEED)) * 2.0f / height;
     auto fireAt = [&](float tx, float ty) {
         const float aim = std::atan2(ty - playerY, tx - playerX);
+        lastAim_ = aim;
         const int n = 1 + multiShot();
         for (int k = 0; k < n; k++) {
             const float a = aim + ((float)k - (n - 1) * .5f) * .14f;
@@ -63,6 +64,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
     {  // only one weapon fires at a time: the secondary replaces the pistol while it has charges
         const WeaponDef& w = kWeapons[secondaryIndex_];
         const float aim = std::atan2(ty - playerY, tx - playerX);
+        lastAim_ = aim;
         const bool evoNow = evolved(secondaryIndex_);
         const int count = evoNow && secondaryIndex_ == 1 ? 2 : evoNow && secondaryIndex_ == 8 ? 10 : w.pellets;  // minigun_madness 2, apocalypse 10
         static const float kEvoDmg[kWeaponCount] = {1, 1.4f, 1, 1.5f, 1, 1, 1.8f, 1, 1.5f, 1, 1, 1};   // damageMul of each evolution
