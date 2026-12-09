@@ -169,7 +169,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         // ---- appbar: close button | title | (empty) ----
         val ay = 14f
         closeHit.set(mx(12f, 48f), ay, mx(12f, 48f) + 48f, ay + 48f)
-        NeonUi.round(c, closeHit, 24f, Color.rgb(4, 8, 18), NeonUi.border, 1.5f, p)
+        NeonUi.round(c, closeHit, 24f, Color.rgb(1, 2, 5), NeonUi.border, 1.5f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.4f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.slate
         c.drawLine(closeHit.centerX() - 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() + 5.5f, closeHit.centerY() + 5.5f, p)
         c.drawLine(closeHit.centerX() + 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() - 5.5f, closeHit.centerY() + 5.5f, p)
@@ -184,7 +184,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         val left = ((cal.timeInMillis - now) / 1000).coerceAtLeast(0)
         val tl = "%02d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60)
         val bar = RectF(12f, ay + 80f, 348f, ay + 80f + 72f)
-        fillGrad(c, bar, 16f, bar.left, bar.top, bar.right, bar.bottom, 0x22FFD166, 0xFF03060F.toInt())
+        fillGrad(c, bar, 16f, bar.left, bar.top, bar.right, bar.bottom, 0x22FFD166, 0xFF010204.toInt())
         NeonUi.round(c, RectF(bar), 16f, Color.TRANSPARENT, 0x55FFD166, 1.5f, p)
         val labs = arrayOf("dc_streak", "dc_best_streak", "dc_time_left")
         val vals = arrayOf(DailyChallenges.streak(context).toString(), DailyChallenges.bestStreak(context).toString(), tl)
@@ -229,7 +229,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
             hgt += pad + 2f
             val r = RectF(cl, y, cr, y + hgt)
             if (r.bottom > body.top && r.top < body.bottom) {
-                fillGrad(c, r, 18f, r.left, r.top, r.right, r.bottom, 0xFF0A0F1E.toInt(), 0xFF050814.toInt())
+                fillGrad(c, r, 18f, r.left, r.top, r.right, r.bottom, 0xFF030409.toInt(), 0xFF020206.toInt())
                 if (selected) glowRect(c, r, 18f, 0x6636ffb8.toInt() and 0x66FFFFFF or 0x004DFFB8, 22f) else if (dbl) glowRect(c, r, 18f, 0x55FF00FF, 16f)
                 c.save(); c.clipRect(r)
                 p.reset(); p.isAntiAlias = true; p.color = if (done) green else cardCol; c.drawRect(r.right - 4f, r.top, r.right, r.bottom, p)  // side bar (right: 0)
@@ -255,7 +255,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
                 // icon box + chips
                 val ibx = if (rtl) innerR - 52f else innerL
                 val ib = RectF(ibx, yy, ibx + 52f, yy + 52f)
-                fillGrad(c, ib, 14f, ib.left, ib.top, ib.right, ib.bottom, 0xFF0A1230.toInt(), 0xFF050814.toInt())
+                fillGrad(c, ib, 14f, ib.left, ib.top, ib.right, ib.bottom, 0xFF0A1230.toInt(), 0xFF020206.toInt())
                 glowRect(c, ib, 14f, a(cardCol, .5f), 12f)
                 stroke(c, ib, 14f, cardCol, 2f)
                 EmojiIcons.draw(c, if (dbl) "✨" else DailyText.icon(it.type), ib.centerX(), ib.centerY(), 26f, p)
@@ -288,7 +288,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
                 for (g in it.goals) {
                     yy += 10f + 6f
                     val gr = RectF(r.left + 2f + pad, yy, r.right - 2f - pad, yy + 43f)
-                    NeonUi.round(c, gr, 10f, Color.rgb(5, 9, 22), a(cardCol, .33f), 1.5f, p)
+                    NeonUi.round(c, gr, 10f, Color.rgb(2, 3, 7), a(cardCol, .33f), 1.5f, p)
                     val ic = if (rtl) gr.right - 14f - 9f else gr.left + 14f + 9f
                     EmojiIcons.draw(c, "🎯", ic, gr.centerY(), 18f, p)
                     val gi = ic + dir * 26f
@@ -323,11 +323,11 @@ class NativeChallengeView(context: Context, private val language: String, privat
                     val txt = "✓ " + d("dc_completed"); val bw = textW(txt, 11f, NeonUi.black) + 20f
                     val bd = RectF(r.left + 12f, r.top + 12f, r.left + 12f + bw, r.top + 12f + 26f)
                     p.reset(); p.isAntiAlias = true; p.color = green; c.drawRoundRect(bd, 8f, 8f, p)
-                    NeonUi.label(c, txt, bd.centerX(), bd.centerY() + 4f, 11f, Color.rgb(5, 8, 20), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                    NeonUi.label(c, txt, bd.centerX(), bd.centerY() + 4f, 11f, Color.rgb(2, 2, 6), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 } else if (selected) {
                     val cc = RectF(r.left + 10f, r.top + 10f, r.left + 42f, r.top + 42f)
                     p.reset(); p.isAntiAlias = true; p.color = green; c.drawCircle(cc.centerX(), cc.centerY(), 16f, p)
-                    NeonUi.label(c, "✓", cc.centerX(), cc.centerY() + 7f, 20f, Color.rgb(5, 8, 20), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                    NeonUi.label(c, "✓", cc.centerX(), cc.centerY() + 7f, 20f, Color.rgb(2, 2, 6), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 }
             }
             if (!done) cardHits.add(RectF(r) to it)
@@ -346,7 +346,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         if (sel != null) {
             val bw = minOf(560f, 360f - 28f); val bx = (360f - bw) / 2f
             val sb = RectF(bx, lh - 16f - barH, bx + bw, lh - 16f)
-            fillGrad(c, sb, 18f, sb.left, sb.top, sb.right, sb.bottom, 0xFF0A2416.toInt(), 0xFF05080F.toInt())
+            fillGrad(c, sb, 18f, sb.left, sb.top, sb.right, sb.bottom, 0xFF0A2416.toInt(), 0xFF020204.toInt())
             glowRect(c, sb, 18f, 0x444DFFB8, 24f)
             stroke(c, sb, 18f, green, 1.5f)
             val ibx = if (rtl) sb.right - 14f - 38f else sb.left + 14f
@@ -359,7 +359,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
             glowRect(c, startHit, 12f, 0x554DFFB8, 14f)
             fillGrad(c, startHit, 12f, startHit.left, startHit.top, startHit.right, startHit.bottom, green, Color.rgb(0, 200, 138))
             stroke(c, startHit, 12f, green, 1.5f)
-            NeonUi.label(c, "▶ " + DcBarStrings.t(language, "dc_play_now"), startHit.centerX(), startHit.centerY() + 5f, 14f, Color.rgb(5, 8, 15), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            NeonUi.label(c, "▶ " + DcBarStrings.t(language, "dc_play_now"), startHit.centerX(), startHit.centerY() + 5f, 14f, Color.rgb(2, 2, 4), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         c.restore()
         postInvalidateDelayed(1000)

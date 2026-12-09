@@ -55,7 +55,7 @@ class ControlsDevices(context: Context, private val language: String) {
             val rx = if (rtl) right - (x - left) - cw else x
             val rr = RectF(rx, y + row * 86f, rx + cw, y + row * 86f + 78f)
             val on = ch.first == sel
-            NeonUi.round(c, rr, 12f, if (on) Color.argb(24, 82, 247, 255) else Color.rgb(14, 20, 40), if (on) NeonUi.cyan else Color.argb(34, 82, 247, 255), 1f, p, if (on) Color.argb(51, 82, 247, 255) else 0)
+            NeonUi.round(c, rr, 12f, if (on) Color.argb(24, 82, 247, 255) else Color.rgb(4, 6, 12), if (on) NeonUi.cyan else Color.argb(34, 82, 247, 255), 1f, p, if (on) Color.argb(51, 82, 247, 255) else 0)
             NeonUi.label(c, ch.third, rr.centerX(), rr.top + 30f, 20f, Color.WHITE, NeonUi.bold, Paint.Align.CENTER, 0f, p)
             NeonUi.label(c, s("ctl_" + ch.first), rr.centerX(), rr.top + 52f, 11f, if (on) Color.WHITE else Color.rgb(174, 185, 213), NeonUi.bold, Paint.Align.CENTER, 0f, p)
             if (ch.first == mine) NeonUi.label(c, s("ctl_you"), rr.centerX(), rr.top + 67f, 8.5f, Color.rgb(255, 209, 102), NeonUi.bold, Paint.Align.CENTER, 0f, p)
@@ -102,7 +102,7 @@ class ControlsDevices(context: Context, private val language: String) {
                     for (cp in line) {
                         if (cp.kind == 0) {
                             val kr = RectF(x, ly + 2f, x + cp.w, ly + 22f)
-                            NeonUi.round(c, kr, 6f, Color.rgb(10, 16, 32), Color.argb(85, 82, 247, 255), 1f, p)
+                            NeonUi.round(c, kr, 6f, Color.rgb(3, 5, 10), Color.argb(85, 82, 247, 255), 1f, p)
                             NeonUi.label(c, cp.t, kr.centerX(), kr.centerY() + 4.2f, 12f, NeonUi.cyan, NeonUi.bold, Paint.Align.CENTER, 0f, p)
                         } else NeonUi.label(c, cp.t, x + cp.w / 2, ly + 16f, 11f, Color.rgb(107, 119, 153), NeonUi.bold, Paint.Align.CENTER, 0f, p)
                         x += cp.w + 4f

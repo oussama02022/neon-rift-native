@@ -58,7 +58,7 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
         c.save(); c.scale(scale, scale)
         NeonUi.backdrop(c, 360f, lh, System.nanoTime() / 1e9f, p)
         closeHit.set(mx(20f, 40f), 24f, mx(20f, 40f) + 40f, 64f)
-        NeonUi.round(c, closeHit, 20f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeHit, 20f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
@@ -71,10 +71,10 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
         p.reset(); p.isAntiAlias = true
         p.shader = LinearGradient(startHit.left, 0f, startHit.right, 0f, NeonUi.cyan, Color.rgb(236, 72, 153), Shader.TileMode.CLAMP)
         c.drawRoundRect(startHit, 14f, 14f, p); p.shader = null
-        NeonUi.label(c, t("story_startLevel"), startHit.centerX(), startHit.centerY() + 5f, 15f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, t("story_startLevel"), startHit.centerX(), startHit.centerY() + 5f, 15f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.CENTER, 0f, p)
         // list
         val panel = RectF(10f, 100f, 350f, startHit.top - 10f)
-        NeonUi.round(c, panel, 18f, Color.argb(210, 8, 14, 30), Color.argb(90, 82, 247, 255), 1.1f, p)
+        NeonUi.round(c, panel, 18f, Color.argb(210, 2, 4, 9), Color.argb(90, 82, 247, 255), 1.1f, p)
         c.save(); c.clipRect(panel.left + 1f, panel.top + 1f, panel.right - 1f, panel.bottom - 1f)
         hits.clear()
         var y = panel.top + 10f - scroll
@@ -88,13 +88,13 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
             if (r.bottom > panel.top && r.top < panel.bottom) {
                 val a = if (open) 1f else .55f
                 val gold = Color.rgb(255, 209, 102)
-                NeonUi.round(c, r, 14f, Color.rgb(10, 16, 30), if (sel) gold else Color.argb((120 * a).toInt(), 148, 163, 184), if (sel) 2f else 1.1f, p, if (sel) Color.argb(70, 255, 209, 102) else 0)
+                NeonUi.round(c, r, 14f, Color.rgb(3, 5, 9), if (sel) gold else Color.argb((120 * a).toInt(), 148, 163, 184), if (sel) 2f else 1.1f, p, if (sel) Color.argb(70, 255, 209, 102) else 0)
                 p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.strokeCap = Paint.Cap.ROUND; p.color = Color.argb((200 * a).toInt(), 226, 232, 240)
                 val ax = if (rtl) r.right - 1.5f else r.left + 1.5f
                 c.drawLine(ax, r.top + 14f, ax, r.bottom - 14f, p)
                 val tx0 = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(tx0, r.top + 14f, tx0 + 46f, r.top + 60f)
-                NeonUi.round(c, tile, 12f, Color.rgb(14, 22, 40), color and 0x00FFFFFF or ((200 * a).toInt() shl 24), 1.4f, p)
+                NeonUi.round(c, tile, 12f, Color.rgb(4, 7, 12), color and 0x00FFFFFF or ((200 * a).toInt() shl 24), 1.4f, p)
                 EmojiIcons.draw(c, if (pistol) "🔫" else w!!.icon, tile.centerX(), tile.centerY(), 24f, p, color)
                 val tx = if (rtl) tile.left - 10f else tile.right + 10f
                 val name = if (pistol) WeaponSelectStrings.t(lang, "weapon_pistol_name") else WeaponData.t(lang, w!!.nameKey)
@@ -128,7 +128,7 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
         c.restore()
         if (toast.isNotEmpty() && System.currentTimeMillis() < toastUntil) {
             val tr = RectF(100f, lh - 120f, 260f, lh - 84f)
-            NeonUi.round(c, tr, 18f, Color.argb(235, 12, 20, 40), NeonUi.border, 1f, p)
+            NeonUi.round(c, tr, 18f, Color.argb(235, 4, 6, 12), NeonUi.border, 1f, p)
             NeonUi.label(c, toast, 180f, tr.centerY() + 5f, 13f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER, 0f, p)
             postInvalidateDelayed(300)
         }

@@ -63,7 +63,7 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun panelBackground(stroke: Int = Color.rgb(35, 55, 78), fill: Int = Color.rgb(10, 18, 36)): GradientDrawable =
+    private fun panelBackground(stroke: Int = Color.rgb(35, 55, 78), fill: Int = Color.rgb(3, 5, 11)): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(16).toFloat()
@@ -409,7 +409,7 @@ class MainActivity : Activity() {
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
         val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = panelBackground(Color.argb(102, 82, 247, 255), Color.argb(238, 7, 14, 26)).apply { cornerRadius = dp(23).toFloat() }
+            background = panelBackground(Color.argb(102, 82, 247, 255), Color.argb(238, 2, 4, 8)).apply { cornerRadius = dp(23).toFloat() }
             visibility = View.GONE
             setOnClickListener {
                 val ok = view.switchWeapon()
@@ -425,7 +425,7 @@ class MainActivity : Activity() {
         view.setFire(fireMode, false)
         val fireBtn = text("🔥\n" + (mapOf("ar" to "أطلق", "en" to "Fire", "de" to "Feuer", "id" to "Tembak", "es" to "Disparar", "zh" to "射击", "hi" to "फायर", "tr" to "Ateş", "ja" to "発射", "fr" to "Tirer", "pt" to "Atirar", "ru" to "Стрелять")[selectedLanguage] ?: "Fire"), 12f, Color.rgb(255, 77, 109), true).apply {
             gravity = Gravity.CENTER
-            background = panelBackground(Color.rgb(255, 77, 109), Color.argb(238, 7, 14, 26)).apply { cornerRadius = dp(45).toFloat() }
+            background = panelBackground(Color.rgb(255, 77, 109), Color.argb(238, 2, 4, 8)).apply { cornerRadius = dp(45).toFloat() }
             visibility = View.GONE
             setOnTouchListener { v, e ->
                 when (e.actionMasked) {
@@ -643,7 +643,7 @@ class MainActivity : Activity() {
         }
         fun finish() { root?.removeView(box); reviveBusy = false }
         fun btn(label: String, strokeCol: Int, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
-            background = panelBackground(strokeCol, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
+            background = panelBackground(strokeCol, Color.argb(200, 3, 5, 11)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
         }
         box.addView(text("💖 " + ChallengeStrings.t(selectedLanguage, "revive_failed"), 26f, Color.rgb(77, 255, 184), true), LinearLayout.LayoutParams(-1, -2))
         box.addView(text(ChallengeStrings.t(selectedLanguage, "revive_chance_left") + "  " + (3 - adUsed) + "/3", 13f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -676,7 +676,7 @@ class MainActivity : Activity() {
         overlay.addView(text(DailyText.title(item, selectedLanguage), 14f, Color.rgb(122, 136, 165), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         if (win) overlay.addView(text("💎 +$paid", 22f, Color.rgb(255, 209, 102), true), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
         fun button(label: String, onClick: () -> Unit) = text(label, 15f, Color.WHITE, true).apply {
-            background = panelBackground(cyan, Color.argb(200, 10, 18, 36)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
+            background = panelBackground(cyan, Color.argb(200, 3, 5, 11)); setPadding(dp(18), dp(12), dp(18), dp(12)); setOnClickListener { onClick() }
         }
         if (!win) overlay.addView(button(MenuStrings.t(selectedLanguage, "retry").uppercase()) { stopGame(); startGame(challenge = item) }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(18) })
         overlay.addView(button(MenuStrings.t(selectedLanguage, "backToMenu").uppercase()) { stopGame(); showMainMenu() }, LinearLayout.LayoutParams(dp(220), -2).apply { topMargin = dp(12) })
@@ -710,7 +710,7 @@ class MainActivity : Activity() {
             val lvl = choices[i * 3 + 1]
             val rar = choices[i * 3 + 2].coerceIn(0, 3)
             val rc = rarCols[rar]
-            val surface = Color.rgb(10, 16, 32)
+            val surface = Color.rgb(3, 5, 10)
             fun cardBg(pending: Boolean) = GradientDrawable().apply {  // game-screens.css .choice.card-<rarity> / .pending-confirm
                 cornerRadius = dp(16).toFloat()
                 if (pending) { setColor(Color.rgb(8, 32, 26)); setStroke(dp(1) + 1, Color.rgb(77, 255, 184)) }
@@ -730,7 +730,7 @@ class MainActivity : Activity() {
             }
             val rtlDir = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
-            head.addView(text(rarNames[rar], 10f, Color.rgb(5, 8, 15), true).apply {  // .rar-ribbon
+            head.addView(text(rarNames[rar], 10f, Color.rgb(2, 2, 4), true).apply {  // .rar-ribbon
                 background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(rc) }
                 setPadding(dp(8), dp(3), dp(8), dp(3))
             })
@@ -749,14 +749,14 @@ class MainActivity : Activity() {
             val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
             titleRow.addView(text(info.icon, 18f, Color.WHITE).apply {  // .card-icon
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(dp(1) + 1, rc) }
+                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(dp(1) + 1, rc) }
             }, LinearLayout.LayoutParams(dp(34), dp(34)))
             titleRow.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, rc, true).apply { setPadding(dp(10), 0, dp(10), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(titleRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             val lvRow = LinearLayout(this).apply {  // .card-level
                 orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(5, 8, 15)); setStroke(1, Color.rgb(28, 42, 68)) }
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(1, Color.rgb(28, 42, 68)) }
                 setPadding(dp(9), dp(5), dp(9), dp(5))
             }
             lvRow.addView(text("Lv", 11f, Color.rgb(127, 140, 173), true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -791,7 +791,7 @@ class MainActivity : Activity() {
         }
         var busy = false
         val reroll = text(icon + RerollStrings.t(selectedLanguage, key), 15f, Color.WHITE, true)
-        reroll.background = panelBackground(Color.rgb(35, 55, 78), Color.argb(200, 10, 18, 36))
+        reroll.background = panelBackground(Color.rgb(35, 55, 78), Color.argb(200, 3, 5, 11))
         reroll.setPadding(dp(18), dp(12), dp(18), dp(12))
         reroll.setOnClickListener {
             when (state) {
@@ -822,7 +822,7 @@ class MainActivity : Activity() {
             val lvl = RelicStore.level(this, r.id)
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(10, 16, 32)); setStroke(dp(2), r.color) }
+                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(3, 5, 10)); setStroke(dp(2), r.color) }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
                 setOnClickListener { view.pickRelic(slot); root?.removeView(overlay); levelUpOverlay = null }
             }
@@ -861,23 +861,23 @@ class MainActivity : Activity() {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
             val isCur = offer[slot + 1] == cur
             val card = FrameLayout(this).apply {
-                background = box(Color.rgb(4, 8, 18), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
+                background = box(Color.rgb(1, 2, 5), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
             // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
             val side = if (ar) Gravity.END else Gravity.START
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (ar) 14 else 16), dp(14), dp(if (ar) 16 else 14), dp(14)) }
-            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(5, 8, 15), w.color, 14f, 1.5f) }
+            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(2, 2, 4), w.color, 14f, 1.5f) }
             val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2).apply { gravity = g; topMargin = dp(top) }) }
             add(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), 0)
-            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(5, 8, 15), w.color, 6f) }, 5)
+            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(2, 2, 4), w.color, 6f) }, 5)
             add(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)).apply { gravity = side }, 5)
             val st = WeaponData.cardStats[w.id]
             if (st != null) {
                 val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
-                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(5, 8, 15), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
                 add(chips, 7)
             }
             val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
@@ -888,7 +888,7 @@ class MainActivity : Activity() {
             val bar = View(this).apply { setBackgroundColor(w.color) }
             card.addView(bar, FrameLayout.LayoutParams(dp(3), dp(1), side))
             row.addOnLayoutChangeListener { _, _, t, _, bt, _, _, _, _ -> if (bar.layoutParams.height != bt - t) { bar.layoutParams.height = bt - t; bar.requestLayout() } }
-            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(5, 8, 15), true).apply {
+            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(2, 2, 4), true).apply {
                 setPadding(dp(8), dp(3), dp(8), dp(3)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 209, 102), Color.rgb(255, 159, 67))).apply { cornerRadius = dp(6).toFloat() }
             }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (ar) Gravity.START else Gravity.END)).apply { topMargin = dp(8); leftMargin = dp(8); rightMargin = dp(8) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
@@ -896,7 +896,7 @@ class MainActivity : Activity() {
         if (!forced) {
             val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
             overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
-                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(4, 8, 18), Color.rgb(30, 41, 59), 14f, 1.5f)
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(1, 2, 5), Color.rgb(30, 41, 59), 14f, 1.5f)
                 setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
             }, LinearLayout.LayoutParams(-1, -2))
         }

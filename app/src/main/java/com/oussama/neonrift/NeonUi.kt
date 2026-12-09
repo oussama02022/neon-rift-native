@@ -20,7 +20,7 @@ object NeonUi {
     val purple = Color.rgb(167, 139, 250)
     val pink = Color.rgb(236, 72, 153)
     val gold = Color.rgb(255, 209, 102)
-    val panel = Color.rgb(4, 8, 18)         // OLED: near-black panels (was #0a1226)
+    val panel = Color.rgb(1, 2, 5)         // OLED: near-black panels (was #0a1226)
     val border = Color.rgb(30, 41, 59)      // #1e293b
     val slate = Color.rgb(148, 163, 184)
     val text = Color.rgb(224, 242, 254)     // #e0f2fe
@@ -111,7 +111,7 @@ object NeonUi {
         p.color = pink; c.drawArc(box, 100f + t * 40f, 100f, false, p)
         val ir = r * .64f
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL
-        p.shader = RadialGradient(cx, cy, ir, Color.rgb(14, 40, 56), Color.rgb(8, 22, 36), Shader.TileMode.CLAMP)
+        p.shader = RadialGradient(cx, cy, ir, Color.rgb(14, 40, 56), Color.rgb(2, 7, 11), Shader.TileMode.CLAMP)
         c.drawCircle(cx, cy, ir, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = .8f; p.color = cyan and 0x00FFFFFF or 0x55000000
         c.drawCircle(cx, cy, ir, p)

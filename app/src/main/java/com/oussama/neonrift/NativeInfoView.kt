@@ -81,7 +81,7 @@ class NativeInfoView(context: Context, private val language: String, private val
         c.save(); c.scale(scale, scale)
         NeonUi.backdrop(c, 360f, lh, System.nanoTime() / 1e9f, p)
         closeHit.set(mx(20f, 40f), 24f, mx(20f, 40f) + 40f, 64f)
-        NeonUi.round(c, closeHit, 20f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeHit, 20f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
@@ -91,7 +91,7 @@ class NativeInfoView(context: Context, private val language: String, private val
         for (i in 0..1) {
             val r = tabHits[i]; r.set(24f + i * 160f, 92f, 24f + i * 160f + 152f, 124f)
             val on = i == tab
-            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(11, 18, 36), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p)
+            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(3, 5, 11), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p)
             NeonUi.label(c, s(if (i == 0) "tabEnemies" else "tabBosses"), r.centerX(), r.centerY() + 5f, 13.5f, if (on) NeonUi.text else Color.rgb(100, 116, 139), NeonUi.black, Paint.Align.CENTER, .03f, p)
         }
         val top = 132f
@@ -120,19 +120,19 @@ class NativeInfoView(context: Context, private val language: String, private val
             val ch = if (!seen) 70f else max(70f, 34f + lines.size * 15f + (if (pat != null) 22f else 0f) + (if (stats.isNotEmpty()) 26f else 0f) + 10f)
             val r = RectF(16f, y, 344f, y + ch)
             if (r.bottom > top && r.top < lh && !seen) {  // .info-card-v2.locked: dashed lock tile, ???, hint
-                NeonUi.round(c, r, 14f, Color.rgb(10, 18, 34), Color.argb(90, 120, 135, 165), 1.2f, p)
+                NeonUi.round(c, r, 14f, Color.rgb(3, 5, 10), Color.argb(90, 120, 135, 165), 1.2f, p)
                 val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
-                NeonUi.round(c, tile, 12f, Color.rgb(8, 12, 24), Color.argb(110, 120, 135, 165), 1f, p)
+                NeonUi.round(c, tile, 12f, Color.rgb(2, 4, 7), Color.argb(110, 120, 135, 165), 1f, p)
                 EmojiIcons.draw(c, "🔒", tile.centerX(), tile.centerY(), 24f, p, Color.rgb(150, 160, 185))
                 val tx = if (rtl) tile.left - 12f else tile.right + 12f
                 NeonUi.label(c, "? ? ?", tx, r.top + 30f, 15f, Color.rgb(100, 116, 139), NeonUi.black, al(true), 0f, p)
                 NeonUi.label(c, if (tab == 0) InfoLocked.enemy(language) else InfoLocked.boss(language), tx, r.top + 50f, 11.5f, Color.rgb(100, 116, 139), NeonUi.bold, al(true), 0f, p)
             } else if (r.bottom > top && r.top < lh) {
-                NeonUi.round(c, r, 14f, Color.rgb(10, 20, 36), e.color and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                NeonUi.round(c, r, 14f, Color.rgb(3, 6, 11), e.color and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
                 val ix = if (rtl) r.right - 14f - 46f else r.left + 14f
                 val tile = RectF(ix, r.top + 12f, ix + 46f, r.top + 58f)
-                NeonUi.round(c, tile, 12f, Color.rgb(14, 24, 40), e.color and 0x00FFFFFF or 0x66000000, 1f, p, e.color and 0x00FFFFFF or 0x44000000)
+                NeonUi.round(c, tile, 12f, Color.rgb(4, 7, 12), e.color and 0x00FFFFFF or 0x66000000, 1f, p, e.color and 0x00FFFFFF or 0x44000000)
                 val sc = spriteCell(e.id); val sh = if (sc != null) ensureSheet() else null
                 if (sc != null && sh != null) {
                     srcR.set((sc % cells) * cell, (sc / cells) * cell, (sc % cells) * cell + cell, (sc / cells) * cell + cell)
@@ -147,7 +147,7 @@ class NativeInfoView(context: Context, private val language: String, private val
                     p.reset(); p.textSize = 10.5f; p.typeface = NeonUi.bold
                     val pw = p.measureText(pat) + 18f
                     val pr = if (rtl) RectF(tx - pw, ly - 4f, tx, ly + 14f) else RectF(tx, ly - 4f, tx + pw, ly + 14f)
-                    NeonUi.round(c, pr, 8f, Color.rgb(24, 20, 44), Color.rgb(90, 70, 150), 1f, p)
+                    NeonUi.round(c, pr, 8f, Color.rgb(7, 6, 13), Color.rgb(90, 70, 150), 1f, p)
                     NeonUi.label(c, pat, pr.centerX(), pr.centerY() + 4f, 10.5f, NeonUi.purple, NeonUi.bold, Paint.Align.CENTER, 0f, p)
                     ly += 22f
                 }
@@ -156,7 +156,7 @@ class NativeInfoView(context: Context, private val language: String, private val
                     for ((col, v) in stats) {
                         val cw = 14f + p.apply { reset(); textSize = 11f; typeface = NeonUi.mono }.measureText(v) + 12f
                         val cr = if (rtl) RectF(cx - cw, ly - 8f, cx, ly + 10f) else RectF(cx, ly - 8f, cx + cw, ly + 10f)
-                        NeonUi.round(c, cr, 7f, Color.rgb(6, 12, 24), Color.argb(90, 120, 135, 165), 1f, p)
+                        NeonUi.round(c, cr, 7f, Color.rgb(2, 4, 7), Color.argb(90, 120, 135, 165), 1f, p)
                         p.reset(); p.isAntiAlias = true; p.color = col
                         c.drawCircle(if (rtl) cr.right - 9f else cr.left + 9f, cr.centerY(), 3.2f, p)
                         NeonUi.label(c, v, if (rtl) cr.right - 16f else cr.left + 16f, cr.centerY() + 4f, 11f, NeonUi.text, NeonUi.mono, al(true), 0f, p)

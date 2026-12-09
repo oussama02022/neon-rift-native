@@ -78,7 +78,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
     override fun onDraw(c: Canvas) {
         val w = width / d
         c.save(); c.scale(d, d)
-        p.reset(); p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 44f, Color.argb(168, 3, 7, 18), Color.argb(0, 3, 7, 18), Shader.TileMode.CLAMP)
+        p.reset(); p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 44f, Color.argb(168, 1, 2, 5), Color.argb(0, 1, 2, 5), Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, 44f, p); p.shader = null
         val ar = language == "ar"
         val hp = if (s[5] > 0) (s[4] / s[5]).coerceIn(0f, 1f) else 0f
@@ -108,7 +108,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
         // enemy-count pill (right, under bar)
         val r = RectF(w - 10f - 56f, 62f, w - 10f, 80f)
         fade(c, 3, r) {
-        NeonUi.round(c, r, 9f, Color.argb(128, 5, 8, 20), Color.argb(150, 255, 107, 134), 1f, p)
+        NeonUi.round(c, r, 9f, Color.argb(128, 2, 2, 6), Color.argb(150, 255, 107, 134), 1f, p)
         NeonUi.label(c, if (s.size > 14 && s[13] >= 0) (if (rtl) s[13].toInt().toString() + " / " + s[14].toInt() + " ☠" else "☠ " + s[13].toInt() + " / " + s[14].toInt()) else (if (rtl) s[8].toInt().toString() + " ☠" else "☠ " + s[8].toInt()), r.centerX(), r.centerY() + 4f, 11f, Color.rgb(255, 107, 134), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         val b = boss
@@ -130,7 +130,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
             for (i in 0 until minOf(6, pw.size)) {
                 if (pw[i] <= 0f) continue
                 val br = RectF(w - 10f - 56f, py, w - 10f, py + 18f)
-                NeonUi.round(c, br, 8f, Color.argb(153, 6, 12, 26), Color.argb(85, 82, 247, 255), 1f, p)
+                NeonUi.round(c, br, 8f, Color.argb(153, 2, 4, 8), Color.argb(85, 82, 247, 255), 1f, p)
                 NeonUi.label(c, icons[i], br.left + 14f, br.centerY() + 4f, 12f, NeonUi.cyan, NeonUi.black, Paint.Align.CENTER, 0f, p)
                 NeonUi.label(c, Math.ceil(pw[i].toDouble()).toInt().toString() + "s", br.right - 8f, br.centerY() + 3.5f, 9f, NeonUi.gold, NeonUi.mono, Paint.Align.RIGHT, 0f, p)
                 py += 21f
@@ -145,7 +145,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
             for (k in 0 until 3) {
                 val t = pw[6 + k]; if (t <= 0f) continue
                 val br = RectF(w - 10f - 56f, cy, w - 10f, cy + 22f)
-                NeonUi.round(c, br, 8f, Color.argb(153, 6, 12, 26), kinds[k].second, 1f, p)
+                NeonUi.round(c, br, 8f, Color.argb(153, 2, 4, 8), kinds[k].second, 1f, p)
                 NeonUi.label(c, XFxStrings.name(kinds[k].first, language), br.centerX(), br.top + 11f, 9f, kinds[k].second, NeonUi.black, Paint.Align.CENTER, 0f, p)
                 val bar = RectF(br.left + 6f, br.bottom - 6f, br.right - 6f, br.bottom - 3f)
                 NeonUi.round(c, bar, 1.5f, Color.argb(60, 255, 255, 255), 0, 0f, p)
@@ -181,7 +181,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
                 val tw = txt.length * 7.2f + 18f
                 val pr = RectF(6f + rise, cy - 54f - (if (age > .7f) (age - .7f) / .3f * 8f else 0f), 6f + rise + tw, cy - 36f - (if (age > .7f) (age - .7f) / .3f * 8f else 0f))
                 c.saveLayerAlpha(pr.left - 4f, pr.top - 4f, pr.right + 4f, pr.bottom + 4f, (a * 255).toInt().coerceIn(0, 255))
-                NeonUi.round(c, pr, 8f, Color.argb(153, 5, 8, 15), Color.argb(136, 255, 209, 102), 1f, p)
+                NeonUi.round(c, pr, 8f, Color.argb(153, 2, 2, 4), Color.argb(136, 255, 209, 102), 1f, p)
                 NeonUi.label(c, txt, pr.left + 9f, pr.centerY() + 4f, 12f, gold, NeonUi.black, Paint.Align.LEFT, .05f, p)
                 c.restore()
             }
@@ -191,7 +191,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
             val h = height / this.d
             val br = RectF(10f, h - 250f, 118f, h - 226f)
             fade(c, 6, br) {
-            NeonUi.round(c, br, 10f, Color.argb(153, 6, 12, 26), d.color, 1f, p)
+            NeonUi.round(c, br, 10f, Color.argb(153, 2, 4, 8), d.color, 1f, p)
             NeonUi.label(c, d.icon, br.left + 14f, br.centerY() + 5f, 14f, d.color, NeonUi.black, Paint.Align.CENTER, 0f, p)
             NeonUi.label(c, CompData.t(language, "comp_" + d.id + "_name"), br.left + 28f, br.top + 10f, 9f, Color.WHITE, NeonUi.black, Paint.Align.LEFT, 0f, p)
             val bar = RectF(br.left + 28f, br.bottom - 8f, br.right - 8f, br.bottom - 4f)

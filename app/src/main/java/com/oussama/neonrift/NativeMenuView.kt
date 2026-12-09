@@ -148,7 +148,7 @@ class NativeMenuView(
         // difficulty chip
         val label = "◈  " + s("diff_" + SettingsStore.str(context, "difficulty")); p.reset(); p.typeface = NeonUi.black; p.textSize = 13.5f
         val chipW = p.measureText(label) + 36f; val chip = RectF(cx - chipW / 2, 477f, cx + chipW / 2, 506f); buttons.add(btn(Action.DIFFICULTY, chip))
-        NeonUi.round(c, chip, 14.5f, Color.rgb(8, 30, 40), NeonUi.cyan and 0x00FFFFFF or 0x77000000, 1.3f, p, NeonUi.cyan and 0x00FFFFFF or 0x44000000)
+        NeonUi.round(c, chip, 14.5f, Color.rgb(2, 9, 12), NeonUi.cyan and 0x00FFFFFF or 0x77000000, 1.3f, p, NeonUi.cyan and 0x00FFFFFF or 0x44000000)
         NeonUi.label(c, label, chip.centerX(), chip.centerY() + 5f, 13.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
 
         // tiles 2x2

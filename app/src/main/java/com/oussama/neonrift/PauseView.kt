@@ -29,7 +29,7 @@ class HudButtonsView(context: Context, private val onTap: (Int) -> Unit) : View(
         c.save(); c.scale(density, density); alpha = .5f
         for (i in 0..2) {
             val r = rect(i); val d = if (down == i) 1f else 0f
-            NeonUi.round(c, RectF(r.left + d, r.top + d, r.right - d, r.bottom - d), 8f, Color.argb(204, 5, 10, 20), Color.argb(85, 82, 247, 255), 1f, p)
+            NeonUi.round(c, RectF(r.left + d, r.top + d, r.right - d, r.bottom - d), 8f, Color.argb(204, 2, 3, 6), Color.argb(85, 82, 247, 255), 1f, p)
             NeonIcons.draw(c, if (i == 0) (if (paused) "play" else "pause") else if (i == 1) "chart" else "gear", r.centerX(), r.centerY(), 15f, NeonUi.cyan, p)
         }
         c.restore()
@@ -69,7 +69,7 @@ class PauseView(
         c.drawColor(Color.argb(225, 0, 0, 0))
         val pw = min(300f, lw - 48f); val ph = 330f; val px = (lw - pw) / 2f; val py = (lh - ph) / 2f
         val card = RectF(px, py, px + pw, py + ph)
-        NeonUi.round(c, card, 24f, Color.rgb(8, 14, 30), Color.argb(150, 82, 247, 255), 1.5f, p)
+        NeonUi.round(c, card, 24f, Color.rgb(2, 4, 9), Color.argb(150, 82, 247, 255), 1.5f, p)
         val cx = lw / 2f
         p.reset(); p.isAntiAlias = true; p.color = Color.rgb(10, 36, 52); c.drawCircle(cx, py + 62f, 36f, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = 1.4f; p.color = NeonUi.cyan and 0x00FFFFFF or 0x88000000.toInt(); c.drawCircle(cx, py + 62f, 36f, p)
@@ -84,7 +84,7 @@ class PauseView(
                 p.reset(); p.isAntiAlias = true
                 p.shader = LinearGradient(rr.left, 0f, rr.right, 0f, intArrayOf(NeonUi.cyan, NeonUi.purple, NeonUi.pink), null, Shader.TileMode.CLAMP)
                 c.drawRoundRect(rr, 16f, 16f, p)
-                NeonUi.label(c, label.uppercase(), rr.centerX(), rr.centerY() + 6f, 16f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.CENTER, .08f, p)
+                NeonUi.label(c, label.uppercase(), rr.centerX(), rr.centerY() + 6f, 16f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.CENTER, .08f, p)
             } else {
                 NeonUi.round(c, rr, 16f, NeonUi.panel, NeonUi.border, 1.5f, p)
                 NeonUi.label(c, label, rr.centerX(), rr.centerY() + 5f, 14.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)

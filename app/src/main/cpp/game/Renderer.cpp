@@ -79,7 +79,7 @@ bool Renderer::init() {
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_CULL_FACE);
     glEnable(GL_BLEND);
-    glClearColor(.012f, .016f, .04f, 1);
+    glClearColor(0, 0, 0, 1);
 
     GLuint vs = compile(GL_VERTEX_SHADER, kVertexSrc), fs = compile(GL_FRAGMENT_SHADER, kFragmentSrc);
     if (!vs || !fs) return false;
@@ -480,7 +480,8 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
     const float t = bgT_, W = (float)vw_, H = (float)vh_;
     const float px = g.playerX * H * .5f, py = -g.playerY * H * .5f;  // JS player position in px (y down)
     const BgScene& sc = kBgScenes[scene];
-    const Rgb ci = hexRgb(sc.inner), co = hexRgb(sc.outer), c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
+    const Rgb ci = scale(hexRgb(sc.inner), .22f), co = Rgb{0, 0, 0},  // OLED: deep black field, only a faint tint in the middle
+                   c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto wr = [](float v, float m) { return std::fmod(std::fmod(v, m) + m, m); };
     rect(0, 0, W, H, C(ci, 1), C(ci, 1), C(co, 1), C(co, 1), false);
 

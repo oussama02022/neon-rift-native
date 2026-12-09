@@ -58,7 +58,7 @@ class NativeLanguageView(
             cards.add(lang.code to r)
             val on = lang.code == selected; val rtl = lang.code == "ar"
             val rr = if (down == lang.code) RectF(r.left + .8f, r.top + .8f, r.right - .8f, r.bottom - .8f) else r
-            NeonUi.round(c, rr, 16f, if (on) Color.rgb(10, 26, 44) else NeonUi.panel, if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.5f, p, if (on) NeonUi.cyan and 0x00FFFFFF or 0x66000000 else 0)
+            NeonUi.round(c, rr, 16f, if (on) Color.rgb(3, 8, 13) else NeonUi.panel, if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.5f, p, if (on) NeonUi.cyan and 0x00FFFFFF or 0x66000000 else 0)
             val fx = if (rtl) rr.right - 40f else rr.left + 13f
             NeonUi.label(c, lang.flag, fx, rr.centerY() + 9f, 26f, Color.WHITE, NeonUi.bold, Paint.Align.LEFT, 0f, p)
             val tx = if (rtl) rr.right - 50f else rr.left + 52f; val al = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
@@ -71,7 +71,7 @@ class NativeLanguageView(
             if (on) {
                 val kx = if (rtl) rr.left + 22f else rr.right - 22f
                 p.reset(); p.isAntiAlias = true; p.color = NeonUi.cyan; c.drawCircle(kx, rr.centerY(), 10.5f, p)
-                NeonIcons.draw(c, "check", kx, rr.centerY(), 14f, Color.rgb(4, 14, 25), p)
+                NeonIcons.draw(c, "check", kx, rr.centerY(), 14f, Color.rgb(1, 4, 8), p)
             }
         }
 
@@ -84,8 +84,8 @@ class NativeLanguageView(
         c.drawRoundRect(bb, 18f, 18f, p)
         val txt = MenuStrings.t(ui, "langSelect_confirm").uppercase(); p.reset(); p.typeface = NeonUi.black; p.textSize = 17f; p.letterSpacing = .12f
         val tw = p.measureText(txt) + 34f; val sx = bb.centerX() - tw / 2f
-        NeonIcons.draw(c, "check", sx + 10f, bb.centerY(), 20f, Color.rgb(8, 12, 24), p)
-        NeonUi.label(c, txt, sx + 34f, bb.centerY() + 6f, 17f, Color.rgb(8, 12, 24), NeonUi.black, Paint.Align.LEFT, .12f, p)
+        NeonIcons.draw(c, "check", sx + 10f, bb.centerY(), 20f, Color.rgb(2, 4, 7), p)
+        NeonUi.label(c, txt, sx + 34f, bb.centerY() + 6f, 17f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.LEFT, .12f, p)
         c.restore()
     }
 

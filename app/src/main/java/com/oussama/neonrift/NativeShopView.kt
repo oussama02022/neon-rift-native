@@ -68,7 +68,7 @@ class NativeShopView(
 
         // header: close | title | shard pill
         val closeR = RectF(mx(24f, 40f), 28f, mx(24f, 40f) + 40f, 68f)
-        NeonUi.round(c, closeR, 20f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeR, 20f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
@@ -78,7 +78,7 @@ class NativeShopView(
         val shards = MetaStore.shards(ctx)
         val pillW = 82f
         val pill = RectF(if (rtl) 24f else 254f, 28f, (if (rtl) 24f else 254f) + pillW, 68f)
-        NeonUi.round(c, pill, 14f, Color.rgb(24, 22, 28), Color.rgb(110, 90, 50), 1.2f, p)
+        NeonUi.round(c, pill, 14f, Color.rgb(7, 7, 8), Color.rgb(110, 90, 50), 1.2f, p)
         NeonIcons.draw(c, "shard", pill.left + 20f, pill.centerY(), 16f, NeonUi.gold, p)
         txt(c, shards.toString(), pill.left + 32f, pill.centerY() + 6.5f, 18f, NeonUi.gold, NeonUi.mono, Paint.Align.LEFT)
 
@@ -91,7 +91,7 @@ class NativeShopView(
             val x = stripL + i * (tabW + gap) - tabScroll
             val r = RectF(x, ty, x + tabW, ty + th)
             val on = i == tab
-            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(11, 18, 36), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p, if (on) (NeonUi.cyan and 0x00FFFFFF or 0x55000000) else 0)
+            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(3, 5, 11), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p, if (on) (NeonUi.cyan and 0x00FFFFFF or 0x55000000) else 0)
             txt(c, tb.second, r.centerX(), r.top + 24f, 17f, if (on) NeonUi.text else dim, NeonUi.bold, Paint.Align.CENTER)
             txt(c, s(tb.first), r.centerX(), r.top + 44f, 10.5f, if (on) NeonUi.text else dim, NeonUi.bold, Paint.Align.CENTER)
             hits.add(Hit(RectF(maxOf(r.left, stripL), r.top, minOf(r.right, stripR), r.bottom), 1, i))
@@ -100,7 +100,7 @@ class NativeShopView(
 
         // content card
         val card = RectF(24f, 148f, 336f, lh - 28f)
-        NeonUi.round(c, card, 20f, Color.rgb(9, 15, 32), Color.rgb(30, 50, 70), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(30, 50, 70), 1.2f, p)
         c.save(); c.clipRect(card.left + 6f, card.top + 6f, card.right - 6f, card.bottom - 6f)
         var y = card.top + 12f - scroll
         if (tab == 3) {
@@ -116,13 +116,13 @@ class NativeShopView(
                     val rl = eqList.getOrNull(i)
                     if (sr.bottom > card.top && sr.top < card.bottom) {
                         if (rl != null) {
-                            NeonUi.round(c, sr, 14f, Color.rgb(10, 20, 36), rl.color and 0x00FFFFFF or 0xAA000000.toInt(), 1.6f, p)
+                            NeonUi.round(c, sr, 14f, Color.rgb(3, 6, 11), rl.color and 0x00FFFFFF or 0xAA000000.toInt(), 1.6f, p)
                             EmojiIcons.draw(c, rl.icon, sr.centerX(), sr.top + 28f, 26f, p)
                             txt(c, RelicData.t(language, relicName(rl.id)), sr.centerX(), sr.top + 58f, 10.5f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER)
                             txt(c, "×", sr.right - 10f, sr.top + 15f, 15f, dim, NeonUi.black, Paint.Align.CENTER)
                             hits.add(Hit(sr, 4, rl))
                         } else {
-                            NeonUi.round(c, sr, 14f, Color.rgb(8, 14, 26), Color.rgb(40, 56, 78), 1f, p)
+                            NeonUi.round(c, sr, 14f, Color.rgb(2, 4, 8), Color.rgb(40, 56, 78), 1f, p)
                             txt(c, "◇", sr.centerX(), sr.top + 36f, 24f, dim, NeonUi.black, Paint.Align.CENTER)
                             txt(c, RelicSlotStrings.empty(language), sr.centerX(), sr.top + 58f, 10.5f, dim, NeonUi.bold, Paint.Align.CENTER)
                         }
@@ -139,7 +139,7 @@ class NativeShopView(
                 val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val rc = rarCol[r0.rarity.coerceIn(0, 3)]
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else r0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), (if (eq) Color.rgb(77, 255, 184) else r0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
                     p.reset(); p.color = r0.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
                     val tile = RectF(r.centerX() - 26f, r.top + 12f, r.centerX() + 26f, r.top + 64f)
                     NeonUi.round(c, tile, 14f, Color.rgb(16, 30, 46), r0.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
@@ -163,7 +163,7 @@ class NativeShopView(
                         val up = RectF(bx, buy.top - 30f, bx + bw, buy.top - 6f)
                         val ok = cost >= 0 && MetaStore.shards(ctx) >= cost
                         val ufg = if (ok) Color.rgb(255, 176, 70) else dim
-                        NeonUi.round(c, up, 12f, Color.rgb(24, 20, 36), ufg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
+                        NeonUi.round(c, up, 12f, Color.rgb(7, 6, 11), ufg and 0x00FFFFFF or 0x99000000.toInt(), 1f, p)
                         val lv = "L" + RelicStore.level(ctx, r0.id)
                         txt(c, if (cost < 0) "$lv ✓" else "$lv ▲ $cost", up.centerX(), up.centerY() + 5f, 12f, ufg, NeonUi.black, Paint.Align.CENTER)
                         hits.add(Hit(up, 40, r0))
@@ -182,10 +182,10 @@ class NativeShopView(
                 val gx = if (rtl != (col == 1)) cl + gw + 8f else cl
                 val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else k0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), (if (eq) Color.rgb(77, 255, 184) else k0.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
                     p.reset(); p.color = k0.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
                     val tile = RectF(r.centerX() - 30f, r.top + 12f, r.centerX() + 30f, r.top + 72f)
-                    NeonUi.round(c, tile, 14f, Color.rgb(8, 14, 26), k0.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
+                    NeonUi.round(c, tile, 14f, Color.rgb(2, 4, 8), k0.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
                     val sheetBm = ArtSheet.get(context)
                     if (sheetBm != null) {  // companion sprite (atlas comp_N = 35 + CompData index)
                         ArtSheet.src(35 + n, skinSrc)
@@ -217,7 +217,7 @@ class NativeShopView(
                 val r = RectF(cl, y, cr, y + ch)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val acc = w0.color
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), acc and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), acc and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
                     val ix = if (rtl) r.right - 14f - 34f else r.left + 14f
                     val tile = RectF(ix, r.top + 10f, ix + 34f, r.top + 44f)
                     NeonUi.round(c, tile, 10f, Color.rgb(16, 30, 46), acc and 0x00FFFFFF or 0x66000000, 1f, p)
@@ -231,7 +231,7 @@ class NativeShopView(
                     for (u in w0.ups) {
                         val lvl = WeaponStore.level(ctx, w0.id, u.key); val cost = WeaponStore.cost(lvl)
                         val row = RectF(r.left + 8f, uy, r.right - 8f, uy + 52f)
-                        NeonUi.round(c, row, 12f, Color.rgb(8, 14, 28), Color.rgb(24, 38, 58), 1f, p)
+                        NeonUi.round(c, row, 12f, Color.rgb(2, 4, 8), Color.rgb(24, 38, 58), 1f, p)
                         EmojiIcons.draw(c, u.icon, if (rtl) row.right - 22f else row.left + 22f, row.top + 18f, 18f, p)
                         val ux = if (rtl) row.right - 42f else row.left + 42f
                         txt(c, WeaponData.t(language, "wup_" + u.key), ux, row.top + 22f, 12.5f, NeonUi.text, NeonUi.black, al(true))
@@ -275,10 +275,10 @@ class NativeShopView(
                 val gx = if (rtl != (col == 1)) cl + gw + 8f else cl  // LTR: col0 left; RTL: col0 right
                 val r = RectF(gx, y + row * (gh + 8f), gx + gw, y + row * (gh + 8f) + gh)
                 if (r.bottom > card.top && r.top < card.bottom) {
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), (if (eq) Color.rgb(77, 255, 184) else sk.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), (if (eq) Color.rgb(77, 255, 184) else sk.color and 0x00FFFFFF or 0x88000000.toInt()), if (eq) 1.8f else 1.2f, p)
                     p.reset(); p.color = sk.color and 0x00FFFFFF or 0xFF000000.toInt(); c.drawRect(r.left + 14f, r.top, r.right - 14f, r.top + 2.5f, p)
                     val tile = RectF(r.centerX() - 30f, r.top + 12f, r.centerX() + 30f, r.top + 72f)
-                    NeonUi.round(c, tile, 14f, Color.rgb(8, 14, 26), sk.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
+                    NeonUi.round(c, tile, 14f, Color.rgb(2, 4, 8), sk.color and 0x00FFFFFF or 0x99000000.toInt(), 1.5f, p)
                     val sheetBm = ArtSheet.skinCell(sk.id)?.let { ci -> ArtSheet.get(context)?.let { it to ci } }
                     if (sheetBm != null) {
                         ArtSheet.src(sheetBm.second, skinSrc)
@@ -316,7 +316,7 @@ class NativeShopView(
                 val sx = if (rtl) cr - (si + 1) * subW - si * 8f else cl + si * (subW + 8f)
                 val sr = RectF(sx, y, sx + subW, y + 34f)
                 val on = si == shardSub
-                NeonUi.round(c, sr, 12f, if (on) Color.argb(60, 82, 247, 255) else Color.rgb(10, 20, 36), if (on) NeonUi.cyan else Color.rgb(30, 44, 70), 1.2f, p)
+                NeonUi.round(c, sr, 12f, if (on) Color.argb(60, 82, 247, 255) else Color.rgb(3, 6, 11), if (on) NeonUi.cyan else Color.rgb(30, 44, 70), 1.2f, p)
                 txt(c, (if (si == 0) "💎 " else "📺 ") + ShopAdsStrings.t(language, if (si == 0) "shards_buy_real" else "getShards").removePrefix("◆ "), sr.centerX(), sr.centerY() + 4f, 12f, if (on) NeonUi.cyan else NeonUi.text, NeonUi.bold, Paint.Align.CENTER)
                 hits.add(Hit(sr, 9, si))
             }
@@ -325,7 +325,7 @@ class NativeShopView(
                 val r = RectF(cl, y, cr, y + 84f)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val w = AdPackStore.watched(context, pk.id)
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), Color.rgb(30, 44, 70), 1.4f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), Color.rgb(30, 44, 70), 1.4f, p)
                     val ix = if (rtl) r.right - 14f - 44f else r.left + 14f
                     val tile = RectF(ix, r.top + 14f, ix + 44f, r.top + 58f)
                     NeonUi.round(c, tile, 12f, Color.rgb(16, 30, 46), Color.argb(100, 82, 247, 255), 1f, p)
@@ -340,7 +340,7 @@ class NativeShopView(
                     val bw = 84f; val bx = if (rtl) r.left + 12f else r.right - 12f - bw
                     val btn = RectF(bx, r.top + 28f, bx + bw, r.top + 56f)
                     NeonUi.round(c, btn, 12f, if (w > 0) Color.rgb(40, 70, 90) else Color.rgb(82, 247, 255), Color.argb(150, 160, 240, 255), 1f, p)
-                    txt(c, "📺 " + (if (w > 0) (pk.ads - w).toString() else ShopAdsStrings.t(language, "shardPackWatch").removePrefix("◆ ")), btn.centerX(), btn.centerY() + 4f, 12f, if (w > 0) NeonUi.text else Color.rgb(5, 15, 25), NeonUi.black, Paint.Align.CENTER)
+                    txt(c, "📺 " + (if (w > 0) (pk.ads - w).toString() else ShopAdsStrings.t(language, "shardPackWatch").removePrefix("◆ ")), btn.centerX(), btn.centerY() + 4f, 12f, if (w > 0) NeonUi.text else Color.rgb(2, 4, 8), NeonUi.black, Paint.Align.CENTER)
                     hits.add(Hit(btn, 10, pk))
                 }
                 y += 94f
@@ -348,7 +348,7 @@ class NativeShopView(
                 val r = RectF(cl, y, cr, y + 84f)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val edge = if (pr.popular) NeonUi.cyan else if (pr.bestValue) NeonUi.gold else Color.rgb(30, 44, 70)
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), edge and 0x00FFFFFF or (if (pr.popular || pr.bestValue) 0xAA000000.toInt() else 0xFF000000.toInt()), 1.4f, p, if (pr.popular || pr.bestValue) (edge and 0x00FFFFFF or 0x33000000) else 0)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), edge and 0x00FFFFFF or (if (pr.popular || pr.bestValue) 0xAA000000.toInt() else 0xFF000000.toInt()), 1.4f, p, if (pr.popular || pr.bestValue) (edge and 0x00FFFFFF or 0x33000000) else 0)
                     val ix = if (rtl) r.right - 14f - 44f else r.left + 14f
                     val tile = RectF(ix, r.top + 16f, ix + 44f, r.top + 60f)
                     NeonUi.round(c, tile, 12f, Color.rgb(16, 30, 46), Color.argb(100, 255, 209, 102), 1f, p)
@@ -378,7 +378,7 @@ class NativeShopView(
                 val r = RectF(cl, y, cr, y + ch)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val accent = u.color ?: NeonUi.cyan
-                    NeonUi.round(c, r, 16f, Color.rgb(10, 20, 36), accent and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(3, 6, 11), accent and 0x00FFFFFF or 0x99000000.toInt(), 1.2f, p)
                     // coloured accent bar on the leading edge of the card
                     p.reset(); p.isAntiAlias = true; p.color = accent
                     c.drawRoundRect(if (rtl) RectF(r.right - 4f, r.top + 12f, r.right, r.bottom - 12f) else RectF(r.left, r.top + 12f, r.left + 4f, r.bottom - 12f), 2f, 2f, p)
@@ -448,11 +448,11 @@ class NativeShopView(
             val ph = 96f + bodyH + 52f
             val top = (lh - ph) / 2f
             val back = RectF(0f, 0f, 360f, lh)
-            p.reset(); p.color = Color.argb(190, 2, 6, 14); c.drawRect(back, p)
+            p.reset(); p.color = Color.argb(190, 1, 2, 4); c.drawRect(back, p)
             hits.add(Hit(back, 61, null))
             val pr = RectF(30f, top, 30f + pw, top + ph)
             hits.add(Hit(pr, 62, null))
-            NeonUi.round(c, pr, 18f, Color.rgb(10, 16, 32), m.color and 0x00FFFFFF or 0xCC000000.toInt(), 1.6f, p)
+            NeonUi.round(c, pr, 18f, Color.rgb(3, 5, 10), m.color and 0x00FFFFFF or 0xCC000000.toInt(), 1.6f, p)
             txt(c, m.title, 180f, pr.top + 36f, 17f, m.color, NeonUi.black, Paint.Align.CENTER)
             txt(c, m.sub, 180f, pr.top + 58f, 11f, dim, NeonUi.bold, Paint.Align.CENTER)
             m.head?.let { EmojiIcons.draw(c, it, 180f, pr.top + 80f, 26f, p) }

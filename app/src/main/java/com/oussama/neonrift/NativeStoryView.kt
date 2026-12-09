@@ -46,7 +46,7 @@ class NativeStoryView(
         val unlocked = StoryStore.unlocked(ctx)
         // appbar
         val closeR = RectF(mx(10f, 44f), 12f, mx(10f, 44f) + 44f, 56f)
-        NeonUi.round(c, closeR, 22f, Color.rgb(12, 20, 40), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeR, 22f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
@@ -69,7 +69,7 @@ class NativeStoryView(
 
         val top = 154f
         val card = RectF(10f, top, 350f, lh - 10f)
-        NeonUi.round(c, card, 20f, Color.rgb(9, 15, 32), Color.rgb(30, 40, 70), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(30, 40, 70), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 10f - scroll
         if (chapterView == 0) {
@@ -82,7 +82,7 @@ class NativeStoryView(
                 val r = RectF(card.left + 10f, y, card.right - 10f, y + 84f)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val ga = if (open) 1f else .55f
-                    NeonUi.round(c, r, 16f, Color.rgb(4, 8, 18), dim(col, .35f * ga), 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(1, 2, 5), dim(col, .35f * ga), 1.2f, p)
                     p.reset(); p.isAntiAlias = true; p.color = dim(col, ga)
                     c.drawRoundRect(if (rtl) RectF(r.right - 4f, r.top + 10f, r.right, r.bottom - 10f) else RectF(r.left, r.top + 10f, r.left + 4f, r.bottom - 10f), 2f, 2f, p)
                     val tix = if (rtl) r.right - 16f - 52f else r.left + 16f
@@ -94,7 +94,7 @@ class NativeStoryView(
                     NeonUi.label(c, s("story_ch${ch}_name"), tx0, r.top + 28f, 15f, dim(col, ga), NeonUi.black, al(), 0f, p)
                     val bl = if (rtl) r.left + 16f else tx0; val br = if (rtl) tx0 else r.right - 16f
                     val bar = RectF(bl, r.top + 38f, br, r.top + 42f)
-                    p.reset(); p.isAntiAlias = true; p.color = Color.argb(150, 5, 8, 20); c.drawRoundRect(bar, 2f, 2f, p)
+                    p.reset(); p.isAntiAlias = true; p.color = Color.argb(150, 2, 2, 6); c.drawRoundRect(bar, 2f, 2f, p)
                     val f = cd / 10f
                     if (f > 0) { p.color = col; c.drawRoundRect(if (rtl) RectF(bar.right - bar.width() * f, bar.top, bar.right, bar.bottom) else RectF(bar.left, bar.top, bar.left + bar.width() * f, bar.bottom), 2f, 2f, p) }
                     NeonUi.label(c, "$cd / 10", tx0, r.top + 62f, 12f, if (open) Color.rgb(148, 163, 184) else Color.rgb(71, 85, 105), mono, al(), 0f, p)
@@ -110,7 +110,7 @@ class NativeStoryView(
             val hd = RectF(card.left + 10f, y, card.right - 10f, y + 56f)
             NeonUi.round(c, hd, 14f, dim(col, .10f), dim(col, .45f), 1.2f, p)
             val back = RectF(if (rtl) hd.right - 100f else hd.left + 8f, hd.top + 10f, (if (rtl) hd.right - 100f else hd.left + 8f) + 92f, hd.top + 46f)
-            NeonUi.round(c, back, 10f, Color.rgb(5, 8, 20), col, 1.2f, p)
+            NeonUi.round(c, back, 10f, Color.rgb(2, 2, 6), col, 1.2f, p)
             NeonUi.label(c, (if (rtl) "→ " else "← ") + s("story_back_chapters"), back.centerX(), back.centerY() + 5f, 12f, col, NeonUi.black, Paint.Align.CENTER, 0f, p)
             hits.add(Hit(3, back, 0))
             NeonUi.label(c, s("story_ch${ch}_name"), if (rtl) hd.left + 12f else hd.right - 12f, hd.top + 25f, 14f, col, NeonUi.black, if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)
@@ -124,7 +124,7 @@ class NativeStoryView(
                 val open = lvl <= unlocked; val st = StoryStore.stars(ctx, lvl)
                 val boss = lvl % 10 == 0; val elite = lvl % 10 == 9
                 val bc = if (!open) Color.rgb(58, 69, 96) else if (boss) Color.rgb(255, 77, 109) else if (elite) Color.rgb(255, 209, 102) else if (st > 0) Color.rgb(77, 255, 184) else Color.argb(31, 255, 255, 255)
-                NeonUi.round(c, r, 12f, if (boss && open) Color.rgb(26, 5, 16) else if (elite && open) Color.rgb(26, 18, 8) else if (st > 0) Color.rgb(10, 36, 22) else Color.rgb(10, 15, 30), bc, 1.5f, p)
+                NeonUi.round(c, r, 12f, if (boss && open) Color.rgb(26, 5, 16) else if (elite && open) Color.rgb(26, 18, 8) else if (st > 0) Color.rgb(10, 36, 22) else Color.rgb(3, 4, 9), bc, 1.5f, p)
                 if (open) {
                     NeonUi.label(c, "$lvl", r.centerX(), r.centerY() + 6f, 17f, if (boss) Color.rgb(255, 77, 109) else if (elite) Color.rgb(255, 209, 102) else if (st > 0) Color.rgb(77, 255, 184) else Color.WHITE, mono, Paint.Align.CENTER, 0f, p)
                     for (k in 1..3) NeonIcons.draw(c, "star", r.centerX() + (k - 2) * 11f, r.bottom - 8f, 9f, if (st >= k) NeonUi.gold else Color.rgb(58, 69, 96), p)
@@ -138,7 +138,7 @@ class NativeStoryView(
         c.restore()
         if (toast.isNotEmpty() && System.currentTimeMillis() < toastUntil) {
             val tr = RectF(80f, lh - 70f, 280f, lh - 34f)
-            NeonUi.round(c, tr, 18f, Color.argb(235, 12, 20, 40), NeonUi.border, 1f, p)
+            NeonUi.round(c, tr, 18f, Color.argb(235, 4, 6, 12), NeonUi.border, 1f, p)
             NeonUi.label(c, toast, 180f, tr.centerY() + 5f, 13f, NeonUi.text, NeonUi.bold, Paint.Align.CENTER, 0f, p)
             postInvalidateDelayed(300)
         }

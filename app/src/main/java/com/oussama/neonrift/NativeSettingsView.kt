@@ -63,12 +63,12 @@ class NativeSettingsView(
         val w = width.toFloat(); val h = height.toFloat()
         scale = w / 360f; lh = h / scale
         c.save(); c.scale(scale, scale)
-        p.reset(); p.shader = LinearGradient(0f, 0f, 0f, lh, Color.rgb(4, 10, 18), Color.rgb(6, 14, 26), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, 360f, lh, p)
+        p.reset(); p.shader = LinearGradient(0f, 0f, 0f, lh, Color.rgb(1, 3, 5), Color.rgb(2, 4, 8), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, 360f, lh, p)
 
         // header: the close button sits on the reading-start side (right in Arabic) like the original
         val cx0 = if (rtl) 307f else 10f
         val close = RectF(cx0, 13f, cx0 + 43f, 56f); hits.add(Hit(close, 0, null))
-        NeonUi.round(c, close, 21.5f, Color.rgb(8, 14, 28), NeonUi.border, 1.5f, p)
+        NeonUi.round(c, close, 21.5f, Color.rgb(2, 4, 8), NeonUi.border, 1.5f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.slate
         val ccx = close.centerX(); c.drawLine(ccx - 7.5f, 27f, ccx + 7.5f, 42f, p); c.drawLine(ccx + 7.5f, 27f, ccx - 7.5f, 42f, p)
         txt(c, s("settings"), 180f, 40f, 19f, NeonUi.cyan, NeonUi.black, Paint.Align.CENTER, .08f)
@@ -76,12 +76,12 @@ class NativeSettingsView(
 
         // fixed back button under the panel
         val backR = RectF(10f, lh - 58f, 350f, lh - 12f); hits.add(Hit(backR, 0, null))
-        NeonUi.round(c, backR, 16f, Color.rgb(9, 16, 32), Color.rgb(30, 52, 72), 1.4f, p)
+        NeonUi.round(c, backR, 16f, Color.rgb(3, 5, 10), Color.rgb(30, 52, 72), 1.4f, p)
         txt(c, s("backToMenu"), backR.centerX(), backR.centerY() + 5f, 14.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
 
         // panel with a glowing top line
         val panel = RectF(10f, 69f, 350f, backR.top - 10f)
-        NeonUi.round(c, panel, 22f, Color.rgb(7, 12, 26), NeonUi.border, 1.5f, p)
+        NeonUi.round(c, panel, 22f, Color.rgb(2, 4, 8), NeonUi.border, 1.5f, p)
         p.reset(); p.isAntiAlias = true; p.strokeWidth = 2f
         p.shader = LinearGradient(40f, 0f, 320f, 0f, intArrayOf(Color.TRANSPARENT, NeonUi.cyan and 0x00FFFFFF or 0xAA000000.toInt(), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
         c.drawLine(40f, 70f, 320f, 70f, p)
@@ -141,7 +141,7 @@ class NativeSettingsView(
             opts.forEachIndexed { i, (v, lk) ->
                 val x = mx(cl + 14f + i * (bw + 8f), bw, cl, cr); val r = RectF(x, y, x + bw, y + 38f); hits.add(Hit(r, 3, key, v))
                 val on = cur == v
-                NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(9, 16, 32), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
+                NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
                 txt(c, s(lk), r.centerX(), r.centerY() + 5f, 12.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.bold, Paint.Align.CENTER)
             }
             y += 38f + 10f
@@ -149,7 +149,7 @@ class NativeSettingsView(
         fun dropdown(label: String, value: String, kind: Int, ref: Any?) {
             txt(c, label, lx, y + 24f, 15f, NeonUi.text, NeonUi.bold, al(true)); y += 34f
             val r = RectF(cl + 14f, y, cr - 14f, y + 42f); hits.add(Hit(r, kind, ref))
-            NeonUi.round(c, r, 12f, Color.rgb(9, 16, 32), Color.rgb(30, 52, 72), 1.3f, p)
+            NeonUi.round(c, r, 12f, Color.rgb(3, 5, 10), Color.rgb(30, 52, 72), 1.3f, p)
             txt(c, value, if (rtl) r.right - 14f else r.left + 14f, r.centerY() + 5f, 14f, NeonUi.text, NeonUi.bold, al(true))
             txt(c, "▾", if (rtl) r.left + 14f else r.right - 14f, r.centerY() + 5f, 14f, NeonUi.cyan, NeonUi.bold, al(false))
             y += 42f + 10f
@@ -182,7 +182,7 @@ class NativeSettingsView(
                 for ((v, lk) in listOf("joystick-static" to "controlType_static", "direct-touch" to "controlType_direct", "joystick-dynamic" to "controlType_dynamic")) {
                     val r = RectF(cl + 14f, y, cr - 14f, y + 44f); hits.add(Hit(r, 3, "controlType", v))
                     val on = cur == v
-                    NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(9, 16, 32), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 2.6f else 1.2f, p)
+                    NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 2.6f else 1.2f, p)
                     txt(c, s(lk), r.centerX(), r.centerY() + 5f, 13.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.bold, Paint.Align.CENTER)
                     y += 52f
                 }
@@ -222,13 +222,13 @@ class NativeSettingsView(
         if (scroll > maxScroll) scroll = maxScroll
 
         // fixed tab row on top of the scrolling content
-        NeonUi.round(c, RectF(10f, 71f, 350f, top - 2f), 0f, Color.rgb(7, 12, 26), Color.TRANSPARENT, 0f, p)
+        NeonUi.round(c, RectF(10f, 71f, 350f, top - 2f), 0f, Color.rgb(2, 4, 8), Color.TRANSPARENT, 0f, p)
         val gap = 8f; val tw = (320f - 2 * gap) / 3f
         tabs.forEachIndexed { i, key ->
             val x = mx(20f + i * (tw + gap), tw, 10f, 350f)
             val r = RectF(x, 83f, x + tw, 121f); hits.add(Hit(r, 1, i))
             val on = i == tab
-            NeonUi.round(c, r, 13f, if (on) Color.rgb(8, 52, 72) else Color.rgb(9, 16, 32), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
+            NeonUi.round(c, r, 13f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
             txt(c, s("stgTab_$key"), r.centerX(), r.centerY() + 5f, 12.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.black, Paint.Align.CENTER)
         }
         c.restore()
