@@ -484,6 +484,21 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                    c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto wr = [](float v, float m) { return std::fmod(std::fmod(v, m) + m, m); };
     rect(0, 0, W, H, C(ci, 1), C(ci, 1), C(co, 1), C(co, 1), false);
+    {  // OLED depth: slow volumetric nebula banks (soft overlapping lobes) drifting at different parallax depths over the black field
+        auto fr = [](float v) { return v - std::floor(v); };
+        for (int i = 0; i < 7; i++) {
+            const float sd = (float)i * 7.13f + 1.7f, f = .012f + .012f * (float)(i % 3), R = H * (.20f + .09f * (float)((i * 5) % 4));
+            const float bx = fr(std::sin(sd) * 43758.5f) * (W + 600), by = fr(std::sin(sd * 1.7f) * 24634.6f) * (H + 600);
+            const float cx = wr(bx - px * f + t * (1.5f + (float)(i % 3)), W + 600) - 300, cy = wr(by - py * f + std::sin(t * .07f + sd) * 24, H + 600) - 300;
+            const Rgb nc = scale((i & 1) ? c2 : c, .85f);
+            const float br = .78f + .22f * std::sin(t * .18f + sd);
+            for (int k = 0; k < 4; k++) {
+                const float a = sd + (float)k * 1.7f, d = R * (.15f + .12f * (float)k);
+                glow(cx + std::cos(a) * d, cy + std::sin(a) * d * .7f, R * (1.0f - .14f * (float)k), C(nc, .042f * br));
+            }
+            glow(cx, cy, R * .5f, C(scale(nc, 1.2f), .03f * br));
+        }
+    }
 
     for (const BgBand& b : bgBand_) {  // far star band
         const float bw = std::fmod(t * 2.5f, W);
