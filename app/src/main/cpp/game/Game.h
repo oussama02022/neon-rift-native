@@ -85,6 +85,7 @@ struct Bullet {
     float exR = 0, exDmg = 0;    // mortar shell (companions.js explodeOnHit): blast radius px / damage on first hit or when it expires
     float pHoming = 0;           // companion bolts (firefly 0.4 / owl 0.6): na = cur + diff * pHoming * dt * 4 towards the nearest enemy
     float ox = NAN, oy = NAN;    // render interpolation (previous step position)
+    float spiral = 0;            // rocket: corkscrew turn rate (rad/s) while flying
     float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
 };
 
@@ -345,6 +346,8 @@ public:
     // Weapon model of the original (player.js playerWeaponEquip / playerWeaponSwitch / _playerWeaponTickCharge + weaponSelect.js):
     // the player starts with the pistol only; at endless levels 5, 10, 15… a choice of 3 weapons opens (weaponPending, run paused).
     // Only one weapon fires at a time; the secondary spends charges that refill over time and falls back to the pistol when empty.
+    float rocketLockT() const { return rocketLockT_; }
+    void rocketLockPos(float& x, float& y) const { x = rocketLockX_; y = rocketLockY_; }
     bool hasSecondary() const { return secondaryIndex_ >= 0; }
     bool secondaryActive() const { return secondaryCurrent_ && secondaryIndex_ >= 0; }
     int secondaryWeapon() const { return secondaryIndex_; }
@@ -584,6 +587,7 @@ private:
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;
     int secondaryIndex_ = -1, secondaryCharges_ = 0;  // -1: pistol only
+    float rocketLockT_ = -1, rocketLockX_ = 0, rocketLockY_ = 0;  // rocket: aiming lock-on (reticle) before the launch
     bool secondaryCurrent_ = false, exhausted_ = false, weaponForcePick_ = false;
     float chargeTimer_ = 0, companionTimer_ = .6f;
     void tickWeaponCharge(float dt);

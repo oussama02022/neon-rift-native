@@ -84,6 +84,10 @@ void Game::updateBullets(float dt) {
                 else spawnFirePatch(b.x, b.y, 55 * (1 + .12f * weaponUp[2][1]), 1.8f * (1 + .20f * weaponUp[2][0]), 5 * (1 + .20f * weaponUp[2][2]));
             }
         }
+        if (!b.enemy && b.spiral != 0 && b.life > 0) {  // corkscrew flight: the heading oscillates around the straight line
+            const float speed = std::hypot(b.vx, b.vy), na = std::atan2(b.vy, b.vx) + std::cos(b.life * 14.0f) * b.spiral * dt;
+            b.vx = std::cos(na) * speed; b.vy = std::sin(na) * speed;
+        }
         // meta upgrades rocket_guidance (+0.15) / swarm_homing (+0.1) add homing strength: na = cur + diff * strength * dt * 4 (bullet.js)
         if (!b.enemy && b.life > 0 && (b.kind == KIND_WEAPON + 5 || swarm)) {
             const float hs = b.kind == KIND_WEAPON + 5 ? .15f * weaponUp[5][2] : .1f * weaponUp[8][1];

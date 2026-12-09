@@ -24,12 +24,13 @@ bool Game::nearestVisibleTarget(float aspect, float& tx, float& ty) const {
 
 void Game::updatePlayerWeapons(float dt, float aspect) {
     fireTimer_ -= dt;
+    if (rocketLockT_ > 0) rocketLockT_ -= dt;
     tickWeaponCharge(dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
 
     if (companionOn) updateCompanion(dt);
 
-    if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) return;
+    if (!(fireTimer_ <= 0 && (!enemies.empty() || boss.active))) { if (fireTimer_ <= 0) rocketLockT_ = -1; return; }
 
     float tx = 0, ty = 0;
     if (!nearestVisibleTarget(aspect, tx, ty)) return;
@@ -52,6 +53,12 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
         fireAt(tx, ty);
         return;
     }
+    if (secondaryIndex_ == 5) {  // owner: the rocket first locks on (reticle + charge-up), then launches in a corkscrew
+        if (rocketLockT_ < 0) rocketLockT_ = .45f;
+        rocketLockX_ = tx; rocketLockY_ = ty;
+        if (rocketLockT_ > 0) return;
+        rocketLockT_ = -1;
+    } else rocketLockT_ = -1;
     if (fireMode != 0 && !manualFireHeld) return;  // player.js: a secondary weapon fires only while the Fire button is held in manual / hybrid
     {  // only one weapon fires at a time: the secondary replaces the pistol while it has charges
         const WeaponDef& w = kWeapons[secondaryIndex_];
@@ -77,6 +84,7 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
                 bb.bounce = secondaryIndex_ == 3 ? 2 : evoNow ? 20 : 8;
                 bb.bounceRange = (secondaryIndex_ == 3 ? 300 : evoNow ? 400 : 260) * (1 + .12f * weaponUp[6][1] * (secondaryIndex_ == 6));  // disc_seek upgrade
             }
+        if (secondaryIndex_ == 5) for (size_t bi = fresh; bi < bullets.size(); bi++) bullets[bi].spiral = 5.0f;
         weaponUpgradesPostFire(fresh, aim);
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;

@@ -1475,6 +1475,20 @@ void Renderer::drawPlayerSignature(const Game& g, const Fx& fx, float px, float 
 }
 
 void Renderer::drawBullets(const Game& g, const Fx& fx) {
+    if (g.rocketLockT() > 0) {  // rocket lock-on: a shrinking reticle with a rotating bracket ring and cross-hair on the target, plus a charging glow at the ship
+        float lx, ly, sx, sy; g.rocketLockPos(lx, ly); toPx(g, lx, ly, sx, sy);
+        const float u = 1 - g.rocketLockT() / .45f, R = 46 - 22 * u, a = .5f + .5f * u, rot = fx.time * 5;
+        const Rgb rc{1, .3f, .3f};
+        ringShape(sx, sy, R, C(rc, .8f * a)); ringShape(sx, sy, R * .45f, C(rc, .5f * a));
+        for (int k = 0; k < 4; k++) {
+            const float an = rot + k * 1.5708f;
+            line(sx + std::cos(an) * (R + 3), sy + std::sin(an) * (R + 3), sx + std::cos(an) * (R + 15), sy + std::sin(an) * (R + 15), 2.2f, C(rc, a), true);
+        }
+        line(sx - 10, sy, sx + 10, sy, 1.4f, C({1, .8f, .8f}, a), true); line(sx, sy - 10, sx, sy + 10, 1.4f, C({1, .8f, .8f}, a), true);
+        glow(sx, sy, R * 1.6f, C(rc, .18f * a));
+        float px0, py0; toPx(g, g.playerX, g.playerY, px0, py0);
+        glow(px0, py0, 20 + 26 * u, C({1, .55f, .2f}, .5f * u));  // charging
+    }
     const float halfH = vh_ * .5f;
     for (const Bullet& b : g.bullets) {
         if (b.life <= 0) continue;
@@ -1546,6 +1560,11 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
         quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
         glow(px, py, b.r * glowK, C(c, .4f));
         disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+        if (b.kind == KIND_WEAPON + 5) {  // rocket: roaring exhaust flame + smoke puffs behind the warhead
+            const float fl = 1 + .3f * std::sin(fx.time * 60 + b.x * 40);
+            for (int k = 1; k <= 5; k++) glow(px - std::cos(ang) * k * b.r * 1.3f, py - std::sin(ang) * k * b.r * 1.3f, b.r * (1.7f - k * .2f) * fl, C(k < 3 ? Rgb{1, .75f, .3f} : Rgb{1, .35f, .1f}, .5f - k * .07f));
+            for (int k = 0; k < 3; k++) { const float d = (k + 1) * b.r * 2.6f + std::fmod(fx.time * 40 + k * 7.0f, 6.0f); disc(px - std::cos(ang) * d, py - std::sin(ang) * d, b.r * (.5f + k * .25f), C({.6f, .6f, .65f}, .16f)); }
+        }
     }
 }
 
