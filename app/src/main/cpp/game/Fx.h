@@ -77,6 +77,8 @@ public:
     Rgb pFlashCol{1, 1, 1};
     float wpT = 0;     // weaponProcs.js status particle timer (s.fx, 0.12 s)
     float pFlash = 0;  // seconds left of the 0.65 s flash
+    struct BgLight { float x, y, t0, r, g, b, k; };  // world-space light flash from an explosion that lights the background fog/nebula
+    std::vector<BgLight> bgLights;
     float biomeFlash = 0;    // 0..1 flash on biome change
 
     float shake = 0, shakeX = 0, shakeY = 0;  // NDC offset

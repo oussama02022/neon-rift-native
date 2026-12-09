@@ -484,6 +484,8 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                    c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto wr = [](float v, float m) { return std::fmod(std::fmod(v, m) + m, m); };
     rect(0, 0, W, H, C(ci, 1), C(ci, 1), C(co, 1), C(co, 1), false);
+    const float wprog = std::clamp((float)((g.wave - 1) % kWavesPerBiome) / (float)(kWavesPerBiome - 1), 0.0f, 1.0f);  // progress through the biome
+    const float atmo = .8f + .5f * wprog;  // the world slowly intensifies as the biome goes on
     {  // OLED depth: slow volumetric nebula banks (soft overlapping lobes) drifting at different parallax depths over the black field
         auto fr = [](float v) { return v - std::floor(v); };
         for (int i = 0; i < 7; i++) {
@@ -491,7 +493,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
             const float bx = fr(std::sin(sd) * 43758.5f) * (W + 600), by = fr(std::sin(sd * 1.7f) * 24634.6f) * (H + 600);
             const float cx = wr(bx - px * f + t * (1.5f + (float)(i % 3)), W + 600) - 300, cy = wr(by - py * f + std::sin(t * .07f + sd) * 24, H + 600) - 300;
             const Rgb nc = scale((i & 1) ? c2 : c, .85f);
-            const float br = .78f + .22f * std::sin(t * .18f + sd);
+            const float br = (.78f + .22f * std::sin(t * .18f + sd)) * atmo;
             for (int k = 0; k < 4; k++) {
                 const float a = sd + (float)k * 1.7f, d = R * (.15f + .12f * (float)k);
                 glow(cx + std::cos(a) * d, cy + std::sin(a) * d * .7f, R * (1.0f - .14f * (float)k), C(nc, .042f * br));
@@ -504,7 +506,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         for (int i = 0; i < 5; i++) {
             const float sd = (float)i * 3.31f + .5f, sp = 6.0f + (float)(i % 3) * 4.0f;
             const float life = std::max(0.0f, std::sin(t * (.045f + .01f * (float)(i % 2)) + sd));
-            const float a = life * life * .055f;
+            const float a = life * life * .055f * (.55f + .9f * wprog);
             if (a < .004f) continue;
             const float fx0 = wr((float)i * W * .37f - px * .02f + t * sp * (i & 1 ? -1.0f : 1.0f), W + 1200) - 600;
             const float fy0 = wr(H * (.12f + .19f * (float)i) - py * .02f + std::sin(t * .05f + sd) * 30, H + 200) - 100;
@@ -517,6 +519,63 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
             const float bx = wr(std::fmod(std::sin(sd) * 9301.7f, 1.0f) * (W + 400) - px * f + t * 3, W + 400) - 200;
             const float by = wr(std::fmod(std::sin(sd * 2.3f) * 4271.3f, 1.0f) * (H + 400) - py * f, H + 400) - 200;
             glow(bx, by, H * (.10f + .03f * (float)i), C((i & 1) ? c2 : c, .028f));
+        }
+    }
+    {  // (1) explosions light the nebula for a moment, (2) the ship casts a soft tinted light, (3) faint distant light shafts
+        for (const Fx::BgLight& L : fx.bgLights) {
+            const float u = (fx.time - L.t0) / .9f; if (u < 0 || u > 1) continue;
+            float sx, sy; toPx(g, L.x, L.y, sx, sy);
+            glow(sx, sy, H * (.42f + .25f * u), C(Rgb{L.r, L.g, L.b}, .10f * L.k * (1 - u) * (1 - u)));
+        }
+        static const float kShip[8][3] = {{.08f, .78f, 1}, {1, .3f, .25f}, {.35f, .75f, 1}, {.2f, 1, .55f}, {1, .8f, .3f}, {.7f, .4f, 1}, {1, .5f, .15f}, {.55f, .5f, 1}};
+        const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
+        float ppx2, ppy2; toPx(g, g.playerX, g.playerY, ppx2, ppy2);
+        glow(ppx2, ppy2, H * .55f, C(Rgb{kShip[si][0], kShip[si][1], kShip[si][2]}, .045f));
+        for (int i = 0; i < 3; i++) {
+            const float sd = (float)i * 2.9f + .3f, a = (.5f + .5f * std::sin(t * .06f + sd)) * .022f * (.7f + .6f * wprog);
+            const float sx = wr(W * (.2f + .3f * (float)i) + t * 3 * (i & 1 ? -1.0f : 1.0f) - px * .03f, W + 400) - 200;
+            quad(sx, H * .5f, W * .05f, H * .85f, .35f + .12f * (float)i - .3f, 1, C(scale(c, .9f), a), true);
+        }
+    }
+    {  // (5) distant comet and a small flyby swarm, rarely and very faint
+        const float P = 17.0f, u = std::fmod(t, P) / P, n = std::floor(t / P);
+        if (u < .1f) {
+            const float v = u / .1f, hy0 = H * (.15f + .5f * (std::fmod(n * .37f, 1.0f)));
+            const float hx = -W * .1f + v * W * 1.2f, hy = hy0 + v * H * .18f;
+            glow(hx, hy, 9, C(Rgb{.85f, .95f, 1}, .55f));
+            for (int k = 1; k <= 8; k++) glow(hx - (float)k * 16, hy - (float)k * 3.5f, 8.0f - (float)k * .7f, C(c, .28f * (1 - (float)k / 9)));
+        }
+        const float P2 = 29.0f, u2 = std::fmod(t + 11, P2) / P2;
+        if (u2 < .14f) {
+            const float v = u2 / .14f, yy = H * (.25f + .4f * std::fmod(std::floor((t + 11) / P2) * .53f, 1.0f));
+            for (int k = 0; k < 14; k++) disc(W * (1.1f - v * 1.25f) + (float)(k % 5) * 14, yy + std::sin((float)k * 1.9f) * 26 + (float)(k / 5) * 9, 1.4f, C(c2, .32f));
+        }
+    }
+    {  // (6) per-biome signature motion (scene 2 volcanic, 3 frozen, 4 toxic, 5 void)
+        const int bi = scene;
+        for (int i = 0; i < 6; i++) {
+            const float sd = (float)i * 4.1f + 1.3f, bx = wr(std::fmod(std::sin(sd) * 7919.3f, 1.0f) * W - px * .05f, W);
+            if (bi == 2) {  // heat shimmer: warm glow columns breathing up from the bottom
+                const float a = (.5f + .5f * std::sin(t * .9f + sd)) * .05f;
+                quad(bx, H * .95f, W * .06f, H * (.20f + .08f * std::sin(t * .5f + sd)), 0, 1, C(Rgb{1, .38f, .12f}, a), true);
+            } else if (bi == 3) {  // crystal glints
+                const float a = std::pow(std::max(0.0f, std::sin(t * .8f + sd * 3.0f)), 8.0f);
+                const float by = wr(std::fmod(std::sin(sd * 1.9f) * 6113.7f, 1.0f) * H - py * .05f, H);
+                if (a > .02f) { quad(bx, by, 22, 1.2f, 0, 1, C(Rgb{.8f, .93f, 1}, a * .5f), true); quad(bx, by, 1.2f, 22, 0, 1, C(Rgb{.8f, .93f, 1}, a * .5f), true); }
+            } else if (bi == 4) {  // toxic: pulsing spore halos
+                const float by = wr(std::fmod(std::sin(sd * 1.9f) * 6113.7f, 1.0f) * H - py * .05f, H);
+                glow(bx, by, 60 + 26 * std::sin(t * .7f + sd), C(c, .03f * (.6f + .4f * std::sin(t * 1.1f + sd))));
+            } else if (bi == 5) {  // void: slow, faint warping rings
+                ellipseStroke(W * .5f - px * .04f, H * .5f - py * .04f, W * (.25f + .12f * (float)i + .02f * std::sin(t * .3f + sd)), H * (.18f + .09f * (float)i), t * .02f * (float)(i + 1), 1.2f, C(c, .022f));
+            }
+        }
+    }
+    {  // (7) very fine film grain (kept extremely faint so the OLED blacks stay clean)
+        unsigned h = (unsigned)(t * 60.0f) * 2654435761u;
+        for (int i = 0; i < 70; i++) {
+            h = h * 1664525u + 1013904223u; const float gx = (float)(h >> 8 & 0xffff) / 65535.0f * W;
+            h = h * 1664525u + 1013904223u; const float gy = (float)(h >> 8 & 0xffff) / 65535.0f * H;
+            quad(gx, gy, .8f, .8f, 0, 4, C(Rgb{1, 1, 1}, .05f), false);
         }
     }
     for (const BgBand& b : bgBand_) {  // far star band

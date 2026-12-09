@@ -78,6 +78,7 @@ void Fx::update(float dt, Game& g) {
     const float k = 2.0f / g.height;
 
     pFlash = std::max(0.0f, pFlash - dt);
+    for (size_t i = bgLights.size(); i-- > 0;) if (time - bgLights[i].t0 > .9f) bgLights.erase(bgLights.begin() + i);
     for (size_t i = bossBursts.size(); i-- > 0;) {
         BossBurst& b = bossBursts[i];
         b.delay -= dt;
@@ -176,6 +177,7 @@ void Fx::update(float dt, Game& g) {
                 ring(e.x, e.y, e.r * .5f, e.r * 4.0f, c, .3f);
                 break;
             case EvType::Explosion:
+                if (bgLights.size() < 8) bgLights.push_back({e.x, e.y, time, c.r, c.g, c.b, std::min(1.0f, .35f + e.r / 90.0f)});
                 burst(g, e.x, e.y, 14, 260, 5.0f, c, .5f);
                 ring(e.x, e.y, e.r * .3f, e.r * 3.2f, c, .35f);
                 shake = std::min(.02f, shake + .004f);
