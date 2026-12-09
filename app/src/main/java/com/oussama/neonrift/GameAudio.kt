@@ -38,10 +38,11 @@ class GameAudio(private val context: Context) {
     var onInterrupt: (() -> Unit)? = null
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { /* owner: notifications / short sounds never pause the game or the music */ }
+            AudioManager.AUDIOFOCUS_LOSS -> {
                 focusLost = true
                 player?.pause(); pool.autoPause(); NativeAudio.pause()
-                onInterrupt?.invoke()  // settings.js onAudioInterruption: the game auto-pauses too
+                onInterrupt?.invoke()  // settings.js onAudioInterruption: another media app took over for good -> the game auto-pauses
             }
             AudioManager.AUDIOFOCUS_GAIN -> if (focusLost) {
                 focusLost = false

@@ -351,7 +351,7 @@ void Game::bossSpawnGuards() {
         g.x = boss.x + std::cos(ang) * orbit * k;
         g.y = boss.y + std::sin(ang) * orbit * k;
         g.r = d.r * .85f;
-        g.hp = g.maxHp = (d.hp + wave * d.hpW) * 3.0f;
+        g.hp = g.maxHp = std::min((d.hp + wave * d.hpW) * 3.0f * .5f, boss.maxHp * .08f);  // owner: guards were tougher than the boss itself
         g.speed = d.speed * 1.1f;
         g.touch = d.touch * 3.0f;
         g.bullet = d.bullet * 3.0f;

@@ -194,7 +194,7 @@ static void testGuards() {
     CHECK(inner == 6, "6 on the inner ring (150px), 4 on the outer (230px)");
     for (auto& e : g.enemies) if (e.guard && e.type == neon::TANK) {
         const neon::EnemyDef& d = neon::kEnemyDefs[neon::TANK];
-        CHECK(near(e.maxHp, (d.hp + g.wave * d.hpW) * 3, .5f) && near(e.r, d.r * .85f, .01f) && near(e.touch, d.touch * 3, .01f), "guard: hp/touch x3, size x0.85");
+        CHECK(near(e.maxHp, std::min((d.hp + g.wave * d.hpW) * 1.5f, g.boss.maxHp * .08f), .5f) && near(e.r, d.r * .85f, .01f) && near(e.touch, d.touch * 3, .01f), "guard: hp (owner: weaker than the boss), touch x3, size x0.85");
         break;
     }
     // they keep orbiting at their radius while the player is far

@@ -907,7 +907,7 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) applyImmersiveMode()
-        else autoPauseNow("autoPauseBlur")  // onBlur
+        // owner: a notification (shade / heads-up) must not pause the game; leaving the app is handled by onPause()
     }
 
     override fun onDestroy() { AdsBridge.destroy(); super.onDestroy() }

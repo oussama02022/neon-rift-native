@@ -974,7 +974,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         if (e.burn > 0) glow(px, py, e.r * 2.2f, C({1, .45f, .1f}, .5f));
         if (e.slow > 0) glow(px, py, e.r * 2.2f, C({.5f, .85f, 1}, .45f));  // frost chill
-        const float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        float face = std::atan2(-(g.playerY - e.y), g.playerX - e.x);
+        if (e.frozen > 0) {  // owner: a frozen enemy cannot turn
+            auto fit = frozenFace_.find(e.uid);
+            if (fit == frozenFace_.end()) { if (frozenFace_.size() > 300) frozenFace_.clear(); fit = frozenFace_.emplace(e.uid, face).first; }
+            face = fit->second;
+        } else if (!frozenFace_.empty()) frozenFace_.erase(e.uid);
         // spawn-in: pop with a small overshoot + fade over 0.4 s, and a ring flash; idle breathing afterwards
         float spawnK = 1.0f, spawnA = 1.0f;
         {
@@ -1093,7 +1098,36 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             line(px - e.r, by, px + e.r, by, 3, C({0, 0, 0}, .7f));
             if (pct > 0) line(px - e.r, by, px - e.r + bw * pct, by, 3, C(e.guard ? hexRgb(0xffd166) : c, 1.0f));
         }
-        if (e.frozen > 0) strokeCircle(px, py, e.r + 5, 2.5f, C(hexRgb(0xa0d8ff), .9f));  // enemy.js frozen ring
+        if (e.frozen > 0) {  // owner: ice instead of a plain ring: a frosted shell with jagged crystal shards and glints
+            glow(px, py, e.r * 2.6f, C({.55f, .85f, 1}, .35f));
+            disc(px, py, e.r * 1.12f, C({.7f, .92f, 1}, .22f));
+            for (int k = 0; k < 8; k++) {
+                const float a = k * .7854f + e.phase, rr = e.r * (1.05f + .22f * ((k * 5) % 3) / 2.0f);
+                const float ca = std::cos(a), sa = std::sin(a), cb = std::cos(a + .22f), sb = std::sin(a + .22f);
+                const float P[6] = {ca * rr * .85f, sa * rr * .85f, std::cos(a + .11f) * (rr + 7), std::sin(a + .11f) * (rr + 7), cb * rr * .85f, sb * rr * .85f};
+                fillPoly(px, py, P, 3, 1.0f, 0, C({.78f, .93f, 1}, .6f));
+                line(px + ca * rr * .85f, py + sa * rr * .85f, px + std::cos(a + .11f) * (rr + 7), py + std::sin(a + .11f) * (rr + 7), 1.2f, C({1, 1, 1}, .7f));
+            }
+            const float gl = std::pow(std::max(0.0f, std::sin(t * 6 + e.phase)), 6.0f);
+            if (gl > .05f) { line(px - 9, py - e.r * .5f, px + 9, py - e.r * .5f, 1.4f, C({1, 1, 1}, gl), true); line(px, py - e.r * .5f - 9, px, py - e.r * .5f + 9, 1.4f, C({1, 1, 1}, gl), true); }
+        }
+        if (e.wp.dotT > 0 && e.wp.color > 0) {  // owner: status effect visuals on the enemy (burn = flames, poison/bleed = drips, others = sparks)
+            const int wc = e.wp.color;
+            if (wc == 1 || wc == 6 || e.burn > 0) {  // flames licking up from the body
+                for (int k = 0; k < 4; k++) {
+                    const float ph = t * 5 + k * 1.9f + e.phase, u = std::fmod(ph, 1.0f), xo = (k - 1.5f) * e.r * .45f + std::sin(ph * 3) * 2;
+                    const float fy = py + e.r * .25f - u * e.r * 1.5f, fr = e.r * (.32f - .2f * u);
+                    glow(px + xo, fy, fr * 2.2f, C({1, .35f, .05f}, .5f * (1 - u)));
+                    disc(px + xo, fy, fr, C({1, .62f, .12f}, .85f * (1 - u)), true);
+                    disc(px + xo, fy + 1, fr * .5f, C({1, .95f, .6f}, .9f * (1 - u)), true);
+                }
+            } else if (wc == 3) {  // poison: green bubbles rising and a sickly glow
+                glow(px, py, e.r * 2.0f, C({.3f, 1, .45f}, .28f));
+                for (int k = 0; k < 4; k++) { const float u = std::fmod(t * .9f + k * .27f + e.phase, 1.0f); ringShape(px + std::sin(u * 6 + k * 2) * e.r * .6f, py - u * e.r * 1.4f, 2.5f + 2 * u, C({.45f, 1, .55f}, .8f * (1 - u))); }
+            } else {
+                for (int k = 0; k < 3; k++) { const float u = std::fmod(t * 1.3f + k * .33f + e.phase, 1.0f); disc(px + std::sin(u * 7 + k) * e.r * .6f, py - u * e.r * 1.2f, 2.2f, C(hexRgb(0xff4d6d), .8f * (1 - u)), true); }
+            }
+        }
         if (bt == HEALER) {  // green cross
             rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
             rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
@@ -1571,11 +1605,22 @@ void Renderer::drawOrbs(const Game& g, const Fx& fx) {
                 poly(P, 8, cc); dot(0, 0, 2, white); break; }
         }
     }
-    if (g.tShield > 0) {  // shield bubble around the player
+    if (g.tShield > 0) {  // shield bubble around the player: a clearly larger energy sphere with a soft fill, a bright rim and slow rotating arcs
         float sx, sy; toPx(g, g.playerX, g.playerY, sx, sy);
-        const float a = g.tShield < 1.5f ? (.3f + .5f * std::fabs(std::sin(g.tShield * 12))) : .75f;
-        glow(sx, sy, 40, C({.32f, .97f, 1}, .25f * a));
-        ringShape(sx, sy, 24, C({.32f, .97f, 1}, a));
+        const float a = g.tShield < 1.5f ? (.35f + .5f * std::fabs(std::sin(g.tShield * 12))) : .8f;
+        const float R = 44 + 2.5f * std::sin(fx.time * 3.0f);
+        const Rgb sc2{.32f, .97f, 1};
+        glow(sx, sy, R * 2.0f, C(sc2, .20f * a));
+        disc(sx, sy, R, C(sc2, .07f * a));
+        ringShape(sx, sy, R, C(sc2, .85f * a));
+        ringShape(sx, sy, R - 4, C(sc2, .25f * a));
+        for (int k = 0; k < 3; k++) {  // rotating highlight arcs
+            const float a0 = fx.time * 1.4f + k * 2.0944f;
+            for (int j = 0; j < 8; j++) {
+                const float t0 = a0 + j * .05f, t1 = a0 + (j + 1) * .05f;
+                line(sx + std::cos(t0) * (R + 4), sy + std::sin(t0) * (R + 4), sx + std::cos(t1) * (R + 4), sy + std::sin(t1) * (R + 4), 2.0f, C({1, 1, 1}, .7f * a * (1 - j / 9.0f)));
+            }
+        }
     }
     // orb.js textures (static, no pulse): purple orb with a white dot, golden rare orb, pink heart with a white cross
     for (const Orb& o : g.orbs) {
