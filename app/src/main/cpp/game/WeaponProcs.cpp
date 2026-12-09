@@ -17,7 +17,7 @@ constexpr ProcDef kProcs[] = {  // default crimson frost emerald golden void inf
     {NONE, 0, 0, 0, .61f, .42f, 1.0f},                // void: no pistol proc any more, a timed black hole instead (Game::updateSkinAbility)
     {BURN, .15f, 3.0f, 5, 1.0f, .62f, .26f},          // owner 78: fire burns 15%, 3 s
 
-    {STUN, .07f, .4f, 0, .88f, .88f, 1.0f}};
+    {NONE, 0, 0, 0, .88f, .88f, 1.0f}};               // spectral: no pistol proc any more; enemies that shoot at it may defect (updateAllies)
 void tickStatus(WpStatus& s, float& hp, float& speed, float dt) {
     if (!s.active() || hp <= 0) return;
     if (s.slowT > 0 && (s.slowT -= dt) <= 0 && std::fabs(speed - s.applied) < 1e-6f) speed = s.base;  // only if nobody else changed it
@@ -69,7 +69,41 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
     emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_PROC, p.type == FREEZE ? SLOW : p.type == CONVERT ? ARC : p.type);
 }
 
+// owner 78: spectral ally. A charmed enemy leaves `enemies`, walks to the nearest hostile and hurts it by touch; hostiles close to it turn on it.
+// Lasts 20 s, dies when its HP runs out, no loot for the player's side except the kills it makes.
+void Game::updateAllies(float dt) {
+    const float k = 2.0f / height;
+    for (size_t i = enemies.size(); i-- > 0;) {
+        if (!enemies[i].defect) continue;
+        if (enemies[i].hp > 0 && allies.size() < 2) {
+            Enemy a = enemies[i]; a.defect = false; a.ally = true; a.goldLife = 20; a.goldVx = a.goldVy = 0; a.frozen = 0; a.guard = false;
+            allies.push_back(a);
+            emit(EvType::Explosion, a.x, a.y, 40, .3f, 1.0f, .55f, 0, EV_SILENT);
+            enemies.erase(enemies.begin() + (long)i);
+        } else enemies[i].defect = false;
+    }
+    for (size_t i = allies.size(); i-- > 0;) {
+        Enemy& a = allies[i];
+        a.goldLife -= dt;
+        if (a.goldLife <= 0 || a.hp <= 0) { emit(EvType::Explosion, a.x, a.y, 36, .3f, 1.0f, .55f, 0, EV_SILENT); allies.erase(allies.begin() + (long)i); continue; }
+        Enemy* tgt = nullptr; float best = 1e9f;
+        for (auto& e : enemies) { if (e.hp <= 0) continue; const float d = std::hypot(e.x - a.x, e.y - a.y); if (d < best) { best = d; tgt = &e; } }
+        float tx = playerX + std::cos(a.phase += dt) * 90 * k, ty = playerY + std::sin(a.phase) * 90 * k;  // idle: orbit the player
+        if (tgt) { tx = tgt->x; ty = tgt->y; }
+        const float dx = tx - a.x, dy = ty - a.y, d = std::max(.001f, std::hypot(dx, dy)), sp = std::max(a.speed, .12f) * 1.2f * k;
+        const float vx = dx / d * sp, vy = dy / d * sp;
+        a.x += vx * dt; a.y += vy * dt; a.goldVx = vx; a.goldVy = vy;
+        for (auto& e : enemies) {
+            if (e.hp <= 0 || e.golden) continue;
+            const float dd = std::hypot(e.x - a.x, e.y - a.y);
+            if (dd < (e.r + a.r) * k) { e.hp -= 14 * dt; a.hp -= e.touch * .35f * dt; }                               // melee both ways
+            else if (dd < 240 * k && e.owner == 0) { e.x += (a.x - e.x) / dd * e.speed * .45f * k * dt; e.y += (a.y - e.y) / dd * e.speed * .45f * k * dt; }  // hostiles go for the ally
+        }
+    }
+}
+
 void Game::updateWeaponProcs(float dt) {
+    updateAllies(dt);
     for (size_t i = wpArcs.size(); i-- > 0;) if ((wpArcs[i].t -= dt) <= 0) wpArcs.erase(wpArcs.begin() + i);
     for (auto& e : enemies) {  // _compUpdateBurning (firefly burn)
         if (e.burnT > 0) {

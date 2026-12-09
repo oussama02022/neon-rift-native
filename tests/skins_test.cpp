@@ -33,5 +33,11 @@ int main() {
     assert(froze > 50 && froze < 140);
     g.enemies = {dummy(0, 1e6f)}; g.enemies[0].frozen = 0; g.enemies[0].freezeImm = 2; Bullet bl2{}; bl2.kind = KIND_PRIMARY;
     for (int i = 0; i < 300; i++) g.weaponProcOnHit(bl2, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
+    // owner 78: spectral ally. A defecting enemy becomes an ally (max 2), hurts the nearest hostile, and expires after 20 s
+    g.setSkin(SKIN_SPECTRAL); g.enemies = {dummy(.3f, 500), dummy(.31f, 500), dummy(.32f, 500), dummy(.9f, 500)}; g.allies.clear();
+    for (int i = 0; i < 3; i++) g.enemies[i].defect = true;
+    g.updateAllies(.016f); assert(g.allies.size() == 2 && g.enemies.size() == 2 && !g.enemies[0].defect);
+    g.enemies = {dummy(g.allies[0].x, 500)}; const float hp0 = g.enemies[0].hp; g.updateAllies(.1f); assert(g.enemies[0].hp < hp0);
+    for (int i = 0; i < 25 * 60; i++) { g.enemies = {dummy(5, 500)}; g.updateAllies(1.f / 60); } assert(g.allies.empty());
     std::puts("skins_test OK");
 }

@@ -234,6 +234,7 @@ void Game::updateEnemies(float dt) {
             e.shot -= dt;
             if (e.shot <= 0) {
                 e.shot = bt == SNIPER ? 2.4f : (bt == ORBITER ? 1.6f : 1.9f);
+                if (skin == SKIN_SPECTRAL && !e.defect && !e.golden && !e.goldConv && e.owner == 0 && allies.size() < 2 && rnd(0, 1) < .07f) { e.defect = true; continue; }  // owner 78: charmed instead of shooting
                 const float bs = bt == SNIPER ? 520 : (bt == ORBITER ? 260 : 280);
                 const float v = bs * k;
                 bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});

@@ -21,8 +21,5 @@ int main() {
     { int n = 0; for (auto& en : g.enemies) n += en.goldConv; assert(n == 2); }
     reset(4); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(!g.enemies[0].goldConv);
     reset(5); hit(g, b, &g.enemies[0]); assert(g.blackHoles.empty());  // owner 78: void no longer pulls from the pistol (timed black hole instead)
-    reset(7); hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen > .3f);
-    reset(7); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
-    reset(7); Bullet w = b; w.kind = KIND_WEAPON + 1; hit(g, w, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
     std::puts("weaponprocs_test OK");
 }

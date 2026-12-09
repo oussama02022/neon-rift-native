@@ -216,6 +216,7 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | التاريخ | الوكيل | المهمة | commit | اختبار sim | بناء Android | ملاحظات |
 |---|---|---|---|---|---|---|
 | — | S12 | HUD | شارات xFxHud (تسارع/درع/مغناطيس) باسم القدرة وشريط الوقت | extras.js | Kotlin + nativePowers[9]؛ CI قيد التحقق | سجل git |
+| 2026-12-09 | Claude | OWNER 78 (الطيفية): الأعداء الذين يطلقون النار عليها قد يتحولون لحلفاء خضر (حد 2، 20ث) | (هذا الدمج) | skins/weaponprocs/sim ✅ محلياً | ⏳ CI | `Game::updateAllies`، `Enemies.cpp`، `Renderer.cpp` |
 | 2026-12-09 | Claude | OWNER 78 (جزء): قدرات السفن الجديدة (سم/تجميد/حرق/ثقب أسود/تحويل ذهبي) وإزالة القدرات المتعارضة | (هذا الدمج) | sim/skins/weaponprocs ✅ محلياً | ⏳ CI | `WeaponProcs.cpp`، `SkinAbilities.cpp`، `Renderer.cpp` (goldConv) |
 | 2026-12-09 | Claude | OWNER 75/76 + بنود 77–79 في الخطة: تكبير السفن، لون رصاص لكل سفينة، خطة قدرات السفن وشروحات المتجر والعدو البركاني | (هذا الدمج) | Renderer يُترجم على المضيف | ⏳ CI | `Renderer.cpp` (`kShipHalf`، `kShipScale`، `kSkinBullet`) |
 | 2026-12-08 | Claude | OWNER 74: سفن اللاعب الثمانية بصور مصمّمة + نيران/تحليق/ميلان/توهّج + أجنحة طيفية متموّجة + منحة اختبار (debug) | (هذا الدمج) | sim_test ✅؛ Renderer يُترجم على المضيف؛ لقطة hostrender تؤكد الشكل | ⏳ CI | `tools/make_ship_sprites.py`، `Renderer::skinMesh`، `ArtAtlas.cpp`، `ArtSheet.kt` |

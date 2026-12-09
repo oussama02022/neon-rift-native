@@ -48,6 +48,8 @@ struct Enemy {
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
     float goldHead = 0;      // extras.js _gHead: flight direction the golden enemy faces (world y-up angle)
     bool golden = false;     // extras.js golden enemy (Extras.cpp)
+    bool defect = false;     // owner 78: spectral ship charmed this enemy (moves to Game::allies at the next updateAllies)
+    bool ally = false;       // owner 78: lives in Game::allies; goldLife = seconds left, goldVx/goldVy = last velocity (trail)
     bool goldConv = false;   // owner 78: turned gold by the golden ship; fights normally (does not flee) and pays the golden reward when killed
     bool xDrop = false;      // titan hunt target: always drops a power-up
     float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;
@@ -486,6 +488,8 @@ public:
     float compMaxHp = 0, compHp = 0, compSinceHit = 0, compTouchCd = 0, compHitFlash = 0, compDeadT = 0;  // compDeadT > 0: dead, seconds until it returns
     float compFireAnim = 0;  // companions.js _fireAnim: 0.2 s after an attack, 0.3 s after a skill (drives the launch scale/halo in Renderer)
     std::vector<Enemy> enemies;
+    std::vector<Enemy> allies;  // owner 78: enemies charmed by the spectral ship (fight enemies for ~20 s)
+    void updateAllies(float dt);
     // info.js infoMarkSeen: bit per enemy type / endless boss index / story boss index ever spawned (never reset; Kotlin persists them)
     uint64_t seenEnemies = 0, seenBosses = 0, seenStoryBosses = 0;
     std::vector<Bullet> bullets;

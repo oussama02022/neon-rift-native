@@ -829,7 +829,9 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
     }
     drawBoss(g, fx);
 
-    for (const Enemy& e : g.enemies) {
+    std::vector<Enemy> drawList;  // owner 78: charmed allies are drawn with the enemies (green)
+    if (!g.allies.empty()) { drawList = g.enemies; drawList.insert(drawList.end(), g.allies.begin(), g.allies.end()); }
+    for (const Enemy& e : (g.allies.empty() ? g.enemies : drawList)) {
         const EnemyDef& d = kEnemyDefs[e.type];
         const int bt = behaviorOf(e.type);
         float px, py;
@@ -841,6 +843,13 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         Rgb c{d.cr, d.cg, d.cb};
         if (e.owner > 0) c = Rgb{.24f, 1.0f, .64f};  // hive drones
+        if (e.ally) {  // spectral ally: green aura, ring and a fading trail
+            c = Rgb{.30f, 1.0f, .55f};
+            glow(px, py, (e.r + 14) * 1.7f, C(c, .40f));
+            ringShape(px, py, e.r + 7, C(c, .8f));
+            const float vm = std::max(.001f, std::hypot(e.goldVx, e.goldVy));
+            for (int tI = 1; tI <= 4; tI++) glow(px - e.goldVx / vm * tI * 9, py + e.goldVy / vm * tI * 9, (e.r + 8) * (1.2f - tI * .18f), C(c, .30f - tI * .05f));
+        }
         float gl = 2.4f;
         if (bt == BERSERKER) gl *= 1.0f + .3f * std::sin(t * 8.0f + e.phase);
         const float alpha = bt == GHOST ? .7f : 1.0f;  // ghosts are translucent
@@ -874,7 +883,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
-            const Rgb tint = (e.type >= MINELAYER || e.golden || e.goldConv) ? c : Rgb{1, 1, 1};
+            const Rgb tint = (e.type >= MINELAYER || e.golden || e.goldConv || e.ally) ? c : Rgb{1, 1, 1};
             if (atlasN_ >= 10 && bt == SWARM && e.type < MINELAYER)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
                 quad(px, py, 64 * (e.r / 20.0f), 64 * (e.r / 20.0f) * (.55f + .45f * std::fabs(std::sin(fx.time * 26 + e.phase))), face, 5.0f + 85, C({1, 1, 1}, .9f * alpha), false);
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)

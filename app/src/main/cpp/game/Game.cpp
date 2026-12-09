@@ -189,7 +189,7 @@ void Game::start() {
     hitTimer = 0;
     nukeCharge = 0; nukeReady = 0;
     dashCd = dashT = dashGrace = invuln = 0;
-    enemies.clear();
+    enemies.clear(); allies.clear();
     bullets.clear();
     bullets.reserve(1024);  // object pool: slots are reused without reallocating during play
     boss = Boss{};
