@@ -123,7 +123,7 @@ void Game::updateBullets(float dt) {
         }
         if (b.enemy) {
             if (b.mine && b.arm > 0) { b.arm -= dt; continue; }  // still arming
-            if (std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {
+            if (!(dashT > 0 || dashGrace > 0) && std::hypot(b.x - playerX, b.y - playerY) < (b.r + 16) * 2 / height) {  // owner: bullets pass through a dashing player
                 hurtPlayer(b.damage * damageMul);
                 if (b.shell) { tankShellImpact(b, false); b.shell = false; }
                 if (b.mine) emit(EvType::Explosion, b.x, b.y, 40, 1.0f, .7f, 0);
@@ -140,7 +140,7 @@ void Game::updateBullets(float dt) {
                 Enemy& e = enemies[hit];
                 if (rb[RB_INSTAKILL] > 0 && rnd(0, 1) < rb[RB_INSTAKILL]) e.hp = 0;  // death mark
                 else e.hp -= b.damage;
-                emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb, 0, b.crit ? EV_CRIT : 0);
+                emit(EvType::EnemyHit, b.x, b.y, b.r, kEnemyDefs[e.type].cr, kEnemyDefs[e.type].cg, kEnemyDefs[e.type].cb, b.kind, b.crit ? EV_CRIT : 0);  // a = bullet kind (per-weapon impact effects)
                 if (!b.enemy && rnd(0, 1) < rb[RB_EXPLOSIVE] && upLevel[UP_EXPLOSIVE] == 0) explode(b.x, b.y, 80, b.damage * .5f);
                 if (rnd(0, 1) < rb[RB_FREEZE]) e.frozen = std::max(e.frozen, 1.5f);
                 if (rb[RB_CHAIN] > 0 && rnd(0, 1) < rb[RB_CHAIN]) relicChain(e, b.damage);

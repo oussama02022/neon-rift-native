@@ -378,7 +378,7 @@ void Game::guardMove(Enemy& g, float dt) {
     const float k = 2.0f / height;
     if (!boss.active || boss.hp <= 0) g.orbitActive = false;
     const float dx = playerX - g.x, dy = playerY - g.y, d = std::max(.0001f, std::hypot(dx, dy));
-    if (d < (g.r + 16 + 15) * k) {  // melee range: hit, never move
+    if (d < (g.r + 16 + 15) * k && !(dashT > 0 || dashGrace > 0)) {  // melee range: hit, never move (owner: not during the dash)
         if (g.touchCd <= 0) {
             ai.touchHit = true;
             hurtPlayer(g.touch);
@@ -456,7 +456,7 @@ void Game::updateBoss(float dt) {
     const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
     boss.angle = a;
     boss.touchCd = std::max(0.0f, boss.touchCd - dt);
-    if (dpx < boss.r + 16 && boss.touchCd <= 0) {  // touching the boss
+    if (dpx < boss.r + 16 && boss.touchCd <= 0 && !(dashT > 0 || dashGrace > 0)) {  // touching the boss (owner: the dash passes through)
         ai.touchHit = true;
         hurtPlayer(boss.touchDmg);
         boss.touchCd = .6f;

@@ -207,7 +207,7 @@ void Game::updateEnemies(float dt) {
         if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
         AiEnemyScope aiScope(*this, e, dt);  // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
-        if (dpx < e.r + 16) {  // touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
+        if (dpx < e.r + 16 && !(dashT > 0 || dashGrace > 0)) {  // (owner: enemies the dash passes through do nothing) touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {
                 ai.touchHit = true;
                 hurtPlayer(e.touch * damageMul);

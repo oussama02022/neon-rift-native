@@ -1584,6 +1584,22 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
         quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
         glow(px, py, b.r * glowK, C(c, .4f));
         disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+        if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount && b.kind != KIND_WEAPON + 5) {  // per-weapon bullet bodies (the rocket has its own below)
+            const int wi = b.kind - KIND_WEAPON; const float tt = fx.time, ph = b.x * 31 + b.y * 17;
+            const float ca = std::cos(ang), sa = std::sin(ang);
+            switch (wi) {
+                case 2: for (int k = 0; k < 4; k++) { const float fl = 1 + .35f * std::sin(tt * 40 + ph + k); glow(px - ca * k * 5, py - sa * k * 5 - k * 1.5f, b.r * (2.2f - k * .35f) * fl, C(k < 2 ? Rgb{1, .8f, .3f} : Rgb{1, .3f, .05f}, .45f - k * .08f)); } break;  // flame: fireball
+                case 3: line(px - ca * 70, py - sa * 70, px, py, 2.0f, C({1, 1, 1}, .9f), true); ringShape(px + ca * 4, py + sa * 4, 7, C(c, .6f)); break;  // railgun: long beam + head ring
+                case 4: { const float R = b.r * 1.6f + 2, rt = tt * 6; const float P[8] = {std::cos(rt) * R, std::sin(rt) * R, std::cos(rt + 1.5708f) * R * .55f, std::sin(rt + 1.5708f) * R * .55f, std::cos(rt + 3.1416f) * R, std::sin(rt + 3.1416f) * R, std::cos(rt + 4.7124f) * R * .55f, std::sin(rt + 4.7124f) * R * .55f}; fillPoly(px, py, P, 4, 1.0f, 0, C({.85f, .95f, 1}, .85f)); disc(px - ca * 12, py - sa * 12, 1.8f, C({.85f, .95f, 1}, .7f), true); break; }  // cryo: spinning crystal + frost trail
+                case 6: { const float rt = tt * 18 + ph; ringShape(px, py, b.r * 1.5f, C(c, .8f)); for (int k = 0; k < 4; k++) { const float a2 = rt + k * 1.5708f; line(px + std::cos(a2) * b.r * .9f, py + std::sin(a2) * b.r * .9f, px + std::cos(a2) * b.r * 1.9f, py + std::sin(a2) * b.r * 1.9f, 2.4f, C({1, 1, 1}, .9f), true); } break; }  // disc: spinning saw
+                case 7: { float qx = px, qy = py; for (int k = 1; k <= 5; k++) { const float nx = px - ca * k * 7 + sa * std::sin(tt * 50 + k * 2.3f + ph) * 5, ny = py - sa * k * 7 - ca * std::sin(tt * 50 + k * 2.3f + ph) * 5; line(qx, qy, nx, ny, 1.8f, C({1, 1, .8f}, .8f - k * .12f), true); qx = nx; qy = ny; } break; }  // chain: crackling arc
+                case 8: for (int k = 1; k <= 4; k++) glow(px - ca * k * 6 + sa * std::sin(tt * 18 + k + ph) * 3, py - sa * k * 6 - ca * std::sin(tt * 18 + k + ph) * 3, b.r * (1.4f - k * .2f), C(c, .4f - k * .07f)); break;  // swarm: wiggling pod trail
+                case 9: { const float pl = .5f + .5f * std::sin(tt * 14 + ph); disc(px, py, b.r * 1.1f, C({.1f, .25f, .2f}, .95f)); ringShape(px, py, b.r * 1.35f, C(c, .4f + .5f * pl)); disc(px, py, b.r * .35f, C({1, 1, 1}, pl), true); break; }  // grenade: pulsing bomb
+                case 10: line(px - ca * 110, py - sa * 110, px, py, 1.4f, C({1, .9f, 1}, .8f), true); glow(px, py, b.r * 3.0f, C({1, 1, 1}, .5f)); break;  // sniper: hairline tracer + bright tip
+                case 11: for (int k = 0; k < 3; k++) { const float a2 = tt * 9 + k * 2.0944f; glow(px + std::cos(a2) * b.r * 1.3f, py + std::sin(a2) * b.r * 1.3f, b.r * .6f, C({1, .5f, 1}, .6f)); } ringShape(px, py, b.r * 1.8f + 2 * std::sin(tt * 8), C(c, .5f)); break;  // rift: swirling singularity
+                default: break;
+            }
+        }
         if (b.kind == KIND_WEAPON + 5) {  // rocket: roaring exhaust flame + smoke puffs behind the warhead
             const float fl = 1 + .3f * std::sin(fx.time * 60 + b.x * 40);
             for (int k = 1; k <= 5; k++) glow(px - std::cos(ang) * k * b.r * 1.3f, py - std::sin(ang) * k * b.r * 1.3f, b.r * (1.7f - k * .2f) * fl, C(k < 3 ? Rgb{1, .75f, .3f} : Rgb{1, .35f, .1f}, .5f - k * .07f));

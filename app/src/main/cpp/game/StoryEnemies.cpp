@@ -91,7 +91,7 @@ void Game::updateStoryEnemy(Enemy& e, float dt, float damageMul) {
     auto retreat = [&]() { e.x -= cs * sp * dt; e.y -= sn * sp * dt; };
 
     if (dpx < touchDistance) {
-        if (e.touchCd <= 0) {
+        if (e.touchCd <= 0 && !(dashT > 0 || dashGrace > 0)) {
             ai.touchHit = true;
             hurtPlayer((e.touch > 0 ? e.touch : 3.0f) * damageMul);
             e.touchCd = 0.5f;
