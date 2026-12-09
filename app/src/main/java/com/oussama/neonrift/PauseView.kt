@@ -66,7 +66,7 @@ class PauseView(
         scale = max(.6f, min(w / (360f * density), h / (640f * density))) * density
         val lw = w / scale; val lh = h / scale
         c.save(); c.scale(scale, scale)
-        c.drawColor(Color.argb(215, 3, 6, 14))
+        c.drawColor(Color.argb(225, 0, 0, 0))
         val pw = min(300f, lw - 48f); val ph = 330f; val px = (lw - pw) / 2f; val py = (lh - ph) / 2f
         val card = RectF(px, py, px + pw, py + ph)
         NeonUi.round(c, card, 24f, Color.rgb(8, 14, 30), Color.argb(150, 82, 247, 255), 1.5f, p)

@@ -158,7 +158,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         scale = w / 360f; val lh = h / scale
         c.save(); c.scale(scale, scale)
         // panel background: dark base, gold glow at the top (--sig #ffd166) and a faint grid fading downwards
-        c.drawColor(Color.rgb(5, 8, 15))
+        c.drawColor(Color.BLACK)
         p.reset(); p.isAntiAlias = true
         p.shader = RadialGradient(180f, -40f, 330f, 0x33FFD166, Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawRect(0f, 0f, 360f, lh, p); p.shader = null
         p.style = Paint.Style.STROKE; p.strokeWidth = 1f
@@ -169,7 +169,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         // ---- appbar: close button | title | (empty) ----
         val ay = 14f
         closeHit.set(mx(12f, 48f), ay, mx(12f, 48f) + 48f, ay + 48f)
-        NeonUi.round(c, closeHit, 24f, Color.rgb(10, 18, 38), NeonUi.border, 1.5f, p)
+        NeonUi.round(c, closeHit, 24f, Color.rgb(4, 8, 18), NeonUi.border, 1.5f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.4f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.slate
         c.drawLine(closeHit.centerX() - 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() + 5.5f, closeHit.centerY() + 5.5f, p)
         c.drawLine(closeHit.centerX() + 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() - 5.5f, closeHit.centerY() + 5.5f, p)
@@ -184,7 +184,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         val left = ((cal.timeInMillis - now) / 1000).coerceAtLeast(0)
         val tl = "%02d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60)
         val bar = RectF(12f, ay + 80f, 348f, ay + 80f + 72f)
-        fillGrad(c, bar, 16f, bar.left, bar.top, bar.right, bar.bottom, 0x22FFD166, 0xFF0A1226.toInt())
+        fillGrad(c, bar, 16f, bar.left, bar.top, bar.right, bar.bottom, 0x22FFD166, 0xFF03060F.toInt())
         NeonUi.round(c, RectF(bar), 16f, Color.TRANSPARENT, 0x55FFD166, 1.5f, p)
         val labs = arrayOf("dc_streak", "dc_best_streak", "dc_time_left")
         val vals = arrayOf(DailyChallenges.streak(context).toString(), DailyChallenges.bestStreak(context).toString(), tl)
@@ -203,7 +203,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         val bodyBottom = lh - 12f - (if (sel != null) barH + 16f + 12f else 0f)
         val body = RectF(12f, bar.bottom + 12f, 348f, bodyBottom)
         bodyHit.set(body)
-        fillGrad(c, body, 20f, 0f, body.top, 0f, body.bottom, 0xCC0A1226.toInt(), 0xCC070D1C.toInt())
+        fillGrad(c, body, 20f, 0f, body.top, 0f, body.bottom, 0xCC03060F.toInt(), 0xCC070D1C.toInt())
         c.save(); c.clipRect(body.left + 1f, body.top + 1f, body.right - 1f, body.bottom - 1f)
         cardHits.clear()
         var y = body.top + 14f - scroll
@@ -288,7 +288,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
                 for (g in it.goals) {
                     yy += 10f + 6f
                     val gr = RectF(r.left + 2f + pad, yy, r.right - 2f - pad, yy + 43f)
-                    NeonUi.round(c, gr, 10f, Color.rgb(10, 18, 48), a(cardCol, .33f), 1.5f, p)
+                    NeonUi.round(c, gr, 10f, Color.rgb(5, 9, 22), a(cardCol, .33f), 1.5f, p)
                     val ic = if (rtl) gr.right - 14f - 9f else gr.left + 14f + 9f
                     EmojiIcons.draw(c, "🎯", ic, gr.centerY(), 18f, p)
                     val gi = ic + dir * 26f

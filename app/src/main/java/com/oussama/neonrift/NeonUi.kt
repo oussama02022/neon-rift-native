@@ -20,11 +20,11 @@ object NeonUi {
     val purple = Color.rgb(167, 139, 250)
     val pink = Color.rgb(236, 72, 153)
     val gold = Color.rgb(255, 209, 102)
-    val panel = Color.rgb(10, 18, 38)       // #0a1226
+    val panel = Color.rgb(4, 8, 18)         // OLED: near-black panels (was #0a1226)
     val border = Color.rgb(30, 41, 59)      // #1e293b
     val slate = Color.rgb(148, 163, 184)
     val text = Color.rgb(224, 242, 254)     // #e0f2fe
-    val bg = Color.rgb(3, 7, 18)
+    val bg = Color.BLACK  // OLED: true black
     val black = Typeface.create("sans-serif-black", Typeface.BOLD)
     val bold = Typeface.create("sans-serif", Typeface.BOLD)
     val mono = Typeface.create("monospace", Typeface.BOLD)
@@ -60,7 +60,7 @@ object NeonUi {
             val y = h * ((i * 0.53f + 0.05f + sin(t * .2f + i) * .02f) % 1f)
             val r = 22f * (1 + i % 3)
             p.reset(); p.isAntiAlias = true
-            p.shader = RadialGradient(x, y, r, cols[i] and 0x00FFFFFF or 0x1F000000, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(x, y, r, cols[i] and 0x00FFFFFF or 0x14000000, Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawCircle(x, y, r, p)
         }
     }

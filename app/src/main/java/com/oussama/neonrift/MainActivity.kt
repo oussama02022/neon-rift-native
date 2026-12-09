@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private var selectedLanguage = "ar"
     private val cyan = Color.rgb(82, 247, 255)
     private val purple = Color.rgb(167, 139, 250)
-    private val background = Color.rgb(5, 9, 20)
+    private val background = Color.BLACK
 
     private data class Language(val code: String, val name: String, val flag: String)
     private val languages = listOf(
@@ -637,7 +637,7 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setBackgroundColor(Color.argb(235, 0, 0, 0))
             setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
@@ -668,7 +668,7 @@ class MainActivity : Activity() {
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setBackgroundColor(Color.argb(235, 0, 0, 0))
             setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
@@ -690,7 +690,7 @@ class MainActivity : Activity() {
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setBackgroundColor(Color.argb(235, 0, 0, 0))
             setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
@@ -811,7 +811,7 @@ class MainActivity : Activity() {
         val overlay = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(225, 3, 6, 14))
+            setBackgroundColor(Color.argb(235, 0, 0, 0))
             setPadding(dp(18), dp(12), dp(18), dp(12))
             isClickable = true
         }
@@ -849,7 +849,7 @@ class MainActivity : Activity() {
         val cur = view.weaponState()?.get(0) ?: -1
         // weaponSelect.js buildWeaponCard + game-screens.css § 3 (.weapon-choice): accent bar, 56dp icon box, name / tag chip / desc / stat chips
         val lang = selectedLanguage
-        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.rgb(5, 8, 15)); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false }
+        val scroll = android.widget.ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; isClickable = true; isVerticalScrollBarEnabled = false }
         val overlay = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(14), dp(18), dp(14), dp(14)) }
         scroll.addView(overlay, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         fun close() { root?.removeView(scroll); levelUpOverlay = null }
@@ -861,7 +861,7 @@ class MainActivity : Activity() {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
             val isCur = offer[slot + 1] == cur
             val card = FrameLayout(this).apply {
-                background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
+                background = box(Color.rgb(4, 8, 18), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
             // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
@@ -896,7 +896,7 @@ class MainActivity : Activity() {
         if (!forced) {
             val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
             overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
-                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(10, 18, 38), Color.rgb(30, 41, 59), 14f, 1.5f)
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(4, 8, 18), Color.rgb(30, 41, 59), 14f, 1.5f)
                 setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
             }, LinearLayout.LayoutParams(-1, -2))
         }

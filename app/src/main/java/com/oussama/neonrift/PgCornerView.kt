@@ -25,7 +25,7 @@ class PgCornerView(ctx: Context, private val onAch: () -> Unit, private val onLb
             val sc = if (pressed) .93f else 1f
             c.save(); c.scale(sc, sc, r.centerX(), r.centerY())
             if (on) { p.reset(); p.isAntiAlias = true; p.color = 0x334DFFB8; p.maskFilter = BlurMaskFilter(6 * d, BlurMaskFilter.Blur.OUTER); c.drawCircle(r.centerX(), r.centerY(), size / 2, p) }
-            p.reset(); p.isAntiAlias = true; p.color = 0xFF0A1226.toInt(); c.drawCircle(r.centerX(), r.centerY(), size / 2, p)
+            p.reset(); p.isAntiAlias = true; p.color = 0xFF03060F.toInt(); c.drawCircle(r.centerX(), r.centerY(), size / 2, p)
             p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = if (on) 0x994DFFB8.toInt() else 0x554DFFB8; c.drawCircle(r.centerX(), r.centerY(), size / 2 - .75f * d, p)
             NeonIcons.draw(c, if (i == 0) "star" else "trophy", r.centerX(), r.centerY(), 20 * d, col, p)
             c.restore()

@@ -76,7 +76,7 @@ class NativeLoadingView(context: Context) : View(context) {
     private fun halfW(t: Float, open: Float, maxHalf: Float, side: FloatArray, i: Int, tsec: Float): Float {
         val lens = sin(PI.toFloat() * t.coerceIn(0f, 1f)).coerceAtLeast(0f).pow(.7f)
         val jag = 1f + .09f * side[i] + .04f * sin(tsec * 3f + i * 1.7f)
-        return (dp(1.4f) + maxHalf * open) * lens * jag
+        return (dp(1.4f) + maxHalf) * lens * jag  // maxHalf already follows the opening
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -93,7 +93,7 @@ class NativeLoadingView(context: Context) : View(context) {
         val finE = fin * fin
         val rtl = language == "ar"
 
-        canvas.drawColor(Color.rgb(4, 6, 14))
+        canvas.drawColor(Color.BLACK)  // OLED: pure black
         // dim starfield
         p.reset(); p.isAntiAlias = true
         for (s in stars) {
@@ -103,9 +103,12 @@ class NativeLoadingView(context: Context) : View(context) {
         }
 
         val cx = w / 2f
-        val top = h * .06f; val bot = h * .67f; val rh = bot - top
-        val maxHalf = min(w * .40f, dp(150f)) * (1f + finE * 6f)
         val open = (progress / 100f).pow(.85f)
+        // centred rift that tears open until it fills the whole screen (no text, percentage or bar)
+        val grow = open.pow(2.2f)
+        val top = h * (.22f - .30f * grow); val bot = h * (.78f + .30f * grow); val rh = bot - top
+        val baseHalf = min(w * .30f, dp(110f))
+        val maxHalf = (baseHalf * open.pow(.6f) + (w * 1.6f - baseHalf) * grow) * (1f + finE * 6f)
         // ambient glow around the rift
         val gr = max(dp(120f), maxHalf * (1.6f + open)) 
         p.reset(); p.isAntiAlias = true
@@ -260,54 +263,6 @@ class NativeLoadingView(context: Context) : View(context) {
         p.reset(); p.isAntiAlias = true
         p.shader = RadialGradient(cx, h * .45f, h * .8f, intArrayOf(0x00000000, 0x00000000, 0x8c000000.toInt()), floatArrayOf(0f, .375f, 1f), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, w, h, p); p.shader = null
-
-        // title, subtitle
-        val small = w / density <= 420f
-        val tSize = if (small) 34f else 44f
-        val bold = Typeface.create("sans-serif", Typeface.BOLD)
-        val titleY = h * .775f
-        p.reset(); p.isAntiAlias = true; p.typeface = bold; p.textSize = dp(tSize); p.letterSpacing = .08f
-        val gap = dp(if (small) 8f else 12f)
-        val nw = p.measureText("NEON"); val rw = p.measureText("RIFT")
-        var tx = cx - (nw + gap + rw) / 2f
-        p.color = cyan; p.setShadowLayer(dp(15f), 0f, 0f, 0x8852F7FF.toInt())
-        canvas.drawText("NEON", tx, titleY, p); p.clearShadowLayer(); tx += nw + gap
-        p.shader = LinearGradient(tx, titleY - dp(tSize), tx + rw, titleY, purple, pink, Shader.TileMode.CLAMP)
-        p.setShadowLayer(dp(15f), 0f, 0f, 0x88EC4899.toInt())
-        canvas.drawText("RIFT", tx, titleY, p); p.shader = null; p.clearShadowLayer()
-        if (rtl) centeredText(canvas, "الساحة روغلايت", titleY + dp(26f), 13f, 0xff64748b.toInt(), bold)
-        else centeredText(canvas, "ARENA ROGUELITE", titleY + dp(24f), 10f, 0xff64748b.toInt(), bold, if (small) 4f else 6f)
-
-        // percent + thin bar
-        val percentY = h * .873f
-        centeredText(canvas, "$progress%", percentY, if (small) 22f else 26f, if (progress >= 100) 0xff4dffb8.toInt() else 0xfff8fafc.toInt(),
-            Typeface.create("monospace", Typeface.BOLD), 2f)
-        val barW = min(w - dp(64f), dp(300f)); val barX = (w - barW) / 2f; val barY = percentY + dp(14f); val bh = dp(2f)
-        p.reset(); p.isAntiAlias = true; p.color = 0xff1e293b.toInt()
-        canvas.drawRoundRect(barX, barY, barX + barW, barY + bh, bh, bh, p)
-        val fw = barW * progress / 100f
-        if (fw > 1f) {
-            val f0 = if (rtl) barX + barW - fw else barX
-            p.shader = LinearGradient(barX, 0f, barX + barW, 0f, intArrayOf(cyan, purple, pink), null, Shader.TileMode.CLAMP)
-            canvas.drawRoundRect(f0, barY, f0 + fw, barY + bh, bh, bh, p); p.shader = null
-            val hx = if (rtl) f0 else f0 + fw
-            p.color = 0x4452F7FF; canvas.drawCircle(hx, barY + bh / 2f, dp(7f), p)
-            p.color = Color.WHITE; canvas.drawCircle(hx, barY + bh / 2f, dp(2.6f), p)
-        }
-        val stage = when {
-            progress < 25 -> if (rtl) "تجهيز الساحة…" else "PREPARING THE ARENA"
-            progress < 55 -> if (rtl) "بناء الأعداء والبوسات…" else "BUILDING ENEMIES & BOSSES"
-            progress < 85 -> if (rtl) "تحميل المؤثرات…" else "LOADING EFFECTS"
-            progress < 100 -> if (rtl) "لحظات…" else "ALMOST THERE"
-            else -> if (rtl) "جاهز!" else "READY"
-        }
-        centeredText(canvas, stage, barY + dp(26f), 11f, 0xff94a3b8.toInt(), bold, if (rtl) 0f else 1.5f)
-        val tips = if (rtl) arrayOf("اجمع الكرات الزرقاء لترفع مستواك", "الدرع يحميك من ضربة واحدة", "التحرك المستمر يبقيك حياً", "البوسات تظهر كل عدة موجات")
-                   else arrayOf("Collect blue orbs to level up", "Shields absorb a hit", "Keep moving to stay alive", "Bosses appear every few waves")
-        val ph = nowMs % 3000
-        val tipA = (min(1f, min(ph / 400f, (3000 - ph) / 400f)) * 255f).toInt().coerceIn(0, 255)
-        centeredText(canvas, tips[((nowMs / 3000) % tips.size).toInt()], barY + dp(52f), 11f, (tipA shl 24) or 0x0064748b, Typeface.create("sans-serif", Typeface.NORMAL))
-        centeredText(canvas, "v3.5", h - dp(16f), 10f, 0xff334155.toInt(), Typeface.create("monospace", Typeface.NORMAL), 4f)
 
         // finish: flash as the rift bursts open
         if (fin > 0f) {

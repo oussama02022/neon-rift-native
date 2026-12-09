@@ -56,7 +56,7 @@ class NgPlusView(context: Context, private val lang: String, private val onClose
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(Color.argb(255, 4, 6, 14))
+        setBackgroundColor(Color.BLACK)
         setPadding(dp(16), dp(24), dp(16), dp(16))
         layoutDirection = if (lang == "ar") LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
         addView(tv("🌟 " + s("ng_title"), 22f, Color.rgb(255, 209, 102), true))

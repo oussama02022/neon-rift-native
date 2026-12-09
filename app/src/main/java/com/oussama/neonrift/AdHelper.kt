@@ -47,7 +47,7 @@ class AdHelperCornerView(ctx: Context, private val onTap: () -> Unit) : View(ctx
         val cx = 1 + size / 2; val cy = cx
         c.save(); val sc = if (down) .93f else 1f; c.scale(sc, sc, cx, cy)
         p.reset(); p.isAntiAlias = true; p.color = 0x33FFD166; p.maskFilter = BlurMaskFilter(6 * d, BlurMaskFilter.Blur.OUTER); c.drawCircle(cx, cy, size / 2, p)
-        p.reset(); p.isAntiAlias = true; p.color = 0xFF0A1226.toInt(); c.drawCircle(cx, cy, size / 2, p)
+        p.reset(); p.isAntiAlias = true; p.color = 0xFF03060F.toInt(); c.drawCircle(cx, cy, size / 2, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * d; p.color = 0x99FFD166.toInt(); c.drawCircle(cx, cy, size / 2 - .75f * d, p)
         p.reset(); p.isAntiAlias = true; p.textAlign = Paint.Align.CENTER; p.textSize = 19 * d; c.drawText("📺", cx, cy + 7 * d, p)
         c.restore()
@@ -79,7 +79,7 @@ class AdHelperPanel(private val act: Activity, private val lang: String, private
     private fun offer(icon: String, title: String, sub: TextView, onClick: () -> Unit): View {
         val row = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = bg(0xFF0A1226.toInt(), 0x55FFD166, 14); isClickable = true; setOnClickListener { onClick() }
+            background = bg(0xFF03060F.toInt(), 0x55FFD166, 14); isClickable = true; setOnClickListener { onClick() }
         }
         val ico = tv(icon, 22f, Color.WHITE).apply { gravity = Gravity.CENTER; background = bg(0x22FFD166, 0x44FFD166, 12) }
         row.addView(ico, LinearLayout.LayoutParams(dp(44), dp(44)))

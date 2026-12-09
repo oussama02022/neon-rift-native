@@ -190,7 +190,7 @@ class NativeDailyView(context: Context, private val language: String, private va
             if (r.bottom > card.top && r.top < card.bottom) {
                 val col2 = DailyStore.color(day)
                 val isCur = day == cur; val past = day < cur
-                val bg = if (big) Color.rgb(36, 28, 14) else Color.rgb(10, 18, 38)
+                val bg = if (big) Color.rgb(36, 28, 14) else Color.rgb(4, 8, 18)
                 val stroke = if (isCur) purple else if (big) dim(gold, .5f) else Color.rgb(28, 40, 66)
                 NeonUi.round(c, r, 14f, bg, stroke, if (isCur || big) 1.6f else 1f, p, if (isCur) dim(purple, .3f) else 0)
                 val a = if (past) .5f else 1f
