@@ -500,6 +500,25 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
         }
     }
 
+    {  // light drifting fog: wide soft bands that fade in and out now and then, always behind the action (very low alpha)
+        for (int i = 0; i < 5; i++) {
+            const float sd = (float)i * 3.31f + .5f, sp = 6.0f + (float)(i % 3) * 4.0f;
+            const float life = std::max(0.0f, std::sin(t * (.045f + .01f * (float)(i % 2)) + sd));
+            const float a = life * life * .055f;
+            if (a < .004f) continue;
+            const float fx0 = wr((float)i * W * .37f - px * .02f + t * sp * (i & 1 ? -1.0f : 1.0f), W + 1200) - 600;
+            const float fy0 = wr(H * (.12f + .19f * (float)i) - py * .02f + std::sin(t * .05f + sd) * 30, H + 200) - 100;
+            const Rgb fc = scale(mix(c, Rgb{.8f, .85f, 1.0f}, .45f), .9f);
+            quad(fx0, fy0, W * .75f, H * .075f, .08f * std::sin(sd), 1, C(fc, a), true);
+            quad(fx0 + W * .25f, fy0 + H * .02f, W * .5f, H * .05f, -.06f, 1, C(fc, a * .7f), true);
+        }
+        for (int i = 0; i < 4; i++) {  // out-of-focus bokeh drifting past in the near field: extra depth
+            const float sd = (float)i * 5.77f + 2.1f, f = .45f + .1f * (float)i;
+            const float bx = wr(std::fmod(std::sin(sd) * 9301.7f, 1.0f) * (W + 400) - px * f + t * 3, W + 400) - 200;
+            const float by = wr(std::fmod(std::sin(sd * 2.3f) * 4271.3f, 1.0f) * (H + 400) - py * f, H + 400) - 200;
+            glow(bx, by, H * (.10f + .03f * (float)i), C((i & 1) ? c2 : c, .028f));
+        }
+    }
     for (const BgBand& b : bgBand_) {  // far star band
         const float bw = std::fmod(t * 2.5f, W);
         const float bx = wr(b.u * W * 1.3f - W * .15f + bw * .3f - px * .03f, W), by = wr(H * .82f - b.u * H * .62f + b.off - py * .03f, H);
