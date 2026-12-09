@@ -6,16 +6,17 @@
 
 namespace neon {
 namespace {
-enum Proc { NONE, BLEED, SLOW, POISON, ARC, PULL, BURN, STUN };
+enum Proc { NONE, BLEED, SLOW, POISON, ARC, PULL, BURN, STUN, FREEZE, CONVERT };  // FREEZE reports as SLOW in the sound cue
 struct ProcDef { Proc type; float chance, duration, power, r, g, b; };
 constexpr ProcDef kProcs[] = {  // default crimson frost emerald golden void inferno spectral
     {NONE, 0, 0, 0, 0, 0, 0},
     {BLEED, .08f, 2.5f, 5, 1.0f, .30f, .43f},
-    {SLOW, .10f, 2.5f, .35f, .63f, .85f, 1.0f},
-    {POISON, .08f, 2.5f, 4, .30f, 1.0f, .72f},
-    {ARC, .07f, 0, 1.2f, 1.0f, .82f, .40f},
-    {PULL, .07f, 1.0f, 0, .61f, .42f, 1.0f},
-    {BURN, .10f, 2.0f, 5, 1.0f, .62f, .26f},
+    {FREEZE, .09f, 1.2f, .35f, .63f, .85f, 1.0f},     // owner 78: frost freezes (1.2 s, 9%); bosses only get the old half-strength slow
+    {POISON, .15f, 3.5f, 4, .30f, 1.0f, .72f},        // owner 78: green poison 15%, 3.5 s
+    {CONVERT, .04f, 0, 2, 1.0f, .82f, .40f},          // owner 78: golden turns a normal enemy gold (4%, at most 2 alive at once)
+    {NONE, 0, 0, 0, .61f, .42f, 1.0f},                // void: no pistol proc any more, a timed black hole instead (Game::updateSkinAbility)
+    {BURN, .15f, 3.0f, 5, 1.0f, .62f, .26f},          // owner 78: fire burns 15%, 3 s
+
     {STUN, .07f, .4f, 0, .88f, .88f, 1.0f}};
 void tickStatus(WpStatus& s, float& hp, float& speed, float dt) {
     if (!s.active() || hp <= 0) return;
@@ -38,9 +39,17 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
     if (!s.active()) s.tick = .5f;
     switch (p.type) {
         case BLEED: case POISON: case BURN: s.dotT = p.duration; s.dps = p.power; s.color = skin; break;
+        case FREEZE:
+            if (!isBoss) { if (e->frozen <= 0 && e->freezeImm <= 0) { e->frozen = p.duration; e->freezeImm = p.duration + 3.0f; } break; }
+            [[fallthrough]];
         case SLOW:
             if (s.slowT <= 0) { s.base = speed; speed = s.base * (1 - (isBoss ? p.power * .5f : p.power)); s.applied = speed; s.slowT = p.duration; s.color = skin; }
             else s.slowT = std::max(s.slowT, p.duration);
+            break;
+        case CONVERT:
+            if (!e || e->guard || e->golden || e->goldConv || e->owner > 0) break;
+            { int n = 0; for (const auto& o : enemies) n += o.goldConv && o.hp > 0; if (n >= (int)p.power) break; }
+            e->goldConv = true; emit(EvType::Explosion, x, y, 34, p.r, p.g, p.b, 0, EV_SILENT);
             break;
         case STUN: if (!isBoss) e->frozen = std::max(e->frozen, p.duration); break;
         case PULL: if (!isBoss) spawnBlackHole(x, y, 130, 260, p.duration, 4); break;
@@ -57,7 +66,7 @@ void Game::weaponProcOnHit(const Bullet& b, Enemy* e) {
         default: break;
     }
     emit(EvType::EnemyHit, x, y, 10, p.r, p.g, p.b, 0, EV_SILENT);
-    emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_PROC, p.type);
+    emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_PROC, p.type == FREEZE ? SLOW : p.type == CONVERT ? ARC : p.type);
 }
 
 void Game::updateWeaponProcs(float dt) {
@@ -72,6 +81,7 @@ void Game::updateWeaponProcs(float dt) {
             }
         }
         tickStatus(e.wp, e.hp, e.speed, dt);
+        if (e.freezeImm > 0) e.freezeImm -= dt;
     }
     if (boss.active) tickStatus(boss.wp, boss.hp, boss.speed, dt);
 }

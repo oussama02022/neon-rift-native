@@ -20,10 +20,18 @@ int main() {
     g.setSkin(SKIN_SPECTRAL); assert(near(g.playerMaxHp, hp));
     assert(g.skinAbsorbHit() && g.skinBoost > 1 && !g.skinAbsorbHit() && near(g.speedMul(), (spd + .12f) * 1.25f));
     g.setSkin(SKIN_CRIMSON); g.playerHp = 10; Enemy e = dummy(0, 0); g.skinOnKill(&e); g.skinOnKill(nullptr); assert(near(g.playerHp, 16));
-    g.setSkin(SKIN_FROST); g.enemies = {dummy(g.playerX, 100)}; g.updateSkinAbility(10); assert(g.enemies[0].frozen >= 1.5f);
-    g.setSkin(SKIN_VOID); g.enemies = {dummy(g.playerX, 500)}; g.updateSkinAbility(9); assert(near(g.enemies[0].hp, 500 - base::DMG * g.damageMul() * 3));
-    g.setSkin(SKIN_INFERNO); int booms = 0;
-    for (int i = 0; i < 500; i++) { g.enemies = {dummy(0, 500)}; g.skinBoomCd = 0; g.skinOnKill(&e); booms += g.enemies[0].hp < 500; }
-    assert(booms > 60 && booms < 140);
+    // owner 78: the frost nova / void collapse / cinder death specials are gone; void drops a timed black hole instead
+    g.setSkin(SKIN_FROST); g.enemies = {dummy(g.playerX, 100)}; g.updateSkinAbility(10); assert(g.enemies[0].frozen == 0);
+    g.setSkin(SKIN_VOID); g.enemies = {dummy(g.playerX, 500)}; g.blackHoles.clear(); g.updateSkinAbility(12.9f); assert(g.blackHoles.empty()); g.updateSkinAbility(.2f); assert(g.blackHoles.size() == 1);
+    assert(near(g.blackHoles[0].x, g.enemies[0].x));
+    // frost freeze proc: only the pistol bullet, ~9%, 1.2 s, then 3 s of immunity (no chain lock); inside a sane band over many hits
+    g.setSkin(SKIN_FROST); int froze = 0;
+    for (int i = 0; i < 1000; i++) {
+        g.enemies = {dummy(0, 1e6f)}; Bullet bl{}; bl.kind = KIND_PRIMARY; bl.enemy = false; bl.damage = 1;
+        g.weaponProcOnHit(bl, &g.enemies[0]); froze += g.enemies[0].frozen > 0;
+    }
+    assert(froze > 50 && froze < 140);
+    g.enemies = {dummy(0, 1e6f)}; g.enemies[0].frozen = 0; g.enemies[0].freezeImm = 2; Bullet bl2{}; bl2.kind = KIND_PRIMARY;
+    for (int i = 0; i < 300; i++) g.weaponProcOnHit(bl2, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
     std::puts("skins_test OK");
 }

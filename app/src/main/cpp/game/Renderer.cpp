@@ -848,6 +848,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const bool darkBody = (.3f * c.r + .59f * c.g + .11f * c.b) * 255.0f < 70.0f;
         const Rgb halo = darkBody ? Rgb{.616f, .482f, 1.0f} : c;
         (void)gl;  // owner 45: the original has no halo disc or rim ring behind enemies (glow lives inside their textures)
+        if (e.goldConv) {  // owner 78: enemy turned gold by the golden ship
+            c = mix(c, Rgb{1.0f, .82f, .40f}, .6f);
+            glow(px, py, (e.r + 12) * 1.6f, C({1, .82f, .40f}, .42f));
+            ringShape(px, py, e.r + 6, C({1, .89f, .48f}, .85f));
+        }
         if (e.golden) {  // extras.js golden halo (blinks in its last 4 s)
             const float a = e.goldLife < 4 ? .35f + .65f * std::fabs(std::sin(t * 12)) : 1.0f;
             glow(px, py, (e.r + 14) * 1.8f, C({1, .82f, .40f}, .5f * a));
@@ -869,7 +874,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
                                                       13, 4, 5, 4, 11, 5};  // expansion types draw their own shapes
-            const Rgb tint = (e.type >= MINELAYER || e.golden) ? c : Rgb{1, 1, 1};
+            const Rgb tint = (e.type >= MINELAYER || e.golden || e.goldConv) ? c : Rgb{1, 1, 1};
             if (atlasN_ >= 10 && bt == SWARM && e.type < MINELAYER)  // ED.swarm.under: flapping wings (y-scale 0.55..1)
                 quad(px, py, 64 * (e.r / 20.0f), 64 * (e.r / 20.0f) * (.55f + .45f * std::fabs(std::sin(fx.time * 26 + e.phase))), face, 5.0f + 85, C({1, 1, 1}, .9f * alpha), false);
             if (e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)

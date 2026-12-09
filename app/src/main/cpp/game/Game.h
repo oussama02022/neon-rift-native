@@ -36,6 +36,7 @@ struct Enemy {
     float bladeT = 0;            // blade hit cooldown
     float burn = 0;              // seconds of burning left (flame weapon)
     float frozen = 0;            // seconds frozen solid (freeze pickup)
+    float freezeImm = 0;         // frost-ship proc: seconds before this enemy can be frozen again (no chain-lock)
     float slow = 0;              // seconds of frost slow left
     // boss elite guard (boss.js bossSpawnEliteGuards / bossGuardUpdate): orbits the boss, melee only
     bool guard = false, orbitActive = false;
@@ -47,6 +48,7 @@ struct Enemy {
     AiEnemy ai = AiEnemy();  // enemyAI.js director data
     float goldHead = 0;      // extras.js _gHead: flight direction the golden enemy faces (world y-up angle)
     bool golden = false;     // extras.js golden enemy (Extras.cpp)
+    bool goldConv = false;   // owner 78: turned gold by the golden ship; fights normally (does not flee) and pays the golden reward when killed
     bool xDrop = false;      // titan hunt target: always drops a power-up
     float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;
     float ptCd = 0;          // story teleporter: seconds of "post-teleport" calm (storyEnemy.js _postTeleportCd)

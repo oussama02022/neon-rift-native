@@ -1,4 +1,4 @@
-// skinAbilities.js: bloodthirst, frost nova, aegis shield, void collapse, cinder death, phase shift
+// skinAbilities.js: bloodthirst, aegis shield, phase shift (frost nova / cinder death removed, void collapse -> timed black hole: owner 78)
 // (golden "midas" only raises the shard reward: MetaStore.kt). Distances in px.
 #include <algorithm>
 #include <cmath>
@@ -24,21 +24,12 @@ void Game::updateSkinAbility(float dt) {
         case SKIN_EMERALD:
             if (!skinShield && (skinT += dt) >= 18) { skinShield = true; skinT = 0; emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_SHIELD); emit(EvType::Heal, playerX, playerY, 20, .30f, 1.0f, .72f); }
             break;
-        case SKIN_FROST:
-            if ((skinT += dt) < 10) break;
+        case SKIN_VOID: {  // owner 78: every 13 s a small black hole (like the rift weapon, ~half its size) on the nearest enemy, or ahead of the ship
+            if ((skinT += dt) < 13) break;
             skinT = 0;
-            for (auto& e : enemies) if (e.hp > 0 && inRange(e.x, e.y, e.r, 230)) e.frozen = std::max(e.frozen, 1.5f);
-            if (boss.active && boss.hp > 0 && inRange(boss.x, boss.y, boss.r, 230)) boss.frozen = std::max(boss.frozen, 1.5f);
-            emit(EvType::Explosion, playerX, playerY, 230, .63f, .85f, 1.0f);
-            break;
-        case SKIN_VOID: {
-            if ((skinT += dt) < 9) break;
-            skinT = 0;
-            for (auto& o : orbs) { o.x = playerX; o.y = playerY; }
-            const float dmg = base::DMG * damageMul() * 3;
-            for (auto& e : enemies) if (e.hp > 0 && inRange(e.x, e.y, e.r, 170)) e.hp -= dmg;
-            if (boss.active && boss.hp > 0 && inRange(boss.x, boss.y, boss.r, 170)) boss.hp -= dmg;
-            emit(EvType::Explosion, playerX, playerY, 170, .61f, .42f, 1.0f, 0, EV_SILENT);
+            float bx = playerX + std::cos(shipAngle()) * 160 * k, by = playerY + std::sin(shipAngle()) * 160 * k, best = 1e9f;
+            for (auto& e : enemies) { const float d = std::hypot(e.x - playerX, e.y - playerY); if (e.hp > 0 && d < best) { best = d; bx = e.x; by = e.y; } }
+            spawnBlackHole(bx, by, 170, 300, 3.0f, 6);
             emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_SKIN_PULSE);
             break;
         }
@@ -66,13 +57,6 @@ bool Game::skinAbsorbHit() {
 
 void Game::skinOnKill(const Enemy* e) {
     if (skin == SKIN_CRIMSON) playerHp = std::min(playerMaxHp, playerHp + (e ? 1.0f : 5.0f));
-    else if (skin == SKIN_INFERNO && skinBoomCd <= 0 && rnd(0, 1) < .2f) {
-        skinBoomCd = .12f;
-        const float x = e ? e->x : boss.x, y = e ? e->y : boss.y, k = 2.0f / height, dmg = base::DMG * damageMul() * 2.5f;
-        for (auto& o : enemies) if (&o != e && o.hp > 0 && std::hypot(o.x - x, o.y - y) < (95 + o.r) * k) o.hp -= dmg;
-        if (e && boss.active && boss.hp > 0 && std::hypot(boss.x - x, boss.y - y) < (95 + boss.r) * k) boss.hp -= dmg;
-        emit(EvType::Explosion, x, y, 95, 1.0f, .62f, .26f);
-    }
 }
 
 }  // namespace neon

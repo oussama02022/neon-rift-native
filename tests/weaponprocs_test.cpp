@@ -13,15 +13,16 @@ int main() {
     reset(1); hit(g, b, &g.enemies[0]); assert(g.enemies[0].wp.dps == 5);
     for (int i = 0; i < 200; i++) g.updateWeaponProcs(1.f / 60);
     assert(std::fabs(g.enemies[0].hp - 987.5f) < 2.6f && !g.enemies[0].wp.active());  // 2.5 s at 5 dps
-    reset(2); hit(g, b, &g.enemies[0]); assert(std::fabs(g.enemies[0].speed - .325f) < 1e-5f);  // slows once, no stacking
+    reset(2); hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen > 1.1f && g.enemies[0].speed == .5f);  // owner 78: frost FREEZES (1.2 s)
+    reset(2); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen == 0 && std::fabs(g.enemies[0].speed - .4125f) < 1e-5f);  // bosses/guards: half slow only
     for (int i = 0; i < 200; i++) g.updateWeaponProcs(1.f / 60);
     assert(g.enemies[0].speed == .5f);
-    reset(4); g.enemies.push_back(dummy(.05f)); hit(g, b, &g.enemies[0]); assert(g.enemies[0].hp == 1000 && g.enemies[1].hp < 1000);
-    reset(5); hit(g, b, &g.enemies[0]); assert(!g.blackHoles.empty());
+    reset(4); g.enemies.push_back(dummy(.05f)); g.enemies.push_back(dummy(.1f)); g.enemies.push_back(dummy(.15f)); for (auto& en : g.enemies) hit(g, b, &en);  // owner 78: golden converts, max 2 alive
+    { int n = 0; for (auto& en : g.enemies) n += en.goldConv; assert(n == 2); }
+    reset(4); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(!g.enemies[0].goldConv);
+    reset(5); hit(g, b, &g.enemies[0]); assert(g.blackHoles.empty());  // owner 78: void no longer pulls from the pistol (timed black hole instead)
     reset(7); hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen > .3f);
     reset(7); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
     reset(7); Bullet w = b; w.kind = KIND_WEAPON + 1; hit(g, w, &g.enemies[0]); assert(g.enemies[0].frozen == 0);
-    reset(4); g.enemies.push_back(dummy(.05f)); g.events.clear(); hit(g, b, &g.enemies[0]);
-    { int cue = 0; for (const Event& ev : g.events) cue += ev.type == EvType::Cue && ev.a == CUE_PROC && ev.flags == 4; assert(cue > 0); }  // proc_arc
     std::puts("weaponprocs_test OK");
 }

@@ -225,7 +225,7 @@ void Game::cleanup() {
         if (it->hp <= 0) {
             emit(EvType::EnemyKill, it->x, it->y, it->r, kEnemyDefs[it->type].cr, kEnemyDefs[it->type].cg, kEnemyDefs[it->type].cb, it->type);
             if (extraEvent == XE_GOLD) it->val = (it->val >= 0 ? it->val : kEnemyDefs[it->type].val) * 2;
-            if (it->golden) goldenReward(*it);
+            if (it->golden || it->goldConv) goldenReward(*it);
             dropOrbs(*it);
             maybeDrop(*it);
             onEnemyKilled(*it);
