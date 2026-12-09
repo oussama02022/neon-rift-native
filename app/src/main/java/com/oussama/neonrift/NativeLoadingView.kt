@@ -133,7 +133,7 @@ class NativeLoadingView(context: Context) : View(context) {
         canvas.save()
         canvas.clipPath(path)
         p.reset(); p.isAntiAlias = true
-        p.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(0xff12062f.toInt(), 0xff3d0f6e.toInt(), 0xff07204a.toInt()), null, Shader.TileMode.CLAMP)
+        p.shader = LinearGradient(0f, top, 0f, bot, intArrayOf(0xff060210.toInt(), 0xff3d0f6e.toInt(), 0xff04132C.toInt()), null, Shader.TileMode.CLAMP)
         canvas.drawRect(cx - maxHalf * 2f, top, cx + maxHalf * 2f, bot, p); p.shader = null
         // perspective tunnel rings rushing towards the viewer + radial guide lines
         p.style = Paint.Style.STROKE; p.strokeWidth = dp(1f)

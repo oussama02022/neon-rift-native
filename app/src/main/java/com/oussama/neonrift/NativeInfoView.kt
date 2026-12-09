@@ -91,7 +91,7 @@ class NativeInfoView(context: Context, private val language: String, private val
         for (i in 0..1) {
             val r = tabHits[i]; r.set(24f + i * 160f, 92f, 24f + i * 160f + 152f, 124f)
             val on = i == tab
-            NeonUi.round(c, r, 14f, if (on) Color.rgb(10, 36, 52) else Color.rgb(3, 5, 11), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p)
+            NeonUi.round(c, r, 14f, if (on) Color.rgb(4, 13, 18) else Color.rgb(3, 5, 11), if (on) NeonUi.cyan else NeonUi.border, if (on) 1.6f else 1.1f, p)
             NeonUi.label(c, s(if (i == 0) "tabEnemies" else "tabBosses"), r.centerX(), r.centerY() + 5f, 13.5f, if (on) NeonUi.text else Color.rgb(100, 116, 139), NeonUi.black, Paint.Align.CENTER, .03f, p)
         }
         val top = 132f

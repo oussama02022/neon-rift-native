@@ -76,7 +76,7 @@ class NativeSettingsView(
 
         // fixed back button under the panel
         val backR = RectF(10f, lh - 58f, 350f, lh - 12f); hits.add(Hit(backR, 0, null))
-        NeonUi.round(c, backR, 16f, Color.rgb(3, 5, 10), Color.rgb(30, 52, 72), 1.4f, p)
+        NeonUi.round(c, backR, 16f, Color.rgb(3, 5, 10), Color.rgb(18, 31, 43), 1.4f, p)
         txt(c, s("backToMenu"), backR.centerX(), backR.centerY() + 5f, 14.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER)
 
         // panel with a glowing top line
@@ -129,7 +129,7 @@ class NativeSettingsView(
             txt(c, s(label), if (rtl) x1 - 4f else x0 + 4f, y + 29f, if (indent) 13.5f else 15f, if (indent) Color.rgb(203, 213, 225) else NeonUi.text, NeonUi.bold, al(true))
             val trL = if (rtl) x0 + 6f else x1 - 6f - 48f
             val tr = RectF(trL, y + 11f, trL + 48f, y + 35f); hits.add(Hit(RectF(cl, y, cr, y + rh), 2, key))
-            NeonUi.round(c, tr, 12f, if (on) Color.rgb(24, 84, 96) else Color.rgb(24, 32, 48), if (on) Color.rgb(38, 110, 120) else Color.rgb(40, 52, 72), 1.2f, p)
+            NeonUi.round(c, tr, 12f, if (on) Color.rgb(14, 50, 58) else Color.rgb(8, 11, 17), if (on) Color.rgb(38, 110, 120) else Color.rgb(24, 31, 43), 1.2f, p)
             val kx = if (on) tr.right - 13f else tr.left + 13f
             p.reset(); p.isAntiAlias = true; p.color = if (on) NeonUi.cyan else Color.rgb(100, 116, 139)
             if (on) p.setShadowLayer(8f, 0f, 0f, NeonUi.cyan); c.drawCircle(kx, tr.centerY(), 9f, p)
@@ -141,7 +141,7 @@ class NativeSettingsView(
             opts.forEachIndexed { i, (v, lk) ->
                 val x = mx(cl + 14f + i * (bw + 8f), bw, cl, cr); val r = RectF(x, y, x + bw, y + 38f); hits.add(Hit(r, 3, key, v))
                 val on = cur == v
-                NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
+                NeonUi.round(c, r, 12f, if (on) Color.rgb(5, 31, 43) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(18, 31, 43), if (on) 1.8f else 1.2f, p)
                 txt(c, s(lk), r.centerX(), r.centerY() + 5f, 12.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.bold, Paint.Align.CENTER)
             }
             y += 38f + 10f
@@ -149,7 +149,7 @@ class NativeSettingsView(
         fun dropdown(label: String, value: String, kind: Int, ref: Any?) {
             txt(c, label, lx, y + 24f, 15f, NeonUi.text, NeonUi.bold, al(true)); y += 34f
             val r = RectF(cl + 14f, y, cr - 14f, y + 42f); hits.add(Hit(r, kind, ref))
-            NeonUi.round(c, r, 12f, Color.rgb(3, 5, 10), Color.rgb(30, 52, 72), 1.3f, p)
+            NeonUi.round(c, r, 12f, Color.rgb(3, 5, 10), Color.rgb(18, 31, 43), 1.3f, p)
             txt(c, value, if (rtl) r.right - 14f else r.left + 14f, r.centerY() + 5f, 14f, NeonUi.text, NeonUi.bold, al(true))
             txt(c, "▾", if (rtl) r.left + 14f else r.right - 14f, r.centerY() + 5f, 14f, NeonUi.cyan, NeonUi.bold, al(false))
             y += 42f + 10f
@@ -159,7 +159,7 @@ class NativeSettingsView(
             txt(c, s(label), lx, y + 26f, 15f, NeonUi.text, NeonUi.bold, al(true))
             txt(c, "$v%", if (rtl) cl + 16f else cr - 16f, y + 26f, 13f, NeonUi.cyan, NeonUi.mono, al(false))
             val tl = cl + 24f; val tr = cr - 24f; val ty = y + 50f
-            p.reset(); p.isAntiAlias = true; p.color = Color.rgb(24, 32, 52); c.drawRoundRect(RectF(tl, ty - 3f, tr, ty + 3f), 3f, 3f, p)
+            p.reset(); p.isAntiAlias = true; p.color = Color.rgb(8, 11, 18); c.drawRoundRect(RectF(tl, ty - 3f, tr, ty + 3f), 3f, 3f, p)
             val frac = (v - mn).toFloat() / (mxv - mn); val fx = if (rtl) tr - (tr - tl) * frac else tl + (tr - tl) * frac
             p.shader = LinearGradient(fx - 11f, 0f, fx + 11f, 0f, intArrayOf(Color.rgb(96, 200, 255), Color.rgb(167, 139, 250)), null, Shader.TileMode.CLAMP)
             p.setShadowLayer(8f, 0f, 0f, Color.argb(120, 100, 180, 255)); c.drawCircle(fx, ty, 11f, p)
@@ -182,7 +182,7 @@ class NativeSettingsView(
                 for ((v, lk) in listOf("joystick-static" to "controlType_static", "direct-touch" to "controlType_direct", "joystick-dynamic" to "controlType_dynamic")) {
                     val r = RectF(cl + 14f, y, cr - 14f, y + 44f); hits.add(Hit(r, 3, "controlType", v))
                     val on = cur == v
-                    NeonUi.round(c, r, 12f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 2.6f else 1.2f, p)
+                    NeonUi.round(c, r, 12f, if (on) Color.rgb(5, 31, 43) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(18, 31, 43), if (on) 2.6f else 1.2f, p)
                     txt(c, s(lk), r.centerX(), r.centerY() + 5f, 13.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.bold, Paint.Align.CENTER)
                     y += 52f
                 }
@@ -228,7 +228,7 @@ class NativeSettingsView(
             val x = mx(20f + i * (tw + gap), tw, 10f, 350f)
             val r = RectF(x, 83f, x + tw, 121f); hits.add(Hit(r, 1, i))
             val on = i == tab
-            NeonUi.round(c, r, 13f, if (on) Color.rgb(8, 52, 72) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(30, 52, 72), if (on) 1.8f else 1.2f, p)
+            NeonUi.round(c, r, 13f, if (on) Color.rgb(5, 31, 43) else Color.rgb(3, 5, 10), if (on) NeonUi.cyan else Color.rgb(18, 31, 43), if (on) 1.8f else 1.2f, p)
             txt(c, s("stgTab_$key"), r.centerX(), r.centerY() + 5f, 12.5f, if (on) Color.WHITE else NeonUi.slate, NeonUi.black, Paint.Align.CENTER)
         }
         c.restore()

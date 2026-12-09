@@ -61,7 +61,7 @@ class NativeStoryView(
         NeonUi.label(c, s("storySub"), 180f, 78f, 11f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, 0f, p)
         // summary bar
         val sum = RectF(10f, 96f, 350f, 142f)
-        NeonUi.round(c, sum, 16f, Color.rgb(18, 22, 52), Color.argb(120, 167, 139, 250), 1.2f, p)
+        NeonUi.round(c, sum, 16f, Color.rgb(6, 8, 18), Color.argb(120, 167, 139, 250), 1.2f, p)
         NeonUi.label(c, "$done / 200", ax(sum.left + 16f, sum.right - 16f), sum.centerY() + 5f, 14f, Color.rgb(167, 139, 250), mono, al(), 0f, p)
         val sx = if (rtl) sum.left + 16f else sum.right - 16f
         NeonUi.label(c, "$stars / 3000", sx - (if (rtl) -22f else 22f), sum.centerY() + 5f, 14f, NeonUi.gold, mono, if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)
@@ -69,7 +69,7 @@ class NativeStoryView(
 
         val top = 154f
         val card = RectF(10f, top, 350f, lh - 10f)
-        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(30, 40, 70), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(10, 14, 24), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 10f - scroll
         if (chapterView == 0) {
@@ -97,7 +97,7 @@ class NativeStoryView(
                     p.reset(); p.isAntiAlias = true; p.color = Color.argb(150, 2, 2, 6); c.drawRoundRect(bar, 2f, 2f, p)
                     val f = cd / 10f
                     if (f > 0) { p.color = col; c.drawRoundRect(if (rtl) RectF(bar.right - bar.width() * f, bar.top, bar.right, bar.bottom) else RectF(bar.left, bar.top, bar.left + bar.width() * f, bar.bottom), 2f, 2f, p) }
-                    NeonUi.label(c, "$cd / 10", tx0, r.top + 62f, 12f, if (open) Color.rgb(148, 163, 184) else Color.rgb(71, 85, 105), mono, al(), 0f, p)
+                    NeonUi.label(c, "$cd / 10", tx0, r.top + 62f, 12f, if (open) Color.rgb(148, 163, 184) else Color.rgb(43, 51, 63), mono, al(), 0f, p)
                     val sx2 = if (rtl) tx0 - 70f else tx0 + 74f
                     NeonIcons.draw(c, "star", sx2, r.top + 57f, 11f, dim(NeonUi.gold, ga), p)
                     NeonUi.label(c, "$cs / 30", sx2 + (if (rtl) -10f else 10f), r.top + 62f, 12f, dim(NeonUi.gold, ga), mono, al(), 0f, p)
@@ -123,13 +123,13 @@ class NativeStoryView(
                 val r = RectF(x, y + row * (cell + g), x + cell, y + row * (cell + g) + cell)
                 val open = lvl <= unlocked; val st = StoryStore.stars(ctx, lvl)
                 val boss = lvl % 10 == 0; val elite = lvl % 10 == 9
-                val bc = if (!open) Color.rgb(58, 69, 96) else if (boss) Color.rgb(255, 77, 109) else if (elite) Color.rgb(255, 209, 102) else if (st > 0) Color.rgb(77, 255, 184) else Color.argb(31, 255, 255, 255)
+                val bc = if (!open) Color.rgb(35, 41, 58) else if (boss) Color.rgb(255, 77, 109) else if (elite) Color.rgb(255, 209, 102) else if (st > 0) Color.rgb(77, 255, 184) else Color.argb(31, 255, 255, 255)
                 NeonUi.round(c, r, 12f, if (boss && open) Color.rgb(26, 5, 16) else if (elite && open) Color.rgb(26, 18, 8) else if (st > 0) Color.rgb(10, 36, 22) else Color.rgb(3, 4, 9), bc, 1.5f, p)
                 if (open) {
                     NeonUi.label(c, "$lvl", r.centerX(), r.centerY() + 6f, 17f, if (boss) Color.rgb(255, 77, 109) else if (elite) Color.rgb(255, 209, 102) else if (st > 0) Color.rgb(77, 255, 184) else Color.WHITE, mono, Paint.Align.CENTER, 0f, p)
-                    for (k in 1..3) NeonIcons.draw(c, "star", r.centerX() + (k - 2) * 11f, r.bottom - 8f, 9f, if (st >= k) NeonUi.gold else Color.rgb(58, 69, 96), p)
+                    for (k in 1..3) NeonIcons.draw(c, "star", r.centerX() + (k - 2) * 11f, r.bottom - 8f, 9f, if (st >= k) NeonUi.gold else Color.rgb(35, 41, 58), p)
                     if (boss) EmojiIcons.draw(c, "👑", r.right - 9f, r.top + 9f, 11f, p) else if (elite) EmojiIcons.draw(c, "⚔️", r.right - 9f, r.top + 9f, 11f, p)
-                } else NeonIcons.draw(c, "lock", r.centerX(), r.centerY(), 18f, Color.rgb(58, 69, 96), p)
+                } else NeonIcons.draw(c, "lock", r.centerX(), r.centerY(), 18f, Color.rgb(35, 41, 58), p)
                 hits.add(Hit(2, RectF(r.left, maxOf(r.top, card.top), r.right, minOf(r.bottom, card.bottom)), lvl))
             }
             y += 2 * (cell + g)

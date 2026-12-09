@@ -67,7 +67,7 @@ class NativeLanguageView(
             p.reset(); p.typeface = NeonUi.black; p.textSize = 15f
             val nameSize = (15f * (maxW / p.measureText(lang.name).coerceAtLeast(1f))).coerceIn(9f, 15f)
             NeonUi.label(c, lang.name, tx, rr.centerY() - 1f, nameSize, if (on) Color.WHITE else NeonUi.slate, NeonUi.black, al, 0f, p)
-            NeonUi.label(c, lang.code.uppercase(), tx, rr.centerY() + 14f, 11f, if (on) NeonUi.cyan else Color.rgb(71, 85, 105), NeonUi.mono, al, .2f, p)
+            NeonUi.label(c, lang.code.uppercase(), tx, rr.centerY() + 14f, 11f, if (on) NeonUi.cyan else Color.rgb(43, 51, 63), NeonUi.mono, al, .2f, p)
             if (on) {
                 val kx = if (rtl) rr.left + 22f else rr.right - 22f
                 p.reset(); p.isAntiAlias = true; p.color = NeonUi.cyan; c.drawCircle(kx, rr.centerY(), 10.5f, p)

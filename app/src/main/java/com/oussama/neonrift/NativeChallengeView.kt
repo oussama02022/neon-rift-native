@@ -255,7 +255,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
                 // icon box + chips
                 val ibx = if (rtl) innerR - 52f else innerL
                 val ib = RectF(ibx, yy, ibx + 52f, yy + 52f)
-                fillGrad(c, ib, 14f, ib.left, ib.top, ib.right, ib.bottom, 0xFF0A1230.toInt(), 0xFF020206.toInt())
+                fillGrad(c, ib, 14f, ib.left, ib.top, ib.right, ib.bottom, 0xFF040611.toInt(), 0xFF020206.toInt())
                 glowRect(c, ib, 14f, a(cardCol, .5f), 12f)
                 stroke(c, ib, 14f, cardCol, 2f)
                 EmojiIcons.draw(c, if (dbl) "✨" else DailyText.icon(it.type), ib.centerX(), ib.centerY(), 26f, p)

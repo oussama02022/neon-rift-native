@@ -132,7 +132,7 @@ class NativeDailyView(context: Context, private val language: String, private va
         // claim button area
         claimHit.set(10f, lh - 62f, 350f, lh - 14f)
         val card = RectF(10f, 68f, 350f, lh - 72f)
-        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(30, 40, 70), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(10, 14, 24), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 12f - scroll
         val al = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
@@ -140,7 +140,7 @@ class NativeDailyView(context: Context, private val language: String, private va
         val L = card.left + 14f; val R = card.right - 14f
         // progress box
         val pb = RectF(L - 2f, y, R + 2f, y + 46f)
-        NeonUi.round(c, pb, 16f, Color.rgb(18, 22, 52), dim(purple, .45f), 1.2f, p)
+        NeonUi.round(c, pb, 16f, Color.rgb(6, 8, 18), dim(purple, .45f), 1.2f, p)
         NeonUi.label(c, s("daily_streak") + ":", if (rtl) pb.right - 14f else pb.left + 14f, pb.centerY() + 5f, 13f, Color.rgb(148, 163, 184), NeonUi.bold, al, 0f, p)
         NeonUi.label(c, "$cur / 28", if (rtl) pb.right - 14f - 68f else pb.left + 14f + 74f, pb.centerY() + 5f, 14f, purple, NeonUi.mono, al, 0f, p)
         val ms = DailyStore.msLeft(ctx)
@@ -191,7 +191,7 @@ class NativeDailyView(context: Context, private val language: String, private va
                 val col2 = DailyStore.color(day)
                 val isCur = day == cur; val past = day < cur
                 val bg = if (big) Color.rgb(36, 28, 14) else Color.rgb(1, 2, 5)
-                val stroke = if (isCur) purple else if (big) dim(gold, .5f) else Color.rgb(28, 40, 66)
+                val stroke = if (isCur) purple else if (big) dim(gold, .5f) else Color.rgb(10, 14, 23)
                 NeonUi.round(c, r, 14f, bg, stroke, if (isCur || big) 1.6f else 1f, p, if (isCur) dim(purple, .3f) else 0)
                 val a = if (past) .5f else 1f
                 NeonUi.label(c, s("daily_day_short").uppercase() + " " + day, r.centerX(), r.top + 20f, 10.5f, dim(Color.rgb(148, 163, 184), a), NeonUi.black, Paint.Align.CENTER, 0f, p)
@@ -217,7 +217,7 @@ class NativeDailyView(context: Context, private val language: String, private va
                 NeonUi.label(c, s("daily_day_short") + " " + recDay + " · +" + (rp?.shards ?: 0), rb.centerX(), rb.top + 42f, 12f, Color.rgb(174, 185, 213), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 for (i in 0 until DailyStore.RECOVER_ADS) {
                     val px = rb.centerX() - (DailyStore.RECOVER_ADS * 26f) / 2f + i * 26f + 3f
-                    p.reset(); p.isAntiAlias = true; p.color = if (i < DailyStore.recoveringAds(ctx)) Color.rgb(77, 255, 184) else Color.rgb(40, 52, 78)
+                    p.reset(); p.isAntiAlias = true; p.color = if (i < DailyStore.recoveringAds(ctx)) Color.rgb(77, 255, 184) else Color.rgb(24, 31, 47)
                     c.drawRoundRect(RectF(px, rb.top + 52f, px + 20f, rb.top + 58f), 3f, 3f, p)
                 }
                 cancelHit.set(rb.centerX() - 70f, rb.top + 68f, rb.centerX() + 70f, rb.top + 100f)
@@ -231,7 +231,7 @@ class NativeDailyView(context: Context, private val language: String, private va
                 NeonUi.label(c, s("daily_day_short") + " " + pd.day, if (rtl) ib.right - 42f else ib.left + 42f, ib.top + 21f, 11f, Color.rgb(174, 185, 213), NeonUi.black, al, 0f, p)
                 NeonUi.label(c, "+" + pd.shards, if (rtl) ib.right - 42f else ib.left + 42f, ib.top + 40f, 14f, gold, NeonUi.mono, al, 0f, p)
                 val br = RectF(if (rtl) ib.left + 8f else ib.right - 140f, ib.top + 8f, if (rtl) ib.left + 140f else ib.right - 8f, ib.bottom - 8f)
-                NeonUi.round(c, br, 10f, Color.rgb(36, 26, 80), dim(purple, .6f), 1f, p)
+                NeonUi.round(c, br, 10f, Color.rgb(22, 16, 48), dim(purple, .6f), 1f, p)
                 NeonUi.label(c, "\uD83D\uDCFA " + a("daily_recover") + " (" + DailyStore.RECOVER_ADS + ")", br.centerX(), br.centerY() + 5f, 11.5f, Color.rgb(200, 165, 255), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 recoverHits.add(br to pd.day)
                 y += 60f
@@ -248,7 +248,7 @@ class NativeDailyView(context: Context, private val language: String, private va
             NeonIcons.draw(c, "gem", claimHit.centerX() - 66f, claimHit.centerY(), 18f, NeonUi.cyan, p)
             NeonUi.label(c, s("daily_claim") + " \u202A(+" + DailyStore.reward(cur).let { (it * (1 + DailyStore.bonusPct(DailyStore.nextStreak(ctx)))).let { v -> Math.round(v).toInt() } } + ")\u202C", claimHit.centerX() + 8f, claimHit.centerY() + 6f, 17f, Color.rgb(20, 12, 0), NeonUi.black, Paint.Align.CENTER, 0f, p)
         } else {
-            NeonUi.round(c, claimHit, 18f, Color.rgb(6, 8, 13), Color.rgb(40, 52, 78), 1.2f, p)
+            NeonUi.round(c, claimHit, 18f, Color.rgb(6, 8, 13), Color.rgb(24, 31, 47), 1.2f, p)
             NeonUi.label(c, "⏱ " + x("daily_wait_short"), claimHit.centerX(), claimHit.centerY() + 6f, 16f, Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         if (System.currentTimeMillis() < toastUntil) {

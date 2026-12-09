@@ -42,7 +42,7 @@ class NativeStatsView(context: Context, private val language: String, private va
             val col = i % 2; val row = i / 2
             val x = if (rtl) 344f - bw - col * (bw + 8f) else 16f + col * (bw + 8f)
             val r = RectF(x, y + row * 46f, x + bw, y + row * 46f + 40f)
-            NeonUi.round(c, r, 10f, Color.rgb(3, 6, 11), Color.rgb(28, 40, 62), 1f, p)
+            NeonUi.round(c, r, 10f, Color.rgb(3, 6, 11), Color.rgb(10, 14, 22), 1f, p)
             NeonUi.label(c, s(k), if (rtl) r.right - 10f else r.left + 10f, r.top + 16f, 10f, Color.rgb(122, 136, 165), NeonUi.bold, al, 0f, p)
             NeonUi.label(c, values[k] ?: "—", if (rtl) r.right - 10f else r.left + 10f, r.top + 33f, 14f, NeonUi.text, NeonUi.mono, al, 0f, p)
         }
@@ -52,7 +52,7 @@ class NativeStatsView(context: Context, private val language: String, private va
         y += 10f
         for ((k, ic) in temps) {
             val r = RectF(16f, y, 344f, y + 30f)
-            NeonUi.round(c, r, 10f, Color.rgb(3, 6, 11), Color.rgb(28, 40, 62), 1f, p)
+            NeonUi.round(c, r, 10f, Color.rgb(3, 6, 11), Color.rgb(10, 14, 22), 1f, p)
             NeonUi.label(c, ic + "  " + s(k), if (rtl) r.right - 12f else r.left + 12f, r.centerY() + 4f, 12f, Color.rgb(174, 185, 213), NeonUi.bold, al, 0f, p)
             NeonUi.label(c, values[k] ?: "—", if (rtl) r.left + 12f else r.right - 12f, r.centerY() + 4f, 12f, NeonUi.slate, NeonUi.mono, if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)
             y += 36f

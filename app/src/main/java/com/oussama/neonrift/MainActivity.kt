@@ -63,7 +63,7 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun panelBackground(stroke: Int = Color.rgb(35, 55, 78), fill: Int = Color.rgb(3, 5, 11)): GradientDrawable =
+    private fun panelBackground(stroke: Int = Color.rgb(21, 33, 47), fill: Int = Color.rgb(3, 5, 11)): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(16).toFloat()
@@ -653,7 +653,7 @@ class MainActivity : Activity() {
                 else { adUsed = 3; finish() }  // ad failed: no more revive offers, the normal game-over follows
             }
         }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(18) })
-        box.addView(btn(ChallengeStrings.t(selectedLanguage, "revive_give_up"), Color.rgb(35, 55, 78)) { adUsed = 3; finish() }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(12) })
+        box.addView(btn(ChallengeStrings.t(selectedLanguage, "revive_give_up"), Color.rgb(21, 33, 47)) { adUsed = 3; finish() }, LinearLayout.LayoutParams(dp(230), -2).apply { topMargin = dp(12) })
         root?.addView(box, FrameLayout.LayoutParams(-1, -1))
         return true
     }
@@ -756,7 +756,7 @@ class MainActivity : Activity() {
             card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             val lvRow = LinearLayout(this).apply {  // .card-level
                 orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(1, Color.rgb(28, 42, 68)) }
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(1, Color.rgb(10, 15, 24)) }
                 setPadding(dp(9), dp(5), dp(9), dp(5))
             }
             lvRow.addView(text("Lv", 11f, Color.rgb(127, 140, 173), true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -791,7 +791,7 @@ class MainActivity : Activity() {
         }
         var busy = false
         val reroll = text(icon + RerollStrings.t(selectedLanguage, key), 15f, Color.WHITE, true)
-        reroll.background = panelBackground(Color.rgb(35, 55, 78), Color.argb(200, 3, 5, 11))
+        reroll.background = panelBackground(Color.rgb(21, 33, 47), Color.argb(200, 3, 5, 11))
         reroll.setPadding(dp(18), dp(12), dp(18), dp(12))
         reroll.setOnClickListener {
             when (state) {
@@ -861,7 +861,7 @@ class MainActivity : Activity() {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
             val isCur = offer[slot + 1] == cur
             val card = FrameLayout(this).apply {
-                background = box(Color.rgb(1, 2, 5), Color.rgb(30, 41, 59), 16f, 1.5f); clipToOutline = true
+                background = box(Color.rgb(1, 2, 5), Color.rgb(10, 14, 21), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
             // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
@@ -877,7 +877,7 @@ class MainActivity : Activity() {
             if (st != null) {
                 val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
-                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(30, 41, 59), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(10, 14, 21), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
                 add(chips, 7)
             }
             val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
@@ -896,7 +896,7 @@ class MainActivity : Activity() {
         if (!forced) {
             val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
             overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
-                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(1, 2, 5), Color.rgb(30, 41, 59), 14f, 1.5f)
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(1, 2, 5), Color.rgb(10, 14, 21), 14f, 1.5f)
                 setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
             }, LinearLayout.LayoutParams(-1, -2))
         }

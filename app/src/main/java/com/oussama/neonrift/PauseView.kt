@@ -71,7 +71,7 @@ class PauseView(
         val card = RectF(px, py, px + pw, py + ph)
         NeonUi.round(c, card, 24f, Color.rgb(2, 4, 9), Color.argb(150, 82, 247, 255), 1.5f, p)
         val cx = lw / 2f
-        p.reset(); p.isAntiAlias = true; p.color = Color.rgb(10, 36, 52); c.drawCircle(cx, py + 62f, 36f, p)
+        p.reset(); p.isAntiAlias = true; p.color = Color.rgb(4, 13, 18); c.drawCircle(cx, py + 62f, 36f, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = 1.4f; p.color = NeonUi.cyan and 0x00FFFFFF or 0x88000000.toInt(); c.drawCircle(cx, py + 62f, 36f, p)
         NeonIcons.draw(c, "pause", cx, py + 62f, 34f, NeonUi.cyan, p)
         val title = s("autoPause_msg").substringBefore("—").substringBefore(" - ").trim()

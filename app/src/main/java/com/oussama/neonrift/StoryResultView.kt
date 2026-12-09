@@ -36,7 +36,7 @@ class StoryResultView(
             val on = win && stars >= i
             val cx = ww / 2f + (i - 2) * 64f
             if (on) NeonIcons.draw(c, "star", cx, top + 128f, 64f, Color.argb(70, 255, 209, 102), p)  // glow
-            NeonIcons.draw(c, "star", cx, top + 128f, 54f, if (on) Color.rgb(255, 209, 102) else Color.rgb(42, 48, 80), p)
+            NeonIcons.draw(c, "star", cx, top + 128f, 54f, if (on) Color.rgb(255, 209, 102) else Color.rgb(25, 29, 48), p)
         }
         if (win) {
             val pill = RectF(ww / 2f - 40f, top + 175f, ww / 2f + 40f, top + 215f)
@@ -57,7 +57,7 @@ class StoryResultView(
                 p.reset(); p.isAntiAlias = true
                 p.shader = android.graphics.LinearGradient(r.left, 0f, r.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
                 c.drawRoundRect(r, 14f, 14f, p); p.shader = null
-            } else NeonUi.round(c, r, 14f, Color.rgb(2, 4, 8), Color.rgb(28, 40, 62), 1f, p)
+            } else NeonUi.round(c, r, 14f, Color.rgb(2, 4, 8), Color.rgb(10, 14, 22), 1f, p)
             val fg = if (primary) Color.rgb(2, 4, 7) else Color.rgb(200, 212, 235)
             val lw = p.also { it.reset(); it.textSize = 15f; it.typeface = NeonUi.black }.measureText(label)
             val ix = if (language == "ar") r.centerX() + lw / 2f + 20f else r.centerX() - lw / 2f - 20f  // icon on the start side

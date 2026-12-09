@@ -128,7 +128,7 @@ class NativeMenuView(
         c.save(); c.translate(brandX - 30f, 132f - 30f - 38f * .78f); c.scale(1f / scale, 1f / scale); c.drawBitmap(brandBmp!!, 0f, 0f, null); c.restore()
         // subtitle with side lines
         NeonUi.label(c, "ARENA ROGUELITE", cx, 156f, 10f, Color.rgb(100, 116, 139), NeonUi.bold, Paint.Align.CENTER, .4f, p)
-        p.reset(); p.color = Color.rgb(51, 65, 85); c.drawRect(l + 8f, 152.5f, l + 48f, 153.5f, p); c.drawRect(l + cw - 48f, 152.5f, l + cw - 8f, 153.5f, p)
+        p.reset(); p.color = Color.rgb(31, 39, 51); c.drawRect(l + 8f, 152.5f, l + 48f, 153.5f, p); c.drawRect(l + cw - 48f, 152.5f, l + cw - 8f, 153.5f, p)
 
         // top bar: best wave | info | shards
         val statW = (cw - 44f - 20f) / 2f
@@ -169,7 +169,7 @@ class NativeMenuView(
         val ew = p.measureText(et) + 30f; val ex0 = ex.centerX() - ew / 2f
         NeonIcons.draw(c, "exit", ex0 + 8f, ex.centerY(), 18f, red, p)
         NeonUi.label(c, et, ex0 + 26f, ex.centerY() + 5.5f, 15f, red, NeonUi.black, Paint.Align.LEFT, 0f, p)
-        NeonUi.label(c, "NEON RIFT • v3.5", cx, 766f, 11f, Color.rgb(51, 65, 85), NeonUi.mono, Paint.Align.CENTER, .3f, p)
+        NeonUi.label(c, "NEON RIFT • v3.5", cx, 766f, 11f, Color.rgb(31, 39, 51), NeonUi.mono, Paint.Align.CENTER, .3f, p)
         c.restore()
     }
 

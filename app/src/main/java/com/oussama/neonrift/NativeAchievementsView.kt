@@ -61,9 +61,9 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         p.reset(); p.isAntiAlias = true; p.color = gold; c.drawRoundRect(RectF(166f, 41f, 194f, 43f), 1f, 1f, p)
         // summary
         val sum = RectF(10f, 68f, 350f, 124f)
-        NeonUi.round(c, sum, 18f, Color.rgb(3, 5, 10), Color.rgb(28, 40, 66), 1.2f, p)
+        NeonUi.round(c, sum, 18f, Color.rgb(3, 5, 10), Color.rgb(10, 14, 23), 1.2f, p)
         val inner = RectF(sum.left + 10f, sum.top + 10f, sum.right - 10f, sum.bottom - 10f)
-        NeonUi.round(c, inner, 12f, Color.rgb(4, 6, 13), Color.rgb(30, 44, 70), 1f, p)
+        NeonUi.round(c, inner, 12f, Color.rgb(4, 6, 13), Color.rgb(10, 15, 24), 1f, p)
         NeonIcons.draw(c, "check", 130f, inner.centerY(), 16f, Color.rgb(77, 255, 184), p)
         NeonUi.label(c, "$claimed / ${AchData.list.size}", 150f, inner.centerY() + 6f, 16f, Color.rgb(174, 185, 213), NeonUi.mono, Paint.Align.LEFT, 0f, p)
         var y0 = 134f
@@ -76,7 +76,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         // tabs
         val tabs = listOf("all" to "ach_tab_all", "completed" to "ach_tab_completed", "in_progress" to "ach_tab_progress", "claimed" to "ach_tab_claimed")
         val tc = RectF(10f, y0, 350f, y0 + 64f)
-        NeonUi.round(c, tc, 18f, Color.rgb(2, 3, 7), Color.rgb(28, 40, 66), 1.2f, p)
+        NeonUi.round(c, tc, 18f, Color.rgb(2, 3, 7), Color.rgb(10, 14, 23), 1.2f, p)
         val tw = (tc.width() - 12f) / 4f
         tabs.forEachIndexed { i, (f, key) ->
             val x = if (rtl) tc.right - 6f - (i + 1) * tw else tc.left + 6f + i * tw
@@ -86,13 +86,13 @@ class NativeAchievementsView(context: Context, private val language: String, pri
             NeonUi.label(c, s(key), r.centerX(), r.top + 22f, 10.5f, if (on) Color.WHITE else Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, 0f, p)
             val cnt = list(ctx, f).size.toString()
             val chip = RectF(r.centerX() - 14f, r.top + 30f, r.centerX() + 14f, r.top + 46f)
-            NeonUi.round(c, chip, 8f, Color.rgb(24, 32, 52), Color.TRANSPARENT, 0f, p)
+            NeonUi.round(c, chip, 8f, Color.rgb(8, 11, 18), Color.TRANSPARENT, 0f, p)
             NeonUi.label(c, cnt, chip.centerX(), chip.centerY() + 4f, 10f, if (on) gold else Color.rgb(122, 136, 165), NeonUi.mono, Paint.Align.CENTER, 0f, p)
             hits.add(Hit(2, r, null, f))
         }
         val top = tc.bottom + 12f
         val card = RectF(10f, top, 350f, lh - 10f)
-        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(30, 40, 70), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(10, 14, 24), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 10f - scroll
         val items = list(ctx, filter)

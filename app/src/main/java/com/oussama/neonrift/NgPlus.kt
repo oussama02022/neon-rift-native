@@ -64,7 +64,7 @@ class NgPlusView(context: Context, private val lang: String, private val onClose
         addView(shardsTv, LayoutParams(-1, -2).apply { topMargin = dp(8) })
         addView(ScrollView(context).apply { addView(list) }, LayoutParams(-1, 0, 1f).apply { topMargin = dp(10) })
         addView(tv("✕", 16f, Color.WHITE, true).apply {
-            background = box(Color.rgb(35, 55, 78)); setPadding(dp(18), dp(10), dp(18), dp(10)); setOnClickListener { onClose() }
+            background = box(Color.rgb(21, 33, 47)); setPadding(dp(18), dp(10), dp(18), dp(10)); setOnClickListener { onClose() }
         }, LayoutParams(dp(160), -2).apply { gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(8) })
         render()
     }
@@ -79,7 +79,7 @@ class NgPlusView(context: Context, private val lang: String, private val onClose
         }, LayoutParams(-1, -2).apply { topMargin = dp(4) })
         if (reward != null) c.addView(tv("🎁 " + s("ng_reward") + ":  " + reward, 13f, Color.rgb(77, 255, 184)), LayoutParams(-1, -2).apply { topMargin = dp(8) })
         c.addView(tv(btn, 15f, if (enabled) Color.rgb(2, 4, 7) else Color.rgb(122, 136, 165), true).apply {
-            background = GradientDrawable().apply { setColor(if (enabled) Color.rgb(82, 247, 255) else Color.rgb(20, 30, 50)); cornerRadius = dp(12).toFloat() }
+            background = GradientDrawable().apply { setColor(if (enabled) Color.rgb(82, 247, 255) else Color.rgb(7, 10, 18)); cornerRadius = dp(12).toFloat() }
             setPadding(dp(14), dp(10), dp(14), dp(10)); if (enabled) setOnClickListener { onTap() }
         }, LayoutParams(-1, -2).apply { topMargin = dp(10) })
         list.addView(c, LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
