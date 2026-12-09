@@ -1184,18 +1184,30 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         {   // designed ship sprites: idle hover + banking squash, and an additive "lit" pass so the emissive parts breathe
             const int si = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
             const float tt = fx.time, cs0 = std::cos(aim), sn0 = std::sin(aim);
-            const float lat = std::clamp((-sn0 * lxVx_ + cs0 * lxVy_) / base::SPEED, -1.0f, 1.0f);  // sideways speed in the ship frame
-            const float hov = 1 + .014f * std::sin(tt * 2.3f) + .006f * std::sin(tt * 5.1f);
-            const float hs = kShipHalf * kShipScale[si], hxs = hs * hov * (1 + st), hys = hs * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat));
+            const float lat0 = std::clamp((-sn0 * lxVx_ + cs0 * lxVy_) / base::SPEED, -1.0f, 1.0f);  // sideways speed in the ship frame
+            const float fwd0 = std::clamp((cs0 * lxVx_ + sn0 * lxVy_) / base::SPEED, -1.0f, 1.0f);
+            // fluid motion: the visual lags behind the physics with critically-damped-like smoothing (no board-like snapping)
+            const float k = 1 - std::exp(-std::min(lxDt_, .05f) * 9.0f);
+            bankS_ += (lat0 - bankS_) * k; fwdS_ += (fwd0 - fwdS_) * k;
+            const float spd = std::min(1.0f, std::hypot(lxVx_, lxVy_) / base::SPEED);
+            const float lat = bankS_;
+            const float yaw = bankS_ * .16f + std::sin(tt * 1.7f) * .018f * (1 - spd);   // nose leans into a strafe, gentle idle sway
+            const float drift = 1 - spd * .5f;
+            const float ox = -std::clamp(lxVx_ * .010f, -5.0f, 5.0f) + (-sn0) * std::sin(tt * 1.3f) * 1.2f * drift;  // inertia trail + hover bob
+            const float oy = -std::clamp(lxVy_ * .010f, -5.0f, 5.0f) + cs0 * std::sin(tt * 1.3f) * 1.2f * drift;
+            const float thrust = 1 + .05f * std::max(0.0f, fwdS_) - .03f * std::max(0.0f, -fwdS_);  // stretch under acceleration
+            const float hov = (1 + .014f * std::sin(tt * 2.3f) + .006f * std::sin(tt * 5.1f)) * (1 + .02f * lxKick_);
+            const float hs = kShipHalf * kShipScale[si], hxs = hs * hov * (1 + st) * thrust, hys = hs * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat)) / std::sqrt(thrust);
+            const float sx0 = ppx + ox, sy0 = ppy + oy, sa = aim + yaw;
             const float pul = .5f + .5f * std::sin(tt * 3.2f + si);
             const Col hull = hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis);
-            if (si == 7) skinMesh(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
-            else quad(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, hull, false);
+            if (si == 7) skinMesh(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
+            else quad(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false);
             if (!hit) {
                 static const float kLit[8][3] = {{.4f, .85f, 1}, {1, .45f, .35f}, {.55f, .85f, 1}, {.4f, 1, .7f}, {1, .85f, .45f}, {.75f, .5f, 1}, {1, .6f, .25f}, {.7f, .65f, 1}};
                 const Col lit = C({kLit[si][0], kLit[si][1], kLit[si][2]}, (.10f + .10f * pul) * vis);
-                if (si == 7) { skinMesh(ppx, ppy, hxs * 1.04f, hys * 1.04f, aim + spin, 5.0f + (float)cell, lit, true, tt + 1.3f, 1.35f); }
-                else quad(ppx, ppy, hxs, hys, aim + spin, 5.0f + (float)cell, lit, true);
+                if (si == 7) { skinMesh(sx0, sy0, hxs * 1.04f, hys * 1.04f, sa + spin, 5.0f + (float)cell, lit, true, tt + 1.3f, 1.35f); }
+                else quad(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, lit, true);
             }
         }
         lxAfter(g, fx, ppx, ppy, aim, pc);

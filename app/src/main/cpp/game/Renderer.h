@@ -80,7 +80,7 @@ private:
     struct LxStreak { float x, y, vx, vy, rot, len, a, life, max; };
     std::vector<LxGhost> lxGhosts_;
     std::vector<LxStreak> lxStreaks_;
-    float lxPw_ = 0, lxKick_ = 0, lxFlash_ = 0, lxGhostT_ = 0, lxAcc_ = 0, lxLast_ = -1, lxDt_ = .016f, lxLastShot_ = -10, lxPX_ = 0, lxPY_ = 0, lxVx_ = 0, lxVy_ = 0;
+    float lxPw_ = 0, lxKick_ = 0, lxFlash_ = 0, lxGhostT_ = 0, lxAcc_ = 0, lxLast_ = -1, lxDt_ = .016f, lxLastShot_ = -10, lxPX_ = 0, lxPY_ = 0, lxVx_ = 0, lxVy_ = 0, bankS_ = 0, fwdS_ = 0;
     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
     bool lxHavePos_ = false;
     void lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float aim, int cell, Rgb pc);
