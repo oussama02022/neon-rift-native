@@ -20,6 +20,10 @@ int main() {
     reset(4); g.enemies.push_back(dummy(.05f)); g.enemies.push_back(dummy(.1f)); g.enemies.push_back(dummy(.15f)); for (auto& en : g.enemies) hit(g, b, &en);  // owner 78: golden converts, max 2 alive
     { int n = 0; for (auto& en : g.enemies) n += en.goldConv; assert(n == 2); }
     reset(4); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(!g.enemies[0].goldConv);
-    reset(5); hit(g, b, &g.enemies[0]); assert(g.blackHoles.empty());  // owner 78: void no longer pulls from the pistol (timed black hole instead)
+    reset(5); hit(g, b, &g.enemies[0]); assert(!g.blackHoles.empty());  // owner: void opens a rift on the enemy the bullet hit
+    reset(5); g.enemies[0].guard = true; hit(g, b, &g.enemies[0]); assert(g.blackHoles.empty());  // not on guards/bosses
+    reset(7); g.allies.clear(); hit(g, b, &g.enemies[0]); assert(g.enemies[0].defect);  // owner: spectral charms the enemy that was hit
+    g.updateAllies(1.f / 60); assert(g.allies.size() == 1 && g.enemies.empty());
+    reset(7); hit(g, b, &g.enemies[0]); g.updateAllies(1.f / 60); assert(g.allies.size() == 1 && !g.enemies[0].defect);  // only one ally at a time
     std::puts("weaponprocs_test OK");
 }
