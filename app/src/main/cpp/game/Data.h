@@ -147,8 +147,8 @@ inline constexpr float kRarityMult[4] = {1.0f, 1.03f, 1.06f, 1.10f};
 // config.js PLAYER_SKINS stat bonuses, SkinData.kt order: default crimson frost emerald golden void inferno spectral
 struct SkinBonus { float crit, fireRate, maxHp, xp, magnet, damage, speed, dodge; };
 inline constexpr int kSkinCount = 8;
-inline constexpr SkinBonus kSkinBonus[kSkinCount] = {{0, 0, 0, 0, 0, 0, 0, 0}, {.05f, 0, 0, 0, 0, 0, 0, 0}, {0, .06f, 0, 0, 0, 0, 0, 0}, {0, 0, 15, 0, 0, 0, 0, 0},
-    {0, 0, 0, .10f, 0, 0, 0, 0}, {0, 0, 0, 0, .15f, 0, 0, 0}, {0, 0, 0, 0, 0, .12f, 0, 0}, {0, 0, 0, 0, 0, 0, .12f, .04f}};
+// owner 78: ships have no passive stat bonuses any more; each one only has its requested ability (poison/freeze/burn/black hole/gold fighter/ally)
+inline constexpr SkinBonus kSkinBonus[kSkinCount] = {{}, {}, {}, {}, {}, {}, {}, {}};
 enum { SKIN_DEFAULT, SKIN_CRIMSON, SKIN_FROST, SKIN_EMERALD, SKIN_GOLDEN, SKIN_VOID, SKIN_INFERNO, SKIN_SPECTRAL };
 inline constexpr int kRecentUpgrades = 6;  // levelup.js RECENT_LIMIT
 inline constexpr int kLuckFreeRerollLevel = 4;  // LUCK_FREE_REROLL_LEVEL

@@ -46,7 +46,9 @@ class NativeShopView(
 
     private fun infoBubble(c: Canvas, r: RectF, color: Int, m: Modal) {
         val bx = if (rtl) r.left + 6f else r.right - 6f - 22f
-        val b = RectF(bx, r.top + 6f, bx + 22f, r.top + 28f)
+        infoBubbleAt(c, RectF(bx, r.top + 6f, bx + 22f, r.top + 28f), color, m)
+    }
+    private fun infoBubbleAt(c: Canvas, b: RectF, color: Int, m: Modal) {
         NeonUi.round(c, b, 11f, Color.rgb(16, 30, 46), color and 0x00FFFFFF or 0xCC000000.toInt(), 1.2f, p)
         txt(c, "!", b.centerX(), b.centerY() + 5f, 13f, color, NeonUi.bold, Paint.Align.CENTER)
         hits.add(Hit(RectF(b.left - 6f, b.top - 6f, b.right + 6f, b.bottom + 6f), 60, m))
@@ -223,7 +225,8 @@ class NativeShopView(
                     val tx = if (rtl) tile.left - 10f else tile.right + 10f
                     txt(c, WeaponData.t(language, w0.nameKey), tx, r.top + 24f, 14.5f, NeonUi.text, NeonUi.black, al(true))
                     txt(c, WeaponData.t(language, w0.tagKey), tx, r.top + 40f, 10f, acc, NeonUi.bold, al(true))
-                    txt(c, "${WeaponStore.total(ctx, w0)}/${WeaponData.MAX * 3}", if (rtl) r.left + 14f else r.right - 14f, r.top + 28f, 11f, NeonUi.cyan, NeonUi.mono, al(false))
+                    txt(c, "${WeaponStore.total(ctx, w0)}/${WeaponData.MAX * 3}", if (rtl) r.left + 14f else r.right - 14f, r.top + 46f, 11f, NeonUi.cyan, NeonUi.mono, al(false))
+                    run { val bx = if (rtl) r.left + 10f else r.right - 10f - 22f; infoBubbleAt(c, RectF(bx, r.top + 8f, bx + 22f, r.top + 30f), acc, Modal(WeaponData.t(language, w0.nameKey), WeaponData.t(language, w0.tagKey), acc, w0.icon, listOf(WeaponData.t(language, w0.descKey)))) }
                     var uy = r.top + 52f
                     for (u in w0.ups) {
                         val lvl = WeaponStore.level(ctx, w0.id, u.key); val cost = WeaponStore.cost(lvl)
@@ -249,6 +252,12 @@ class NativeShopView(
                             NeonIcons.draw(c, "shard", buy.left + 16f, buy.centerY(), 11f, fg, p)
                             txt(c, "$cost", buy.left + 28f, buy.centerY() + 4f, 12f, fg, NeonUi.black, Paint.Align.LEFT)
                             hits.add(Hit(buy, 6, w0 to u))
+                        }
+                        run {
+                            val ibx = if (rtl) buy.right + 8f else buy.left - 8f - 22f
+                            val rng = if (lvl > 0) u.fmt[lvl - 1] else "—"
+                            val line = "$lvl/${WeaponData.MAX}" + (if (lvl > 0) " · $rng" else "") + (if (lvl >= WeaponData.MAX) "" else " → " + u.fmt[lvl])
+                            infoBubbleAt(c, RectF(ibx, row.top + 25f, ibx + 22f, row.top + 47f), acc, Modal(WeaponData.t(language, "wup_" + u.key), WeaponData.t(language, w0.nameKey), acc, u.icon, listOf(WeaponData.t(language, "wupd_" + u.key), line)))
                         }
                         uy += 58f
                     }

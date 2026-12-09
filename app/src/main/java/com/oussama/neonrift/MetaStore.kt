@@ -32,7 +32,7 @@ object MetaStore {
     }
 
     /** skinAbilities.js "midas": the golden skin earns 25% more shards. */
-    private fun skinShardMul(c: Context): Double = if (SkinStore.equipped(c) == "golden") 1.25 else 1.0
+    private fun skinShardMul(c: Context): Double = 1.0  // owner 78: no midas bonus any more
 
     /** Story level won (story.js): floor((5 + chapter) / 2) shards, times the lootShard multiplier. */
     fun storyReward(c: Context, level: Int): Int {

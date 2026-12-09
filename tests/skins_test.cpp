@@ -8,18 +8,8 @@ static Enemy dummy(float x, float hp) { Enemy e{CHASER, x, 0, hp, 15, 0, 0, 0, 0
 int main() {
     Game g; g.resize(1080, 2400, 1.f); g.start();
     const float dmg = g.damageMul(), spd = g.speedMul(), crit = g.critChance(), iv = g.fireInterval(), mag = g.magnetRadius(), hp = g.playerMaxHp;
-    g.setSkin(SKIN_INFERNO); assert(near(g.damageMul(), dmg + .12f));
-    g.setSkin(SKIN_SPECTRAL); assert(near(g.speedMul(), spd + .12f));
-    g.setSkin(SKIN_CRIMSON); assert(near(g.critChance(), crit + .05f));
-    g.setSkin(SKIN_FROST); assert(g.fireInterval() < iv);
-    g.setSkin(SKIN_VOID); assert(g.magnetRadius() > mag);
-    g.setSkin(SKIN_EMERALD); assert(near(g.playerMaxHp, hp + 15)); g.start(); assert(near(g.playerMaxHp, hp + 15) && near(g.playerHp, hp + 15));
-    // aegis: one hit absorbed, recharges after 18 s
-    assert(g.skinAbsorbHit() && g.invuln >= .6f && !g.skinAbsorbHit());
-    g.updateSkinAbility(17.9f); assert(!g.skinShield); g.updateSkinAbility(.2f); assert(g.skinShield);
-    g.setSkin(SKIN_SPECTRAL); assert(near(g.playerMaxHp, hp));
-    assert(g.skinAbsorbHit() && g.skinBoost > 1 && !g.skinAbsorbHit() && near(g.speedMul(), (spd + .12f) * 1.25f));
-    g.setSkin(SKIN_CRIMSON); g.playerHp = 10; Enemy e = dummy(0, 0); g.skinOnKill(&e); g.skinOnKill(nullptr); assert(near(g.playerHp, 16));
+    // no passive bonuses, shield, phase shift or kill-heal any more
+    for (int k = 0; k < 8; k++) { g.setSkin(k); assert(near(g.damageMul(), dmg) && near(g.speedMul(), spd) && near(g.critChance(), crit) && near(g.fireInterval(), iv) && near(g.magnetRadius(), mag) && near(g.playerMaxHp, hp)); assert(!g.skinAbsorbHit()); }
     // owner 78: the frost nova / void collapse / cinder death specials are gone; void drops a timed black hole instead
     g.setSkin(SKIN_FROST); g.enemies = {dummy(g.playerX, 100)}; g.updateSkinAbility(10); assert(g.enemies[0].frozen == 0);
     g.setSkin(SKIN_VOID); g.enemies = {dummy(g.playerX, 500)}; g.blackHoles.clear(); g.updateSkinAbility(12.9f); assert(g.blackHoles.empty()); g.updateSkinAbility(.2f); assert(g.blackHoles.size() == 1);

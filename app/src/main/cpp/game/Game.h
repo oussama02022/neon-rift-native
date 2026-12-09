@@ -324,11 +324,11 @@ public:
     const SkinBonus& skinBonus() const { return kSkinBonus[skin >= 0 && skin < kSkinCount ? skin : 0]; }
     // skinAbilities.js: the special ability of each ship skin
     float skinT = 0, skinPhaseCd = 0, skinBoost = 0, skinBoomCd = 0;
-    bool skinShield = true;
+    bool skinShield = false;
     void updateSkinAbility(float dt);
     bool skinAbsorbHit();
     void skinOnKill(const Enemy* e);  // nullptr: the boss
-    void resetSkinAbility() { skinT = skinPhaseCd = skinBoost = skinBoomCd = 0; skinShield = true; }
+    void resetSkinAbility() { skinT = skinPhaseCd = skinBoost = skinBoomCd = 0; skinShield = false; }
     void weaponProcOnHit(const Bullet& b, Enemy* e);  // e == nullptr: the boss
     void updateWeaponProcs(float dt);
     bool pickupRelic(int i);

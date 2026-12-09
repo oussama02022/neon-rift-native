@@ -38,7 +38,7 @@ float Game::metaEff(int id) const {
 
 float Game::shardKillMul() const {
     static const float kDiff[3] = {1.0f, 1.4f, 2.0f};
-    const float relic = 1.0f + rb[RB_SHARD], midas = skin == 4 ? 1.25f : 1.0f;  // skin 4 = golden
+    const float relic = 1.0f + rb[RB_SHARD], midas = 1.0f;
     const float ng = storyLevel > 0 && ngPlus > 0 ? 1.5f : 1.0f;
     const float diff = chal.active ? 1.0f : kDiff[std::max(0, std::min(difficulty, 2))];
     return metaShardMul() * relic * midas * ng * diff;
