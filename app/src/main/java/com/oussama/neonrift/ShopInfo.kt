@@ -4,7 +4,7 @@ package com.oussama.neonrift
 // (not the original game's); relics/companions reuse their existing *_desc strings.
 // All 12 languages of the game. Order of every list in T:
 //   0 none (default/crimson) | 1 frost: freeze | 2 frost: refreeze/bosses | 3 emerald: poison | 4 golden: gold conversion
-//   5 void: black hole | 6 inferno: burn | 7 spectral: charm
+//   5 void: black hole | 6 crimson: burn | 7 spectral: charm   (inferno: meteor, see `meteor` below)
 object ShopInfo {
     private val T: Map<String, List<String>> = mapOf(
         "ar" to listOf(
@@ -129,6 +129,22 @@ object ShopInfo {
         )
     )
 
+    // inferno core: meteor strike on the enemy that was hit (8% per bullet hit)
+    private val meteor = mapOf(
+        "ar" to "نيزك: 8% فرصة عند إصابة عدو أن يسقط نيزك على موضعه ويؤذي الأعداء القريبين منه.",
+        "en" to "Meteor: 8% chance when you hit an enemy to call a meteor down on it, damaging the enemies around.",
+        "de" to "Meteor: 8% Chance, bei einem Treffer einen Meteor auf den Gegner herabzurufen, der Gegner in der Nähe verletzt.",
+        "id" to "Meteor: 8% peluang saat mengenai musuh untuk menjatuhkan meteor ke arahnya dan melukai musuh di sekitarnya.",
+        "es" to "Meteoro: 8% de probabilidad al golpear a un enemigo de hacer caer un meteoro sobre él, dañando a los enemigos cercanos.",
+        "zh" to "陨石：击中敌人时有 8% 几率在其位置召下陨石，伤害周围敌人。",
+        "hi" to "उल्का: दुश्मन को मारने पर 8% संभावना कि उस पर उल्का गिरे और आसपास के दुश्मनों को नुकसान पहुँचे।",
+        "tr" to "Meteor: Bir düşmana vurduğunda %8 ihtimalle üzerine meteor düşürür ve çevresindeki düşmanlara zarar verir.",
+        "ja" to "隕石：敵に命中すると 8% の確率でその位置に隕石を落とし、周囲の敵にダメージを与える。",
+        "fr" to "Météore : 8 % de chances, en touchant un ennemi, de faire tomber un météore sur lui et de blesser les ennemis proches.",
+        "pt" to "Meteoro: 8% de chance ao acertar um inimigo de derrubar um meteoro sobre ele, ferindo os inimigos próximos.",
+        "ru" to "Метеор: 8% шанс при попадании по врагу обрушить на него метеор, ранящий врагов поблизости."
+    )
+
     private val titles = mapOf(
         "ar" to "قدرات جديدة", "en" to "New abilities", "de" to "Neue Fähigkeiten", "id" to "Kemampuan baru",
         "es" to "Nuevas habilidades", "zh" to "新能力", "hi" to "नई क्षमताएँ", "tr" to "Yeni yetenekler",
@@ -143,12 +159,13 @@ object ShopInfo {
     fun skin(lang: String, id: String): List<String> {
         val t = T[lang] ?: T.getValue("en")
         return when (id) {
-            "default", "crimson" -> listOf(t[0])
+            "default" -> listOf(t[0])
+            "crimson" -> listOf(t[6])
             "frost" -> listOf(t[1], t[2])
             "emerald" -> listOf(t[3])
             "golden" -> listOf(t[4])
             "void" -> listOf(t[5])
-            "inferno" -> listOf(t[6])
+            "inferno" -> listOf(meteor[lang] ?: meteor.getValue("en"))
             "spectral" -> listOf(t[7])
             else -> emptyList()
         }
