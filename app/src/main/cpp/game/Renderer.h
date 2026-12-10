@@ -81,7 +81,8 @@ private:
     struct LxGhost { float x, y, rot, life; };
     struct LxStreak { float x, y, vx, vy, rot, len, a, life, max; };
     std::vector<LxGhost> lxGhosts_;
-    std::unordered_map<int, float> frozenFace_;  // enemy uid -> facing locked while frozen
+    std::unordered_map<int, float> frozenFace_;
+    std::unordered_map<int, std::pair<float, float>> hpSeen_;  // owner 80: uid -> (last hp, hit-flash end time) for the enemy hit flash  // enemy uid -> facing locked while frozen
     std::unordered_map<int, float> spawnSeen_;  // enemy uid -> render time first seen (spawn-in animation)
     struct DashRing { float x, y, life; };
     std::vector<DashRing> dashRings_;

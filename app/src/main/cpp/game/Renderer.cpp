@@ -284,6 +284,15 @@ void Renderer::drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float p
     }
     quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(tint, al), false);
     quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(lighten(c, .35f), lit * al), true);  // emissive parts breathe
+    {   // hit flash: a short white pass (and a tiny pop) whenever the enemy lost hp since the last frame
+        if (hpSeen_.size() > 600) hpSeen_.clear();
+        auto it = hpSeen_.find(e.uid);
+        if (it == hpSeen_.end()) it = hpSeen_.emplace(e.uid, std::make_pair(e.hp, -1.0f)).first;
+        if (e.hp < it->second.first - .01f) it->second.second = t + .10f;
+        it->second.first = e.hp;
+        const float k = std::clamp((it->second.second - t) / .10f, 0.0f, 1.0f);
+        if (k > 0) quad(cx, cy, half * (1 + .05f * k), half * sy * (1 + .05f * k), rot, 5.0f + (float)cell, C({1, 1, 1}, .65f * k * al), true);
+    }
     const float fx0 = std::cos(face), fy0 = std::sin(face);
     switch (e.type) {  // telegraphs
         case SHOOTER: { const float k = std::clamp(1 - e.shot / .9f, 0.0f, 1.0f); if (k > .05f) glow(cx + fx0 * half * .62f, cy + fy0 * half * .62f, r * (.5f + .7f * k), C({1, .27f, .4f}, k * al)); break; }
