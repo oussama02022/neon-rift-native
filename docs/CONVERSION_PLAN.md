@@ -461,3 +461,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-08 | D1 | إزالة تخفيض ضرر ×0.45 للرفيق Aegis (لا أصل له في `companions.js`: الدرع يحذف الرصاص فقط)؛ الاختبار حُدّث؛ كل الاختبارات المضيفة ناجحة |
 | 2026-12-09 | Claude | Owner 77 (جزئي) | (هذا الدمج) | ShopInfo.kt + NativeShopView | ⏳ CI | علامة "!" ونافذة شرح للسفن والقطع الأثرية والرفقاء |
 | 2026-12-09 | Claude | Owner 77/78 | (هذا الدمج) | ShopInfo + NativeShopView + SkinAbilities + Data.h | ⏳ CI | "!" للأسلحة وترقياتها؛ إزالة المزايا غير المطلوبة للسفن |
+| 2026-12-10 | Claude | Owner 80 | (هذا الدمج) | make_enemy_sprites.py + Renderer drawEnemyArt + atlas 12x12 | ⏳ CI | أعداء مصمَّمة (31 نوعاً) بحركة ولهب وإضاءة |

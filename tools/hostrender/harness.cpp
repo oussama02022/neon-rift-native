@@ -40,14 +40,14 @@ int main(int argc, char** argv) {
     neon::Renderer r;
     if (!r.init()) { std::fprintf(stderr, "renderer init failed\n"); return 1; }
     if (atlasPath) {
-        std::vector<unsigned char> px(1408 * 1408 * 4);
+        std::vector<unsigned char> px(1536 * 1536 * 4);
         if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
-        art::renderAtlasCells(px.data(), 128, 11, false);  // sprites drawn by C++ code
+        art::renderAtlasCells(px.data(), 128, 12, false);  // sprites drawn by C++ code
         GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1408, 1408, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-        r.setAtlas(tex, 11); if (const char* sk = std::getenv("SKIN")) r.setSkin(std::atoi(sk));
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1536, 1536, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        r.setAtlas(tex, 12); if (const char* sk = std::getenv("SKIN")) r.setSkin(std::atoi(sk));
     }
     neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
     neon::Fx fx; g.start(); fx.reset(g);
@@ -93,6 +93,13 @@ int main(int argc, char** argv) {
         for (int k = 0; k < neon::kPickupKinds; k++) g.pickups.push_back({k, -.36f + (k % 5) * .18f, .14f + (k / 5) * .12f, 14.0f, 0.0f});
         g.orbs.push_back({-.15f, -.2f, 5, 0}); g.orbs.push_back({0, -.2f, 5, 1}); g.orbs.push_back({.15f, -.2f, 0, 2});
     }
+    else if (scene == "allen") {  // owner 80: every enemy type in a grid (designed sprites + animation)
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        for (int i = 0; i < neon::kEnemyTypeCount; i++) {
+            neon::Enemy e{}; e.type = i; e.uid = 500 + i; e.x = g.playerX + ((i % 7) - 3) * .21f; e.y = g.playerY + .55f - (i / 7) * .22f;
+            e.r = neon::kEnemyDefs[i].r; e.hp = e.maxHp = 100; e.speed = 0; g.enemies.push_back(e);
+        }
+    }
     else if (scene == "story") {  // story enemies (B2): grunt..healer2 in a row
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
         for (int i = 0; i < 10; i++) {
@@ -124,6 +131,7 @@ int main(int argc, char** argv) {
         if (scene == "damaged") { if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); } if (scene == "fly" && i == (int)(seconds * 60) - 12) g.dash(); glViewport(0, 0, W, H); r.clearFrame(); r.render(g, fx); }  // realismFX needs frames to emit puffs
     }
     glViewport(0, 0, W, H);
+    if (scene == "allen") for (int i = 0; i < 70; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // let the spawn-in animation finish
     r.clearFrame(); r.render(g, fx); glFinish();
     std::fprintf(stderr, "[perf] scene=%s verts=%d draws=%d overdraw=x%.1f build=%.2fms flush=%.2fms\n", scene.c_str(), r.perfVerts, r.perfDraws, r.perfOver, r.perfBuildMs, r.perfFlushMs);
     std::vector<unsigned char> buf((size_t)W * H * 4);

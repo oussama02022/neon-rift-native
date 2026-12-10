@@ -47,6 +47,7 @@ private:
     // Convex/star-shaped polygon fan around (cx,cy): pts are n (x,y) pairs scaled by s and rotated by ang (B2).
     void fillPoly(float cx, float cy, const float* pts, int n, float s, float ang, Col c, bool additive = false);
     // Procedural bodies for the four enemy types that have no sprite of their own (js/entities/enemyVisuals.js ED.*).
+    void drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha, float spawnK, float spawnA);
     void drawEnemyShape(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha);
 
     // --- scene ---

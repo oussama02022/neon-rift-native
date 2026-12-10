@@ -4,9 +4,12 @@ import sys
 from PIL import Image
 src, out = sys.argv[1], sys.argv[2]
 names = [f"enemy_{i}" for i in range(14)] + ["player"] + [f"boss_{i}" for i in range(20)] + [f"comp_{i}" for i in range(12)] + [f"skin_{n}" for n in "default crimson frost emerald golden void inferno spectral".split()] + [f"bossorn_{i}" for i in range(20)] + [f"bul_{n}" for n in "smg flame disc cryo swarm rift rocket grenade railgun sniper".split()] + ["en_swarm_wings", "en_orbiter_ring", "en_elite_blades"] + [f"sboss_{i}" for i in range(20)]
-sheet = Image.new("RGBA", (1408, 1408), (0, 0, 0, 0))
+names += [f"en2_{i}" for i in range(34)]  # 108.. designed enemy sprites (owner 80)
+import os
+sheet = Image.new("RGBA", (1536, 1536), (0, 0, 0, 0))
 for i, n in enumerate(names):
     if n.startswith("enemy_") or n=="player": continue  # drawn by C++ (game/art) at run time
+    if n.startswith("en2_") and not os.path.exists(f"{src}/{n}.png"): continue
     im = Image.open(f"{src}/{n}.png").convert("RGBA").resize((128, 128), Image.BILINEAR)
-    sheet.paste(im, ((i % 11) * 128, (i // 11) * 128))
+    sheet.paste(im, ((i % 12) * 128, (i // 12) * 128))
 open(out, "wb").write(sheet.tobytes())

@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "BiomeBgData.h"
+#include "EnemyArtData.h"
 #include "StoryBoss.h"
 
 #include <android/log.h>
@@ -216,6 +217,67 @@ void Renderer::fillPoly(float cx, float cy, const float* pts, int n, float s, fl
 
 // Shapes follow ED.minelayer / ED.vortex / ED.lancer / ED.hive (body geometry, glow spots and their timing);
 // shading is simplified to dark rim + body colour + light core. +x points at the player.
+// Designed enemy sprites (owner 80): nose-right art in atlas cell 108+type drawn with idle hover/roll, per-type motion, engine
+// plumes at the nozzles found on the sprite, an additive "lit" pass that makes the emissive parts breathe, and attack telegraphs.
+void Renderer::drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha, float spawnK, float spawnA) {
+    const float t = fx.time, r = e.r, ph = e.phase;
+    const int cell = 108 + e.type;
+    float half = r * 2.0f * spawnK, rot = face, sy = 1, al = alpha * spawnA;
+    const float sw = std::sin(t * 1.6f + ph);
+    float ox = -std::sin(face) * sw * r * .06f, oy = std::cos(face) * sw * r * .06f;  // hover bob across the facing axis
+    rot += std::sin(t * 1.1f + ph * 1.7f) * .045f;                                      // slight roll
+    float lit = .08f + .07f * (.5f + .5f * std::sin(t * 3.1f + ph));
+    switch (e.type) {
+        case SWARM: sy = .72f + .28f * std::fabs(std::sin(t * 26 + ph)); break;        // wing flap
+        case VORTEX: rot = t * 2.4f + ph; ox = oy = 0; lit *= 1.6f; break;
+        case SHOCKER: rot = t * 1.0f + ph; ox = oy = 0; lit *= 1.0f + .8f * std::max(0.0f, std::sin(t * 9 + ph)); break;
+        case ORBITER: rot = t * .9f + ph; ox = oy = 0; break;
+        case HIVE: case TANK: case GUARDIAN: case JUGGERNAUT: case CARRIER: half *= 1 + .025f * std::sin(t * 2.0f + ph); rot = face + std::sin(t * .8f + ph) * .02f; break;
+        case GHOST: case WRAITH: case PHANTOM: al *= .8f + .2f * std::sin(t * 3 + ph); break;
+        case BERSERKER: lit *= e.hp < e.maxHp * .45f ? 2.5f : 1.0f; break;
+        default: break;
+    }
+    Rgb tint = Rgb{1, 1, 1};
+    if (e.owner > 0) tint = c;
+    if (e.frozen > 0) tint = Rgb{.72f, .9f, 1};
+    const float cx = px + ox, cy = py + oy;
+    // engine plumes behind the hull
+    static const bool kFlame[kEnemyTypeCount] = {0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0};
+    if (kFlame[e.type] && e.frozen <= 0 && e.hp > 0) {
+        const EnemyArtNoz& nz = kEnemyArt[e.type];
+        const float cr = std::cos(rot), sr = std::sin(rot);
+        const float power = e.type == DASHER ? (e.state == 2 ? 2.4f : (e.state == 1 ? .3f : .6f)) : (e.type == SPEEDER || e.type == ASSASSIN ? 1.1f : .75f);
+        const Rgb hot = lighten(c, .55f);
+        for (int i = 0; i < nz.n; i++) {
+            const float lx = nz.p[i][0] * half, ly = nz.p[i][1] * half;
+            const float bx = cx + lx * cr - ly * sr, by = cy + lx * sr + ly * cr;
+            const float flick = .88f + .08f * std::sin(t * 41 + ph + i * 1.9f) + .04f * std::sin(t * 97 + i);
+            const float len = half * (.28f + .30f * power) * flick, wid = half * std::min(.14f, std::max(.05f, nz.p[i][2] * .55f)) * (.92f + .08f * std::sin(t * 57 + i));
+            quad(bx - cr * len * .5f, by - sr * len * .5f, len * .5f, wid, rot, 1, C(hot, .55f * al), true);
+            quad(bx - cr * len * .3f, by - sr * len * .3f, len * .3f, wid * .45f, rot, 1, C({1, 1, 1}, .7f * al), true);
+        }
+    }
+    quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(tint, al), false);
+    quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(lighten(c, .35f), lit * al), true);  // emissive parts breathe
+    const float fx0 = std::cos(face), fy0 = std::sin(face);
+    switch (e.type) {  // telegraphs
+        case SHOOTER: { const float k = std::clamp(1 - e.shot / .9f, 0.0f, 1.0f); if (k > .05f) glow(cx + fx0 * half * .62f, cy + fy0 * half * .62f, r * (.5f + .7f * k), C({1, .27f, .4f}, k * al)); break; }
+        case SNIPER: { const float k = std::clamp(1 - e.shot / .8f, 0.0f, 1.0f); if (k > .05f) glow(cx + fx0 * half * .85f, cy + fy0 * half * .85f, r * (.4f + .8f * k), C({1, .2f, .33f}, k * al)); break; }
+        case BOMBER: {  // fuse blinks faster the closer the player is
+            const float d = std::hypot(g.playerX - e.x, g.playerY - e.y) * vh_ * .5f;
+            const float k = .5f + .5f * std::sin(t * (4 + 14 * (1 - std::clamp(d / 320.0f, 0.0f, 1.0f))));
+            glow(cx, cy, r * 1.1f, C({1, .25f, .05f}, (.2f + .6f * k) * al)); break;
+        }
+        case HEALER: {
+            glow(cx, cy, r * 1.6f, C({.5f, 1, .7f}, (.14f + .08f * std::sin(t * 2.4f + ph)) * al));
+            const float hp2 = (3.0f - e.timer) / .7f;
+            if (hp2 >= 0 && hp2 < 1) ringShape(cx, cy, (1 + hp2 * 2.2f) * r, C({.5f, 1, .7f}, (1 - hp2) * .9f * al));
+            break;
+        }
+        default: break;
+    }
+}
+
 void Renderer::drawEnemyShape(const Game& g, const Fx& fx, const Enemy& e, float px, float py, float face, Rgb c, float alpha) {
     (void)g;
     const float t = fx.time, R = e.r * 1.75f;
@@ -941,7 +1003,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         float px, py;
         toPx(g, e.x, e.y, px, py);
         if (e.maxHp > 0) rxDamage(e.uid, e.x * vh_ * .5f, -e.y * vh_ * .5f, e.r, e.hp / e.maxHp);
-        if (e.r >= 14 && bt != GHOST) {  // realismFX reactor glow: pulsing, scale r/14 of the 64px glow texture
+        const bool art = atlas_ && atlasN_ >= 12 && kEnemyArt[e.type].art;  // designed sprite (tools/make_enemy_sprites.py), atlas cells 108+type
+        if (e.r >= 14 && bt != GHOST && !art) {  // realismFX reactor glow: pulsing, scale r/14 of the 64px glow texture
             const Rgb rc = e.frozen > 0 ? hexRgb(0xa0d8ff) : Rgb{d.cr, d.cg, d.cb};
             glow(px, py, 32 * e.r / 14, C(rc, (.16f + std::sin(t * 1000 / 340 + e.phase) * .07f) * 2.2f));
         }
@@ -1000,6 +1063,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             fillPoly(px, py, P, 4, e.r * 1.0f, gf, C(gold, alpha));
             disc(px + std::cos(gf) * e.r * .2f, py + std::sin(gf) * e.r * .2f, e.r * .22f, C(lighten(gold, .5f), alpha));
             disc(px + std::cos(gf) * e.r * .22f, py + std::sin(gf) * e.r * .22f, e.r * .1f, C({1, 1, 1}, alpha));
+        } else if (art) {
+            drawEnemyArt(g, fx, e, px, py, face, c, alpha, spawnK, spawnA);
         } else
         if (atlas_) {
             static const int kSp[kEnemyTypeCount] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 3, 9, 8, 4, 0, 3, 4, 11, 13, 9, 13, 1, 12, 10,  // STORY_EN_MAP
@@ -1016,7 +1081,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         disc(px, py, e.r * .74f, C(c, alpha));
         disc(px - e.r * .22f, py - e.r * .26f, e.r * .3f, C(lighten(c, .6f), .85f));
         }
-        if (atlas_ && !(e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)) {
+        if (atlas_ && !art && !(e.type == MINELAYER || e.type == VORTEX || e.type == LANCER || e.type == HIVE || e.type >= REAPER)) {
             // enemyVisuals.js ED[*].under/over: engine flames + pulsing glow spots in the enemy's local frame (units of r, +x = facing)
             const float cf = std::cos(face), sf = std::sin(face), r = e.r, ph = e.phase;
             auto W = [&](float lx, float ly, float& ox, float& oy) { ox = px + (lx * cf - ly * sf) * r; oy = py + (lx * sf + ly * cf) * r; };
@@ -1091,8 +1156,8 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         }
         // owner 71: no ring around ranged enemies
         //        if (d.ranged) ringShape(px, py, e.r * 1.3f, C(c, .6f));
-        if (bt == TANK) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
-        if (e.type == ELITE) { ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
+        if (bt == TANK && !art) ringShape(px, py, e.r * .9f, C(scale(c, .35f), .9f), false);
+        if (e.type == ELITE) { if (!art) ringShape(px, py, e.r * 1.35f, C(c, .7f)); glow(px, py, e.r * 3.2f, C(c, .25f)); }
         if (e.maxHp > 0 && e.hp < e.maxHp) {  // enemy.js draw: HP bar (engineDrawBar, layer hpbars): 70% black back + enemy-colour fill, 3 px, r+11 above; guards gold
             const float pct = std::clamp(e.hp / e.maxHp, 0.0f, 1.0f), bw = e.r * 2, by = py - e.r - 11 + 1.5f;
             line(px - e.r, by, px + e.r, by, 3, C({0, 0, 0}, .7f));
@@ -1128,7 +1193,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                 for (int k = 0; k < 3; k++) { const float u = std::fmod(t * 1.3f + k * .33f + e.phase, 1.0f); disc(px + std::sin(u * 7 + k) * e.r * .6f, py - u * e.r * 1.2f, 2.2f, C(hexRgb(0xff4d6d), .8f * (1 - u)), true); }
             }
         }
-        if (bt == HEALER) {  // green cross
+        if (bt == HEALER && !art) {  // green cross
             rect(px - e.r * .15f, py - e.r * .55f, px + e.r * .15f, py + e.r * .55f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
             rect(px - e.r * .55f, py - e.r * .15f, px + e.r * .55f, py + e.r * .15f, C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), C({.5f, 1, .7f}, 1), false);
         }
