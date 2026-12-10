@@ -191,6 +191,31 @@ void Renderer::skinMesh(float cx, float cy, float hx, float hy, float ang, float
     }
 }
 
+// Companion wing flap: the atlas cell as a 10x10 grid; wing vertices (|lateral| beyond a rigid body strip) fold toward the body and sweep back
+// as flap goes -1..1, so one still image beats its wings.
+void Renderer::flapMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float flap) {
+    if (c.a <= 0.003f) return;
+    setMode(additive);
+    const int N = 10;
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    float X[(N + 1) * (N + 1)], Y[(N + 1) * (N + 1)];
+    for (int j = 0; j <= N; j++) for (int i = 0; i <= N; i++) {
+        const float lx = -1.0f + 2.0f * i / N, ly = -1.0f + 2.0f * j / N, al = std::fabs(ly);
+        const float w = std::clamp((al - .18f) / .82f, 0.0f, 1.0f), w2 = w * w * (3 - 2 * w);
+        const float lat = ly * (1 - .38f * flap * w2);
+        const float back = -.16f * w2 * w2 * flap;
+        const float lxp = (lx + back) * hx, lyp = lat * hy;
+        X[j * (N + 1) + i] = cx + lxp * ca - lyp * sa;
+        Y[j * (N + 1) + i] = cy + lxp * sa + lyp * ca;
+    }
+    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
+        const int a = j * (N + 1) + i, b = a + 1, d = a + N + 1, e = d + 1;
+        const float u0 = -1.0f + 2.0f * i / N, u1 = -1.0f + 2.0f * (i + 1) / N, v0 = -1.0f + 2.0f * j / N, v1 = -1.0f + 2.0f * (j + 1) / N;
+        push(X[a], Y[a], u0, v0, kind, c); push(X[b], Y[b], u1, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c);
+        push(X[a], Y[a], u0, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c); push(X[d], Y[d], u0, v1, kind, c);
+    }
+}
+
 void Renderer::sprite(int cell, float cx, float cy, float half, Col c, float ang) {
     quad(cx, cy, half, half, ang, 5.0f + (float)cell, c, false);
 }
@@ -1267,7 +1292,33 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             sx *= ease; sy *= ease; rot += (1 - sk) * 6;
             spA = std::min(1.0f, sk * 1.8f);
         }
-        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, spA * ((g.compHitFlash > 0 && (int)(g.compHitFlash * 20) % 2) ? .4f : 1.0f)), false);
+        {   // new full-fill art: drawn at half 32 * per-companion scale; winged ones beat their wings via flapMesh
+            static const float kCompHalf[kCompanionCount] = {32, 32, 32, 30, 27, 40, 32, 30, 30, 37, 30, 35};
+            static const float kFlapHz[kCompanionCount] = {22, 0, 18, 0, 0, 12, 9, 0, 0, 7, 0, 6};  // rad/s; 0 = rigid body
+            const int ci = g.companionIndex;
+            const float hh = kCompHalf[ci] * (g.compFireAnim > 0 ? 1.0f : 1.0f);
+            const float bob = 1.5f * std::sin(t * 3.0f) + (ci == 1 || ci == 3 || ci == 10 ? 2.2f * std::sin(t * 2.2f + ph) : 0.0f);
+            const float spd = std::hypot(g.compVx, g.compVy) * g.height * .5f;
+            const float ex = std::cos(rot), ey = std::sin(rot);
+            // aura: soft pulse in the companion colour behind the body
+            glow(cx, cy + bob, hh * 1.5f, C(cc, spA * (.20f + .08f * std::sin(t * 4 + ph) + (g.compFireAnim > 0 ? .2f : 0.0f))));
+            // thruster / wake behind the heading (mechanical ones always, others when moving)
+            if (ci == 1 || ci == 8 || ci == 10 || ci == 4 || spd > 40) {
+                const float k = (ci == 1 || ci == 8 ? 1.0f : .6f) * (.7f + .3f * std::sin(t * 30 + ph));
+                const float fx = cx - ex * hh * .85f, fy = cy + bob - ey * hh * .85f;
+                glow(fx, fy, hh * .55f * k, C(cc, spA * .55f));
+                for (int q = 1; q <= 3; q++) disc(fx - ex * q * 7, fy - ey * q * 7, 3.2f - q * .6f, C(cc, spA * (.5f - q * .12f)), true);
+            }
+            const Col tint = C({1, 1, 1}, spA * ((g.compHitFlash > 0 && (int)(g.compHitFlash * 20) % 2) ? .4f : 1.0f));
+            const float kind = 5.0f + (float)(35 + ci);
+            if (kFlapHz[ci] > 0) flapMesh(cx, cy + bob, hh * sx, hh * sy, rot, kind, tint, false, std::sin(t * kFlapHz[ci] + ph));
+            else quad(cx, cy + bob, hh * sx, hh * sy, rot, kind, tint, false);
+            if (g.compFireAnim > 0) {  // firing flash: additive overdraw of the art
+                const float fa = std::min(1.0f, g.compFireAnim / .2f) * .55f * spA;
+                quad(cx, cy + bob, hh * sx * 1.06f, hh * sy * 1.06f, rot, kind, C(cc, fa), true);
+                glow(cx + ex * hh * .8f, cy + bob + ey * hh * .8f, hh * .5f, C({1, 1, 1}, fa * .8f));
+            }
+        }
         if (g.compHp < g.compMaxHp) {  // companions.js hp bar
             const float pct = std::max(0.0f, g.compHp / g.compMaxHp);
             line(cx - 12, cy + 17, cx + 12, cy + 17, 3, C({0, 0, 0}, .6f));
