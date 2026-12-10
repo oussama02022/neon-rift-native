@@ -1623,7 +1623,7 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             const WeaponFx& w = kWeaponFx[b.kind - KIND_WEAPON];
             c = w.color; streak = w.streak; glowK = w.glow; widthK = w.width;
         } else if (b.kind == KIND_COMPANION) {
-            c = kCompanionColors[g.companionIndex]; widthK = .9f;
+            c = kCompanionColors[g.companionIndex]; widthK = .9f; glowK = 3.4f; streak = std::max(streak, .05f);
         } else {  // main gun: the colour of the equipped ship (owner 76)
             const int bsi = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
             c = Rgb{kSkinBullet[bsi][0], kSkinBullet[bsi][1], kSkinBullet[bsi][2]};
@@ -1635,6 +1635,12 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
         quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
         glow(px, py, b.r * glowK, C(c, .4f));
         disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+        if (b.kind == KIND_COMPANION) {  // companion bolt: bright white core, twinkling halo and a faint spark tail
+            const float tw = .75f + .25f * std::sin(fx.time * 40 + b.x * 23);
+            disc(px, py, b.r * .3f, C({1, 1, 1}, tw), true);
+            strokeCircle(px, py, b.r * 1.5f * tw, 1.2f, C(c, .45f));
+            disc(px - std::cos(ang) * b.r * 3.2f, py - std::sin(ang) * b.r * 3.2f, b.r * .45f, C(c, .4f), true);
+        }
         if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount && b.kind != KIND_WEAPON + 5) {  // per-weapon bullet bodies (the rocket has its own below)
             const int wi = b.kind - KIND_WEAPON; const float tt = fx.time, ph = b.x * 31 + b.y * 17;
             const float ca = std::cos(ang), sa = std::sin(ang);

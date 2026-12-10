@@ -14,7 +14,7 @@ from scipy import ndimage as ndi
 CELL, FILL = 256, 0.94
 THR, LO, HI = 40, 12, 52
 
-def cut(path):
+def cut(path, down=False):
     im = Image.open(path).convert("RGB")
     a = np.asarray(im).astype(np.float32)
     mx = np.asarray(im.filter(ImageFilter.GaussianBlur(1.0))).max(2)
@@ -38,7 +38,7 @@ def cut(path):
     out = Image.fromarray(rgba, "RGBA")
     ys, xs = np.where(alpha > .04)
     out = out.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-    out = out.rotate(-90, expand=True)  # head up -> head right
+    out = out.rotate(90 if down else -90, expand=True)  # head up -> head right (head down: prefix index with "d", e.g. d6=img.png)
     w, h = out.size
     k = CELL * FILL / max(w, h)
     out = out.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
@@ -49,5 +49,6 @@ def cut(path):
 if __name__ == "__main__":
     for arg in sys.argv[1:]:
         i, p = arg.split("=", 1)
-        cut(p).save(f"app/src/main/assets/sprites/comp_{int(i)}.png", optimize=True)
+        down = i.startswith("d"); i = i.lstrip("d")
+        cut(p, down).save(f"app/src/main/assets/sprites/comp_{int(i)}.png", optimize=True)
         print("comp_" + i, "<-", p)
