@@ -1,94 +1,140 @@
-# تدقيق شامل لأنظمة الأصل (JS) مقابل النسخة Native — بند المالك 69
+# SYSTEMS_AUDIT — original JS vs native port (first-level mechanical scan)
 
-تاريخ التدقيق: 2026-12-08. المصدر المقارَن: `neon-rift.zip` (110 ملف JS خارج `pixi.min.js`) مقابل `app/src/main` و`tests/`.
+**Status: first pass only. This is NOT the owner's requested file-by-file review.** The file-by-file review (reading each original file next to its port counterpart) was
+attempted with parallel agents but stopped twice on the API usage limit; it must be re-run after the limit resets.
 
-## طريقة التدقيق وحدودها
-1. **جرد على مستوى الملف:** لكل ملف JS في الأصل بُحث عن ملفات C++/Kotlin التي تذكره بالاسم (تعليقات «منقول من js/…»)، ثم فُحصت يدوياً الملفات التي لا يظهر لها ذكر (قد تكون منقولة تحت اسم آخر).
-2. **الحالة:** ✅ منقول ومغطّى باختبار مضيف أو بمقارنة بيانات آلية (`tools/check_data.sh`) · 🔶 منقول جزئياً أو بقرار تصميم مختلف أو ينتظر تأكيد جهاز · ❌ لا نظير له في Native.
-3. **الحدود:** لم تُقارَن الأسطر واحداً واحداً. الحالات ✅ تعتمد على اختبارات المستودع وعلى ما سُجّل في `OWNER_REVIEW_PLAN.md` و`CONVERSION_PLAN.md`. Kotlin لا يُترجَم محلياً (يؤكده CI)، وكل ما يخص الشكل على الشاشة يحتاج تأكيد جهاز.
+## Method (and its limits)
+`audit.py` extracts every identifier (function / const / quoted key >= 6 chars) from each original `js/**/*.js` file (i18n tables skipped) and checks whether the same name
+(case-insensitive, `_` ignored) appears anywhere in `app/src/main` (C++ / Kotlin / XML). The percentage is therefore a *hint*, not a verdict:
+- A **low %** is expected for files that are DOM / canvas / PIXI / browser plumbing (engine.js, pixi.min.js, sdk.js, device.js, admob.js, iap.js, security.js, orientation.js,
+  perf.js, autoQuality.js, quality.js, preloadTextures.js, main.js): the native app replaces them with GL, Android APIs or Kotlin views, with different names.
+- A **low %** also appears for files ported under different names (renderers: bossArt/bossRealistic/enemyHD/enemyVisuals/realismFX/lifeFX/vfx/worldFX/scenery are drawn by `Renderer.cpp`).
+- A **high %** does not prove the behaviour is identical; it only shows the names exist.
 
-## ملخص
-- **❌ أنظمة غير منقولة (3):** تخصيص واجهة اللعب (HUD)، أزرار Play Games في القائمة، مساعد الإعلانات.
-- **🔶 منقول جزئياً أو مختلف (5):** `worldFX` (طبقات العالم)، `enemyHD`، اللغات (12 لغة في كل النصوص)، الجودة (حُذفت بقرار المالك)، أنظمة الإعلانات والشراء (تنتظر جهازاً).
-- **باقي الأنظمة ✅** في النواة (اللعب) وأغلب الواجهات.
+## Owner-changed / owner-removed on purpose (not gaps)
+HUD customizer + layout mode (hudCustomizer / hudLayoutMode), vibration, music styles other than classic (music.js MUSIC_STYLE / RHYTHMS), auto-quality (owner 40), flow streak
+lines, rings/auras around enemies, background speed lines, void rift + spectral charm as bullet procs (skinAbilities), OLED black theme, guards weaker than the boss, shop weapon
+images, orb merge caps.
 
-## 1) النواة والمحاكاة (`core/`, `entities/`, `main.js`, `modes/`)
+## Files worth a real read in the next pass (lowest coverage that are gameplay/UI, not plumbing)
+- ui/menu.js, ui/companionsUI.js, ui/shop.js, ui/relicsUI.js, ui/stats.js, ui/settings.js (graphics resolution slider keys `_gfx*`), ui/languageSelect.js, ui/storyResult.js,
+  ui/storyLoadout.js, ui/weaponSelect.js, ui/gameover.js, ui/levelup.js, ui/achievementsUI.js, ui/daily.js, ui/dailyChallengeUI.js, ui/exitGame.js (exit/back handling)
+- systems/save.js (storage keys / migration / SAVE_MAX_CHARS), systems/playGames.js (cloud snapshot merge), systems/dash.js, systems/weaponProcs.js, systems/relics.js,
+  systems/evolutions.js, systems/skinAbilities.js, systems/companionSkills.js
+- entities/bullet.js (per-weapon textures + SEC_WEAPON_BOSS_MUL), entities/boss.js, entities/player.js (PISTOL_RANGE, canFire), entities/tankCannon.js, modes/story.js, modes/endless.js
 
-| ملف الأصل | النظير Native | الحالة | ملاحظات / المتبقي |
-|---|---|---|---|
-| `core/config.js`, `state.js`, `utils.js` | `Data.h`, `GameState.h`, `Game.h` | ✅ | مقارنة آلية: `tools/check_data.sh` (أعداء، أسلحة، ثوابت، ترقيات). |
-| `core/storyConfig.js` | `Data.h`, `StoryBoss.h`, `InfoStoryData.kt` | ✅ | 942 قيمة، 0 اختلاف. |
-| `core/fixedStep.js`, `main.js` (حلقة اللعب) | `FixedStep.h`, `native-lib.cpp`, `Game.cpp` | ✅ | |
-| `core/input.js`, `controls.js` | `Game.h` (إدخال)، `NativeGameView.kt`, `controls_test` | ✅ | أنماط التحكم F8 مغطّاة. |
-| `core/challenges.js` | `Challenges.h` | ✅ | 900 تحدٍّ مطابق (`challenges_test`). |
-| `core/perf.js`, `quality.js`, `autoQuality.js` | — (حُذفت) | ✅ بقرار المالك | بند 11/40: لا خيارات رسم؛ ميزانية ثابتة (448 جسيماً، 75% نجوم) في `native-lib.cpp`. |
-| `core/orientation.js`, `device.js`, `engine.js`, `preloadTextures.js`, `sdk.js` | `AndroidManifest`/`MainActivity.kt`/`NeonRiftApp.kt` | ✅ (غير لازمة) | خاصة بالمتصفح/Pixi. |
-| `core/security.js` | `SecurityGuard.kt` | 🔶 | بصمة الشهادة `EXPECTED_CERT_SHA256` إجراء للمالك. |
-| `entities/player.js` | `Player.cpp` | ✅ | اتجاه/اندفاع/تصويب (بنود 6، 7، 17، 32). |
-| `entities/enemy.js`, `enemyAI.js`, `enemyExtra.js` | `Enemies.cpp`, `EnemyAI.cpp` | ✅ | `enemies_test`, `enemyai_test`. |
-| `entities/boss.js`, `storyBoss.js`, `storyEnemy.js`, `tankCannon.js` | `Bosses.cpp`, `StoryBosses.cpp`, `StoryEnemies.cpp` | ✅ | `bosses_test`, `storyboss_test`. |
-| `entities/bullet.js`, `orb.js` | `Bullets.cpp`, `Orbs.cpp`, `Areas.cpp` | ✅ | |
-| `modes/endless.js`, `story.js` | `Game.cpp`, `StoryBosses.cpp`, `storycarry_test` | ✅ | تأكيد تسلسل المراحل/النجوم على جهاز (بنود 23، 39). |
-
-## 2) الأنظمة (`systems/`)
-
-| ملف الأصل | النظير Native | الحالة | ملاحظات / المتبقي |
-|---|---|---|---|
-| `perks.js`, `levelup` | `Progression.cpp` | ✅ | `perks_test`. |
-| `relics.js`, `rebalance.js` | `Relics.cpp`, `RelicData.kt` | ✅ | |
-| `evolutions.js` | `Game.h` (`kEvos`, `evolved`, `relicEvolution`), `EvoStrings.kt` | ✅ | |
-| `companions.js`, `companionSkills.js`, `companionSfx.js`, `companionArt.js` | `Companions.cpp`, `Renderer.cpp`, `audio/*` | ✅ | `companions_test`. |
-| `dash.js` | `Dash.cpp`, `DashButtonView.kt` | ✅ | `dash_test`. |
-| `difficulty.js`, `ngplus.js` | `Enemies.cpp`, `NgPlus.kt` | ✅ | `difficulty_test`. |
-| `extras.js` (قوى، ذهبي، أحداث) | `Extras.cpp` | ✅ | |
-| `hazards.js`, `waveEvents.js`, `waveThemes.js` | `Hazards.cpp`, `Data.h`, `WaveThemes.cpp` | ✅ | |
-| `weaponProcs.js`, `skinAbilities.js` | `WeaponProcs.cpp`, `SkinAbilities.cpp` | ✅ | |
-| `meta.js` | `Meta.cpp`, `MetaStore.kt` | ✅ | `meta_test`. |
-| `achievements.js` | `AchStore.kt`, `AchData.kt` | ✅ | |
-| `save.js` | `RunSave.cpp`, `RunSaveStore.kt`, `SaveManager.kt` | ✅ | `runsave_test`؛ الأصل يحفظ score/biome ولا يوجدان في النواة. |
-| `runSummary.js` | `Game.h` + `GameOverView.kt` | ✅ | |
-| `juice.js`, `polish.js`, `vfx.js`, `lifeFX.js`, `flow.js` | `Fx.cpp`, `Renderer.cpp` | ✅ | `hitstop_test`. |
-| `playerFX.js`, `playerSignature.js`, `realismFX.js` | `Renderer.cpp` | ✅ | لهب المحرك بند 54. |
-| `biomebg.js`, `scenery.js` | `BiomeBgData.h`, `Renderer.cpp` | 🔶 | بُسِّطت بقرار المالك (بند 43). |
-| `worldFX.js` (سُدُم/نجوم/مجمّعات نيون parallax، نبضات طاقة) | — | 🔶 | لا نظير مباشر؛ مغطّى جزئياً بالبيوم المبسَّط. قرار: يبقى مُبسَّطاً ما لم يطلب المالك العودة. |
-| `audio.js`, `music.js`, `musicData.js`, `companionSfxData.js` | `audio/*`, `GameAudio.kt`, `MusicStyle.kt` | ✅ | `audio_test`, `music_test`؛ تأكيد جهاز لموسيقى القوائم (بند 10). |
-| `i18n*.js`, `*I18n.js` | `*Strings.kt` (≈35 ملف) | 🔶 | 12 لغة في أغلب الشاشات؛ المتبقي: توست «قريباً» ورسالة تعذّر الإعلان (بند 15). لا أداة تتحقق تلقائياً من اكتمال المفاتيح (`OPEN_TASKS_A` §2). |
-| `playGames.js`, `playGamesIds.js` | `PlayGamesBridge.kt`, `PlayGamesIds.kt` | ✅ | فتح الإنجازات/الصدارة انظر §4. |
-
-## 3) الرسوميات والشخصيات
-
-| ملف الأصل | النظير Native | الحالة | ملاحظات / المتبقي |
-|---|---|---|---|
-| `core/skinRenderers.js` | `art/ShipArt.cpp` | ✅ | `art_test`. |
-| `entities/enemyRealistic.js`, `enemyVisuals.js` | `art/EnemyArt.cpp`, `Renderer.cpp` | 🔶 | جرد شامل مقابل الأصل لم يُنجَز (بند 1). |
-| `entities/bossArt.js`, `bossRealistic.js` | `art/Canvas2D.h`, `Renderer.cpp` | 🔶 | كذلك (بند 1). |
-| `entities/enemyHD.js` (تمريرة HD + حركة خاصة لكل نوع) | `tools/spritegen` (إضاءة SDF مخبوزة) | 🔶 | الإضاءة المخبوزة مكافئة تقريباً؛ **حركة كل نوع الإضافية** (عين نابضة، صور لاحقة حرارية، أجنحة السرب…) لم تُقارَن. |
-
-## 4) الواجهات (`ui/`)
-
-| ملف الأصل | النظير Native | الحالة | ملاحظات / المتبقي |
-|---|---|---|---|
-| `hud.js`, `hudRim.js`, `enemyPointer.js` | `InGameHudView.kt` | ✅ | |
-| `menu.js`, `loading.js` | `NativeMenuView.kt`, `NativeLoadingView.kt` | ✅ | |
-| `shop.js`, `relicsUI.js`, `companionsUI.js` | `NativeShopView.kt` | 🔶 | أيقونات متجهية بدل الإيموجي، شارة «!» (بند 19). |
-| `info.js`, `infoBossDescriptions.js` | `NativeInfoView.kt` | 🔶 | صور سبرايت لعناصر القصة (بند 18). |
-| `settings.js`, `controlsHelp.js` | `NativeSettingsView.kt`, `ControlsDevices.kt` | 🔶 | ينتظر مقارنة لقطة (بنود 16، 40، 52). |
-| `daily.js`, `dailyChallengeUI.js` | `NativeDailyView.kt`, `NativeChallengeView.kt` | 🔶 | نُقلت حرفياً (بند 66)؛ تحقق بصري على جهاز. |
-| `achievementsUI.js`, `stats.js`, `languageSelect.js`, `storyPanel.js`, `storyLoadout.js`, `storyResult.js`, `gameover.js`, `exitGame.js`, `levelup.js`, `weaponSelect.js`, `ngPlusUI.js` | `NativeAchievementsView`, `NativeStatsView`, `NativeLanguageView`, `NativeStoryView`, `StoryLoadoutView`, `StoryResultView`, `GameOverView`, `ExitConfirmView`, `MainActivity.kt`, `NgPlus.kt` | ✅ | الشكل ينتظر لقطات المالك. |
-| `ads.js`, `core/admob.js` | `AdsBridge.kt` | 🔶 | مقارنة حدود التكرار والإنعاش بجهاز (بند 20). |
-| `core/iap.js` | `BillingBridge.kt` | 🔶 | تعريف المنتجات في Play Console واختبار شراء (بند 21). |
-| `playGamesUI.js` (زرّا Play Games في القائمة: الإنجازات + لوحة الصدارة) | `PlayGamesBridge.showAchievements/showLeaderboard` | ❌ | الدالتان موجودتان في الجسر **ولا يستدعيهما أي كود**؛ لا أزرار في القائمة. |
-| `adHelper.js` (زر مساعد الإعلانات: هدية شظايا، تعزيز الجولة ×1.5، مضاعفة شظايا الجولة؛ حدّ 8/يوم وتبريد 5ث) | — | ❌ | غير منقول إطلاقاً (الموجود فقط باقات الإعلانات في المتجر `AdPackStore`). |
-| `hudCustomizer.js`, `hudLayoutMode.js` (تخصيص موضع/حجم/شفافية كل عنصر + حجم/موضع صف البطاقات أفقياً) | — (فقط `buttonsSize`/`buttonsOpacity` عامّان) | ❌ | غير منقول: لا محرّر HUD ولا خيارات حجم/موضع بطاقات الوضع الأفقي. |
-| `testGrant.js` | — | ✅ (لا يُنقل) | أداة اختبار يطلب الأصل حذفها قبل النشر. |
-
-## 5) خطة نقل ما لم يُنقل (بالأولوية)
-
-1. **(B) أزرار Play Games في القائمة** — أصغر المهام: زرّان في `NativeMenuView.kt` يستدعيان `PlayGamesBridge.showAchievements/showLeaderboard` (مع محاولة `signIn` أولاً وقفل الضغط المتكرر كما في `playGamesUI.js`)، يظهران فقط حيث تتوفر الخدمة. يتطلب مفاتيح Play Console.
-2. **(B) مساعد الإعلانات `adHelper.js`** — زر في القائمة ونافذة بثلاثة خيارات، فوق `AdsBridge.showRewarded`، حدّ يومي 8 وتبريد 5ث، تعزيز ×1.5 يُخزَّن ويُطبَّق على شظايا الجولة التالية (`payRunShards`)، ومضاعفة شظايا الجولة بعد الخسارة. يلزم نصوص 12 لغة من `adh_*` في الأصل.
-3. **(B) تخصيص واجهة اللعب `hudCustomizer.js`/`hudLayoutMode.js`** — الأكبر (≈600 سطر): وضع تحرير بسحب كل عنصر وتغيير حجمه وشفافيته مع حفظ مستقل للعمودي والأفقي، وخيارات الحجم/الموضع لصف البطاقات أفقياً. يحتاج قرار المالك أولاً هل يُنقل كما هو أم يُكتفى بما في الإعدادات.
-4. **(C) `enemyHD` — الحركة الخاصة لكل نوع** — مقارنة بصرية مع الأصل ثم نقل ما يغيب (يُدمج مع بند 1).
-5. **(C) أداة فحص ترجمات** — تتحقق من وجود كل مفتاح في اللغات الـ12 وتطابق الجداول المولَّدة مع `i18n*.js` (`OPEN_TASKS_A.md` §2).
-6. **(قرار مالك) `worldFX.js`** — تبقى مُبسَّطة (بند 43) أو تُعاد جزئياً.
-
-> البنود 1–3 تُسجَّل كبنود جديدة في `OWNER_REVIEW_PLAN.md` (74–76) لتتبعها.
+## Raw scan (sorted from lowest to highest name coverage; "missing" lists up to 8 names)
+```
+12% core/autoQuality.js (1/8) missing: PART_K, RES_CAP, applyParticles, applyRes, paintState, setInterval, setTier
+ 13% core/quality.js (2/15) missing: GFX_COLOR_BOOST, GFX_RES_KEY, _gfxCtxFilterOK, _gfxTexResCache, gfxAntialias, gfxApply, gfxBoostCanvas, gfxFixShadow
+ 14% entities/bossRealistic.js (1/7) missing: bigEye, gearPath, metalPoly, ringBand, spokesSeam, turret
+ 16% entities/bossArt.js (1/6) missing: arcBand, evenodd, glowRing, ringLine, tracePath
+ 16% entities/orb.js (2/12) missing: ORB_MERGE_INTERVAL, ORB_MERGE_MIN_COUNT, ORB_MERGE_RADIUS_SQ, _getOrbKindTexture, _getOrbTexture, orb_kind_, orbsDraw, orbsMerge
+ 16% systems/worldFX.js (5/30) missing: bioTex, circuitTex, cityTex, ensureCont, glowOfScene, hslCss, hslRgb, kindOfScene
+ 18% core/sdk.js (2/11) missing: _sdkAvailable, _sdkEnvironment, sdkGameplayStart, sdkGameplayStop, sdkHappytime, sdkHideBanner, sdkInit, sdkLoadingStop
+ 21% core/engine.js (17/79) missing: GRAPHICS_SIZES, LAYER_SIZES, _ATLAS_MAX_ITEM, _ATLAS_PAD, _RING_LN, _atlasAlloc, _atlasCur, _atlasEnabled
+ 21% lib/pixi.min.js (4/19) missing: fragmentColor, gl_FragColor, median, texcoords, vColor, vFilterCoord, vFragCoord, vMaskCoord
+ 21% ui/menu.js (19/87) missing: BADGES_INTERVAL, MENU_FRAME_INTERVAL, MENU_PARTICLE_COUNT, _getMenuParticleSprite, _menuBadgesInterval, _menuCanvas, _stopGameCompletely, achBtn
+ 22% ui/companionsUI.js (7/31) missing: _compUIChips, abilityDesc, btnClass, btnDisabled, btnText, cardClass, compId, comp_equip
+ 24% ui/hudCustomizer.js (12/50) missing: HUD_ITEMS, HUD_LAYOUT_KEY, _hudBlockClick, _hudBuildEditor, _hudClamp, _hudDefaultLayout, _hudEdit, _hudEditDefault
+ 25% systems/juice.js (1/4) missing: ensureLayer, flashEl, tickTexts
+ 25% systems/realismFX.js (4/16) missing: angDiff, beginFrame, enemyExtras, flameTex, glowBudget, glowSprite, glowTex, neon_realism
+ 26% main.js (53/198) missing: AppPlugin, BACK_TIMEOUT, MUSIC_CHECK_INTERVAL, PLAYER_VISUAL_SCALE, _AURA_CFG, _BACK_CLOSE_BUTTONS, _BACK_PANELS_NO_CLOSE, _BACK_PANEL_ORDER
+ 26% systems/save.js (18/69) missing: ACH_KEY, CONTROLS_KEY, DAILY_KEY, RELICS_KEY, RUNSHARDS_KEY, SAVE_MAX_CHARS, SKINS_KEY, _resumeCache
+ 28% core/perf.js (2/7) missing: applyQualityLevel, gfxApply, perfDetectDevice, perfInit, perfInitVisibility
+ 28% core/preloadTextures.js (7/25) missing: _pcExtra, _pcSet, bulletColors, bulletRadii, elite_icon, enginePrewarmRing, failCount, guard_dot
+ 28% ui/exitGame.js (4/14) missing: AppPlugin, doExit, exit_back, exit_farewell, hideConfirm, i18nOnRerender, isNative, onDocClick
+ 29% core/controls.js (16/55) missing: BACK_IDS, CLICKABLE_SEL, DIR_BY_CODE, NAV_SEL, actNuke, actPause, actSettings, actStats
+ 29% ui/hud.js (18/61) missing: _HUD_ELS_TTL, _hudCache, _hudGetEls, _hudMeasureTop, _lastNukeFire, _lastSwitch, actives, chargePct
+ 30% core/state.js (26/85) missing: STORY_STORAGE_KEY, STORY_STORAGE_KEY_V1, STORY_STORAGE_KEY_V1_PLAYER, UUID_STORAGE_KEY, _cleanStars, _migrateStoryV1ToV2, autoPauseEl, gameCleanStuckState
+ 31% core/device.js (6/19) missing: GAME_KEYS, _kindT, coarsePtr, detectKind, finePtr, gamepadconnected, gamepaddisconnected, keydown
+ 32% core/utils.js (10/31) missing: _STORE_BAK, _STORE_CORRUPT, _bossAlertTimeout, _getParticleTexture, _particlePool, _storeFreeSpace, _storeIntact, _storeLastWarn
+ 33% systems/lifeFX.js (8/24) missing: angDiff, beginFrame, cachedTex, compAlt, compEmit, compPost, drawParts, glowLeft
+ 34% core/admob.js (15/44) missing: _adLog, _adShown, _adStartTime, _admobMenuVisible, _admobPlugin, _admobReady, _admobRequestConsent, _bannerPreloaded
+ 34% systems/music.js (26/75) missing: BASS_TIMBRE, CHORD_T, MAX_BIG, MUSIC_DIR, MUSIC_STYLE_KEY, MusicManager, RHYTHMS, _disableOldMusicSystem
+ 34% ui/shop.js (46/132) missing: Listeners, SHOP_TABS, SHOP_WEAPON_MAX, _shopActivateTab, _shopAfterRender, _shopCanBuy, _shopCompChips, _shopCurrentTab
+ 35% core/input.js (18/51) missing: DEAD_ZONE, INPUT_CONSTANTS, MAX_DIST, _dynJoy, _isUIElement, _joyGeom, _joyWas, ctrlEl
+ 35% systems/playGames.js (28/79) missing: PLAY_GAMES_ENABLED, _backupLocalBeforeApply, _inputInvalidateBCCache, _markAchSynced, _mergeSnapshot, _readAchSynced, _readButtonCustomization, _sanitizeCloudSnapshot
+ 37% ui/hudLayoutMode.js (3/8) missing: POS_NAMES, SIZE_NAMES, buildSection, renderSection, syncUI
+ 37% ui/relicsUI.js (15/40) missing: btnClass, btnText, canAfford, container, evoTxt, i18nOnRerender, infoLines, isEquipped
+ 37% ui/stats.js (12/32) missing: _statsBuildEvolutionsHTML, _statsInstallCloseWatcher, _statsPanelObserver, activeId, critDmgPct, dmgPct, evo_active, evo_sub
+ 40% systems/vfx.js (11/27) missing: biomeTint, buildUI, edgeTex, glowTex, govern, hideRest, hookKill, isElite
+ 40% ui/hudRim.js (4/10) missing: collectTargets, ensureDocks, measureRail, orientationchange, safeTop, setInterval
+ 40% ui/settings.js (20/49) missing: _getControlTypeHint, _gfxResFromSlider, _gfxResLabel, _gfxResToSlider, _settingsMarkStyle, _settingsSaveAudio, _settingsSaveAutoPause, _settingsSaveControls
+ 41% entities/enemyHD.js (10/24) missing: LOWMEM, bodyCopy, frameKey, glowLeft, grainPattern, hdPass, isSolid, mkCanvas
+ 41% modes/endless.js (23/56) missing: _aliveCount, _waveSavePending, _waveSaveTimer, biomeChanged, biomeName, bossEl, chooseTxt, clearInterval
+ 41% ui/languageSelect.js (13/31) missing: _langAnimId, _langDraw, _langGetSprite, _langInitParticles, _langLastFrame, _langParticles, _langResize, _langSelectMode
+ 41% ui/storyResult.js (10/24) missing: backBtn, bossText, i18nOnRerender, isActive, isLastLevel, levelText, nextBtn, retryBtn
+ 42% systems/dash.js (21/50) missing: DASH_KEY, _dashEaseInOut, _dashEaseOut, _dashHudBtn, _dashHudFill, _dashHudLabel, _dashHudLastPct, _dashHudLastUpdate
+ 43% core/security.js (24/55) missing: AUDIT_MS, BAKSIG_SFX, FAST_THRESHOLD, GRANDFATHER, MARK_KEY, PEND_SFX, SALT_KEY, SIG_SFX
+ 44% core/fixedStep.js (4/9) missing: _fixedAccumulator, _fixedFrameCount, _fixedLastRealDt, rngSetFrame, updateFn
+ 44% core/iap.js (31/70) missing: IAP_DONE_KEY, IAP_SIMULATOR, _findCdvPurchase, _iapActiveProduct, _iapCallCallback, _iapDoneAdd, _iapDoneHas, _iapDoneLoad
+ 44% entities/bullet.js (36/81) missing: SEC_WEAPON_BOSS_MUL, _bulletsUpdatePlayerInner, _getBulletTexture, _getCryoTexture, _getDiscTexture, _getFlameTexture, _getGrenadeTexture, _getRailgunTexture
+ 44% ui/loading.js (8/18) missing: LoadingManager, _getSprite, _initParticles, _startLoop, _stopLoop, cancelAnimationFrame, requestAnimationFrame, setStatus
+ 44% ui/storyLoadout.js (22/49) missing: _PISTOL_DATA, _storyGetSecondaries, allWeapons, backBtn, cardClass, closeStoryLoadout, descText, i18nOnRerender
+ 45% systems/weaponProcs.js (11/24) missing: _WP_TRAIL, _wpApplyDot, _wpApplySlow, _wpBarTex, _wpEndSlow, _wpEnsure, _wpHaloTex, _wpHex
+ 45% ui/dailyChallengeUI.js (38/84) missing: _dcResizeHandler, _dcTimerId, _dcUpdatePanelPadding, barHeight, barRect, bestEl, borderColor, bottomOffset
+ 47% core/orientation.js (8/17) missing: _layoutShock, applyBurst, bigChange, lastLand, lastSig, orientationchange, pendingFocus, pointercancel
+ 48% systems/scenery.js (14/29) missing: _hsl2rgb, _rgb2hsl, aurora, baseTex, ensureCont, finalizeScenes, getScene, hexInt
+ 48% ui/achievementsUI.js (23/47) missing: achClose, achOpen, achRender, achUIInit, achUpdateTabs, btnHtml, canClaim, claimAllBtn
+ 50% systems/companionSkills.js (10/20) missing: clearBullets, companion_arrow, companion_fire, countBullets, deathScene, drawComps, drawPiece, enemiesExist
+ 50% systems/evolutions.js (5/10) missing: activeTxt, evoHud, evo_active, evolutionCheckAfterRelicPickup, evolutionsStartRun
+ 50% systems/playerFX.js (8/16) missing: MASK_SIZE, flameTex, glintStar, hexInt, pfx_spark, sparkTex, sweepBand, tongue
+ 50% systems/relics.js (31/62) missing: _relicOfferBusy, _relicsPickChoices, evolutionCheckAfterRelicPickup, hpLoss, isShown, nowActive, popupEl, relic_already_owned
+ 50% ui/enemyPointer.js (2/4) missing: IDLE_SECONDS, RING_FRAC
+ 50% ui/levelup.js (41/81) missing: LEVELUP_FALLBACK, _applyRarityBonus, _clearPendingConfirm, _currentOptions, _getConfirmText, _getRateLevel, _getUpgradeIconHTML, _getUpgradeMaxLevel
+ 50% ui/testGrant.js (4/8) missing: HOLD_MS, pointercancel, pointerleave, pointermove
+ 50% ui/weaponSelect.js (14/28) missing: allWeapons, chargesText, currentBadge, currentId, currentName, dmgText, finishWeaponSelect, handleSkip
+ 51% ui/gameover.js (28/54) missing: MAX_ADS, _doubleRewardLabel, _runShardsEarned, _setGoExtraStat, bossEl, dblBtn, extraTxt, failTxt
+ 52% entities/enemyVisuals.js (36/69) missing: ENDLESS_BOSS_MAP, STORY_BOSS_MAP, _iconCtx, _origBossTex, _origEnemyTex, _origStoryBossTex, _origStoryEnTex, bodyTex
+ 52% systems/skinAbilities.js (9/17) missing: bloodthirst, cinder, skinAbilitiesTick, skinAbilityAbsorbHit, skinAbilityOnKill, skinGetShardMul, skinGetSpecialText, skinGetSpeedBoostMul
+ 54% systems/dailyChallenge.js (83/153) missing: MAX_ADS, badgeHtml, baseBuff, baseReward, bonusReward, bossEl, bossGoal, bossNum
+ 54% ui/daily.js (52/95) missing: _dailyRenderExtra, _dailyStartTimer, _dailyStopTimer, _dailyTimerId, canClaim, cancelBtn, claimBtn, claimDay
+ 55% entities/boss.js (60/108) missing: BOSS_NAMES_BY_INDEX, GUARD_SIZE, _bossWarnTxt, _getBossTexture, attackRange, auraAlpha, auraColor, baseAngle
+ 55% modes/story.js (62/112) missing: MAX_ADS, _storyGetExternalBonuses, allPanels, allowedEnemies, autoXpGained, bossEl, bossHpEl, bossNameEl
+ 55% ui/storyPanel.js (29/52) missing: _storyUI, backBtn, borderColor, endLevel, i18nOnRerender, iconHtml, isComplete, isElite
+ 56% entities/player.js (64/113) missing: AIM_SCREEN_MARGIN, PISTOL_RANGE, _playerApplyWeaponMeta, _wuStart, baseMaxCharges, bulletColor, bulletRadius, canFire
+ 58% entities/tankCannon.js (10/17) missing: aliveTanks, isCannonTank, shellDamage, wrapBulletsDraw, wrapPick, wrapStorySpawn, wrapUpdate
+ 59% systems/companions.js (54/91) missing: COMPANION_TEX_MARGIN, COMP_REGEN_DELAY, COMP_REGEN_PCT, COMP_RESPAWN_TIME, _compBurning, _compCollector, _compCombat, _compDmgScale
+ 60% systems/difficulty.js (3/5) missing: neonrift_difficulty, setInterval
+ 60% systems/polish.js (12/20) missing: _hudWaveLast, bannerTO, clearTimeout, doFlash, fireworks, neon_polish, requestAnimationFrame, setInterval
+ 61% systems/perks.js (16/26) missing: BLADES_BY_LVL, _bladeTick, _runStatsSync, _streakHud, _trackKillStats, engineDisc, gained, lvBefore
+ 62% ui/ngPlusUI.js (22/35) missing: btnHtml, i18nOnRerender, multsHtml, ngPlusClose, ngPlusOpen, ngPlusRender, ngPlusRenderCard, ngPlusUIInit
+ 63% entities/enemy.js (51/80) missing: ENEMY_TEX_MARGIN, _drawPolygon, _drawStar, _getEnemyTexture, _getGuardDotTexture, _safeDraw, _shadeHex, bossEl
+ 64% systems/ngplus.js (22/34) missing: canActivate, canAfford, i18nOnRerender, isCurrent, isUnlocked, ngPlusCanActivate, ngPlusGetAvailableLevels, ngPlusGetShardMultiplier
+ 65% systems/achievements.js (34/52) missing: achGetFilteredList, achGetReward, achInit, achStartRun, ach_achievements, ach_already_claimed, ach_no_pending, ach_not_completed
+ 65% systems/extras.js (43/66) missing: KIND_IDS, METEOR_R, _bannerTimer, _buildHud, _gArrow, _goldArrowHide, _goldArrowUpdate, _goldClear
+ 66% systems/audio.js (104/157) missing: COMP_SFX_LEVEL, _CFG_DEFAULT, _VAR_DIE, _audioAdHoldTimer, _audioBindAppState, _audioInitialized, _audioKickMusic, _audioSaveNow
+ 66% systems/companionArt.js (6/9) missing: drawTexture, fillAlong, metalE
+ 66% systems/flow.js (2/3) missing: neon_flowfx
+ 66% ui/ads.js (18/27) missing: _adErrorToKey, _adShowing, _adsTr, _isOnline, _lastAdTime, adsInit, hideAdOverlay, lastErr
+ 67% ui/info.js (56/83) missing: INFO_STORAGE_KEY, _getBossDesc, _getStoryBossDesc, _infoMakeIconCanvas, circle_cross, endlessIds, i18nOnRerender, infoClose
+ 68% systems/waveEvents.js (13/19) missing: _weText, isBossWave, waveEventsNeutral, waveEventsOnWave, waveEventsReset, waveEventsTrackDamage
+ 68% ui/adHelper.js (26/38) missing: buildPanel, closePanel, cornerL, doubledThisRun, offerDoubleRun, openPanel, refreshUI, setupGameoverBtn
+ 69% entities/enemyExtra.js (9/13) missing: NEW_TYPES, _drawPolygon, _drawStar, vortex_arcs_
+ 69% systems/expansion.js (25/36) missing: EN_INFO, LANGS_OTHER, NEW_BIOMES, _origName, _prevExtra, edPoly, hexHsl, hsl2hex
+ 69% systems/hazards.js (16/23) missing: clearTimeout, ensureGfx, hazardsClearGfx, hazardsUpdate, pickTarget, registerText, showAlert
+ 70% core/challenges.js (80/114) missing: ALL_BOSS_INDICES, ALL_ENEMY_TYPES, CHALLENGE_MODIFIERS, CHALLENGE_REWARD_MAX, CHALLENGE_REWARD_MIN, CHALLENGE_TYPES, DOUBLE_CHALLENGE_PAIRS, _CR_E0
+ 70% systems/companionSfx.js (7/10) missing: compSfx, decodeCtx, loadOne
+ 70% systems/meta.js (91/129) missing: ADPROGRESS_KEY, META_KEY, META_PRICE_PLAN, WEAPON_UPGRADE_MAX, _META_CAP_OLD, _WU_LEGACY_KEYS, _metaCapLevels, _metaOldCost
+ 70% systems/playerSignature.js (7/10) missing: glowLeft, neon_playersig, orbitXY
+ 71% ui/playGamesUI.js (5/7) missing: ensureSignedIn, pg_connecting
+ 75% core/config.js (298/396) missing: AUTO_PAUSE_CONFIG, DAILY_REWARDS, GAME_CONFIG, NG_PLUS_CONFIG, RANGED_TYPES, RELIC_NO_SCALE, RELIC_UNLOCK_COSTS, STORAGE_KEYS
+ 75% systems/waveThemes.js (28/37) missing: ROLE_KEYS, assault, chooseFormation, kamikaze, newWave, origMax, origPick, phalanx
+ 76% core/storyConfig.js (107/140) missing: chapterIdx, circle_cross, endlessDef, pentagon, storyDef, storyGetAllowedEnemies, storyGetDmgMult, storyGetEnemyCount
+ 76% entities/storyBoss.js (73/95) missing: _getStoryBossTexture, _sbShade, _sbStar, boss_special_code_lock, boss_special_darkness, boss_special_emp_blast, boss_special_freeze_breath, boss_special_inferno
+ 76% entities/storyEnemy.js (38/50) missing: STORY_ENEMY_MARGIN, _getEliteIconTexture, _getStoryEnemyTexture, _sePolygon, _seShadeHex, _seStar, circle_cross, pentagon
+ 78% ui/controlsHelp.js (18/23) missing: ensureSection, injectI18n, myKind, prevOpen, prevRefresh
+ 79% entities/enemyAI.js (50/63) missing: DODGERS, _dirAcc, _dirList, addI18n, ai_confused, ai_read_, ai_tip_vary, brainOf
+ 80% core/skinRenderers.js (8/10) missing: plateL, plateR
+ 80% systems/runSummary.js (4/5) missing: setInterval
+ 81% systems/biomebg.js (9/11) missing: Painter, neon_biomebg
+ 90% core/emojiIcons.js (54/60) missing: DEFAULT_COLOR, addCss, fixText, makeIcon, skippable, svgFor
+ 93% systems/rebalance.js (69/74) missing: arAdds, enAdds, rebalanceAll, rebalanceRelicTranslations, rebalanceRelics
+100% companionSfxData.js (0/0) missing: 
+100% core/icons.js (1/1) missing: 
+100% entities/enemyRealistic.js (4/4) missing: 
+100% musicData.js (0/0) missing: 
+100% systems/playGamesIds.js (4/4) missing: 
+100% ui/infoBossDescriptions.js (1/1) missing:
+```
