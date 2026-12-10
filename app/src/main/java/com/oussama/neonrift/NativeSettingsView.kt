@@ -46,7 +46,7 @@ class NativeSettingsView(
     private var downX = 0f; private var downY = 0f; private var moved = false
     private var dragSlider: Hit? = null; private var startScroll = 0f
 
-    private fun s(k: String): String { val v = MenuStrings.t(language, k); return if (v == k) fallback[k] ?: k else v }
+    private fun s(k: String): String { val v = MenuStrings.t(language, k); if (v != k) return v; val e = ExtraSettingsStrings.t(language, k); return if (e != k) e else fallback[k] ?: k }
     fun setTab(i: Int) { tab = i; scroll = 0f; invalidate() }
     fun setLanguage(code: String) { language = code; devices = null; invalidate() }
 
@@ -172,7 +172,11 @@ class NativeSettingsView(
                 begin(s("stgTab_sound"), "speaker")
                 toggle("sound", "sound"); toggle("music", "music")
                 slider("musicVolume", "musicVolume", 0, 100, 5); sep()
-                slider("sfxVolume", "sfxVolume", 0, 100, 5)
+                slider("sfxVolume", "sfxVolume", 0, 100, 5); sep()
+                slider("sfxPlayerVolume", "sfxPlayerVolume", 0, 100, 5); sep()
+                slider("sfxEnemyVolume", "sfxEnemyVolume", 0, 100, 5); sep()
+                slider("sfxCompanionVolume", "sfxCompanionVolume", 0, 100, 5); sep()
+                slider("sfxUiVolume", "sfxUiVolume", 0, 100, 5)
                 end()
             }
             "controls" -> {
@@ -194,6 +198,8 @@ class NativeSettingsView(
                     dropdown(s("joyPos_title"), s(if (side == "right") "joyPos_right" else "joyPos_left"), 7, null); sep()
                 }
                 if (ctl == "direct-touch") { slider("directSensitivity", "directSensitivity", 50, 500, 10); sep() }
+                segRow("fireMode", "fireMode_title", listOf("auto" to "fireMode_auto", "manual" to "fireMode_manual", "hybrid" to "fireMode_hybrid"))
+                hint(s("fireMode_hint")); y += 4f; sep()
                 slider("buttonsOpacity", "buttonsOpacity", 20, 100, 5); sep()
                 slider("buttonsSize", "buttonsSize", 60, 150, 5)
                 end()

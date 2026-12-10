@@ -735,6 +735,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeSe
     g_mixer.setEnabled(on == JNI_TRUE);
     g_mixer.setSfxVolume(sfxVolume);
 }
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeCategoryVolume(JNIEnv*, jclass, jint cat, jfloat v) { g_mixer.setCategoryVolume(cat, v); }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativePause(JNIEnv*, jclass) { g_engine.pause(); }
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeAudio_nativeResume(JNIEnv*, jclass) { g_engine.resume(); }
 

@@ -9,7 +9,7 @@ object SettingsStore {
         "dashAuto" to false, "autoPause" to true, "autoPauseBlur" to true, "autoPauseVisibility" to true, "autoPauseAudio" to true
     )
     private val intDefaults = mapOf(
-        "musicVolume" to 35, "sfxVolume" to 90,
+        "musicVolume" to 35, "sfxVolume" to 90, "sfxPlayerVolume" to 100, "sfxEnemyVolume" to 100, "sfxCompanionVolume" to 100, "sfxUiVolume" to 100,
         "directSensitivity" to 100, "buttonsOpacity" to 100, "buttonsSize" to 100
     )
     private val strDefaults = mapOf(

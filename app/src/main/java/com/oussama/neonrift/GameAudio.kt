@@ -125,6 +125,7 @@ class GameAudio(private val context: Context) {
             if (base + MusicStyle.suffix(context) != cur) { track = ""; music(base) }
         }
         NativeAudio.settings(soundOn, sfxVol)
+        for ((i, k) in listOf("sfxPlayerVolume", "sfxEnemyVolume", "sfxCompanionVolume", "sfxUiVolume").withIndex()) NativeAudio.categoryVolume(i, SettingsStore.int(context, k) / 100f)
         NativeAudio.musicSettings(musicOn, musicVol)
         player?.let {
             if (adHold) it.setVolume(0f, 0f) else it.setVolume(musicVol, musicVol)

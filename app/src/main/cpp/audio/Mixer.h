@@ -51,6 +51,9 @@ public:
     // True when exactly this (sound, variant) has a sample (no fallback to the default variant).
     bool hasSample(Sfx id, int variant = -1) const { return bank_.count({(int)id, variant}) != 0; }
     void setSfxVolume(float v);            // 0..1, original default 0.9
+    // Owner: separate volume per sound group (0 player/weapons, 1 enemies+bosses, 2 companions, 3 interface), 0..1, default 1
+    void setCategoryVolume(int c, float v) { if (c >= 0 && c < 4) catVol_[c].store(std::max(0.0f, std::min(1.0f, v))); }
+    static int category(Sfx id);
     void setEnabled(bool on) { enabled_ = on; }  // state.audioOn
     void setHold(bool hold) { hold_ = hold; }    // audioAdHold (ads): no new sounds
     void setMusicSource(MusicSource* m) { if (m) m->setOutputRate(outRate_); music_.store(m); }
@@ -69,7 +72,7 @@ public:
 
 private:
     struct Cmd { enum Type : std::uint8_t { Play, Duck } type; const Sample* s; float a, b; };
-    struct Voice { const Sample* s = nullptr; double pos = 0, step = 1; bool active = false; };
+    struct Voice { const Sample* s = nullptr; double pos = 0, step = 1; bool active = false; float gain = 1; };
 
     bool push(const Cmd& c);
     float rnd();  // [0,1) deterministic xorshift, game thread only
@@ -91,6 +94,7 @@ private:
     float lastRate_ = 1;
     bool enabled_ = true, hold_ = false;
     std::atomic<float> sfxVol_{0.9f};
+    std::atomic<float> catVol_[4] = {{1.0f}, {1.0f}, {1.0f}, {1.0f}};
 
     // audio-thread state
     int outRate_;

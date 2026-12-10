@@ -77,6 +77,21 @@ bool Mixer::push(const Cmd& c) {
 
 void Mixer::setSfxVolume(float v) { sfxVol_.store(std::max(0.0f, std::min(1.0f, v))); }
 
+int Mixer::category(Sfx id) {
+    if (id >= Sfx::CompSkillPixie && id <= Sfx::CompCompReturn) return 2;
+    switch (id) {
+        case Sfx::CompanionHit: case Sfx::CompanionDown: return 2;
+        case Sfx::Hit: case Sfx::Crit: case Sfx::BossHit: case Sfx::EnemyDie: case Sfx::EnemyShoot: case Sfx::BossShoot:
+        case Sfx::BossSpawn: case Sfx::BossPhase: case Sfx::BossDie: case Sfx::MeteorWarn: case Sfx::MeteorFall: case Sfx::MeteorAlert: return 1;
+        case Sfx::Click: case Sfx::MenuHover: case Sfx::MenuOpen: case Sfx::MenuClose: case Sfx::Unlock: case Sfx::Error:
+        case Sfx::Achievement: case Sfx::LevelWin: case Sfx::LevelLose: case Sfx::Gameover: return 3;
+        default: break;
+    }
+    if (id >= Sfx::Shoot && id <= Sfx::ProcKnock) return 0;
+    if (id == Sfx::Dash || id == Sfx::DashReady || id == Sfx::PlayerHurt || id == Sfx::Heal || id == Sfx::Lifesteal) return 0;
+    return -1;  // everything else follows only the general effects volume
+}
+
 void Mixer::duckMusic(float amount, float holdSec) { push({Cmd::Duck, nullptr, amount, holdSec}); }
 
 bool Mixer::trigger(Sfx id, double nowMs, int variant) {
@@ -107,7 +122,10 @@ bool Mixer::trigger(Sfx id, double nowMs, int variant) {
         rate = std::pow(2.0f, kMinorSteps[xpChain_] / 12.0f);
     }
     lastRate_ = rate;
-    if (!push({Cmd::Play, s, rate, 0})) { dropped_[(int)id]++; return false; }
+    const int cat = category(id);
+    const float cg = cat < 0 ? 1.0f : catVol_[cat].load();
+    if (cg <= 0.001f) return false;
+    if (!push({Cmd::Play, s, rate, cg})) { dropped_[(int)id]++; return false; }
     accepted_[(int)id]++;
     return true;
 }
@@ -121,7 +139,7 @@ void Mixer::render(float* out, int frames) {
         } else {
             for (Voice& v : voices_arr_) {
                 if (v.active) continue;
-                v.s = c.s; v.pos = 0; v.active = true;
+                v.s = c.s; v.pos = 0; v.active = true; v.gain = c.b > 0 ? c.b : 1.0f;
                 v.step = (double)c.s->sampleRate / outRate_ * c.a;
                 voices_.fetch_add(1);
                 break;
@@ -152,11 +170,11 @@ void Mixer::render(float* out, int frames) {
             if (i >= n - 1) { v.active = false; voices_.fetch_sub(1); continue; }
             const float fr = (float)(v.pos - i);
             if (s.channels == 2) {
-                l += s.data[2 * i] + (s.data[2 * i + 2] - s.data[2 * i]) * fr;
-                r += s.data[2 * i + 1] + (s.data[2 * i + 3] - s.data[2 * i + 1]) * fr;
+                l += (s.data[2 * i] + (s.data[2 * i + 2] - s.data[2 * i]) * fr) * v.gain;
+                r += (s.data[2 * i + 1] + (s.data[2 * i + 3] - s.data[2 * i + 1]) * fr) * v.gain;
             } else {
                 const float m = s.data[i] + (s.data[i + 1] - s.data[i]) * fr;
-                l += m; r += m;
+                l += m * v.gain; r += m * v.gain;
             }
             v.pos += v.step;
         }

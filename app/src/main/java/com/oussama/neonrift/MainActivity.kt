@@ -547,7 +547,7 @@ class MainActivity : Activity() {
                 }
                 frame.addView(langView, FrameLayout.LayoutParams(-1, -1))
             },
-            onClose = { frame.removeView(settingsView); settingsOpen = false; resumeGame(); stopGame(); showMainMenu() }, showLanguage = true)  // owner: the "Menu" button of the in-game settings goes to the main menu (as the pause screen's Menu action)
+            onClose = { frame.removeView(settingsView); settingsOpen = false; resumeGame() }, showLanguage = true)  // owner: X of the in-game settings returns to the run (pause menu's Menu button still leaves to the main menu)
         frame.addView(settingsView, FrameLayout.LayoutParams(-1, -1))
     }
 

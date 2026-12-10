@@ -14,6 +14,7 @@ object NativeAudio {
 
     @JvmStatic external fun nativeActive(): Boolean
     @JvmStatic external fun nativeSettings(on: Boolean, sfxVolume: Float)
+    @JvmStatic external fun nativeCategoryVolume(cat: Int, v: Float)
     @JvmStatic external fun nativePause()
     @JvmStatic external fun nativeResume()
     @JvmStatic external fun nativeHold(hold: Boolean)
@@ -43,6 +44,11 @@ object NativeAudio {
     /** state.audioOn and the effects volume 0..1. */
     fun settings(on: Boolean, sfxVolume: Float) {
         if (loaded) try { nativeSettings(on, sfxVolume) } catch (e: UnsatisfiedLinkError) { }
+    }
+
+    /** owner: separate volumes (0 player/weapons, 1 enemies, 2 companions, 3 interface), 0..1 */
+    fun categoryVolume(cat: Int, v: Float) {
+        if (loaded) try { nativeCategoryVolume(cat, v) } catch (e: UnsatisfiedLinkError) { }
     }
 
     fun pause() {
