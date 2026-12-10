@@ -409,7 +409,7 @@ class NativeShopView(
                     for (k in 0 until u.max) {
                         val px = if (rtl) r.right - 14f - pipW - k * (pipW + pipGap) else r.left + 14f + k * (pipW + pipGap)
                         val pr = RectF(px, py, px + pipW, py + 6f)
-                        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = if (k < lvl) accent else Color.rgb(10, 14, 21)
+                        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = if (k < lvl) accent else Color.rgb(36, 50, 74)
                         c.drawRoundRect(pr, 3f, 3f, p)
                     }
                     // buy button

@@ -82,7 +82,7 @@ class NativeStoryView(
                 val r = RectF(card.left + 10f, y, card.right - 10f, y + 84f)
                 if (r.bottom > card.top && r.top < card.bottom) {
                     val ga = if (open) 1f else .55f
-                    NeonUi.round(c, r, 16f, Color.rgb(1, 2, 5), dim(col, .35f * ga), 1.2f, p)
+                    NeonUi.round(c, r, 16f, Color.rgb(6, 9, 16), dim(col, .35f * ga), 1.2f, p)
                     p.reset(); p.isAntiAlias = true; p.color = dim(col, ga)
                     c.drawRoundRect(if (rtl) RectF(r.right - 4f, r.top + 10f, r.right, r.bottom - 10f) else RectF(r.left, r.top + 10f, r.left + 4f, r.bottom - 10f), 2f, 2f, p)
                     val tix = if (rtl) r.right - 16f - 52f else r.left + 16f

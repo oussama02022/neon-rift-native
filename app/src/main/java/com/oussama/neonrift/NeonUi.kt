@@ -20,8 +20,8 @@ object NeonUi {
     val purple = Color.rgb(167, 139, 250)
     val pink = Color.rgb(236, 72, 153)
     val gold = Color.rgb(255, 209, 102)
-    val panel = Color.rgb(1, 2, 5)         // OLED: near-black panels (was #0a1226)
-    val border = Color.rgb(10, 14, 21)      // #1e293b
+    val panel = Color.rgb(6, 9, 16)         // OLED: near-black panels, a touch lighter than pure black so buttons/cards stay visible
+    val border = Color.rgb(36, 50, 74)      // readable border on pure black
     val slate = Color.rgb(148, 163, 184)
     val text = Color.rgb(224, 242, 254)     // #e0f2fe
     val bg = Color.BLACK  // OLED: true black

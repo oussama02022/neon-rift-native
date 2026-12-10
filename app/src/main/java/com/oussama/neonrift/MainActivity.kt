@@ -861,7 +861,7 @@ class MainActivity : Activity() {
             val w = WeaponData.list.getOrNull(offer[slot + 1]) ?: continue
             val isCur = offer[slot + 1] == cur
             val card = FrameLayout(this).apply {
-                background = box(Color.rgb(1, 2, 5), Color.rgb(10, 14, 21), 16f, 1.5f); clipToOutline = true
+                background = box(Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 16f, 1.5f); clipToOutline = true
                 setOnClickListener { view.weaponPick(slot); UiSound.sfxName("weapon_equip"); close() }
             }
             // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
@@ -877,7 +877,7 @@ class MainActivity : Activity() {
             if (st != null) {
                 val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
-                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(10, 14, 21), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(36, 50, 74), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
                 add(chips, 7)
             }
             val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
@@ -896,7 +896,7 @@ class MainActivity : Activity() {
         if (!forced) {
             val label = if (cur >= 0) WeaponSelectStrings.t(lang, "weaponSelect_keep") + " (" + WeaponData.t(lang, WeaponData.list[cur].nameKey) + ")" else WeaponSelectStrings.t(lang, "weaponSelect_skip")
             overlay.addView(text(label, 14f, Color.rgb(148, 163, 184), true).apply {
-                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(1, 2, 5), Color.rgb(10, 14, 21), 14f, 1.5f)
+                gravity = Gravity.CENTER; setPadding(dp(14), dp(14), dp(14), dp(14)); background = box(Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 14f, 1.5f)
                 setOnClickListener { view.weaponPick(-1); UiSound.sfxName("weapon_discard"); close() }
             }, LinearLayout.LayoutParams(-1, -2))
         }

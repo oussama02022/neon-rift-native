@@ -107,7 +107,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
             val r = RectF(card.left + 10f, y, card.right - 10f, y + hh)
             if (r.bottom > card.top && r.top < card.bottom) {
                 val ga = if (st == 2) .6f else 1f
-                NeonUi.round(c, r, 16f, Color.rgb(1, 2, 5), dim(a.color, .28f * ga), 1.2f, p, if (st == 0) dim(a.color, .25f) else 0)
+                NeonUi.round(c, r, 16f, Color.rgb(6, 9, 16), dim(a.color, .28f * ga), 1.2f, p, if (st == 0) dim(a.color, .25f) else 0)
                 p.reset(); p.isAntiAlias = true; p.color = dim(a.color, ga)
                 c.drawRoundRect(if (rtl) RectF(r.right - 4f, r.top + 10f, r.right, r.bottom - 10f) else RectF(r.left, r.top + 10f, r.left + 4f, r.bottom - 10f), 2f, 2f, p)
                 val ix = if (rtl) r.right - 16f - 48f else r.left + 16f

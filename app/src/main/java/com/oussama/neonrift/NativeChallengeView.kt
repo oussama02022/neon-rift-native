@@ -169,7 +169,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
         // ---- appbar: close button | title | (empty) ----
         val ay = 14f
         closeHit.set(mx(12f, 48f), ay, mx(12f, 48f) + 48f, ay + 48f)
-        NeonUi.round(c, closeHit, 24f, Color.rgb(1, 2, 5), NeonUi.border, 1.5f, p)
+        NeonUi.round(c, closeHit, 24f, Color.rgb(6, 9, 16), NeonUi.border, 1.5f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.4f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.slate
         c.drawLine(closeHit.centerX() - 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() + 5.5f, closeHit.centerY() + 5.5f, p)
         c.drawLine(closeHit.centerX() + 5.5f, closeHit.centerY() - 5.5f, closeHit.centerX() - 5.5f, closeHit.centerY() + 5.5f, p)
