@@ -146,6 +146,14 @@ void Game::updateCompanion(float dt) {
             static const int kAtkSnd[kCompanionCount] = {-1, CS_DRONE_SHOT, CS_FIREFLY_SHOT, -1, -1, CS_BAT_SWOOP, CS_WOLF_BITE, CS_FROST_NOVA, CS_MORTAR_FIRE, CS_OWL_SHOT, CS_TESLA_ZAP, CS_PHOENIX_CALL};
             if (kAtkSnd[companionIndex] >= 0) emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, kAtkSnd[companionIndex]);
         }
+        {   // muzzle burst at the companion's nose in its own colour (no RNG: replays stay identical); heavier for mortar / tesla / bat
+            static const int kHex[kCompanionCount] = {0x7dffb0, 0x52f7ff, 0xffd166, 0xff5c9a, 0x4d9fff, 0xff4d6d, 0xa0d8ff, 0x9be7ff, 0xff9f43, 0xc77dff, 0xffe66d, 0xff6a2b};
+            if (companionIndex != 4) {
+                const float mx = cx + dx / d * 16 * 2 / height, my = cy + dy / d * 16 * 2 / height;
+                skFlash(mx, my, 20, .12f, kHex[companionIndex]);
+                skRing(mx, my, 4, companionIndex == 8 || companionIndex == 10 ? 46 : 30, .18f, kHex[companionIndex], 2);
+            }
+        }
         companionTimer_ = comp.interval; compFireAnim = .2f;
         if ((compOc_ > 0 || compFren_ > 0) && companionTimer_ > comp.interval * .3f) companionTimer_ = comp.interval * .3f;
     } else if (comp.behavior == 3 && playerHp < playerMaxHp) {  // medic

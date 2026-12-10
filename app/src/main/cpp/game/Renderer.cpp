@@ -192,6 +192,31 @@ void Renderer::skinMesh(float cx, float cy, float hx, float hy, float ang, float
     }
 }
 
+// Companion wing flap: the atlas cell as a 10x10 grid; wing vertices (|lateral| beyond a rigid body strip) fold toward the body and sweep back
+// as flap goes -1..1, so one still image beats its wings.
+void Renderer::flapMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float flap) {
+    if (c.a <= 0.003f) return;
+    setMode(additive);
+    const int N = 10;
+    const float ca = std::cos(ang), sa = std::sin(ang);
+    float X[(N + 1) * (N + 1)], Y[(N + 1) * (N + 1)];
+    for (int j = 0; j <= N; j++) for (int i = 0; i <= N; i++) {
+        const float lx = -1.0f + 2.0f * i / N, ly = -1.0f + 2.0f * j / N, al = std::fabs(ly);
+        const float w = std::clamp((al - .18f) / .82f, 0.0f, 1.0f), w2 = w * w * (3 - 2 * w);
+        const float lat = ly * (1 - .38f * flap * w2);
+        const float back = -.16f * w2 * w2 * flap;
+        const float lxp = (lx + back) * hx, lyp = lat * hy;
+        X[j * (N + 1) + i] = cx + lxp * ca - lyp * sa;
+        Y[j * (N + 1) + i] = cy + lxp * sa + lyp * ca;
+    }
+    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) {
+        const int a = j * (N + 1) + i, b = a + 1, d = a + N + 1, e = d + 1;
+        const float u0 = -1.0f + 2.0f * i / N, u1 = -1.0f + 2.0f * (i + 1) / N, v0 = -1.0f + 2.0f * j / N, v1 = -1.0f + 2.0f * (j + 1) / N;
+        push(X[a], Y[a], u0, v0, kind, c); push(X[b], Y[b], u1, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c);
+        push(X[a], Y[a], u0, v0, kind, c); push(X[e], Y[e], u1, v1, kind, c); push(X[d], Y[d], u0, v1, kind, c);
+    }
+}
+
 void Renderer::sprite(int cell, float cx, float cy, float half, Col c, float ang) {
     quad(cx, cy, half, half, ang, 5.0f + (float)cell, c, false);
 }
@@ -1332,7 +1357,56 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             sx *= ease; sy *= ease; rot += (1 - sk) * 6;
             spA = std::min(1.0f, sk * 1.8f);
         }
-        quad(cx, cy + 1.5f * std::sin(t * 3.0f), 46 * sx, 46 * sy, rot, 5.0f + (float)(35 + g.companionIndex), C({1, 1, 1}, spA * ((g.compHitFlash > 0 && (int)(g.compHitFlash * 20) % 2) ? .4f : 1.0f)), false);
+        {   // new full-fill art: drawn at half 32 * per-companion scale; winged ones beat their wings via flapMesh
+            static const float kCompHalf[kCompanionCount] = {32, 32, 32, 30, 27, 40, 32, 30, 30, 37, 30, 35};
+            static const float kFlapHz[kCompanionCount] = {22, 0, 18, 0, 0, 12, 9, 0, 0, 7, 0, 6};  // rad/s; 0 = rigid body
+            const int ci = g.companionIndex;
+            const float hh = kCompHalf[ci] * (g.compFireAnim > 0 ? 1.0f : 1.0f);
+            const float bob = 1.5f * std::sin(t * 3.0f) + (ci == 1 || ci == 3 || ci == 10 ? 2.2f * std::sin(t * 2.2f + ph) : 0.0f);
+            const float spd = std::hypot(g.compVx, g.compVy) * g.height * .5f;
+            const float ex = std::cos(rot), ey = std::sin(rot);
+            // aura: soft pulse in the companion colour behind the body
+            glow(cx, cy + bob, hh * 1.5f, C(cc, spA * (.20f + .08f * std::sin(t * 4 + ph) + (g.compFireAnim > 0 ? .2f : 0.0f))));
+            // thruster / wake behind the heading (mechanical ones always, others when moving)
+            if (ci == 1 || ci == 8 || ci == 10 || ci == 4 || spd > 40) {
+                const float k = (ci == 1 || ci == 8 ? 1.0f : .6f) * (.7f + .3f * std::sin(t * 30 + ph));
+                const float fx = cx - ex * hh * .85f, fy = cy + bob - ey * hh * .85f;
+                glow(fx, fy, hh * .55f * k, C(cc, spA * .55f));
+                for (int q = 1; q <= 3; q++) disc(fx - ex * q * 7, fy - ey * q * 7, 3.2f - q * .6f, C(cc, spA * (.5f - q * .12f)), true);
+            }
+            const Col tint = C({1, 1, 1}, spA * ((g.compHitFlash > 0 && (int)(g.compHitFlash * 20) % 2) ? .4f : 1.0f));
+            const float kind = 5.0f + (float)(35 + ci);
+            if (kFlapHz[ci] > 0) flapMesh(cx, cy + bob, hh * sx, hh * sy, rot, kind, tint, false, std::sin(t * kFlapHz[ci] + ph));
+            else quad(cx, cy + bob, hh * sx, hh * sy, rot, kind, tint, false);
+            if (g.compFireAnim > 0) {  // firing flash: additive overdraw of the art
+                const float fa = std::min(1.0f, g.compFireAnim / .2f) * .55f * spA;
+                quad(cx, cy + bob, hh * sx * 1.06f, hh * sy * 1.06f, rot, kind, C(cc, fa), true);
+                glow(cx + ex * hh * .8f, cy + bob + ey * hh * .8f, hh * .5f, C({1, 1, 1}, fa * .8f));
+            }
+            {   // per-companion ambient life (time-only, no RNG)
+                const float by = cy + bob;
+                switch (ci) {
+                    case 3:  // medic: slow healing-cross pulse
+                        { const float k = .5f + .5f * std::sin(t * 3 + ph); line(cx - 9 * k - 3, by - hh * 1.05f, cx + 9 * k + 3, by - hh * 1.05f, 2, C(cc, .5f * k * spA)); line(cx, by - hh * 1.05f - 9 * k - 3, cx, by - hh * 1.05f + 9 * k + 3, 2, C(cc, .5f * k * spA)); } break;
+                    case 4:  // aegis: two light motes orbiting the hull
+                        for (int q = 0; q < 2; q++) { const float a = t * 2.4f + q * kPi; glow(cx + std::cos(a) * hh * 1.05f, by + std::sin(a) * hh * 1.05f, 9, C(cc, .8f * spA)); } break;
+                    case 7:  // frost: snow motes drifting around
+                        for (int q = 0; q < 4; q++) { const float a = t * .9f + q * 1.57f, r = hh * (1.0f + .15f * std::sin(t * 2 + q)); disc(cx + std::cos(a) * r, by + std::sin(a) * r, 2.2f, C({.85f, .95f, 1}, .7f * spA), true); } break;
+                    case 8:  // mortar: slow tick ring
+                        arc(cx, by, hh * 1.1f, 1.4f, t * 1.2f, kPi * .8f, C(cc, .45f * spA)); break;
+                    case 10: { // tesla: flickering arcs
+                        const int on = (int)(t * 14) % 3;
+                        for (int q = 0; q < 2; q++) { const float a = t * 3 + q * 3.1f + on * 1.3f, r0 = hh * .8f, r1 = hh * 1.25f;
+                            line(cx + std::cos(a) * r0, by + std::sin(a) * r0, cx + std::cos(a + .25f) * (r0 + r1) * .5f, by + std::sin(a + .25f) * (r0 + r1) * .5f, 1.6f, C({1, 1, .8f}, .75f * spA));
+                            line(cx + std::cos(a + .25f) * (r0 + r1) * .5f, by + std::sin(a + .25f) * (r0 + r1) * .5f, cx + std::cos(a - .05f) * r1, by + std::sin(a - .05f) * r1, 1.6f, C(cc, .6f * spA)); } } break;
+                    case 11: { // phoenix: rising embers
+                        for (int q = 0; q < 5; q++) { const float u = std::fmod(t * .9f + q * .2f, 1.0f); disc(cx + std::sin(q * 2.3f + t) * hh * .5f, by + hh * .4f + u * hh * .9f, 3.2f * (1 - u), C({1, .55f + .3f * u, .2f}, .8f * (1 - u) * spA), true); } } break;
+                    case 9:  // owl: eyes shimmer
+                        glow(cx + ex * hh * .55f, by + ey * hh * .55f, hh * .35f, C(cc, (.25f + .15f * std::sin(t * 2.5f)) * spA)); break;
+                    default: break;
+                }
+            }
+        }
         if (g.compHp < g.compMaxHp) {  // companions.js hp bar
             const float pct = std::max(0.0f, g.compHp / g.compMaxHp);
             line(cx - 12, cy + 17, cx + 12, cy + 17, 3, C({0, 0, 0}, .6f));
@@ -1637,7 +1711,7 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             const WeaponFx& w = kWeaponFx[b.kind - KIND_WEAPON];
             c = w.color; streak = w.streak; glowK = w.glow; widthK = w.width;
         } else if (b.kind == KIND_COMPANION) {
-            c = kCompanionColors[g.companionIndex]; widthK = .9f;
+            c = kCompanionColors[g.companionIndex]; widthK = .9f; glowK = 3.4f; streak = std::max(streak, .05f);
         } else {  // main gun: the colour of the equipped ship (owner 76)
             const int bsi = (skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_;
             c = Rgb{kSkinBullet[bsi][0], kSkinBullet[bsi][1], kSkinBullet[bsi][2]};
@@ -1649,6 +1723,28 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
         quad(px - std::cos(ang) * len * .5f, py - std::sin(ang) * len * .5f, len * .5f, b.r * widthK * 1.15f, ang, 3, C(c, .95f), true);
         glow(px, py, b.r * glowK, C(c, .4f));
         disc(px, py, b.r * .55f, C(lighten(c, .8f), .95f), true);
+        if (b.kind == KIND_COMPANION) {  // companion bolt: bright white core, twinkling halo and a faint spark tail
+            const float tw = .75f + .25f * std::sin(fx.time * 40 + b.x * 23);
+            disc(px, py, b.r * .3f, C({1, 1, 1}, tw), true);
+            strokeCircle(px, py, b.r * 1.5f * tw, 1.2f, C(c, .45f));
+            disc(px - std::cos(ang) * b.r * 3.2f, py - std::sin(ang) * b.r * 3.2f, b.r * .45f, C(c, .4f), true);
+        }
+        if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount && b.kind != KIND_WEAPON + 5) {  // per-weapon bullet bodies (the rocket has its own below)
+            const int wi = b.kind - KIND_WEAPON; const float tt = fx.time, ph = b.x * 31 + b.y * 17;
+            const float ca = std::cos(ang), sa = std::sin(ang);
+            switch (wi) {
+                case 2: for (int k = 0; k < 4; k++) { const float fl = 1 + .35f * std::sin(tt * 40 + ph + k); glow(px - ca * k * 5, py - sa * k * 5 - k * 1.5f, b.r * (2.2f - k * .35f) * fl, C(k < 2 ? Rgb{1, .8f, .3f} : Rgb{1, .3f, .05f}, .45f - k * .08f)); } break;  // flame: fireball
+                case 3: line(px - ca * 70, py - sa * 70, px, py, 2.0f, C({1, 1, 1}, .9f), true); ringShape(px + ca * 4, py + sa * 4, 7, C(c, .6f)); break;  // railgun: long beam + head ring
+                case 4: { const float R = b.r * 1.6f + 2, rt = tt * 6; const float P[8] = {std::cos(rt) * R, std::sin(rt) * R, std::cos(rt + 1.5708f) * R * .55f, std::sin(rt + 1.5708f) * R * .55f, std::cos(rt + 3.1416f) * R, std::sin(rt + 3.1416f) * R, std::cos(rt + 4.7124f) * R * .55f, std::sin(rt + 4.7124f) * R * .55f}; fillPoly(px, py, P, 4, 1.0f, 0, C({.85f, .95f, 1}, .85f)); disc(px - ca * 12, py - sa * 12, 1.8f, C({.85f, .95f, 1}, .7f), true); break; }  // cryo: spinning crystal + frost trail
+                case 6: { const float rt = tt * 18 + ph; ringShape(px, py, b.r * 1.5f, C(c, .8f)); for (int k = 0; k < 4; k++) { const float a2 = rt + k * 1.5708f; line(px + std::cos(a2) * b.r * .9f, py + std::sin(a2) * b.r * .9f, px + std::cos(a2) * b.r * 1.9f, py + std::sin(a2) * b.r * 1.9f, 2.4f, C({1, 1, 1}, .9f), true); } break; }  // disc: spinning saw
+                case 7: { float qx = px, qy = py; for (int k = 1; k <= 5; k++) { const float nx = px - ca * k * 7 + sa * std::sin(tt * 50 + k * 2.3f + ph) * 5, ny = py - sa * k * 7 - ca * std::sin(tt * 50 + k * 2.3f + ph) * 5; line(qx, qy, nx, ny, 1.8f, C({1, 1, .8f}, .8f - k * .12f), true); qx = nx; qy = ny; } break; }  // chain: crackling arc
+                case 8: for (int k = 1; k <= 4; k++) glow(px - ca * k * 6 + sa * std::sin(tt * 18 + k + ph) * 3, py - sa * k * 6 - ca * std::sin(tt * 18 + k + ph) * 3, b.r * (1.4f - k * .2f), C(c, .4f - k * .07f)); break;  // swarm: wiggling pod trail
+                case 9: { const float pl = .5f + .5f * std::sin(tt * 14 + ph); disc(px, py, b.r * 1.1f, C({.1f, .25f, .2f}, .95f)); ringShape(px, py, b.r * 1.35f, C(c, .4f + .5f * pl)); disc(px, py, b.r * .35f, C({1, 1, 1}, pl), true); break; }  // grenade: pulsing bomb
+                case 10: line(px - ca * 110, py - sa * 110, px, py, 1.4f, C({1, .9f, 1}, .8f), true); glow(px, py, b.r * 3.0f, C({1, 1, 1}, .5f)); break;  // sniper: hairline tracer + bright tip
+                case 11: for (int k = 0; k < 3; k++) { const float a2 = tt * 9 + k * 2.0944f; glow(px + std::cos(a2) * b.r * 1.3f, py + std::sin(a2) * b.r * 1.3f, b.r * .6f, C({1, .5f, 1}, .6f)); } ringShape(px, py, b.r * 1.8f + 2 * std::sin(tt * 8), C(c, .5f)); break;  // rift: swirling singularity
+                default: break;
+            }
+        }
         if (b.kind == KIND_WEAPON + 5) {  // rocket: roaring exhaust flame + smoke puffs behind the warhead
             const float fl = 1 + .3f * std::sin(fx.time * 60 + b.x * 40);
             for (int k = 1; k <= 5; k++) glow(px - std::cos(ang) * k * b.r * 1.3f, py - std::sin(ang) * k * b.r * 1.3f, b.r * (1.7f - k * .2f) * fl, C(k < 3 ? Rgb{1, .75f, .3f} : Rgb{1, .35f, .1f}, .5f - k * .07f));

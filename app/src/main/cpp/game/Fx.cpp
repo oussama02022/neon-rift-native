@@ -116,10 +116,27 @@ void Fx::update(float dt, Game& g) {
                 burst(g, e.x, e.y, e.a >= KIND_WEAPON ? 5 : 2, e.a >= KIND_WEAPON ? 170.f : 90.f, 3.0f, w, .18f);
                 break;
             }
-            case EvType::EnemyHit:
+            case EvType::EnemyHit: {
                 sfx |= 1u<<1;
                 burst(g, e.x, e.y, 4, 150, 3.0f, c, .28f);
+                const int wk = e.a - KIND_WEAPON;
+                if (wk < 0 || wk >= kWeaponCount) break;
+                const Rgb wc = kWeaponFx[wk].color;
+                switch (wk) {  // per-weapon impact effects
+                    case 0: burst(g, e.x, e.y, 7, 330, 2.6f, wc, .22f); break;                                                              // shotgun: scattering sparks
+                    case 1: burst(g, e.x, e.y, 3, 220, 2.2f, Rgb{1, 1, 1}, .15f); break;                                                   // smg: tiny white flecks
+                    case 2: burst(g, e.x, e.y, 4, 70, 5.0f, Rgb{1, .55f, .12f}, .5f); break;                                               // flame: slow embers
+                    case 3: ring(e.x, e.y, 4, 46, Rgb{.8f, 1, 1}, .25f); burst(g, e.x, e.y, 8, 420, 2.4f, wc, .2f); break;                 // railgun: shock ring + sparks
+                    case 4: burst(g, e.x, e.y, 7, 190, 3.4f, Rgb{.85f, .95f, 1}, .5f); ring(e.x, e.y, 4, 26, wc, .3f); break;              // cryo: ice shards
+                    case 6: ring(e.x, e.y, 3, 22, wc, .2f); burst(g, e.x, e.y, 5, 300, 2.4f, wc, .2f); break;                              // disc: slash
+                    case 7: burst(g, e.x, e.y, 8, 260, 2.2f, Rgb{1, 1, .8f}, .18f); break;                                                 // chain: electric crackle
+                    case 8: burst(g, e.x, e.y, 5, 130, 3.0f, wc, .28f); break;                                                             // swarm: pop
+                    case 10: ring(e.x, e.y, 3, 38, wc, .28f); burst(g, e.x, e.y, 6, 360, 2.6f, Rgb{1, .9f, 1}, .22f); break;               // sniper: piercing flash
+                    case 11: ring(e.x, e.y, 36, 4, wc, .35f); burst(g, e.x, e.y, 10, 120, 3.2f, wc, .4f); break;                           // rift: implosion
+                    default: break;
+                }
                 break;
+            }
             case EvType::EnemyKill:
                 sfx |= 1u<<2;
                 burst(g, e.x, e.y, 12, 240, 4.5f, c, .55f);

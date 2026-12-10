@@ -33,6 +33,7 @@ private:
     void setMode(bool additive);
     void flush();
     void push(float px, float py, float u, float v, float kind, Col c);
+    void flapMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float flap);  // companion wing flap: flap in -1..1
     void skinMesh(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive, float t, float amp);  // wavy-wing grid (spectral ship)
     void quad(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive);
     void disc(float cx, float cy, float radius, Col c, bool additive = false) { quad(cx, cy, radius, radius, 0, 0, c, additive); }
