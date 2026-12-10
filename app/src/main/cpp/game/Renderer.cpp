@@ -1318,6 +1318,29 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
                 quad(cx, cy + bob, hh * sx * 1.06f, hh * sy * 1.06f, rot, kind, C(cc, fa), true);
                 glow(cx + ex * hh * .8f, cy + bob + ey * hh * .8f, hh * .5f, C({1, 1, 1}, fa * .8f));
             }
+            {   // per-companion ambient life (time-only, no RNG)
+                const float by = cy + bob;
+                switch (ci) {
+                    case 3:  // medic: slow healing-cross pulse
+                        { const float k = .5f + .5f * std::sin(t * 3 + ph); line(cx - 9 * k - 3, by - hh * 1.05f, cx + 9 * k + 3, by - hh * 1.05f, 2, C(cc, .5f * k * spA)); line(cx, by - hh * 1.05f - 9 * k - 3, cx, by - hh * 1.05f + 9 * k + 3, 2, C(cc, .5f * k * spA)); } break;
+                    case 4:  // aegis: two light motes orbiting the hull
+                        for (int q = 0; q < 2; q++) { const float a = t * 2.4f + q * kPi; glow(cx + std::cos(a) * hh * 1.05f, by + std::sin(a) * hh * 1.05f, 9, C(cc, .8f * spA)); } break;
+                    case 7:  // frost: snow motes drifting around
+                        for (int q = 0; q < 4; q++) { const float a = t * .9f + q * 1.57f, r = hh * (1.0f + .15f * std::sin(t * 2 + q)); disc(cx + std::cos(a) * r, by + std::sin(a) * r, 2.2f, C({.85f, .95f, 1}, .7f * spA), true); } break;
+                    case 8:  // mortar: slow tick ring
+                        arc(cx, by, hh * 1.1f, 1.4f, t * 1.2f, kPi * .8f, C(cc, .45f * spA)); break;
+                    case 10: { // tesla: flickering arcs
+                        const int on = (int)(t * 14) % 3;
+                        for (int q = 0; q < 2; q++) { const float a = t * 3 + q * 3.1f + on * 1.3f, r0 = hh * .8f, r1 = hh * 1.25f;
+                            line(cx + std::cos(a) * r0, by + std::sin(a) * r0, cx + std::cos(a + .25f) * (r0 + r1) * .5f, by + std::sin(a + .25f) * (r0 + r1) * .5f, 1.6f, C({1, 1, .8f}, .75f * spA));
+                            line(cx + std::cos(a + .25f) * (r0 + r1) * .5f, by + std::sin(a + .25f) * (r0 + r1) * .5f, cx + std::cos(a - .05f) * r1, by + std::sin(a - .05f) * r1, 1.6f, C(cc, .6f * spA)); } } break;
+                    case 11: { // phoenix: rising embers
+                        for (int q = 0; q < 5; q++) { const float u = std::fmod(t * .9f + q * .2f, 1.0f); disc(cx + std::sin(q * 2.3f + t) * hh * .5f, by + hh * .4f + u * hh * .9f, 3.2f * (1 - u), C({1, .55f + .3f * u, .2f}, .8f * (1 - u) * spA), true); } } break;
+                    case 9:  // owl: eyes shimmer
+                        glow(cx + ex * hh * .55f, by + ey * hh * .55f, hh * .35f, C(cc, (.25f + .15f * std::sin(t * 2.5f)) * spA)); break;
+                    default: break;
+                }
+            }
         }
         if (g.compHp < g.compMaxHp) {  // companions.js hp bar
             const float pct = std::max(0.0f, g.compHp / g.compMaxHp);
