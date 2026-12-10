@@ -1367,7 +1367,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             spA = std::min(1.0f, sk * 1.8f);
         }
         {   // new full-fill art: drawn at half 32 * per-companion scale; winged ones beat their wings via flapMesh
-            static const float kCompHalf[kCompanionCount] = {32, 32, 32, 30, 27, 40, 32, 30, 30, 37, 30, 35};
+            static const float kCompHalf[kCompanionCount] = {22, 22, 22, 21, 19, 28, 22, 21, 21, 26, 21, 24};
             static const float kFlapHz[kCompanionCount] = {22, 0, 18, 0, 0, 12, 9, 0, 0, 7, 0, 6};  // rad/s; 0 = rigid body
             const int ci = g.companionIndex;
             const float hh = kCompHalf[ci] * (g.compFireAnim > 0 ? 1.0f : 1.0f);
