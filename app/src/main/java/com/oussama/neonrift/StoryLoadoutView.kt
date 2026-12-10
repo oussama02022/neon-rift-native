@@ -58,7 +58,7 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
         c.save(); c.scale(scale, scale)
         NeonUi.backdrop(c, 360f, lh, System.nanoTime() / 1e9f, p)
         closeHit.set(mx(20f, 40f), 24f, mx(20f, 40f) + 40f, 64f)
-        NeonUi.round(c, closeHit, 20f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeHit, 20f, Color.rgb(6, 9, 16), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeHit.centerX() - 6f, closeHit.centerY() - 6f, closeHit.centerX() + 6f, closeHit.centerY() + 6f, p)
         c.drawLine(closeHit.centerX() + 6f, closeHit.centerY() - 6f, closeHit.centerX() - 6f, closeHit.centerY() + 6f, p)
@@ -71,7 +71,7 @@ class StoryLoadoutView(ctx: Context, private val lang: String, private val level
         p.reset(); p.isAntiAlias = true
         p.shader = LinearGradient(startHit.left, 0f, startHit.right, 0f, NeonUi.cyan, Color.rgb(236, 72, 153), Shader.TileMode.CLAMP)
         c.drawRoundRect(startHit, 14f, 14f, p); p.shader = null
-        NeonUi.label(c, t("story_startLevel"), startHit.centerX(), startHit.centerY() + 5f, 15f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.label(c, t("story_startLevel"), startHit.centerX(), startHit.centerY() + 5f, 15f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, 0f, p)
         // list
         val panel = RectF(10f, 100f, 350f, startHit.top - 10f)
         NeonUi.round(c, panel, 18f, Color.argb(210, 2, 4, 9), Color.argb(90, 82, 247, 255), 1.1f, p)

@@ -47,7 +47,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         val ctx = context
         val ready = AchData.list.count { state(ctx, it) == 0 }; val claimed = AchData.list.count { state(ctx, it) == 2 }
         val closeR = RectF(mx(10f, 44f), 12f, mx(10f, 44f) + 44f, 56f)
-        NeonUi.round(c, closeR, 22f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeR, 22f, Color.rgb(6, 9, 16), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
@@ -61,9 +61,9 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         p.reset(); p.isAntiAlias = true; p.color = gold; c.drawRoundRect(RectF(166f, 41f, 194f, 43f), 1f, 1f, p)
         // summary
         val sum = RectF(10f, 68f, 350f, 124f)
-        NeonUi.round(c, sum, 18f, Color.rgb(3, 5, 10), Color.rgb(10, 14, 23), 1.2f, p)
+        NeonUi.round(c, sum, 18f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1.2f, p)
         val inner = RectF(sum.left + 10f, sum.top + 10f, sum.right - 10f, sum.bottom - 10f)
-        NeonUi.round(c, inner, 12f, Color.rgb(4, 6, 13), Color.rgb(10, 15, 24), 1f, p)
+        NeonUi.round(c, inner, 12f, Color.rgb(4, 6, 13), Color.rgb(36, 50, 74), 1f, p)
         NeonIcons.draw(c, "check", 130f, inner.centerY(), 16f, Color.rgb(77, 255, 184), p)
         NeonUi.label(c, "$claimed / ${AchData.list.size}", 150f, inner.centerY() + 6f, 16f, Color.rgb(174, 185, 213), NeonUi.mono, Paint.Align.LEFT, 0f, p)
         var y0 = 134f
@@ -76,7 +76,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         // tabs
         val tabs = listOf("all" to "ach_tab_all", "completed" to "ach_tab_completed", "in_progress" to "ach_tab_progress", "claimed" to "ach_tab_claimed")
         val tc = RectF(10f, y0, 350f, y0 + 64f)
-        NeonUi.round(c, tc, 18f, Color.rgb(2, 3, 7), Color.rgb(10, 14, 23), 1.2f, p)
+        NeonUi.round(c, tc, 18f, Color.rgb(2, 3, 7), Color.rgb(36, 50, 74), 1.2f, p)
         val tw = (tc.width() - 12f) / 4f
         tabs.forEachIndexed { i, (f, key) ->
             val x = if (rtl) tc.right - 6f - (i + 1) * tw else tc.left + 6f + i * tw
@@ -92,7 +92,7 @@ class NativeAchievementsView(context: Context, private val language: String, pri
         }
         val top = tc.bottom + 12f
         val card = RectF(10f, top, 350f, lh - 10f)
-        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(10, 14, 24), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 10f - scroll
         val items = list(ctx, filter)

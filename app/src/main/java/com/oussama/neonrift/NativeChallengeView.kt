@@ -323,11 +323,11 @@ class NativeChallengeView(context: Context, private val language: String, privat
                     val txt = "✓ " + d("dc_completed"); val bw = textW(txt, 11f, NeonUi.black) + 20f
                     val bd = RectF(r.left + 12f, r.top + 12f, r.left + 12f + bw, r.top + 12f + 26f)
                     p.reset(); p.isAntiAlias = true; p.color = green; c.drawRoundRect(bd, 8f, 8f, p)
-                    NeonUi.label(c, txt, bd.centerX(), bd.centerY() + 4f, 11f, Color.rgb(2, 2, 6), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                    NeonUi.label(c, txt, bd.centerX(), bd.centerY() + 4f, 11f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 } else if (selected) {
                     val cc = RectF(r.left + 10f, r.top + 10f, r.left + 42f, r.top + 42f)
                     p.reset(); p.isAntiAlias = true; p.color = green; c.drawCircle(cc.centerX(), cc.centerY(), 16f, p)
-                    NeonUi.label(c, "✓", cc.centerX(), cc.centerY() + 7f, 20f, Color.rgb(2, 2, 6), NeonUi.black, Paint.Align.CENTER, 0f, p)
+                    NeonUi.label(c, "✓", cc.centerX(), cc.centerY() + 7f, 20f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, 0f, p)
                 }
             }
             if (!done) cardHits.add(RectF(r) to it)
@@ -359,7 +359,7 @@ class NativeChallengeView(context: Context, private val language: String, privat
             glowRect(c, startHit, 12f, 0x554DFFB8, 14f)
             fillGrad(c, startHit, 12f, startHit.left, startHit.top, startHit.right, startHit.bottom, green, Color.rgb(0, 200, 138))
             stroke(c, startHit, 12f, green, 1.5f)
-            NeonUi.label(c, "▶ " + DcBarStrings.t(language, "dc_play_now"), startHit.centerX(), startHit.centerY() + 5f, 14f, Color.rgb(2, 2, 4), NeonUi.black, Paint.Align.CENTER, 0f, p)
+            NeonUi.label(c, "▶ " + DcBarStrings.t(language, "dc_play_now"), startHit.centerX(), startHit.centerY() + 5f, 14f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, 0f, p)
         }
         c.restore()
         postInvalidateDelayed(1000)

@@ -23,7 +23,7 @@ class AutoPauseView(context: Context, private val language: String, private val 
         NeonIcons.draw(c, "pause", 180f, panel.top + 48f, 40f, NeonUi.cyan, p)
         NeonUi.label(c, MenuStrings.t(language, "autoPause_msg"), 180f, panel.top + 104f, 15f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, 0f, p)
         btn = RectF(panel.left + 40f, panel.bottom - 66f, panel.right - 40f, panel.bottom - 22f)
-        NeonUi.round(c, btn, 14f, Color.rgb(3, 5, 10), NeonUi.cyan, 1.6f, p)
+        NeonUi.round(c, btn, 14f, Color.rgb(6, 9, 16), NeonUi.cyan, 1.6f, p)
         NeonUi.label(c, MenuStrings.t(language, "autoPause_resume"), btn.centerX(), btn.centerY() + 5f, 14f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, 0f, p)
         c.restore()
     }

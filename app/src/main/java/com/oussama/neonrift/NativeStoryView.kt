@@ -46,7 +46,7 @@ class NativeStoryView(
         val unlocked = StoryStore.unlocked(ctx)
         // appbar
         val closeR = RectF(mx(10f, 44f), 12f, mx(10f, 44f) + 44f, 56f)
-        NeonUi.round(c, closeR, 22f, Color.rgb(4, 6, 12), NeonUi.border, 1.2f, p)
+        NeonUi.round(c, closeR, 22f, Color.rgb(6, 9, 16), NeonUi.border, 1.2f, p)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 2.2f; p.strokeCap = Paint.Cap.ROUND; p.color = NeonUi.text
         c.drawLine(closeR.centerX() - 6f, closeR.centerY() - 6f, closeR.centerX() + 6f, closeR.centerY() + 6f, p)
         c.drawLine(closeR.centerX() + 6f, closeR.centerY() - 6f, closeR.centerX() - 6f, closeR.centerY() + 6f, p)
@@ -69,7 +69,7 @@ class NativeStoryView(
 
         val top = 154f
         val card = RectF(10f, top, 350f, lh - 10f)
-        NeonUi.round(c, card, 20f, Color.rgb(3, 4, 10), Color.rgb(10, 14, 24), 1.2f, p)
+        NeonUi.round(c, card, 20f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1.2f, p)
         c.save(); c.clipRect(card.left + 4f, card.top + 4f, card.right - 4f, card.bottom - 4f)
         var y = card.top + 10f - scroll
         if (chapterView == 0) {
@@ -110,7 +110,7 @@ class NativeStoryView(
             val hd = RectF(card.left + 10f, y, card.right - 10f, y + 56f)
             NeonUi.round(c, hd, 14f, dim(col, .10f), dim(col, .45f), 1.2f, p)
             val back = RectF(if (rtl) hd.right - 100f else hd.left + 8f, hd.top + 10f, (if (rtl) hd.right - 100f else hd.left + 8f) + 92f, hd.top + 46f)
-            NeonUi.round(c, back, 10f, Color.rgb(2, 2, 6), col, 1.2f, p)
+            NeonUi.round(c, back, 10f, Color.rgb(6, 9, 16), col, 1.2f, p)
             NeonUi.label(c, (if (rtl) "→ " else "← ") + s("story_back_chapters"), back.centerX(), back.centerY() + 5f, 12f, col, NeonUi.black, Paint.Align.CENTER, 0f, p)
             hits.add(Hit(3, back, 0))
             NeonUi.label(c, s("story_ch${ch}_name"), if (rtl) hd.left + 12f else hd.right - 12f, hd.top + 25f, 14f, col, NeonUi.black, if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)

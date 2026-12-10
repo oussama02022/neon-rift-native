@@ -40,7 +40,7 @@ class StoryResultView(
         }
         if (win) {
             val pill = RectF(ww / 2f - 40f, top + 175f, ww / 2f + 40f, top + 215f)
-            NeonUi.round(c, pill, 20f, Color.rgb(4, 6, 12), Color.argb(150, 255, 209, 102), 1.4f, p)
+            NeonUi.round(c, pill, 20f, Color.rgb(6, 9, 16), Color.argb(150, 255, 209, 102), 1.4f, p)
             NeonIcons.draw(c, "gem", pill.left + 22f, pill.centerY(), 20f, NeonUi.cyan, p)
             NeonUi.label(c, "+$reward", pill.right - 22f, pill.centerY() + 6f, 17f, NeonUi.gold, NeonUi.black, Paint.Align.CENTER, 0f, p)
         } else NeonUi.label(c, "💀 " + s("story_tryAgain"), ww / 2f, top + 196f, 16f, NeonUi.slate, NeonUi.black, Paint.Align.CENTER, 0f, p)
@@ -57,8 +57,8 @@ class StoryResultView(
                 p.reset(); p.isAntiAlias = true
                 p.shader = android.graphics.LinearGradient(r.left, 0f, r.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
                 c.drawRoundRect(r, 14f, 14f, p); p.shader = null
-            } else NeonUi.round(c, r, 14f, Color.rgb(2, 4, 8), Color.rgb(10, 14, 22), 1f, p)
-            val fg = if (primary) Color.rgb(2, 4, 7) else Color.rgb(200, 212, 235)
+            } else NeonUi.round(c, r, 14f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1f, p)
+            val fg = if (primary) Color.rgb(6, 9, 16) else Color.rgb(200, 212, 235)
             val lw = p.also { it.reset(); it.textSize = 15f; it.typeface = NeonUi.black }.measureText(label)
             val ix = if (language == "ar") r.centerX() + lw / 2f + 20f else r.centerX() - lw / 2f - 20f  // icon on the start side
             NeonIcons.draw(c, icon, ix, r.centerY(), 20f, fg, p)

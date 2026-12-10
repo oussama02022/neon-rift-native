@@ -84,7 +84,7 @@ class PauseView(
                 p.reset(); p.isAntiAlias = true
                 p.shader = LinearGradient(rr.left, 0f, rr.right, 0f, intArrayOf(NeonUi.cyan, NeonUi.purple, NeonUi.pink), null, Shader.TileMode.CLAMP)
                 c.drawRoundRect(rr, 16f, 16f, p)
-                NeonUi.label(c, label.uppercase(), rr.centerX(), rr.centerY() + 6f, 16f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.CENTER, .08f, p)
+                NeonUi.label(c, label.uppercase(), rr.centerX(), rr.centerY() + 6f, 16f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, .08f, p)
             } else {
                 NeonUi.round(c, rr, 16f, NeonUi.panel, NeonUi.border, 1.5f, p)
                 NeonUi.label(c, label, rr.centerX(), rr.centerY() + 5f, 14.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)

@@ -54,20 +54,20 @@ class GameOverView(
             val x = 20f + (i % 2) * (tw + 10f); val y = top + 60f + (i / 2) * 106f
             val r = RectF(x, y, x + tw, y + 96f)
             val gold = i == 3
-            NeonUi.round(c, r, 14f, Color.rgb(2, 4, 8), if (gold) Color.argb(120, 255, 209, 102) else Color.rgb(10, 14, 22), 1f, p)
+            NeonUi.round(c, r, 14f, Color.rgb(6, 9, 16), if (gold) Color.argb(120, 255, 209, 102) else Color.rgb(36, 50, 74), 1f, p)
             NeonIcons.draw(c, tl.first, r.centerX(), y + 24f, 22f, tl.second, p)
             NeonUi.label(c, tl.third.second, r.centerX(), y + 62f, 20f, if (gold) Color.rgb(255, 209, 102) else Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.CENTER, 0f, p)
             NeonUi.label(c, tl.third.first, r.centerX(), y + 82f, 10f, Color.rgb(122, 136, 165), NeonUi.black, Paint.Align.CENTER, .08f, p)
         }
         val tr = RectF(20f, top + 284f, ww - 20f, top + 340f)
-        NeonUi.round(c, tr, 14f, Color.rgb(2, 4, 8), Color.argb(120, 255, 209, 102), 1f, p)
+        NeonUi.round(c, tr, 14f, Color.rgb(6, 9, 16), Color.argb(120, 255, 209, 102), 1f, p)
         NeonIcons.draw(c, "trophy", tr.left + 56f, tr.centerY(), 20f, Color.rgb(255, 209, 102), p)
         NeonUi.label(c, HudStrings.totalShards(language), tr.left + 80f, tr.centerY() + 4f, 11f, Color.rgb(255, 209, 102), NeonUi.black, Paint.Align.LEFT, .06f, p)
         NeonUi.label(c, "$totalShards", tr.right - 40f, tr.centerY() + 7f, 20f, Color.rgb(232, 244, 255), NeonUi.mono, Paint.Align.RIGHT, 0f, p)
         var sy = top + 350f  // goSummary chips
         for (ch in summary) {
             val r = RectF(20f, sy, ww - 20f, sy + 24f)
-            NeonUi.round(c, r, 10f, Color.rgb(2, 4, 8), Color.rgb(10, 14, 22), 1f, p)
+            NeonUi.round(c, r, 10f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1f, p)
             EmojiIcons.draw(c, ch.first, if (ar) r.right - 20f else r.left + 20f, r.centerY(), 13f, p)
             NeonUi.label(c, ch.second, if (ar) r.right - 38f else r.left + 38f, r.centerY() + 4f, 10f, Color.rgb(122, 136, 165), NeonUi.black, if (ar) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)
             NeonUi.label(c, ch.third, if (ar) r.left + 12f else r.right - 12f, r.centerY() + 4f, 12f, Color.rgb(232, 244, 255), NeonUi.mono, if (ar) Paint.Align.LEFT else Paint.Align.RIGHT, 0f, p)
@@ -97,9 +97,9 @@ class GameOverView(
         p.reset(); p.isAntiAlias = true
         p.shader = android.graphics.LinearGradient(retryR.left, 0f, retryR.right, 0f, Color.rgb(82, 247, 255), Color.rgb(236, 72, 153), android.graphics.Shader.TileMode.CLAMP)
         c.drawRoundRect(retryR, 14f, 14f, p); p.shader = null
-        NeonIcons.draw(c, "refresh", ww / 2f - 50f, retryR.centerY(), 20f, Color.rgb(2, 4, 7), p)
-        NeonUi.label(c, StatsStrings.t(language, "story_tryAgain"), ww / 2f + 4f, retryR.centerY() + 6f, 16f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.CENTER, 0f, p)
-        NeonUi.round(c, menuR, 14f, Color.rgb(2, 4, 8), Color.rgb(10, 14, 22), 1f, p)
+        NeonIcons.draw(c, "refresh", ww / 2f - 50f, retryR.centerY(), 20f, Color.rgb(6, 9, 16), p)
+        NeonUi.label(c, StatsStrings.t(language, "story_tryAgain"), ww / 2f + 4f, retryR.centerY() + 6f, 16f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.CENTER, 0f, p)
+        NeonUi.round(c, menuR, 14f, Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 1f, p)
         NeonUi.label(c, MenuStrings.t(language, "backToMenu"), menuR.centerX(), menuR.centerY() + 6f, 16f, Color.rgb(150, 165, 190), NeonUi.black, Paint.Align.CENTER, 0f, p)
         c.restore(); c.restore()
     }

@@ -40,7 +40,7 @@ class ExitConfirmView(context: Context, private val language: String, private va
         NeonUi.round(c, yes, 14f, Color.argb(60, 255, 70, 90), Color.rgb(255, 90, 110), 1.6f, p)
         NeonIcons.draw(c, "check", yes.left + 24f, yes.centerY(), 18f, Color.rgb(255, 120, 135), p)
         NeonUi.label(c, ExitStrings.t(language, 2), yes.centerX() + 10f, yes.centerY() + 5f, 13f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, 0f, p)
-        NeonUi.round(c, no, 14f, Color.rgb(3, 5, 10), NeonUi.cyan, 1.6f, p)
+        NeonUi.round(c, no, 14f, Color.rgb(6, 9, 16), NeonUi.cyan, 1.6f, p)
         NeonIcons.draw(c, "close", no.left + 24f, no.centerY(), 18f, NeonUi.cyan, p)
         NeonUi.label(c, ExitStrings.t(language, 3), no.centerX() + 10f, no.centerY() + 5f, 13f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, 0f, p)
         c.restore()

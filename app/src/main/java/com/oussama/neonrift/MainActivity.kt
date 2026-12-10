@@ -63,7 +63,7 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun panelBackground(stroke: Int = Color.rgb(21, 33, 47), fill: Int = Color.rgb(3, 5, 11)): GradientDrawable =
+    private fun panelBackground(stroke: Int = Color.rgb(21, 33, 47), fill: Int = Color.rgb(6, 9, 16)): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(16).toFloat()
@@ -710,7 +710,7 @@ class MainActivity : Activity() {
             val lvl = choices[i * 3 + 1]
             val rar = choices[i * 3 + 2].coerceIn(0, 3)
             val rc = rarCols[rar]
-            val surface = Color.rgb(3, 5, 10)
+            val surface = Color.rgb(6, 9, 16)
             fun cardBg(pending: Boolean) = GradientDrawable().apply {  // game-screens.css .choice.card-<rarity> / .pending-confirm
                 cornerRadius = dp(16).toFloat()
                 if (pending) { setColor(Color.rgb(8, 32, 26)); setStroke(dp(1) + 1, Color.rgb(77, 255, 184)) }
@@ -730,7 +730,7 @@ class MainActivity : Activity() {
             }
             val rtlDir = if (ar) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
-            head.addView(text(rarNames[rar], 10f, Color.rgb(2, 2, 4), true).apply {  // .rar-ribbon
+            head.addView(text(rarNames[rar], 10f, Color.rgb(6, 9, 16), true).apply {  // .rar-ribbon
                 background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(rc) }
                 setPadding(dp(8), dp(3), dp(8), dp(3))
             })
@@ -749,14 +749,14 @@ class MainActivity : Activity() {
             val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = rtlDir }
             titleRow.addView(text(info.icon, 18f, Color.WHITE).apply {  // .card-icon
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(dp(1) + 1, rc) }
+                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(Color.rgb(6, 9, 16)); setStroke(dp(1) + 1, rc) }
             }, LinearLayout.LayoutParams(dp(34), dp(34)))
             titleRow.addView(text(UpgradeI18n.name(selectedLanguage, info.id) ?: info.name, 15f, rc, true).apply { setPadding(dp(10), 0, dp(10), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(titleRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             card.addView(text(UpgradeI18n.desc(selectedLanguage, info.id) ?: (if (ar) info.ar else info.en), 12f, Color.rgb(174, 185, 213)).apply { gravity = if (ar) Gravity.END else Gravity.START }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             val lvRow = LinearLayout(this).apply {  // .card-level
                 orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_LTR
-                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(2, 2, 4)); setStroke(1, Color.rgb(10, 15, 24)) }
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(Color.rgb(6, 9, 16)); setStroke(1, Color.rgb(36, 50, 74)) }
                 setPadding(dp(9), dp(5), dp(9), dp(5))
             }
             lvRow.addView(text("Lv", 11f, Color.rgb(127, 140, 173), true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -822,7 +822,7 @@ class MainActivity : Activity() {
             val lvl = RelicStore.level(this, r.id)
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(3, 5, 10)); setStroke(dp(2), r.color) }
+                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.rgb(6, 9, 16)); setStroke(dp(2), r.color) }
                 setPadding(dp(16), dp(12), dp(16), dp(12))
                 setOnClickListener { view.pickRelic(slot); root?.removeView(overlay); levelUpOverlay = null }
             }
@@ -867,17 +867,17 @@ class MainActivity : Activity() {
             // supportsRtl is off, so the right-to-left order is built by hand: icon on the right, text aligned to the right, bar on the right edge
             val side = if (ar) Gravity.END else Gravity.START
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(if (ar) 14 else 16), dp(14), dp(if (ar) 16 else 14), dp(14)) }
-            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(2, 2, 4), w.color, 14f, 1.5f) }
+            val iconBox = text(w.icon, 26f, w.color, true).apply { gravity = Gravity.CENTER; background = box(Color.rgb(6, 9, 16), w.color, 14f, 1.5f) }
             val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             fun add(v: View, top: Int, g: Int = side) { info.addView(v, LinearLayout.LayoutParams(-2, -2).apply { gravity = g; topMargin = dp(top) }) }
             add(text(WeaponData.t(lang, w.nameKey), 15f, Color.rgb(224, 242, 254), true), 0)
-            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(2, 2, 4), w.color, 6f) }, 5)
+            add(text(WeaponData.t(lang, w.tagKey), 10f, w.color, true).apply { setPadding(dp(8), dp(3), dp(8), dp(3)); background = box(Color.rgb(6, 9, 16), w.color, 6f) }, 5)
             add(text(WeaponData.t(lang, w.descKey), 12f, Color.rgb(148, 163, 184)).apply { gravity = side }, 5)
             val st = WeaponData.cardStats[w.id]
             if (st != null) {
                 val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 for (t in listOf("⚔ ${st.first}", "🔋 ${st.second}", "⚡ " + "%.1f/s".format(java.util.Locale.US, 1f / st.third)))
-                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(2, 2, 4), Color.rgb(36, 50, 74), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
+                    chips.addView(text(t, 11f, Color.rgb(203, 213, 225), true).apply { typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD); setPadding(dp(8), dp(4), dp(8), dp(4)); background = box(Color.rgb(6, 9, 16), Color.rgb(36, 50, 74), 8f) }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(3); rightMargin = dp(3) })
                 add(chips, 7)
             }
             val iconLp = LinearLayout.LayoutParams(dp(56), dp(56)).apply { if (ar) leftMargin = dp(14) else rightMargin = dp(14) }
@@ -888,7 +888,7 @@ class MainActivity : Activity() {
             val bar = View(this).apply { setBackgroundColor(w.color) }
             card.addView(bar, FrameLayout.LayoutParams(dp(3), dp(1), side))
             row.addOnLayoutChangeListener { _, _, t, _, bt, _, _, _, _ -> if (bar.layoutParams.height != bt - t) { bar.layoutParams.height = bt - t; bar.requestLayout() } }
-            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(2, 2, 4), true).apply {
+            if (isCur) card.addView(text(WeaponSelectStrings.t(lang, "weaponSelect_current"), 10f, Color.rgb(6, 9, 16), true).apply {
                 setPadding(dp(8), dp(3), dp(8), dp(3)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(255, 209, 102), Color.rgb(255, 159, 67))).apply { cornerRadius = dp(6).toFloat() }
             }, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or (if (ar) Gravity.START else Gravity.END)).apply { topMargin = dp(8); leftMargin = dp(8); rightMargin = dp(8) })
             overlay.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })

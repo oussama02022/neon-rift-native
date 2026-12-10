@@ -78,7 +78,7 @@ class NgPlusView(context: Context, private val lang: String, private val onClose
             addView(TextView(context).apply { text = v; textSize = 13f; setTextColor(Color.rgb(255, 209, 102)); typeface = android.graphics.Typeface.DEFAULT_BOLD })
         }, LayoutParams(-1, -2).apply { topMargin = dp(4) })
         if (reward != null) c.addView(tv("🎁 " + s("ng_reward") + ":  " + reward, 13f, Color.rgb(77, 255, 184)), LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        c.addView(tv(btn, 15f, if (enabled) Color.rgb(2, 4, 7) else Color.rgb(122, 136, 165), true).apply {
+        c.addView(tv(btn, 15f, if (enabled) Color.rgb(6, 9, 16) else Color.rgb(122, 136, 165), true).apply {
             background = GradientDrawable().apply { setColor(if (enabled) Color.rgb(82, 247, 255) else Color.rgb(7, 10, 18)); cornerRadius = dp(12).toFloat() }
             setPadding(dp(14), dp(10), dp(14), dp(10)); if (enabled) setOnClickListener { onTap() }
         }, LayoutParams(-1, -2).apply { topMargin = dp(10) })

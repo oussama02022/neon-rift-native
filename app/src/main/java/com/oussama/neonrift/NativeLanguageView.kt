@@ -84,8 +84,8 @@ class NativeLanguageView(
         c.drawRoundRect(bb, 18f, 18f, p)
         val txt = MenuStrings.t(ui, "langSelect_confirm").uppercase(); p.reset(); p.typeface = NeonUi.black; p.textSize = 17f; p.letterSpacing = .12f
         val tw = p.measureText(txt) + 34f; val sx = bb.centerX() - tw / 2f
-        NeonIcons.draw(c, "check", sx + 10f, bb.centerY(), 20f, Color.rgb(2, 4, 7), p)
-        NeonUi.label(c, txt, sx + 34f, bb.centerY() + 6f, 17f, Color.rgb(2, 4, 7), NeonUi.black, Paint.Align.LEFT, .12f, p)
+        NeonIcons.draw(c, "check", sx + 10f, bb.centerY(), 20f, Color.rgb(6, 9, 16), p)
+        NeonUi.label(c, txt, sx + 34f, bb.centerY() + 6f, 17f, Color.rgb(6, 9, 16), NeonUi.black, Paint.Align.LEFT, .12f, p)
         c.restore()
     }
 
