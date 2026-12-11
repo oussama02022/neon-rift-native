@@ -262,7 +262,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
                 listOf("smg", "flame", "disc", "cryo", "swarm", "rift", "rocket", "grenade", "railgun", "sniper").map { "bul_$it" } +
                 listOf("en_swarm_wings", "en_orbiter_ring", "en_elite_blades") +
                 (0..19).map { "sboss_$it" } +
-                (0..33).map { "en2_$it" }
+                (0..34).map { "en2_$it" }
             val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(sheet)
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)

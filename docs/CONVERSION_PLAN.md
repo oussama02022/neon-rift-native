@@ -464,3 +464,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-10 | Claude | Owner 80 | (هذا الدمج) | make_enemy_sprites.py + Renderer drawEnemyArt + atlas 12x12 | ⏳ CI | أعداء مصمَّمة (31 نوعاً) بحركة ولهب وإضاءة |
 | 2026-12-10 | Claude | Owner 80 (تحسين) | (هذا الدمج) | Renderer drawEnemyArt | ⏳ CI | وميض أبيض عند إصابة العدو المصمَّم |
 | 2026-12-10 | Claude | Owner 77/78 (نص) | (هذا الدمج) | ShopInfo.kt | ⏳ CI | نص "!": القرمزية = حرق، الجحيمية = نيزك (حسب WeaponProcs) |
+| 2026-12-11 | Claude | Owner 80 (تكملة) | (هذا الدمج) | en2_27/28/33/34 + golden art + atlas | ⏳ CI | اكتمال صور كل الأعداء بما فيها الذهبي |

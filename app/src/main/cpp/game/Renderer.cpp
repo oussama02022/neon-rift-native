@@ -267,7 +267,7 @@ void Renderer::drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float p
     if (e.frozen > 0) tint = Rgb{.72f, .9f, 1};
     const float cx = px + ox, cy = py + oy;
     // engine plumes behind the hull
-    static const bool kFlame[kEnemyTypeCount] = {0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0};
+    static const bool kFlame[kEnemyTypeCount] = {0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1};
     if (kFlame[e.type] && e.frozen <= 0 && e.hp > 0) {
         const EnemyArtNoz& nz = kEnemyArt[e.type];
         const float cr = std::cos(rot), sr = std::sin(rot);
@@ -1093,10 +1093,23 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float gf = (e.goldVx != 0 || e.goldVy != 0) ? std::atan2(-e.goldVy, e.goldVx) : face;
             static const float P[8] = {.9f, 0, -.7f, -.7f, -.3f, 0, -.7f, .7f};
             const Rgb gold{1.0f, .82f, .40f};
+            if (atlas_ && atlasN_ >= 12) {  // owner 80: designed golden runner (atlas cell 108+34) with twin plumes and a shimmer pass
+                const float half = e.r * 2.0f * spawnK, cr = std::cos(gf), sr = std::sin(gf);
+                const EnemyArtNoz& nz = kEnemyArt[34];
+                for (int i = 0; i < nz.n; i++) {
+                    const float lx = nz.p[i][0] * half, ly = nz.p[i][1] * half, bx = px + lx * cr - ly * sr, by = py + lx * sr + ly * cr;
+                    const float fl = .9f + .1f * std::sin(fx.time * 47 + i * 2.1f), len = half * .62f * fl, wid = half * std::min(.14f, std::max(.05f, nz.p[i][2] * .55f));
+                    quad(bx - cr * len * .5f, by - sr * len * .5f, len * .5f, wid, gf, 1, C({1, .85f, .4f}, .6f * alpha), true);
+                    quad(bx - cr * len * .3f, by - sr * len * .3f, len * .3f, wid * .45f, gf, 1, C({1, 1, 1}, .7f * alpha), true);
+                }
+                quad(px, py, half, half, gf, 5.0f + 108 + 34, C({1, 1, 1}, alpha), false);
+                quad(px, py, half, half, gf, 5.0f + 108 + 34, C({1, .95f, .7f}, (.10f + .12f * (.5f + .5f * std::sin(fx.time * 5 + e.phase))) * alpha), true);
+            } else {
             fillPoly(px, py, P, 4, e.r * 1.2f, gf, C(scale(gold, .42f), alpha));
             fillPoly(px, py, P, 4, e.r * 1.0f, gf, C(gold, alpha));
             disc(px + std::cos(gf) * e.r * .2f, py + std::sin(gf) * e.r * .2f, e.r * .22f, C(lighten(gold, .5f), alpha));
             disc(px + std::cos(gf) * e.r * .22f, py + std::sin(gf) * e.r * .22f, e.r * .1f, C({1, 1, 1}, alpha));
+            }
         } else if (art) {
             drawEnemyArt(g, fx, e, px, py, face, c, alpha, spawnK, spawnA);
         } else

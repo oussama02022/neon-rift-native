@@ -95,6 +95,7 @@ int main(int argc, char** argv) {
     }
     else if (scene == "allen") {  // owner 80: every enemy type in a grid (designed sprites + animation)
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.02f;
+        { neon::Enemy e{}; e.type = neon::CHASER; e.golden = true; e.uid = 900; e.x = g.playerX - .5f; e.y = g.playerY - .1f; e.r = 17; e.hp = e.maxHp = 100; e.speed = 0; e.goldVx = 1; e.goldVy = 0; e.goldLife = 30; g.enemies.push_back(e); }
         for (int i = 0; i < neon::kEnemyTypeCount; i++) {
             neon::Enemy e{}; e.type = i; e.uid = 500 + i; e.x = g.playerX + ((i % 7) - 3) * .21f; e.y = g.playerY + .55f - (i / 7) * .22f;
             e.r = neon::kEnemyDefs[i].r; e.hp = e.maxHp = 100; e.speed = 0; g.enemies.push_back(e);
