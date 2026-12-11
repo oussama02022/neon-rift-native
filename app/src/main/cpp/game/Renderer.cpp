@@ -1383,9 +1383,11 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             static const float kCompHalf[kCompanionCount] = {19, 19, 19, 18, 16, 24, 19, 18, 18, 22, 18, 21};
             static const float kFlapHz[kCompanionCount] = {22, 0, 18, 0, 0, 12, 9, 0, 0, 7, 0, 6};  // rad/s; 0 = rigid body
             const int ci = g.companionIndex;
-            const float hh = kCompHalf[ci] * (g.compFireAnim > 0 ? 1.0f : 1.0f);
+            const float hh = kCompHalf[ci] * (1.0f + .035f * std::sin(t * 2.6f + ph));  // idle breathing
             const float bob = 1.5f * std::sin(t * 3.0f) + (ci == 1 || ci == 3 || ci == 10 ? 2.2f * std::sin(t * 2.2f + ph) : 0.0f);
             const float spd = std::hypot(g.compVx, g.compVy) * g.height * .5f;
+            // banking: lean into sideways drift (owner: smoother, livelier movement)
+            { const float lat = (-std::sin(rot) * g.compVx + std::cos(rot) * g.compVy) * g.height * .5f; rot += std::max(-1.0f, std::min(1.0f, lat / 300.0f)) * .22f; }
             const float ex = std::cos(rot), ey = std::sin(rot);
             // aura: soft pulse in the companion colour behind the body
             glow(cx, cy + bob, hh * 1.5f, C(cc, spA * (.20f + .08f * std::sin(t * 4 + ph) + (g.compFireAnim > 0 ? .2f : 0.0f))));
