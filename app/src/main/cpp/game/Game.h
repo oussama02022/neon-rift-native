@@ -80,6 +80,7 @@ struct Bullet {
     float blast = 0;             // shell blast radius (px)
     int bounce = 0, bounceCount = 0; float bounceRange = 0;  // disc / infinity beam: redirect to the next enemy (bullet.js infinityBeam)
     std::vector<int> bounceHit;  // uids already bounced off
+    int lockUid = -1;            // owner: homing bullets keep their target until it dies, then pick the next one
     float fireCd = 0;            // flame trail: seconds until the next fire patch (bullet.js leaveFire)
     bool aiMine = false;         // enemyAI.js zone mine (counted against its own cap)
     float exR = 0, exDmg = 0;    // mortar shell (companions.js explodeOnHit): blast radius px / damage on first hit or when it expires
@@ -465,6 +466,7 @@ public:
     bool companionOn = true;  // state.companions.active is non-empty (the app sets it from the equipped companion; tests keep the drone)
     float companionAngle = 0;
     // companions.js _compMove: free roaming inside a ring around the player (world units); compPlaced = position initialised
+    float compFx = 0, compFy = 1, compDrift = 0;  // owner: personality stance (smoothed facing, drift clock)
     float compX = 0, compY = 0, compVx = 0, compVy = 0, compGa = 0, compGr = 0, compGt = -1, compPan = 0, compDashCd = 0, compStrafeT = 0, compStrafeDir = 1;
     bool compPlaced = false;
     struct WpArc { float x1, y1, x2, y2, t, r, g, b; };  // weaponProcs.js _wpArcs: visible lightning of the ARC proc (0.18 s)

@@ -175,12 +175,32 @@ void Game::moveCompanion(float dt) {
         compX = playerX + std::cos(a) * R; compY = playerY + std::sin(a) * R;
     }
     const float maxSp = std::max(170.0f, base::SPEED * speedMul() * 1.2f) * k;
-    if ((compGt -= dt) <= 0) { compGa = crnd() * 6.2831853f; compGr = R * (.5f + crnd() * 1.1f); compGt = .8f + crnd() * 1.6f; }
     const bool melee = comp.behavior == 5;
     // current target: nearest living enemy inside the weapon range
     const Enemy* tg = nullptr; float tdd = comp.range * k; tdd *= tdd;
     for (const Enemy& e : enemies) { const float dx = e.x - compX, dy = e.y - compY, dd = dx * dx + dy * dy; if (e.hp > 0 && dd <= tdd) { tdd = dd; tg = &e; } }
-    float gx = playerX + std::cos(compGa) * compGr, gy = playerY + std::sin(compGa) * compGr;
+    // owner: each companion keeps its own station instead of roaming at random around the player. The stance is an anchor relative
+    // to where the ship is heading (smoothed), with a slow drift so it never looks pinned; shooters then kite/strafe on top (below).
+    float gx, gy;
+    {
+        static const float kDist[12] = {.9f, .85f, 1.0f, .55f, .7f, .9f, .9f, .9f, 1.35f, 1.0f, .8f, 1.2f};
+        static const float kSide[12] = {.9f, -.8f, .6f, -.4f, 0.0f, 1.0f, -.9f, .7f, -.6f, -1.0f, .8f, .5f};  // radians off "behind the ship"
+        float bx = touchActive ? -moveDx : -compFx, by = touchActive ? -moveDy : -compFy;
+        const float bl = std::max(1e-6f, std::hypot(bx, by)); bx /= bl; by /= bl;
+        const float fk = 1 - std::exp(-1.6f * dt);
+        compFx += (bx - compFx) * fk; compFy += (by - compFy) * fk;
+        compDrift += dt;
+        const int ci = companionIndex;
+        float ang = std::atan2(compFy, compFx) + kSide[ci] + .28f * std::sin(compDrift * .7f + ci * 1.7f);
+        float rr = R * kDist[ci] * (1 + .12f * std::sin(compDrift * .9f + ci));
+        if (comp.behavior == 4) {  // aegis stands between the ship and the nearest threat (enemy bullet first, then enemy)
+            float tx = 0, ty = 0, bd2 = 1e12f; bool found = false;
+            for (const Bullet& b : bullets) { if (!b.enemy || b.mine) continue; const float d2 = (b.x - playerX) * (b.x - playerX) + (b.y - playerY) * (b.y - playerY); if (d2 < bd2 && d2 < 300 * 300 * k * k) { bd2 = d2; tx = b.x; ty = b.y; found = true; } }
+            if (!found) for (const Enemy& e : enemies) { if (e.hp <= 0) continue; const float d2 = (e.x - playerX) * (e.x - playerX) + (e.y - playerY) * (e.y - playerY); if (d2 < bd2 && d2 < 450 * 450 * k * k) { bd2 = d2; tx = e.x; ty = e.y; found = true; } }
+            if (found) { ang = std::atan2(ty - playerY, tx - playerX); rr = R * .75f; }
+        }
+        gx = playerX + std::cos(ang) * rr; gy = playerY + std::sin(ang) * rr;
+    }
     if (melee && tg && std::hypot(tg->x - playerX, tg->y - playerY) < R * 3.2f) {
         const float stand = std::max(comp.range * .7f * k, (tg->r + 26) * k), ang = std::atan2(compY - tg->y, compX - tg->x);
         gx = tg->x + std::cos(ang) * stand; gy = tg->y + std::sin(ang) * stand;

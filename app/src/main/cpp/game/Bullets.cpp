@@ -61,15 +61,19 @@ void Game::updateBullets(float dt) {
         if ((homing > 0 || swarm || rb[RB_HOMING] > 0) && !b.enemy && b.life > 0) {  // steer towards the nearest enemy
             int best = -1;
             float bd = 1e9f;
-            for (int i = 0; i < (int)enemies.size(); i++) {
-                const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
-                if (enemies[i].hp > 0 && dd < bd) { bd = dd; best = i; }
-            }
+            if (b.lockUid >= 0) for (int i = 0; i < (int)enemies.size(); i++) if (enemies[i].uid == b.lockUid && enemies[i].hp > 0) { best = i; break; }  // owner: stay on the locked target
+            if (best < 0)
+                for (int i = 0; i < (int)enemies.size(); i++) {
+                    const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
+                    if (enemies[i].hp > 0 && dd < bd) { bd = dd; best = i; }
+                }
+            if (best >= 0) b.lockUid = enemies[best].uid;
             if (best >= 0) {
                 const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
                 const float want = std::atan2(enemies[best].y - b.y, enemies[best].x - b.x);
-                const float maxTurn = homing > 0 || swarm ? (2.0f + (swarm ? 4.0f : (float)homing)) * dt : 0.0f;
                 const float off = std::remainder(want - cur, 2 * kPi);
+                // owner: a bolt that overshot swings round in a wide smooth arc (turn rate grows with the angle to the target) instead of orbiting
+                const float maxTurn = homing > 0 || swarm ? (2.0f + (swarm ? 4.0f : (float)homing)) * (1.0f + 1.6f * std::min(1.0f, std::fabs(off) / kPi)) * dt : 0.0f;
                 float diff = std::clamp(off, -maxTurn, maxTurn);
                 if (rb[RB_HOMING] > 0) diff += (off - diff) * std::min(1.0f, rb[RB_HOMING] * dt * 4);  // relic homing (bullet.js)
                 b.vx = std::cos(cur + diff) * speed;
@@ -103,6 +107,7 @@ void Game::updateBullets(float dt) {
             }
         }
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (b.enemy && !b.mine && !b.shell && b.life > 0 && std::hypot(b.x - playerX, b.y - playerY) > std::hypot((float)width, (float)height) * 1.3f / height) b.life = 0;  // owner: enemy bolts fade once far outside the screen instead of drifting on
     }
     const float damageMul = 1.0f  /* companions.js has no aegis damage reduction: only _compShield deletes bullets */;
     const float cell = 70 * 2.0f / height;  // CONFIG.GRID_SIZE
