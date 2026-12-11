@@ -178,7 +178,8 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     else g_step.frame(dt, [](float d) { g_game.interpCapture(); g_game.update(d); }, false);  // a >0.1s stall (e.g. back from background) resets inside frame()
     const auto t1 = std::chrono::steady_clock::now();
     // Sounds read the events after update() and BEFORE Fx::update(), which clears them.
-    g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count());
+    { neon::audio::AudioBridge::Listener ls{g_game.playerX, g_game.playerY, g_game.height > 0 ? (float)g_game.width / g_game.height : 1.0f, 1.0f};  // world: the screen height spans 2 units
+      g_bridge.consume(g_game.events, std::chrono::duration<double, std::milli>(now.time_since_epoch()).count(), &ls); }
     g_fx.particleCap = kParticleCap;
     g_fx.starFraction = kStarFraction;
     g_fx.update(dt, g_game);

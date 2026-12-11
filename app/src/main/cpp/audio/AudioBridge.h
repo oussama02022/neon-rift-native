@@ -16,7 +16,9 @@ namespace neon::audio {
 class AudioBridge {
 public:
     explicit AudioBridge(Mixer& m) : mixer_(m) {}
-    void consume(const std::vector<Event>& events, double nowMs);
+    // Listener = the player's world position and half the visible area; enemy-side sounds are then panned left/right and softened with distance
+    struct Listener { float x = 0, y = 0, halfW = 0, halfH = 0; };
+    void consume(const std::vector<Event>& events, double nowMs, const Listener* l = nullptr);
 
     // Pure mapping, exposed for tests. Returns false when the event makes no sound.
     static bool map(const Event& e, Sfx& sfx, int& variant);

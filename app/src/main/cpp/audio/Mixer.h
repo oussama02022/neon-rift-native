@@ -44,7 +44,7 @@ public:
     void setSample(Sfx id, int variant, std::shared_ptr<const Sample> s);
     // Same rules as sfx(name, who): min-gap throttle, voice-count gating by priority, music ducking,
     // ±5% pitch jitter (unless fixed pitch) and the rising "xp chain" pitch. Returns true when it was played.
-    bool trigger(Sfx id, double nowMs, int variant = -1);
+    bool trigger(Sfx id, double nowMs, int variant = -1, float pan = 0, float atten = 1);  // pan -1..1 and atten 0..1: positional sounds (owner)
     // Fills every sound that has no sample yet with the one fallbackFor() names (AudioConfig.h). Call after the bank is
     // loaded; returns how many sounds were filled. Sounds that already have a sample are never touched.
     int applyFallbacks();
@@ -71,8 +71,8 @@ public:
     int dropped(Sfx s) const { return dropped_[(int)s]; }
 
 private:
-    struct Cmd { enum Type : std::uint8_t { Play, Duck } type; const Sample* s; float a, b; };
-    struct Voice { const Sample* s = nullptr; double pos = 0, step = 1; bool active = false; float gain = 1; };
+    struct Cmd { enum Type : std::uint8_t { Play, Duck } type; const Sample* s; float a, b; float pan = 0; };
+    struct Voice { const Sample* s = nullptr; double pos = 0, step = 1; bool active = false; float gain = 1, gl = 1, gr = 1; };
 
     bool push(const Cmd& c);
     float rnd();  // [0,1) deterministic xorshift, game thread only
