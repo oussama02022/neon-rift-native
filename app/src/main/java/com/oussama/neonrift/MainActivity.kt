@@ -221,7 +221,7 @@ class MainActivity : Activity() {
         set(v) { field = v; if (v == "menu") AdsBridge.showBanner(this) else AdsBridge.hideBanner() }
     private var root: FrameLayout? = null
     private var hudText: TextView? = null
-    private var weaponButton: TextView? = null
+    private var weaponButton: WeaponSwitchView? = null
     private var fireButton: TextView? = null
     private var hudView: InGameHudView? = null
     private var bannerView: BannerView? = null
@@ -262,7 +262,7 @@ class MainActivity : Activity() {
         val k = SettingsStore.int(this, "buttonsSize").coerceIn(60, 150) / 100f
         for (v in listOf<View?>(dashButton, weaponButton, nukeButton, hudButtons)) v?.apply { scaleX = k; scaleY = k }
     }
-    private var nukeButton: TextView? = null
+    private var nukeButton: NukeButtonView? = null
     /** joy-right: the action buttons mirror to the other side at once (the margin stays, only the anchored side changes). */
     private fun applyJoyPosition() {
         val g = if (SettingsStore.str(this, "joyPos") == "right") Gravity.START else Gravity.END
@@ -301,7 +301,7 @@ class MainActivity : Activity() {
             nukeButton?.apply {
                 visibility = if (ns[0] > 0) View.VISIBLE else View.GONE
                 alpha = (if (ns[1] > 0) 1f else .45f) * buttonsAlpha
-                text = if (ns[1] > 0) "☢${ns[1].toInt()}" else "${ns[2].toInt()}%"
+                set(ns[1].toInt(), ns[2].toInt())
             }
             if (storyLevel == 0 && challengeItem == null && dailySeed == 0) {  // endlessStartWave -> saveGame
                 val q = NativePlatform.nativeRunSaveSeq()
@@ -323,7 +323,7 @@ class MainActivity : Activity() {
                         if (fb.visibility != nv) { fb.visibility = nv; if (!show) view.setFire(if (SettingsStore.str(this@MainActivity, "fireMode") == "hybrid") 2 else 1, false) }
                     }
                     if (ws == null || w == null) b.visibility = View.GONE
-                    else { b.visibility = View.VISIBLE; b.text = (if (ws[1] == 1) w.icon else "🔫") + "\n" + ws[2] + "/" + ws[3] }
+                    else { b.visibility = View.VISIBLE; b.set(if (ws[1] == 1) w.icon else "🔫", w.color, ws[2], ws[3], ws[1] == 1) }
                 }
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 view.eventsCleared().let { n -> if (n > lastEventsCleared) bannerView?.show("✔", BannerStrings.t(selectedLanguage, "we_cleared"), Color.rgb(82, 247, 160)); lastEventsCleared = n }
@@ -416,9 +416,7 @@ class MainActivity : Activity() {
         if (SettingsStore.bool(this, "dashAuto")) dashBtn.visibility = View.GONE
         dashButton = dashBtn
         // playerWeaponSwitch button: pistol <-> secondary; label shows the weapon in hand and its charges.
-        val wsBtn = text("🔫", 13f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            background = panelBackground(Color.argb(102, 82, 247, 255), Color.argb(238, 2, 4, 8)).apply { cornerRadius = dp(23).toFloat() }
+        val wsBtn = WeaponSwitchView(this).apply {
             visibility = View.GONE
             setOnClickListener {
                 val ok = view.switchWeapon()
@@ -446,9 +444,7 @@ class MainActivity : Activity() {
         }
         frame.addView(fireBtn, FrameLayout.LayoutParams(dp(90), dp(90), Gravity.BOTTOM or sideG).apply { bottomMargin = dp(176); if (joyR) leftMargin = dp(24) else rightMargin = dp(24) })  // owner 46: mirrors with the joystick side (input.js joyOnRight)
         fireButton = if (fireMode != 0) fireBtn else null
-        val nukeBtn = text("☢", 22f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            background = panelBackground(Color.rgb(255, 80, 80), Color.argb(200, 30, 10, 20))
+        val nukeBtn = NukeButtonView(this).apply {
             visibility = View.GONE
             setOnClickListener { if (view.nuke()) audio?.click() }
         }
