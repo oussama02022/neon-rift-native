@@ -406,6 +406,7 @@ void Game::guardMove(Enemy& g, float dt) {
 
 // ------------------------------------------------------------------ per-frame update (bossUpdate / bossUpdateMovement)
 void Game::updateBoss(float dt) {
+    if (boss.active) { bossRumbleT -= dt; if (bossRumbleT <= 0) { bossRumbleT = boss.phase >= 2 ? .75f : 1.05f; emit(EvType::Cue, boss.x, boss.y, 0, 1, 1, 1, CUE_BOSS_RUMBLE); } }
     boss.phaseFlash = std::max(0.0f, boss.phaseFlash - dt);
     aiTick(dt);  // enemyAI.js: player reader + hit detection (runs from bulletsUpdate in the original)
     for (float& t : sandstorm) t -= dt;  // sandstorm special: the 0.6x speed ends after 2 s even if the boss is gone

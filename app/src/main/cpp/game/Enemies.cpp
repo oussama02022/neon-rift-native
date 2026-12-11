@@ -42,6 +42,7 @@ void Game::spawnOne(int type, float angle, float extra) {
     const float rad = std::max(width, height) * .62f + 80 + extra;
     const float reach = rad * 2.0f / height;
     enemies.push_back(makeEnemy(type, playerX + std::cos(angle) * reach, playerY + std::sin(angle) * reach));
+    emit(EvType::Cue, playerX + std::cos(angle) * reach, playerY + std::sin(angle) * reach, 0, 1, 1, 1, CUE_ENEMY_SPAWN);
 }
 
 void Game::spawnEnemy() {

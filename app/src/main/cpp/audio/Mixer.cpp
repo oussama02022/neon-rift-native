@@ -82,7 +82,7 @@ int Mixer::category(Sfx id) {
     switch (id) {
         case Sfx::CompanionHit: case Sfx::CompanionDown: return 2;
         case Sfx::Hit: case Sfx::Crit: case Sfx::BossHit: case Sfx::EnemyDie: case Sfx::EnemyShoot: case Sfx::BossShoot:
-        case Sfx::BossSpawn: case Sfx::BossPhase: case Sfx::BossDie: case Sfx::MeteorWarn: case Sfx::MeteorFall: case Sfx::MeteorAlert: return 1;
+        case Sfx::EnemySpawn: case Sfx::BossRumble: case Sfx::BossSpawn: case Sfx::BossPhase: case Sfx::BossDie: case Sfx::MeteorWarn: case Sfx::MeteorFall: case Sfx::MeteorAlert: return 1;
         case Sfx::Click: case Sfx::MenuHover: case Sfx::MenuOpen: case Sfx::MenuClose: case Sfx::Unlock: case Sfx::Error:
         case Sfx::Achievement: case Sfx::LevelWin: case Sfx::LevelLose: case Sfx::Gameover: return 3;
         default: break;
