@@ -177,7 +177,7 @@ class MainActivity : Activity() {
                     showMainMenu()
                 }
                 NativeMenuView.Action.EXIT -> showExitConfirm()
-                else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
+                else -> android.widget.Toast.makeText(this, CommonStrings.soon(selectedLanguage), android.widget.Toast.LENGTH_SHORT).show()
             }
         })
         // original #pgCorner: Play Games achievements + leaderboard buttons, top-right of the menu

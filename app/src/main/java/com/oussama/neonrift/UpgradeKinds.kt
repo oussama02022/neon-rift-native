@@ -27,7 +27,7 @@ object UpgradeKinds {
     }
     fun label(lang: String, id: String): String {
         val a = t[lang] ?: t.getValue("en")
-        return when (kindOf(id)) { "temp" -> a[1]; "nuke" -> a[2]; "rare" -> a[3]; "perk" -> if (lang == "ar") "خاص" else "SPECIAL"; else -> a[0] }
+        return when (kindOf(id)) { "temp" -> a[1]; "nuke" -> a[2]; "rare" -> a[3]; "perk" -> CommonStrings.special(lang); else -> a[0] }
     }
     /** Tag colour: temp and rare gold, others cyan. */
     fun color(id: String) = when (kindOf(id)) { "temp", "rare" -> 0xFFFFD166.toInt(); else -> 0xFF52F7FF.toInt() }
