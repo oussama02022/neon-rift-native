@@ -22,7 +22,7 @@ bool AudioBridge::map(const Event& e, Sfx& sfx, int& variant) {
         case EvType::Cue: {
             static const Sfx cue[] = {Sfx::Dash, Sfx::DashReady, Sfx::ExtraEvent, Sfx::Coin, Sfx::SkinShield, Sfx::SkinBlock, Sfx::SkinPhase, Sfx::SkinPulse, Sfx::CompanionHit, Sfx::CompanionDown, Sfx::Default /* CUE_PROC */,
                                       Sfx::EnemyShoot, Sfx::BossShoot, Sfx::BossPhase, Sfx::NukeFire, Sfx::NukeReady, Sfx::MeteorWarn, Sfx::MeteorFall, Sfx::MeteorAlert,
-                                      Sfx::WeaponCharge, Sfx::WeaponOut, Sfx::Power, Sfx::Default /* CUE_COMP_SND */, Sfx::Unlock};
+                                      Sfx::WeaponCharge, Sfx::WeaponOut, Sfx::Power, Sfx::Default /* CUE_COMP_SND */, Sfx::Unlock, Sfx::MoveHum};
             static_assert(sizeof(cue) / sizeof(cue[0]) == kCueCount, "one sound per CueId");
             if (e.a == CUE_PROC) {  // weaponProcs.js sfx('proc_' + type)
                 static const Sfx proc[] = {Sfx::ProcBleed, Sfx::ProcSlow, Sfx::ProcPoison, Sfx::ProcArc, Sfx::ProcPull, Sfx::ProcBurn, Sfx::ProcStun};

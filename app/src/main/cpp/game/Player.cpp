@@ -26,6 +26,7 @@ void Game::updatePlayer(float dt, float aspect) {
         const float spd = base::SPEED * speedMul();
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
+        if (magnitude > .15f) { moveHumT -= dt; if (moveHumT <= 0) { moveHumT = .3f; emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_MOVE); } }
     }
     {   // player.js: aim at the nearest visible target, otherwise head where the ship moves; keep the last angle when idle
         float tx, ty;

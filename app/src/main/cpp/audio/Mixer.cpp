@@ -88,7 +88,7 @@ int Mixer::category(Sfx id) {
         default: break;
     }
     if (id >= Sfx::Shoot && id <= Sfx::ProcKnock) return 0;
-    if (id == Sfx::Dash || id == Sfx::DashReady || id == Sfx::PlayerHurt || id == Sfx::Heal || id == Sfx::Lifesteal) return 0;
+    if (id == Sfx::MoveHum || id == Sfx::Dash || id == Sfx::DashReady || id == Sfx::PlayerHurt || id == Sfx::Heal || id == Sfx::Lifesteal) return 0;
     return -1;  // everything else follows only the general effects volume
 }
 

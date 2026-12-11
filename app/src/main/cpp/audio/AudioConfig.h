@@ -25,7 +25,7 @@ namespace neon::audio {
     X(Xp, "xp", 75, 0) X(Coin, "coin", 75, 0) X(CompanionHit, "companion_hit", 140, 0) X(Dash, "dash", 100, 1) X(DashReady, "dash_ready", 0, 2) \
     X(Heal, "heal", 90, 1) X(Lifesteal, "lifesteal", 150, 0)                                                          \
     X(SkinShield, "skin_shield", 80, 1) X(SkinBlock, "skin_block", 80, 1) X(SkinPhase, "skin_phase", 80, 1) X(SkinPulse, "skin_pulse", 80, 2) \
-    X(ExtraPickup, "extra_pickup", 0, 2) X(ExtraEvent, "extra_event", 0, 2) X(PlayerHurt, "player_hurt", 140, 2)       \
+    X(MoveHum, "move_hum", 260, 0) X(ExtraPickup, "extra_pickup", 0, 2) X(ExtraEvent, "extra_event", 0, 2) X(PlayerHurt, "player_hurt", 140, 2)       \
     X(BossSpawn, "boss_spawn", 0, 2) X(BossPhase, "boss_phase", 0, 2) X(BossDie, "boss_die", 0, 2)                    \
     X(NukeFire, "nuke_fire", 0, 2) X(NukeReady, "nuke_ready", 0, 2) X(Nuke, "nuke", 100, 2)                           \
     X(Gameover, "gameover", 0, 2) X(Level, "level", 0, 2) X(LevelWin, "level_win", 0, 2) X(LevelLose, "level_lose", 0, 2) \

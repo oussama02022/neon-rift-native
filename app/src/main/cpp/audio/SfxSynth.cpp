@@ -276,6 +276,7 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::EnemyShoot: { const float v = s.rv(.06f); T(Tone(520 * v).to(240 * v).dur(.09f).sq().vol(.05f).lp(1800)); break; }
         case Sfx::BossShoot: { const float v = s.rv(.05f); T(Tone(330 * v).to(120 * v).dur(.15f).saw().vol(.08f).lp(1500)); T(Tone(90).to(50).dur(.13f).vol(.11f)); break; }
         case Sfx::Lifesteal: T(Tone(E5).to(A5).dur(.12f).vol(.12f)); T(Tone(A5).at(.06f).dur(.1f).vol(.09f)); break;
+        case Sfx::MoveHum: N(Noise(.34f, .035f, LP, 520).to(380).atk(.08f)); T(Tone(92).to(78).dur(.3f).tri().vol(.035f)); break;  // owner: very soft engine hum
         case Sfx::Dash: N(Noise(.15f, .12f, BP, 600).to(3200).q(.9f).atk(.02f)); T(Tone(1100).to(450).dur(.12f).vol(.07f)); break;
         case Sfx::DashReady: T(Tone(880).dur(.16f).vol(.14f)); T(Tone(1318.5f).at(.075f).dur(.16f).vol(.14f)); break;  // dash.js _dashReadyFeedback
         case Sfx::Power: s.arp({E5, A5, E6}, .06f, .15f, .15f, Wave::Triangle); break;
