@@ -5,7 +5,7 @@ import android.content.Context
 /** Persistent player settings (same keys/defaults as the original settings panel). */
 object SettingsStore {
     private val boolDefaults = mapOf(
-        "sound" to true, "music" to true,
+        "sound" to true, "music" to true, "haptics" to true,
         "dashAuto" to false, "autoPause" to true, "autoPauseBlur" to true, "autoPauseVisibility" to true, "autoPauseAudio" to true
     )
     private val intDefaults = mapOf(

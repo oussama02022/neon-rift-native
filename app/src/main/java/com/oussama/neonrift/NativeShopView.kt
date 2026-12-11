@@ -38,7 +38,7 @@ class NativeShopView(
     private fun s(k: String) = MetaData.t(language, k)
     private fun relicName(id: String) = id + "_name"
     private fun relicDesc(id: String) = id + "_desc"
-    private fun soon() = if (language == "ar") "قريباً" else "Coming soon"
+    private fun soon() = CommonStrings.soon(language)
     private fun al(left: Boolean) = if (left != rtl) Paint.Align.LEFT else Paint.Align.RIGHT
     private fun txt(c: Canvas, t: String, x: Float, y: Float, size: Float, col: Int, tf: android.graphics.Typeface, a: Paint.Align, sp: Float = 0f) =
         NeonUi.label(c, t, x, y, size, col, tf, a, sp, p)

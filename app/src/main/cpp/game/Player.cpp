@@ -17,6 +17,10 @@ void Game::moveInput(float& dx, float& dy) const {
 }
 
 void Game::updatePlayer(float dt, float aspect) {
+    if (playerHp > 0 && playerMaxHp > 0 && playerHp / playerMaxHp < .3f) {  // owner: low-health heartbeat (sound only), faster the lower it gets
+        heartT -= dt;
+        if (heartT <= 0) { heartT = .55f + 1.0f * (playerHp / playerMaxHp); emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_HEARTBEAT); }
+    } else heartT = 0;
     if (touchActive && dashT <= 0) {  // dash.js: movement input is ignored while dashing
         float dx, dy;
         moveInput(dx, dy);
@@ -26,6 +30,7 @@ void Game::updatePlayer(float dt, float aspect) {
         const float spd = base::SPEED * speedMul();
         playerX += dx * spd * dt * 2.0f / height;
         playerY += dy * spd * dt * 2.0f / height;
+        if (magnitude > .15f) { moveHumT -= dt; if (moveHumT <= 0) { moveHumT = .3f; emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_MOVE); } }
     }
     {   // player.js: aim at the nearest visible target, otherwise head where the ship moves; keep the last angle when idle
         float tx, ty;

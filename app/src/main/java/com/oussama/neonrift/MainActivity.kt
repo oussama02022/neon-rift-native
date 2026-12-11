@@ -177,7 +177,7 @@ class MainActivity : Activity() {
                     showMainMenu()
                 }
                 NativeMenuView.Action.EXIT -> showExitConfirm()
-                else -> android.widget.Toast.makeText(this, if (ar) "قريباً" else "Coming soon", android.widget.Toast.LENGTH_SHORT).show()
+                else -> android.widget.Toast.makeText(this, CommonStrings.soon(selectedLanguage), android.widget.Toast.LENGTH_SHORT).show()
             }
         })
         // original #pgCorner: Play Games achievements + leaderboard buttons, top-right of the menu
@@ -279,11 +279,20 @@ class MainActivity : Activity() {
     private var gameOverOverlay: View? = null
     private var perfText: android.widget.TextView? = null
     private var perfTick = 0
+    @Suppress("DEPRECATION")
+    private fun buzz(ms: Long) {
+        try {
+            val v = if (android.os.Build.VERSION.SDK_INT >= 31) (getSystemService(android.os.VibratorManager::class.java)).defaultVibrator
+                    else getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
+            if (android.os.Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createOneShot(ms, 110)) else v.vibrate(ms)
+        } catch (_: Throwable) { }
+    }
     private val hudTick = object : Runnable {
         override fun run() {
             val view = gameView ?: return
             val bits = view.sfx()
             audio?.events(bits and 0xFF)
+            if (bits and ((1 shl 5) or (1 shl 7)) != 0 && SettingsStore.bool(this@MainActivity, "haptics")) buzz(if (bits and (1 shl 7) != 0) 90L else 30L)  // owner: haptics on a hit / boss kill
             if (gameOverOverlay == null) audio?.music(if (bits and 256 != 0) "boss_a" else "game_a")  // the result screen keeps its victory/defeat track
             val cd = view.dashCooldown()
             lastDashCd = cd
