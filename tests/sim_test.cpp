@@ -542,6 +542,17 @@ static void testWeaponUpgrades() {
         for (auto& b : g.bullets) if (b.kind == neon::KIND_WEAPON + weapon) out.push_back(b);
         return out;
     };
+    for (int w = 0; w < neon::kWeaponCount; w++) {  // owner: every secondary weapon must really fire (the rocket lock never ended)
+        neon::Game g = quiet();
+        g.setSecondary(w);
+        g.enemies.push_back(dummy(neon::TANK, 1.2f, 0, 1e6f));
+        bool shot = false;
+        for (int i = 0; i < 180 && !shot; i++) {
+            run(g, 1);
+            for (auto& b : g.bullets) if (b.kind == neon::KIND_WEAPON + w) shot = true;
+        }
+        CHECK(shot, "every secondary weapon fires within 3 s");
+    }
     const auto a = fire(0, false), b = fire(0, true);
     CHECK(!a.empty() && b.size() == a.size() + 3 && b[0].pierce == a[0].pierce + 3, "shotgun pellets and slug upgrades");
     const auto s0 = fire(10, false), s1 = fire(10, true);

@@ -24,7 +24,7 @@ bool Game::nearestVisibleTarget(float aspect, float& tx, float& ty) const {
 
 void Game::updatePlayerWeapons(float dt, float aspect) {
     fireTimer_ -= dt;
-    if (rocketLockT_ > 0) rocketLockT_ -= dt;
+    if (rocketLockT_ > 0) { rocketLockT_ -= dt; if (rocketLockT_ < 0) rocketLockT_ = 0; }  // 0 = lock finished (-1 = idle), else the lock never ended
     tickWeaponCharge(dt);
     hitTimer = std::max(0.0f, hitTimer - dt);
 
