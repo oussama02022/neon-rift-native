@@ -114,6 +114,12 @@ object LegacyImport {
     internal fun apply(c: Context, d: Map<String, String>): Boolean {
         var any = false
 
+        // owner: the original sends its player UUID to the purchase-verify server (iap.js); keep the same id so the server still sees the same player
+        d["neon_player_uuid_v1"]?.takeIf { it.length in 11..80 && it.all { ch -> ch.isLetterOrDigit() || ch == '-' || ch == '_' } }?.let { u ->
+            val ip = c.getSharedPreferences("neon_iap", Context.MODE_PRIVATE)
+            if (ip.getString("uuid", null).isNullOrEmpty()) ip.edit().putString("uuid", u).apply()
+        }
+
         obj(d, "neon_meta_v1")?.let { m ->
             any = true
             val e = c.getSharedPreferences("neon_meta", Context.MODE_PRIVATE).edit()

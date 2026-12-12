@@ -471,3 +471,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-12 | Claude | Owner 81 (سحابة) | (هذا الدمج) | CloudImport.kt, PlayGamesBridge.kt, LegacyImport.kt | ⏳ CI | استرجاع حفظ Saved Games للعبة الأصلية على ملف فارغ (قراءة فقط)؛ لم يُجرَّب على جهاز |
 | 2026-12-12 | Claude | Owner 81 (رفع سحابي) | (هذا الدمج) | CloudSave.kt, MainActivity.kt | ⏳ CI | رفع لقطة Saved Games v2 مع دمج لا يُنقص؛ لم يُجرَّب على جهاز |
 | 2026-12-12 | Claude | Owner (صاروخ + حجم السفن) | (هذا الدمج) | Bullets/Game.h/Renderer | ⏳ CI | الصاروخ: انحراف اللولب (sAge) + توجيه دائم نحو الأقرب؛ السفن عادت لحجم الأصل (≈58px) |
+| 2026-12-12 | Claude | Owner 81 (uuid) | (هذا الدمج) | LegacyImport.kt | ⏳ CI | استيراد neon_player_uuid_v1 إلى neon_iap.uuid ليرسله التحقق من الشراء كما في الأصل |
