@@ -164,8 +164,8 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
 
 // Player ship look (owner 75/76): drawn half-size per skin (narrow hulls get a little more so they don't look thin next to enemies),
 // and the bullet colour of each ship (crits stay one shared colour, see drawBullets).
-static constexpr float kShipHalf = 45.0f;
-static const float kShipScale[8] = {1.08f, 1.16f, 1.03f, .95f, 1.0f, 1.03f, 1.0f, 1.0f};
+static constexpr float kShipHalf = 36.8f;  // owner: back to the ORIGINAL on-screen length (about 58 px; the designed sprites fill their quad more than the old art, 40.625 * 0.906)
+static const float kShipScale[8] = {1.0f, 1.04f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 static const float kSkinBullet[8][3] = {{.35f, .85f, 1}, {1, .35f, .3f}, {.6f, .88f, 1}, {.3f, 1, .5f}, {1, .84f, .3f}, {.75f, .45f, 1}, {1, .55f, .15f}, {.7f, .65f, 1}};
 
 // Spectral ship: the atlas cell drawn as a 12x12 grid whose wing vertices sway like a spirit (centre line stays rigid).
@@ -923,7 +923,7 @@ void Renderer::lxBefore(const Game& g, const Fx& fx, float ppx, float ppy, float
     lxKick_ *= std::exp(-dt * 16); lxFlash_ = std::max(0.0f, lxFlash_ - dt * 14);
     const float alt = .5f + .5f * std::sin(t * 2.3f);
     const bool dashing = g.dashT > 0;
-    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = kShipHalf * kShipScale[(skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_] * 1.06f;
+    const float vis = dashing ? .65f : 1.0f, off = 6 + alt * 3.5f, half = kShipHalf * kShipScale[(skinIdx_ < 0 || skinIdx_ > 7) ? 0 : skinIdx_];
     quad(ppx + off * .62f, ppy + off, half * 1.1f, half * 1.1f, aim, 5.0f + (float)cell, C({0, 0, 0}, .3f * vis * (1 - alt * .2f)), false);
     quad(ppx + off * .5f, ppy + off * .82f, half * 1.02f, half * 1.02f, aim, 5.0f + (float)cell, C({0, 0, 0}, .2f * vis), false);
     if (dashing) {

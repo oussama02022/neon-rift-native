@@ -87,6 +87,7 @@ struct Bullet {
     float pHoming = 0;           // companion bolts (firefly 0.4 / owl 0.6): na = cur + diff * pHoming * dt * 4 towards the nearest enemy
     float ox = NAN, oy = NAN;    // render interpolation (previous step position)
     float spiral = 0;            // rocket: corkscrew turn rate (rad/s) while flying
+    float sAge = 0;              // rocket: seconds flown (the corkscrew offset is sin(14 t) * spiral / 14: zero at launch, zero mean)
     float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
 };
 

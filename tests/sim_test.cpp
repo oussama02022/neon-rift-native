@@ -553,6 +553,15 @@ static void testWeaponUpgrades() {
         }
         CHECK(shot, "every secondary weapon fires within 3 s");
     }
+    {  // owner: a rocket launched at a stationary enemy must actually reach it (the corkscrew used to leave a constant heading error)
+        for (float ey : {0.0f, 0.12f, -0.15f}) {
+            neon::Game g = quiet();
+            g.setSecondary(5);
+            g.enemies.push_back(dummy(neon::TANK, 0.9f, ey, 1e6f));
+            for (int i = 0; i < 150; i++) run(g, 1);
+            CHECK(g.enemies.back().hp < 1e6f - 50, "rocket reaches a stationary enemy (its blast hurts it)");
+        }
+    }
     const auto a = fire(0, false), b = fire(0, true);
     CHECK(!a.empty() && b.size() == a.size() + 3 && b[0].pierce == a[0].pierce + 3, "shotgun pellets and slug upgrades");
     const auto s0 = fire(10, false), s1 = fire(10, true);

@@ -89,12 +89,13 @@ void Game::updateBullets(float dt) {
             }
         }
         if (!b.enemy && b.spiral != 0 && b.life > 0) {  // corkscrew flight: the heading oscillates around the straight line
-            const float speed = std::hypot(b.vx, b.vy), na = std::atan2(b.vy, b.vx) + std::cos(b.life * 14.0f) * b.spiral * dt;
+            b.sAge += dt;  // owner: integrating cos(life) from a random phase left a constant heading error, so rockets flew off to the side
+            const float speed = std::hypot(b.vx, b.vy), na = std::atan2(b.vy, b.vx) + std::cos(b.sAge * 14.0f) * b.spiral * dt;
             b.vx = std::cos(na) * speed; b.vy = std::sin(na) * speed;
         }
         // meta upgrades rocket_guidance (+0.15) / swarm_homing (+0.1) add homing strength: na = cur + diff * strength * dt * 4 (bullet.js)
         if (!b.enemy && b.life > 0 && (b.kind == KIND_WEAPON + 5 || swarm)) {
-            const float hs = b.kind == KIND_WEAPON + 5 ? .15f * weaponUp[5][2] : .1f * weaponUp[8][1];
+            const float hs = b.kind == KIND_WEAPON + 5 ? std::max(.15f * weaponUp[5][2], b.spiral > 0 ? .35f : 0.f) : .1f * weaponUp[8][1];  // owner: the locked-on rocket always steers to the nearest enemy
             int best = -1; float bd = 1e9f;
             for (int i = 0; i < (int)enemies.size(); i++) {
                 const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;
