@@ -46,7 +46,7 @@ object LegacyImport {
             f.edit().putInt("tries", f.getInt("tries", 0) + 1).apply()
             readDump(act, 0, false) { dump ->
                 if (dump == null) return@readDump                       // load error / timeout: try again on the next start
-                if (dump.isEmpty() || hasNativeProgress(act)) { f.edit().putBoolean("done", true).apply(); return@readDump }
+                if (dump.isEmpty() || hasNativeProgress(act)) { f.edit().putBoolean("done", true).apply(); CloudImport.startIfNeeded(act); return@readDump }  // nothing local: try the Play Games cloud save
                 val ok = try { apply(act, dump) } catch (_: Throwable) { false }
                 if (ok) { f.edit().putBoolean("done", true).apply(); act.recreate() }
             }

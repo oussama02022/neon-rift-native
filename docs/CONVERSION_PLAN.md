@@ -468,3 +468,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-11 | Claude | Owner (HUD) | (هذا الدمج) | HudWeaponViews.kt, MainActivity.kt, Weapons.cpp | ⏳ CI | إصلاح الصاروخ، وأزرار السلاح والنووي مرسومة بدل الإيموجي |
 | 2026-12-12 | Claude | Owner (music) | (هذا الدمج) | assets/music/*.ogg, docs/MUSIC_CREDITS.md | ⏳ CI | موسيقى القائمة واللعب والزعيم استُبدلت بمقاطع جديدة؛ ترخيص مقطع الزعيم غير مؤكد |
 | 2026-12-12 | Claude | Owner 81 | (هذا الدمج) | LegacyImport.kt, MainActivity.kt | ⏳ CI | استيراد تقدّم اللعبة الأصلية (localStorage) عند التحديث؛ لم يُجرَّب على جهاز |
+| 2026-12-12 | Claude | Owner 81 (سحابة) | (هذا الدمج) | CloudImport.kt, PlayGamesBridge.kt, LegacyImport.kt | ⏳ CI | استرجاع حفظ Saved Games للعبة الأصلية على ملف فارغ (قراءة فقط)؛ لم يُجرَّب على جهاز |

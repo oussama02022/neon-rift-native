@@ -24,7 +24,7 @@ object PlayGamesBridge {
             PlayGamesSdk.initialize(activity.applicationContext)
             PlayGames.getGamesSignInClient(activity).isAuthenticated.addOnCompleteListener { task ->
                 signedIn = task.isSuccessful && task.result.isAuthenticated
-                if (!signedIn) Log.i(TAG, "not signed in (silent)")
+                if (!signedIn) Log.i(TAG, "not signed in (silent)") else CloudImport.startIfNeeded(activity)  // owner: restore the original game's cloud save on an empty profile
             }
         } catch (e: Throwable) {
             Log.w(TAG, "init failed", e)
@@ -36,6 +36,7 @@ object PlayGamesBridge {
         try {
             PlayGames.getGamesSignInClient(activity).signIn().addOnCompleteListener { task ->
                 signedIn = task.isSuccessful && task.result.isAuthenticated
+                if (signedIn) CloudImport.startIfNeeded(activity)
             }
         } catch (e: Throwable) {
             Log.w(TAG, "signIn failed", e)
