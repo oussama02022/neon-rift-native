@@ -1,0 +1,366 @@
+[
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_light_focused.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_light_focused.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_common_google_signin_btn_icon_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/common_google_signin_btn_icon_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_notification_tile_bg.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable/notification_tile_bg.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_notify_panel_notification_icon_bg.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-hdpi-v4/notify_panel_notification_icon_bg.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_common_google_signin_btn_text_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/common_google_signin_btn_text_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_admob_empty_layout.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-lite-23.6.0-11:/layout/admob_empty_layout.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_notification_bg_low_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-xhdpi-v4/notification_bg_low_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout-v21_notification_template_custom_big.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout-v21/notification_template_custom_big.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_browser_actions_context_menu_page.xml.flat",
+        "source": "com.oussama.neonrift.app-browser-1.8.0-3:/layout/browser_actions_context_menu_page.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_common_google_signin_btn_icon_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/common_google_signin_btn_icon_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_common_google_signin_btn_text_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/common_google_signin_btn_text_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_notify_panel_notification_icon_bg.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-mdpi-v4/notify_panel_notification_icon_bg.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_light.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_light.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_notification_bg_low_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-mdpi-v4/notification_bg_low_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_notification_bg_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-xhdpi-v4/notification_bg_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/xml_com_android_billingclient_phenotype.xml.flat",
+        "source": "com.oussama.neonrift.app-billing-7.1.1-16:/xml/com_android_billingclient_phenotype.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_dark_normal.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_dark_normal.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout-v21_notification_template_icon_group.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout-v21/notification_template_icon_group.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/raw_com_android_billingclient_heterodyne_info.flat",
+        "source": "com.oussama.neonrift.app-billing-7.1.1-16:/raw/com_android_billingclient_heterodyne_info"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_notification_bg_normal_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-hdpi-v4/notification_bg_normal_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_offline_dialog_default_icon_42dp.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/drawable/offline_dialog_default_icon_42dp.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_googleg_disabled_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/googleg_disabled_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_notification_bg_low_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-hdpi-v4/notification_bg_low_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_disabled.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_disabled.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_common_full_open_on_phone.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/common_full_open_on_phone.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_common_google_signin_btn_icon_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/common_google_signin_btn_icon_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_dark_focused.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_dark_focused.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/color_common_google_signin_btn_text_dark.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/color/common_google_signin_btn_text_dark.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_disabled.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_disabled.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_dark.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_dark.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_common_google_signin_btn_text_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/common_google_signin_btn_text_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_notify_panel_notification_icon_bg.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-v21_notification_action_background.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-v21/notification_action_background.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_common_full_open_on_phone.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/common_full_open_on_phone.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_browser_actions_context_menu_row.xml.flat",
+        "source": "com.oussama.neonrift.app-browser-1.8.0-3:/layout/browser_actions_context_menu_row.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_notification_bg_normal_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/color_common_google_signin_btn_text_light.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/color/common_google_signin_btn_text_light.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_googleg_disabled_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/googleg_disabled_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_common_google_signin_btn_icon_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/common_google_signin_btn_icon_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_dark_normal.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_dark_normal.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_notification_bg_low_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-xhdpi-v4/notification_bg_low_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_notification_bg.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable/notification_bg.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_googleg_disabled_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/googleg_disabled_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_notification_bg_low_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-hdpi-v4/notification_bg_low_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_custom_dialog.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout/custom_dialog.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_notification_bg_low.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable/notification_bg_low.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_googleg_standard_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/googleg_standard_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_notification_bg_normal_pressed.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-mdpi-v4/notification_bg_normal_pressed.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout-v21_notification_action.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout-v21/notification_action.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_light_normal.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_light_normal.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_notification_bg_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-hdpi-v4/notification_bg_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_googleg_standard_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/googleg_standard_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_common_google_signin_btn_text_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/common_google_signin_btn_text_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_dark.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_dark.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_notification_icon_background.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable/notification_icon_background.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-nodpi_ic_launcher_art.png.flat",
+        "source": "com.oussama.neonrift.app-main-24:/drawable-nodpi/ic_launcher_art.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_googleg_standard_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/googleg_standard_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_common_google_signin_btn_icon_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/common_google_signin_btn_icon_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/xml_image_share_filepaths.xml.flat",
+        "source": "com.oussama.neonrift.app-browser-1.8.0-3:/xml/image_share_filepaths.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/raw_com_android_billingclient_registration_info.binarypb.flat",
+        "source": "com.oussama.neonrift.app-billing-7.1.1-16:/raw/com_android_billingclient_registration_info.binarypb"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_light_focused.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_light_focused.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_notification_template_part_time.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout/notification_template_part_time.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_common_google_signin_btn_text_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/common_google_signin_btn_text_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_notification_bg_low_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-mdpi-v4/notification_bg_low_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_common_google_signin_btn_text_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/common_google_signin_btn_text_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/mipmap-anydpi_ic_launcher_round.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/mipmap-anydpi/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/mipmap-anydpi_ic_launcher.xml.flat",
+        "source": "com.oussama.neonrift.app-main-24:/mipmap-anydpi/ic_launcher.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_common_google_signin_btn_text_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/common_google_signin_btn_text_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_text_light_normal.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_text_light_normal.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_admob_close_button_black_circle_white_cross.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/drawable/admob_close_button_black_circle_white_cross.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_light.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_light.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/xml_gma_ad_services_config.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-lite-23.6.0-11:/xml/gma_ad_services_config.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_googleg_standard_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/googleg_standard_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout-v21_notification_action_tombstone.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout-v21/notification_action_tombstone.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xhdpi-v4_common_google_signin_btn_icon_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xhdpi-v4/common_google_signin_btn_icon_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-hdpi-v4_common_google_signin_btn_icon_light_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-hdpi-v4/common_google_signin_btn_icon_light_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_offline_ads_dialog.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/layout/offline_ads_dialog.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/color_common_google_signin_btn_tint.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/color/common_google_signin_btn_tint.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_googleg_disabled_color_18.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/googleg_disabled_color_18.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_admob_close_button_white_circle_black_cross.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/drawable/admob_close_button_white_circle_black_cross.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/layout_notification_template_part_chronometer.xml.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/layout/notification_template_part_chronometer.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_admob_close_button_white_cross.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/drawable/admob_close_button_white_cross.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_offline_dialog_background.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-ads-23.6.0-17:/drawable/offline_dialog_background.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable_common_google_signin_btn_icon_dark_focused.xml.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable/common_google_signin_btn_icon_dark_focused.xml"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-xxhdpi-v4_common_google_signin_btn_icon_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-xxhdpi-v4/common_google_signin_btn_icon_dark_normal_background.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_notification_bg_normal.9.png.flat",
+        "source": "com.oussama.neonrift.app-core-1.8.0-0:/drawable-mdpi-v4/notification_bg_normal.9.png"
+    },
+    {
+        "merged": "com.oussama.neonrift.app-release-23:/drawable-mdpi-v4_common_google_signin_btn_text_dark_normal_background.9.png.flat",
+        "source": "com.oussama.neonrift.app-play-services-base-18.5.0-4:/drawable-mdpi-v4/common_google_signin_btn_text_dark_normal_background.9.png"
+    }
+]

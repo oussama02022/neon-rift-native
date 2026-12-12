@@ -1,0 +1,155 @@
+ninja: Entering directory `/home/runner/work/neon-rift-native/neon-rift-native/app/.cxx/Debug/41b243ee/arm64-v8a'
+[1/40] Building CXX object CMakeFiles/neonrift.dir/game/Dash.cpp.o
+[2/40] Building CXX object CMakeFiles/neonrift.dir/game/Relics.cpp.o
+[3/40] Building CXX object CMakeFiles/neonrift.dir/game/SkinAbilities.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/SkinAbilities.cpp:21:10: warning: unused variable 'inRange' [-Wunused-variable]
+   21 |     auto inRange = [&](float x, float y, float r, float rangePx) { return std::hypot(x - playerX, y - playerY) < (rangePx + r) * k; };
+      |          ^~~~~~~
+1 warning generated.
+[4/40] Building CXX object CMakeFiles/neonrift.dir/game/WeaponProcs.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/WeaponProcs.cpp:112:139: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  112 |             bullets.push_back({a.x, a.y, std::cos(ang) * v, std::sin(ang) * v, 1.6f, 5.0f, std::max(8.0f, a.bullet), false, KIND_COMPANION});
+      |                                                                                                                                           ^
+1 warning generated.
+[5/40] Building CXX object CMakeFiles/neonrift.dir/game/Player.cpp.o
+[6/40] Building CXX object CMakeFiles/neonrift.dir/game/Game.cpp.o
+[7/40] Building CXX object CMakeFiles/neonrift.dir/game/Extras.cpp.o
+[8/40] Building CXX object CMakeFiles/neonrift.dir/game/Enemies.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp:125:139: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  125 |     Bullet b{e.x + c * (e.r + 4) * k, e.y + s * (e.r + 4) * k, c * kTkSpeed * k, s * kTkSpeed * k, kTkLife, kTkR, kTkDmg, true, KIND_SHELL};
+      |                                                                                                                                           ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp:240:117: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  240 |                 bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
+      |                                                                                                                     ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp:304:81: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  304 |                     Bullet m{e.x, e.y, 0, 0, 9.0f, 12, e.bullet, true, KIND_MINE};
+      |                                                                                 ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp:335:132: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  335 |                     bullets.push_back({e.x + ca * e.r * k, e.y + sa * e.r * k, ca * v, sa * v, 1.4f, 5, e.bullet, true, KIND_LANCER});
+      |                                                                                                                                    ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Enemies.cpp:371:154: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  371 |         bullets.push_back({e.x, e.y, std::cos(ang) * speedPx * k, std::sin(ang) * speedPx * k, life, 5, e.bullet > 0 ? e.bullet : 12.0f, true, KIND_ENEMY});
+      |                                                                                                                                                          ^
+5 warnings generated.
+[9/40] Building CXX object CMakeFiles/neonrift.dir/game/StoryEnemies.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryEnemies.cpp:34:111: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   34 |              homing ? 4.0f : 3.0f, homing ? 7.0f : 6.0f, homing ? e.bullet * 1.2f : e.bullet, true, KIND_ENEMY};
+      |                                                                                                               ^
+1 warning generated.
+[10/40] Building CXX object CMakeFiles/neonrift.dir/game/Bosses.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bosses.cpp:77:97: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   77 |                        std::cos(angle) * sp, std::sin(angle) * sp, 3.5f, 6, dmg, true, KIND_BOSS});
+      |                                                                                                 ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Bosses.cpp:100:113: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  100 |                  std::cos(aa) * 220 * k, std::sin(aa) * 220 * k, 4.5f, 7, boss.bulletDmg * 1.2f, true, KIND_BOSS};
+      |                                                                                                                 ^
+2 warnings generated.
+[11/40] Building CXX object CMakeFiles/neonrift.dir/game/EnemyAI.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/EnemyAI.cpp:452:147: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  452 |                     Bullet m{playerX + std::cos(ang) * 150 * k, playerY + std::sin(ang) * 150 * k, 0, 0, 6.0f, 12, boss.bulletDmg, true, KIND_MINE};
+      |                                                                                                                                                   ^
+1 warning generated.
+[12/40] Building CXX object CMakeFiles/neonrift.dir/native-lib.cpp.o
+[13/40] Building CXX object CMakeFiles/neonrift.dir/game/Bullets.cpp.o
+[14/40] Building CXX object CMakeFiles/neonrift.dir/game/WaveThemes.cpp.o
+[15/40] Building CXX object CMakeFiles/neonrift.dir/game/Weapons.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Weapons.cpp:47:158: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   47 |                                1.2f * (1.0f + metaEff(M_RANGE)), 4 * bulletSizeMul(), dmg, false, KIND_PRIMARY, crit, upLevel[UP_PIERCE] + (int)rb[RB_PIERCE]});
+      |                                                                                                                                                              ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Weapons.cpp:80:180: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   80 |                                upLevel[UP_PIERCE] + (secondaryIndex_ == 3 ? (evolved(3) ? 999 : 99) : secondaryIndex_ == 10 ? 3 : secondaryIndex_ == 6 ? (evolved(6) ? 20 : 3) : 0)});
+      |                                                                                                                                                                                    ^
+2 warnings generated.
+[16/40] Building CXX object CMakeFiles/neonrift.dir/game/StoryBosses.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryBosses.cpp:66:56: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   66 |                        3.5f, 7.0f, dmg, true, KIND_BOSS});
+      |                                                        ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/StoryBosses.cpp:91:99: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+   91 |                  4.5f, 8.0f, (boss.bulletDmg > 0 ? boss.bulletDmg : 15.0f) * 1.2f, true, KIND_BOSS};
+      |                                                                                                   ^
+2 warnings generated.
+[17/40] Building CXX object CMakeFiles/neonrift.dir/game/Orbs.cpp.o
+[18/40] Building CXX object CMakeFiles/neonrift.dir/game/Hazards.cpp.o
+[19/40] Building CXX object CMakeFiles/neonrift.dir/game/Progression.cpp.o
+[20/40] Building CXX object CMakeFiles/neonrift.dir/game/Companions.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Companions.cpp:100:135: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  100 |         bullets.push_back({cx, cy, dx / d * v, dy / d * v, 1.5f, 4, comp.damage * (compRage_ > 0 ? 1.6f : 1.0f), false, KIND_COMPANION});
+      |                                                                                                                                       ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Companions.cpp:365:163: warning: missing field 'bounceHit' initializer [-Wmissing-field-initializers]
+  365 |         Bullet b{cx + std::cos(a) * 14 * k, cy + std::sin(a) * 14 * k, std::cos(a) * speedPx * k, std::sin(a) * speedPx * k, life, rPx, dmg, false, KIND_COMPANION};
+      |                                                                                                                                                                   ^
+2 warnings generated.
+[21/40] Building CXX object CMakeFiles/neonrift.dir/game/ChallengeRun.cpp.o
+[22/40] Building CXX object CMakeFiles/neonrift.dir/game/Meta.cpp.o
+[23/40] Building CXX object CMakeFiles/neonrift.dir/game/RunSave.cpp.o
+[24/40] Building CXX object CMakeFiles/neonrift.dir/game/Fx.cpp.o
+In file included from /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Fx.cpp:1:
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Fx.h:98:9: warning: private field 'prevIndex_' is not used [-Wunused-private-field]
+   98 |     int prevIndex_ = 0;
+      |         ^
+1 warning generated.
+[25/40] Building CXX object CMakeFiles/neonrift.dir/game/Areas.cpp.o
+[26/40] Building CXX object CMakeFiles/neonrift.dir/game/Challenges.cpp.o
+[27/40] Building CXX object CMakeFiles/neonrift.dir/game/render/Image.cpp.o
+[28/40] Building CXX object CMakeFiles/neonrift.dir/game/art/ArtAtlas.cpp.o
+[29/40] Building CXX object CMakeFiles/neonrift.dir/game/art/Canvas2D.cpp.o
+[30/40] Building CXX object CMakeFiles/neonrift.dir/game/render/Texture.cpp.o
+[31/40] Building CXX object CMakeFiles/neonrift.dir/audio/Mixer.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Mixer.cpp:13:17: warning: unused variable 'kPi' [-Wunused-const-variable]
+   13 | constexpr float kPi = 3.14159265358979f;
+      |                 ^~~
+1 warning generated.
+[32/40] Building CXX object CMakeFiles/neonrift.dir/game/art/EnemyArt.cpp.o
+[33/40] Building CXX object CMakeFiles/neonrift.dir/audio/AudioBridge.cpp.o
+[34/40] Building CXX object CMakeFiles/neonrift.dir/audio/AudioEngine.cpp.o
+[35/40] Building CXX object CMakeFiles/neonrift.dir/game/art/ShipArt.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp:21:21: warning: unused parameter 'cx' [-Wunused-parameter]
+   21 | void both(Canvas2D& cx, const Pts& p, const std::function<void(const Pts&, int)>& f) { f(p, -1); f(mirror(p), 1); }
+      |                     ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp:273:72: warning: unused parameter 'color2' [-Wunused-parameter]
+  273 | void shipSpectral(Canvas2D& cx, const std::string&, const std::string& color2) {
+      |                                                                        ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp:16:6: warning: unused function 'plate' [-Wunused-function]
+   16 | void plate(Canvas2D& cx, const Pts& pts, float k, const Style& fill, const std::string& edge = "rgba(255,255,255,.35)") {
+      |      ^~~~~
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/art/ShipArt.cpp:21:6: warning: unused function 'both' [-Wunused-function]
+   21 | void both(Canvas2D& cx, const Pts& p, const std::function<void(const Pts&, int)>& f) { f(p, -1); f(mirror(p), 1); }
+      |      ^~~~
+4 warnings generated.
+[36/40] Building CXX object CMakeFiles/neonrift.dir/audio/Music.cpp.o
+In file included from /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Music.cpp:1:
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/Music.h:58:11: warning: private field 'curVol_' is not used [-Wunused-private-field]
+   58 |     float curVol_ = 0;
+      |           ^
+1 warning generated.
+[37/40] Building CXX object CMakeFiles/neonrift.dir/audio/SfxSynth.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/SfxSynth.cpp:49:17: warning: unused variable 'A3' [-Wunused-const-variable]
+   49 | constexpr float A3 = 220, E4 = 329.63f, A4 = 440, C5 = 523.25f, D5 = 587.33f, E5 = 659.25f, G5 = 783.99f, A5 = 880, C6 = 1046.5f,
+      |                 ^~
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/audio/SfxSynth.cpp:49:51: warning: unused variable 'C5' [-Wunused-const-variable]
+   49 | constexpr float A3 = 220, E4 = 329.63f, A4 = 440, C5 = 523.25f, D5 = 587.33f, E5 = 659.25f, G5 = 783.99f, A5 = 880, C6 = 1046.5f,
+      |                                                   ^~
+2 warnings generated.
+[38/40] Building CXX object CMakeFiles/neonrift.dir/audio/OggDecoder.cpp.o
+[39/40] Building CXX object CMakeFiles/neonrift.dir/game/Renderer.cpp.o
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.cpp:1921:54: warning: unused parameter 'fx' [-Wunused-parameter]
+ 1921 | void Renderer::drawJoystick(const Game& g, const Fx& fx) {
+      |                                                      ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.cpp:70:14: warning: unused function 'frac' [-Wunused-function]
+   70 | inline float frac(float v) { return v - std::floor(v); }
+      |              ^~~~
+In file included from /home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.cpp:1:
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.h:91:11: warning: private field 'flowA_' is not used [-Wunused-private-field]
+   91 |     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
+      |           ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.h:91:23: warning: private field 'flowU_' is not used [-Wunused-private-field]
+   91 |     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
+      |                       ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.h:91:40: warning: private field 'flowV_' is not used [-Wunused-private-field]
+   91 |     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
+      |                                        ^
+/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/cpp/game/Renderer.h:91:63: warning: private field 'flowInit_' is not used [-Wunused-private-field]
+   91 |     float flowA_ = 0, flowU_[18] = {}, flowV_[18] = {};  bool flowInit_ = false;  // flow.js speed streaks
+      |                                                               ^
+6 warnings generated.
+[40/40] Linking CXX shared library /home/runner/work/neon-rift-native/neon-rift-native/app/build/intermediates/cxx/Debug/41b243ee/obj/arm64-v8a/libneonrift.so
