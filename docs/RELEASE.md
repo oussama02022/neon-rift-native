@@ -14,7 +14,7 @@
 
 ## 3) البناء
 Actions → **Release Build (AAB + APK)** → Run workflow. الناتج **مسودة Release خاصة** (تظهر فقط لمن لديه صلاحية كتابة) فيها `.aab` (للرفع إلى Play) و`.apk`. في سجل البناء تظهر بصمة الشهادة SHA1/SHA256 لمقارنتها بالتطبيق الأصلي في Play Console.
-`versionCode` الحالي 100 (آخر رفع للّعبة الأصلية كان 26).
+`versionCode` الحالي 27 والإصدار الظاهر 4.1 (آخر رفع للّعبة الأصلية كان 26).
 
 ## 4) في Play Console
 - أنشئ تطبيقاً بمعرّف `com.oussama.neonrift`، وارفع الـ`.aab` في مسار Internal testing أولاً.

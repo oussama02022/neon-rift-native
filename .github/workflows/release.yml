@@ -45,5 +45,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v4.0-code100-build${{ github.run_number }}" app/build/outputs/bundle/release/*.aab app/build/outputs/apk/release/*.apk \
-            --draft --title "Neon Rift native 4.0 (code 100) - build ${{ github.run_number }}" --notes "Private draft: signed AAB + APK" --target "$GITHUB_SHA"
+          gh release create "v4.1-code27-build${{ github.run_number }}" app/build/outputs/bundle/release/*.aab app/build/outputs/apk/release/*.apk \
+            --draft --title "Neon Rift native 4.1 (code 27) - build ${{ github.run_number }}" --notes "Private draft: signed AAB + APK" --target "$GITHUB_SHA"
