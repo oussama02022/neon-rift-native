@@ -61,8 +61,10 @@ android {
         debug {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "Neon Rift Dev"  // owner: the test build must not look like the real game on the home screen
         }
         release {
+            manifestPlaceholders["appLabel"] = "Neon Rift"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
