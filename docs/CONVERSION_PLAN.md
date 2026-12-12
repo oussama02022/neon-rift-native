@@ -467,3 +467,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-11 | Claude | Owner 80 (تكملة) | (هذا الدمج) | en2_27/28/33/34 + golden art + atlas | ⏳ CI | اكتمال صور كل الأعداء بما فيها الذهبي |
 | 2026-12-11 | Claude | Owner (HUD) | (هذا الدمج) | HudWeaponViews.kt, MainActivity.kt, Weapons.cpp | ⏳ CI | إصلاح الصاروخ، وأزرار السلاح والنووي مرسومة بدل الإيموجي |
 | 2026-12-12 | Claude | Owner (music) | (هذا الدمج) | assets/music/*.ogg, docs/MUSIC_CREDITS.md | ⏳ CI | موسيقى القائمة واللعب والزعيم استُبدلت بمقاطع جديدة؛ ترخيص مقطع الزعيم غير مؤكد |
+| 2026-12-12 | Claude | Owner 81 | (هذا الدمج) | LegacyImport.kt, MainActivity.kt | ⏳ CI | استيراد تقدّم اللعبة الأصلية (localStorage) عند التحديث؛ لم يُجرَّب على جهاز |
