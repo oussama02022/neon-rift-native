@@ -23,6 +23,7 @@ import java.io.ByteArrayInputStream
 object LegacyImport {
     private const val FLAGS = "neon_legacy"
     private const val MAX_TRIES = 3
+    private const val MAX_SHARDS = 99_999_999  // the original's shard cap (a balance above it was a test balance and is reset to 0)
     private const val TIMEOUT_MS = 8000L
     private val ORIGINS = listOf("https://localhost/", "http://localhost/")
     private const val JS = "(function(){try{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);" +
@@ -116,7 +117,7 @@ object LegacyImport {
         obj(d, "neon_meta_v1")?.let { m ->
             any = true
             val e = c.getSharedPreferences("neon_meta", Context.MODE_PRIVATE).edit()
-            fun money(k: String): Int { val v = num(m, k) ?: 0.0; return if (v < 0 || v > 99_999_999) 0 else v.toInt() }  // the original resets test balances above 99,999,999
+            fun money(k: String): Int { val v = num(m, k) ?: 0.0; return if (v < 0 || v > MAX_SHARDS) 0 else v.toInt() }
             e.putInt("shards", money("shards")).putInt("earned", money("totalShardsEarned"))
             m.optJSONObject("metaUpgrades")?.let { mu ->
                 for (k in mu.keys()) {
