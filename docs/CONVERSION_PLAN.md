@@ -466,3 +466,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-10 | Claude | Owner 77/78 (نص) | (هذا الدمج) | ShopInfo.kt | ⏳ CI | نص "!": القرمزية = حرق، الجحيمية = نيزك (حسب WeaponProcs) |
 | 2026-12-11 | Claude | Owner 80 (تكملة) | (هذا الدمج) | en2_27/28/33/34 + golden art + atlas | ⏳ CI | اكتمال صور كل الأعداء بما فيها الذهبي |
 | 2026-12-11 | Claude | Owner (HUD) | (هذا الدمج) | HudWeaponViews.kt, MainActivity.kt, Weapons.cpp | ⏳ CI | إصلاح الصاروخ، وأزرار السلاح والنووي مرسومة بدل الإيموجي |
+| 2026-12-12 | Claude | Owner (music) | (هذا الدمج) | assets/music/*.ogg, docs/MUSIC_CREDITS.md | ⏳ CI | موسيقى القائمة واللعب والزعيم استُبدلت بمقاطع جديدة؛ ترخيص مقطع الزعيم غير مؤكد |
