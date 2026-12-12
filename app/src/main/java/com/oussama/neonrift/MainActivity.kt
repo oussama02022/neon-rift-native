@@ -919,6 +919,7 @@ class MainActivity : Activity() {
     override fun onDestroy() { AdsBridge.destroy(); super.onDestroy() }
 
     override fun onPause() {
+        CloudSave.syncIfDue(this)  // owner: keep the Play Games cloud save current (never in debug builds, at most every 2 minutes)
         resumeInGame = gameView != null && pauseOverlay == null && SettingsStore.bool(this, "autoPause") &&
             SettingsStore.bool(this, "autoPauseVisibility")  // settings.js onBlur / onVisibilityChange: both are "app left the foreground" on Android
         audio?.pause()
