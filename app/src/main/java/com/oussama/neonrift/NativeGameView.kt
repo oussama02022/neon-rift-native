@@ -254,8 +254,16 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
             // The sprites are 192-384px: a 128px cell threw away most of their detail. Use the largest cell that fits the
             // GPU (256 > 192 > 128); low-RAM devices keep 128. Mipmaps below give clean minification on screen.
             val maxTex = IntArray(1).also { GLES30.glGetIntegerv(GLES30.GL_MAX_TEXTURE_SIZE, it, 0) }[0]
-            val lowRam = (context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.let { it.isLowRamDevice || it.memoryClass < 96 } ?: false
-            val cell = if (lowRam) 128 else listOf(256, 192).firstOrNull { it * n <= maxTex } ?: 128
+            // owner: the game must run on 2 GB phones. The atlas is held 3x while it is built (bitmap + direct buffer + GL copy), so its cell size
+            // follows the device RAM: <= 1.6 GB (or a Go / low-RAM device) 128 px (about 28 MB peak), <= 3.3 GB 192 px (about 64 MB peak), else 256 px (about 113 MB).
+            val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val totalMb = am?.let { val mi = android.app.ActivityManager.MemoryInfo(); it.getMemoryInfo(mi); mi.totalMem / 1048576L } ?: 4096L
+            val lowRam = am?.let { it.isLowRamDevice || it.memoryClass < 96 } ?: false
+            val cell = when {
+                lowRam || totalMb <= 1600 -> 128
+                totalMb <= 3300 -> if (192 * n <= maxTex) 192 else 128
+                else -> listOf(256, 192).firstOrNull { it * n <= maxTex } ?: 128
+            }
             val names = (0..13).map { "enemy_$it" } + "player" + (0..19).map { "boss_$it" } + (0..11).map { "comp_$it" } +
                 listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral").map { "skin_$it" } +
                 (0..19).map { "bossorn_$it" } +
