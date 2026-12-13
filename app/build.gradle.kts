@@ -5,13 +5,13 @@ plugins {
 
 android {
     namespace = "com.oussama.neonrift"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.oussama.neonrift"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 27  // owner: Play shows 4.1; the last upload of the original game was code 26 -> next is 27 (must be higher than every code ever uploaded)
         versionName = "4.1"
 
@@ -86,7 +86,7 @@ android {
 dependencies {
     implementation("com.google.android.gms:play-services-games-v2:21.0.0")
     implementation("com.google.android.gms:play-services-ads:23.6.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }

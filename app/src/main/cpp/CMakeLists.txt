@@ -48,6 +48,9 @@ find_library(log-lib log)
 find_library(gles-lib GLESv3)
 find_library(egl-lib EGL)
 
+# Google Play (Android 15+ devices with 16 KB memory pages): every native library must be 16 KB aligned (NDK r27 still defaults to 4 KB).
+target_link_options(neonrift PRIVATE -Wl,-z,max-page-size=16384)
+
 target_link_libraries(neonrift
     ${android-lib}
     ${log-lib}

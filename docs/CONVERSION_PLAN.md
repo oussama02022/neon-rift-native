@@ -474,3 +474,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-12 | Claude | Owner 81 (uuid) | (هذا الدمج) | LegacyImport.kt | ⏳ CI | استيراد neon_player_uuid_v1 إلى neon_iap.uuid ليرسله التحقق من الشراء كما في الأصل |
 | 2026-12-13 | Claude | Owner (حجم الرفقاء) | (هذا الدمج) | Renderer kCompHalf | ⏳ CI | الرفقاء أصغر بنسبة 25% |
 | 2026-12-13 | Claude | Owner (صاروخ موجَّه + أحجام) | (هذا الدمج) | Bullets/Weapons/Renderer | ⏳ CI | الصاروخ يتبع هدفه المقفول بمعدل دوران يزيد قرب الهدف؛ السفن 31 والرفقاء أصغر |
+| 2026-12-13 | Claude | Owner (متطلبات Play) | (هذا الدمج) | build.gradle/CMake/Manifest/workflows | ⏳ CI | targetSdk 36 + AGP 8.9.1 + Gradle 8.11.1 + Billing 8.0.0 + محاذاة 16KB + إيقاف الرجوع التنبؤي |
