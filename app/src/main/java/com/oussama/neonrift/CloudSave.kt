@@ -26,7 +26,7 @@ object CloudSave {
 
     fun syncIfDue(act: Activity) {
         try {
-            if (BuildConfig.DEBUG || !PlayGamesBridge.signedIn) return
+            if (BuildConfig.DEBUG || !PlayGamesBridge.signedIn || SecurityGuard.suspicious()) return
             val f = act.getSharedPreferences("neon_legacy", Context.MODE_PRIVATE)
             if (!f.getBoolean("done", false) || !LegacyImport.hasNativeProgress(act)) return   // imports first; never upload an empty profile
             val now = System.currentTimeMillis()

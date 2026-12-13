@@ -95,6 +95,7 @@ object SecurityGuard {
     fun onStart(c: Context) {
         try {
             checkApkSignature(c)
+            checkEnvironment(c)
             val p = sec(c)
             if (p.getString(MARK, null) == null) { sign(c); initTime(c); return }
             for (f in PROTECTED) {
@@ -184,6 +185,44 @@ object SecurityGuard {
     private fun checkApkSignature(c: Context) {
         if (EXPECTED_CERT_SHA256.isEmpty() || BuildConfig.DEBUG) return
         val got = certSha256(c) ?: return
-        if (got != EXPECTED_CERT_SHA256.lowercase()) flag("apk-signature")
+        // several fingerprints may be listed (Play app-signing key + upload key), comma separated; a re-signed (patched) APK matches none
+        if (EXPECTED_CERT_SHA256.lowercase().split(',').map { it.trim().replace(":", "") }.none { it == got }) flag("apk-signature")
+    }
+
+    // ---- owner: soft detection of cheat tools. Nothing here blocks or punishes the player: a flag only stops this device from
+    // uploading its save to the cloud (so a doctored save never overwrites a clean one) and shows a single notice for a doctored save.
+    private val CHEAT_PACKAGES = listOf(
+        "com.chelpus.lackypatch", "com.dimonvideo.luckypatcher", "com.forpda.lp", "com.android.vending.billing.InAppBillingService.LUCK",
+        "com.android.vending.billing.InAppBillingService.COIN", "com.android.vending.billing.InAppBillingService.CLON",
+        "catch_.me_.if_.you_.can_", "com.cih.game_cih", "com.freedom.android", "cc.madkite.freedom"
+    )
+
+    /** A cheat / patch tool is installed, a debugger is attached, or the process is being traced (ptrace: memory editors). */
+    fun checkEnvironment(c: Context) {
+        if (BuildConfig.DEBUG) return
+        try {
+            val pm = c.packageManager
+            for (pkg in CHEAT_PACKAGES) {
+                val found = try { pm.getPackageInfo(pkg, 0); true } catch (e: PackageManager.NameNotFoundException) { false }
+                if (found) { flag("cheat-tool"); break }
+            }
+            if (android.os.Debug.isDebuggerConnected()) flag("debugger")
+            val traced = try { java.io.File("/proc/self/status").readLines().firstOrNull { it.startsWith("TracerPid:") }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0 } catch (e: Throwable) { 0 }
+            if (traced > 0) flag("ptrace")
+        } catch (e: Throwable) { Log.w(TAG, "env check failed", e) }
+    }
+
+    /** True once anything suspicious was seen this run: callers use it only to withhold cloud uploads, never to hurt the player. */
+    fun suspicious(): Boolean = tampered && reasons.keys.any { it == "apk-signature" || it == "cheat-tool" || it == "debugger" || it == "ptrace" || it.startsWith("tamper:") || it.startsWith("shards") }
+
+    private var noticeShown = false
+    /** One short notice (as the original's toast) when a doctored save was corrected. Quiet for everything else. */
+    fun noticeIfNeeded(c: Context) {
+        if (noticeShown || reasons.keys.none { it.startsWith("tamper:") }) return
+        noticeShown = true
+        try {
+            val ar = java.util.Locale.getDefault().language == "ar"
+            android.widget.Toast.makeText(c, if (ar) "تم اكتشاف تعديل في بيانات اللعبة وتمت استعادتها" else "Game data tampering detected - data restored", android.widget.Toast.LENGTH_LONG).show()
+        } catch (e: Throwable) {}
     }
 }

@@ -4,6 +4,19 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <queries>  <!-- owner: only these exact packages may be looked up (cheat-tool detection in SecurityGuard); no QUERY_ALL_PACKAGES -->
+        <package android:name="com.chelpus.lackypatch" />
+        <package android:name="com.dimonvideo.luckypatcher" />
+        <package android:name="com.forpda.lp" />
+        <package android:name="com.android.vending.billing.InAppBillingService.LUCK" />
+        <package android:name="com.android.vending.billing.InAppBillingService.COIN" />
+        <package android:name="com.android.vending.billing.InAppBillingService.CLON" />
+        <package android:name="catch_.me_.if_.you_.can_" />
+        <package android:name="com.cih.game_cih" />
+        <package android:name="com.freedom.android" />
+        <package android:name="cc.madkite.freedom" />
+    </queries>
+
     <application
         android:enableOnBackInvokedCallback="false"
         android:name=".NeonRiftApp"
