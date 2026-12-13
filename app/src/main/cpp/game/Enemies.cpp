@@ -127,6 +127,7 @@ void Game::tankFire(Enemy& e, float ang, bool recoil) {
     b.blast = kTkBlast;
     bullets.push_back(b);
     emit(EvType::Shot, b.x, b.y, 10, 1.0f, .6f, .2f, KIND_SHELL);
+    playCue(CUE_TANK_FIRE);  // owner: the cannon is heard
     if (recoil) { e.x -= c * 7 * k; e.y -= s * 7 * k; }  // the barrel kicks the tank back
 }
 
@@ -146,7 +147,7 @@ bool Game::updateTankCannon(Enemy& e, float dt, float dpx) {
     if (e.tk == 0) {  // creeping: count down, then stop and aim if the player is in range
         e.tkCd -= dt;
         if (e.tkCd <= 0) {
-            if (dpx > kTkMinRange && dpx < kTkMaxRange) { e.tk = 1; e.tkT = 0; e.tkAng = toP; }
+            if (dpx > kTkMinRange && dpx < kTkMaxRange) { e.tk = 1; e.tkT = 0; e.tkAng = toP; playCue(CUE_TANK_AIM); }
             else e.tkCd = .8f;
         }
         return false;
@@ -190,6 +191,7 @@ void Game::updateEnemies(float dt) {
     const float k = 2.0f / height;  // px -> world
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     aiDirector();                   // enemyAI.js: grid + attack tokens
+    swarmBuzzCd_ = std::max(0.0f, swarmBuzzCd_ - dt);
     for (auto& e : enemies) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const int bt = behaviorOf(e.type);
@@ -206,6 +208,12 @@ void Game::updateEnemies(float dt) {
         }
         if (e.guard) { updateGuard(e, dt); continue; }
         if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
+        if (dpx < 560 && e.frozen <= 0) {  // owner: the field sounds alive: heavy enemies thud as they walk, swarms hum
+            if (e.type == TANK || e.type == JUGGERNAUT || e.type == HIVE || e.type == CARRIER || e.type == COMMANDER) {
+                e.sndT -= dt;
+                if (e.sndT <= 0) { e.sndT = .8f + (e.uid % 5) * .05f; playCue(CUE_ENEMY_STOMP); }
+            } else if (e.type == SWARM && swarmBuzzCd_ <= 0) { swarmBuzzCd_ = .7f; playCue(CUE_ENEMY_BUZZ); }
+        }
         AiEnemyScope aiScope(*this, e, dt);  // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
         if (dpx < e.r + 16 && !(dashT > 0 || dashGrace > 0)) {  // (owner: enemies the dash passes through do nothing) touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
@@ -239,7 +247,7 @@ void Game::updateEnemies(float dt) {
                 const float v = bs * k;
                 bullets.push_back({e.x, e.y, c * v, s * v, 3, bt == SNIPER ? 5.0f : 6.0f, e.bullet, true, KIND_ENEMY});
                 bullets.back().seek = e.type == SORCERER;
-                playCue(CUE_ENEMY_SHOOT);
+                playCue(bt == SNIPER ? CUE_ENEMY_SNIPE : CUE_ENEMY_SHOOT);
             }
         } else if (bt == HEALER) {
             if (dpx < 260) { e.x -= c * sp * dt; e.y -= s * sp * dt; }
@@ -273,7 +281,7 @@ void Game::updateEnemies(float dt) {
             if (e.state == 0) {
                 e.x += c * sp * .6f * dt;
                 e.y += s * sp * .6f * dt;
-                if (dpx < 260 && e.timer <= 0) { e.state = 1; e.timer = .4f; }
+                if (dpx < 260 && e.timer <= 0) { e.state = 1; e.timer = .4f; playCue(CUE_ENEMY_DASH); }
             } else if (e.state == 1) {
                 if (e.timer <= 0) { e.state = 2; e.timer = .35f; e.phase = a; }  // lock the dash direction
             } else {

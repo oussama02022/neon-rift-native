@@ -478,3 +478,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-13 | Claude | Owner (2GB RAM) | (هذا الدمج) | NativeGameView.buildAtlas | ⏳ CI | حجم خلية الأطلس حسب RAM: <=1.6GB 128، <=3.3GB 192، غير ذلك 256 |
 | 2026-12-13 | Claude | Owner (رقم النسخة) | (هذا الدمج) | build.gradle.kts/release.yml/RELEASE.md | ⏳ CI | versionCode 28 (الظاهر 4.1) |
 | 2026-12-13 | Claude | Owner (ضياع التقدم/الأداء/السفينة) | (هذا الدمج) | LegacyImport/CloudImport/MainActivity/Renderer | ⏳ CI | hasNativeProgress الحقيقي + ver=2 + استرجاع الناقص (قصة/موجة/إنجازات)؛ حذف عدّاد الأداء؛ السفينة أعرض؛ اللهب يتبع الهيكل تماماً |
+| 2026-12-13 | Claude | Owner (نوك + أصوات الأعداء) | (هذا الدمج) | Game.h/Progression/Player/Enemies/audio/MetaData.kt | ⏳ CI | نوك واحد عند المستوى 10؛ nukeStart في المتجر يرفع المخزون 2/3/4؛ قتل النوك لا يشحن؛ أصوات: مدفع الدبابة والقناص والمندفع وخطوات الثقيل وطنين السرب |

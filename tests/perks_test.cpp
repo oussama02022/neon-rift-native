@@ -135,10 +135,23 @@ int main() {
         g.level = 10;
         for (int i = 0; i < 17; i++) g.enemies.push_back(dead(50.0f));
         g.update(1.0f / 60);
-        CHECK(g.nukeReady == 1 && near(g.nukeCharge, 2.0f, .01f), "nuke: 17 kills x6 = 102 -> 1 ready + 2 charge");
+        CHECK(g.nukeReady == 1 && g.nukeCharge == 0.0f && g.nukeMaxReady() == 1, "nuke: 17 kills x6 -> exactly ONE nuke is stored (cap 1), the extra charge is dropped");
         CHECK(g.nuke() && g.nukeReady == 0, "nuke: fires and consumes a charge");
         g.upLevel[neon::UP_NUKE_CHARGES] = 2;
-        CHECK(g.nukeMaxReady() == 5, "nuke: nukecharges raises the cap to 5");
+        CHECK(g.nukeMaxReady() == 3, "nuke: the in-run nuke-charges upgrade adds one stored nuke per level");
+        {   // owner: shop nukeStart lv1/2/3 -> 2/3/4 stored; nuke kills never charge the next nuke; level 10 hands out the first nuke
+            neon::Game h = fresh(); int lv[neon::Game::kMetaCount] = {}; lv[neon::Game::M_NUKESTART] = 3; h.setMeta(lv, neon::Game::kMetaCount);
+            CHECK(h.nukeMaxReady() == 4, "nuke: shop level 3 -> 4 stored");
+            lv[neon::Game::M_NUKESTART] = 1; h.setMeta(lv, neon::Game::kMetaCount);
+            CHECK(h.nukeMaxReady() == 2, "nuke: shop level 1 -> 2 stored");
+            neon::Game k = fresh(); k.spawnLeft = 0; k.level = 10; k.nukeReady = 1;
+            k.enemies.push_back(dummy(3000.0f, 3000.0f));
+            neon::Enemy v = dead(50.0f); v.hp = 5; v.x = k.playerX + .05f; v.y = k.playerY; k.enemies.push_back(v);
+            const float c0 = k.nukeCharge;
+            CHECK(k.nuke(), "nuke: fired for the kill test");
+            k.update(1.0f / 60);
+            CHECK(k.nukeCharge == c0 && k.nukeReady == 0, "nuke: a kill made by the nuke does not charge the next nuke");
+        }
     }
     // soak: 10 simulated minutes with every non-temp upgrade maxed stays finite and bounded
     {

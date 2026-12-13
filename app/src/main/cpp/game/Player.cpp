@@ -66,6 +66,7 @@ bool Game::nuke() {
         const float dx = e.x - playerX, dy = e.y - playerY, d = std::hypot(dx, dy) / k;
         if (d < radius + e.r) {
             e.hp -= dmg * (1.0f - std::min(1.0f, d / radius) * .5f);
+            if (e.hp <= 0) e.byNuke = true;
             const float a = std::atan2(dy, dx);
             e.x += std::cos(a) * 60 * k; e.y += std::sin(a) * 60 * k;
         }

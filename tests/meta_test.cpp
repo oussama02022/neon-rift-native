@@ -33,7 +33,7 @@ int main() {
         Game g(1); g.resize(1920, 1080, 1);
         int lv[Game::kMetaCount] = {}; lv[Game::M_HEADSTART] = 2; lv[Game::M_NUKESTART] = 2;
         g.setMeta(lv, Game::kMetaCount); g.start();
-        CHECK(g.level == 3 && g.nukeReady == 2, "headStart 2 -> level 3, nukeStart 2 -> two nukes");
+        CHECK(g.level == 3 && g.nukeReady == 0 && g.nukeMaxReady() == 3, "headStart 2 -> level 3; nukeStart 2 -> up to 3 nukes stored (none yet: the nuke arrives at level 10)");
         g.update(.016f);
         CHECK(g.levelUpPending && g.pendingLevels_ == 1, "free level-ups are queued after the start");
         Game s(1); s.resize(1920, 1080, 1); s.setMeta(lv, Game::kMetaCount); s.startStory(3, 0);

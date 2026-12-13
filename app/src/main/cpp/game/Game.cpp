@@ -201,7 +201,7 @@ void Game::start() {
     compCharge_ = compSkCd_ = compOc_ = compFren_ = compRage_ = compRegen_ = compDome_ = compSurge_ = 0; compUses_ = 0; compStrikes_.clear();
     extrasReset(); hazardsReset(); firePatches.clear(); blackHoles.clear(); shocks.clear();
     companionAngle = 0;
-    if (metaEff(M_NUKESTART) > 0) { nukeReady = std::min((int)metaEff(M_NUKESTART), 3); }  // metaApplyToPlayer: nukeStart
+    // owner: the shop's nukeStart upgrade no longer pre-loads charges: it raises the number of nukes that can be stored (nukeMaxReady)
     beginWave();
 }
 
@@ -235,7 +235,7 @@ void Game::cleanup() {
             shards += (it->type == ELITE ? .25f : .05f) * shardKillMul();  // enemy.js: metaAddShards(base * totalMult)
             challengeOnKill(it->type, false);
             if (secondaryActive()) { run.weaponKills[secondaryIndex_]++; run.weaponsUsed |= 1u << secondaryIndex_; }  // enemy_kill: attributed to the equipped weapon
-            if (nukeUnlocked() && nukeReady < nukeMaxReady()) {
+            if (nukeUnlocked() && !it->byNuke && nukeReady < nukeMaxReady()) {  // owner: a nuke kill never charges the next nuke
                 nukeCharge += 6.0f * (1.0f + .25f * upLevel[UP_NUKE_RATE]) * (1.0f + rb[RB_NUKERATE]) * (1.0f + metaEff(M_LOOTNUKE));
                 while (nukeCharge >= 100 && nukeReady < nukeMaxReady()) { nukeCharge -= 100; nukeReady++; playCue(CUE_NUKE_READY); }
                 if (nukeReady >= nukeMaxReady()) nukeCharge = 0;

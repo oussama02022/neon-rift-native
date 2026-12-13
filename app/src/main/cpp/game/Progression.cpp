@@ -64,6 +64,7 @@ void Game::gainXp(float v) {
         xp -= xpNext;
         xpNext = level < base::XP_LINEAR_AFTER ? std::floor(xpNext * base::XP_MULT) : xpNext + base::XP_LINEAR_STEP;
         level++;
+        if (level == 10 && nukeReady < 1) { nukeReady = 1; playCue(CUE_NUKE_READY); }  // owner: the nuke arrives with level 10: exactly one charge
         pendingLevels_++;
         if (upLevel[UP_SURGE] > 0) playerHp = std::min(playerMaxHp, playerHp + playerMaxHp * .10f * eff(UP_SURGE));
     }

@@ -50,6 +50,8 @@ struct Enemy {
     bool golden = false;     // extras.js golden enemy (Extras.cpp)
     bool defect = false;     // owner 78: spectral ship charmed this enemy (moves to Game::allies at the next updateAllies)
     bool ally = false;       // owner 78: lives in Game::allies; goldLife = seconds left, goldVx/goldVy = last velocity (trail)
+    float sndT = 0;          // owner: per-enemy sound timer (heavy steps)
+    bool byNuke = false;     // owner: killed by a nuke blast: that kill does not charge the next nuke
     bool goldConv = false;   // owner 78: turned gold by the golden ship; fights normally (does not flee) and pays the golden reward when killed
     bool xDrop = false;      // titan hunt target: always drops a power-up
     float goldLife = 0, goldDir = 1, goldVx = 0, goldVy = 0;
@@ -103,7 +105,9 @@ enum class EvType : unsigned char { Shot, EnemyHit, EnemyKill, PlayerHit, BossHi
 enum CueId : int { CUE_DASH, CUE_DASH_READY, CUE_EXTRA_EVENT /* flags = ExtraEventId */, CUE_COIN, CUE_SKIN_SHIELD, CUE_SKIN_BLOCK, CUE_SKIN_PHASE, CUE_SKIN_PULSE, CUE_COMP_HIT, CUE_COMP_DOWN, CUE_PROC /* flags = proc type: bleed, slow, poison, arc, pull, burn, stun = 1..7 */,
                    CUE_ENEMY_SHOOT, CUE_BOSS_SHOOT, CUE_BOSS_PHASE, CUE_NUKE_FIRE, CUE_NUKE_READY, CUE_METEOR_WARN, CUE_METEOR_FALL, CUE_METEOR_ALERT,
                    CUE_WEAPON_CHARGE, CUE_WEAPON_OUT, CUE_POWER,
-                   CUE_COMP_SND /* flags = CompSndId (companionSfx.js) */, CUE_UNLOCK, CUE_MOVE /* owner: soft engine hum while the ship moves */, CUE_ENEMY_SPAWN /* enemy warps in */, CUE_BOSS_RUMBLE /* low pulse while a boss is alive */, CUE_HEARTBEAT /* low-HP warning pulse */, kCueCount };
+                   CUE_COMP_SND /* flags = CompSndId (companionSfx.js) */, CUE_UNLOCK, CUE_MOVE /* owner: soft engine hum while the ship moves */, CUE_ENEMY_SPAWN /* enemy warps in */, CUE_BOSS_RUMBLE /* low pulse while a boss is alive */, CUE_HEARTBEAT /* low-HP warning pulse */,
+                   CUE_TANK_AIM /* owner: tank starts to aim */, CUE_TANK_FIRE /* owner: tank cannon boom */, CUE_ENEMY_SNIPE /* owner: sniper rail shot */, CUE_ENEMY_DASH /* owner: dasher charges */,
+                   CUE_ENEMY_STOMP /* owner: heavy enemy step */, CUE_ENEMY_BUZZ /* owner: swarm drone hum */, kCueCount };
 // companionSfx.js sounds: 0..11 = skill_<companion> (kCompanions order), then the action sounds
 enum CompSndId : int { CS_SKILL0 = 0, CS_DRONE_SHOT = 12, CS_FIREFLY_SHOT, CS_WOLF_BITE, CS_BAT_SWOOP, CS_OWL_SHOT, CS_MORTAR_FIRE, CS_TESLA_ZAP, CS_FROST_NOVA, CS_PHOENIX_CALL, CS_MEDIC_HEAL, CS_AEGIS_BLOCK, CS_COMP_RETURN, kCompSndCount };
 struct Event {
@@ -202,8 +206,9 @@ public:
     void applyPickup(int kind);
     // Nuke (original: unlocks at level 10, +6 charge per kill, 100 charge = 1 ready, max 3 ready)
     float nukeCharge = 0; int nukeReady = 0;
+    float swarmBuzzCd_ = 0;  // owner: one swarm hum at a time
     bool nukeUnlocked() const { return level >= 10; }
-    int nukeMaxReady() const { return 3 + upLevel[UP_NUKE_CHARGES]; }
+    int nukeMaxReady() const { return 1 + (int)metaEff(M_NUKESTART) + upLevel[UP_NUKE_CHARGES]; }  // owner: 1 nuke at level 10; shop nukeStart lv1/2/3 -> 2/3/4 stored
     bool nuke();
     // Story mode (js/modes/story.js + core/storyConfig.js): 200 levels, 20 chapters, boss every 10th, elite every 10th-1.
     int storyLevel = 0;            // 0 = endless

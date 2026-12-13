@@ -278,6 +278,13 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::Lifesteal: T(Tone(E5).to(A5).dur(.12f).vol(.12f)); T(Tone(A5).at(.06f).dur(.1f).vol(.09f)); break;
         case Sfx::MoveHum: N(Noise(.34f, .035f, LP, 520).to(380).atk(.08f)); T(Tone(92).to(78).dur(.3f).tri().vol(.035f)); break;  // owner: very soft engine hum
         case Sfx::Heartbeat: T(Tone(70).to(45).dur(.14f).vol(.2f).lp(180)); T(Tone(62).to(42).at(.2f).dur(.16f).vol(.15f).lp(180)); break;  // owner: lub-dub
+        // owner: enemy voices, all synthesized: the tank's cannon, the sniper's rail, dasher wind-up, heavy steps, swarm hum
+        case Sfx::TankAim: T(Tone(110).to(260).dur(.42f).saw().vol(.05f).lp(700).lpTo(1500)); T(Tone(60).to(90).dur(.4f).tri().vol(.06f)); break;
+        case Sfx::TankFire: { const float v = s.rv(.04f); T(Tone(150 * v).to(38).dur(.34f).vol(.3f).lp(380)); N(Noise(.3f, .28f, LP, 2400).to(120)); T(Tone(520 * v).to(90).dur(.1f).sq().vol(.06f).lp(1200)); break; }
+        case Sfx::EnemySnipe: { const float v = s.rv(.04f); T(Tone(2300 * v).to(380).dur(.16f).saw().vol(.07f).lp(3200)); N(Noise(.06f, .1f, BP, 3000).q(1.1f)); break; }
+        case Sfx::EnemyDashWind: N(Noise(.26f, .1f, BP, 300).to(2600).q(.9f).atk(.05f)); T(Tone(180).to(620).dur(.22f).saw().vol(.045f).lp(1400)); break;
+        case Sfx::EnemyStomp: { const float v = s.rv(.06f); T(Tone(78 * v).to(42).dur(.15f).vol(.1f).lp(220)); N(Noise(.07f, .05f, LP, 500)); break; }
+        case Sfx::EnemyBuzz: { const float v = s.rv(.05f); T(Tone(210 * v).to(190 * v).dur(.3f).saw().vol(.022f).lp(900)); T(Tone(212 * v).at(.01f).dur(.28f).sq().vol(.012f).lp(700)); break; }
         case Sfx::EnemySpawn: T(Tone(900).to(260).dur(.12f).tri().vol(.035f)); N(Noise(.1f, .03f, BP, 1500).to(700).q(.9f)); break;  // owner: enemy warp-in blip
         case Sfx::BossRumble: T(Tone(62).to(48).dur(.42f).vol(.12f).lp(200)); T(Tone(41).dur(.3f).at(.02f).tri().vol(.1f)); break;  // owner: boss presence, low pulse
         case Sfx::Dash: N(Noise(.15f, .12f, BP, 600).to(3200).q(.9f).atk(.02f)); T(Tone(1100).to(450).dur(.12f).vol(.07f)); break;
