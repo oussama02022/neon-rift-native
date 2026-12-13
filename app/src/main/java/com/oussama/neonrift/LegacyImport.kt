@@ -31,18 +31,38 @@ object LegacyImport {
 
     private fun flags(c: Context) = c.getSharedPreferences(FLAGS, Context.MODE_PRIVATE)
 
-    /** True when the native stores already hold progress (a played native profile or a restored backup): the import must never overwrite it. */
+    /** True when the native stores hold REAL progress (a played native profile or a restored backup): the import must never overwrite it.
+     *  owner: a merely present key ("shards"=0 written by an empty first run) is NOT progress: it used to block the import for good. */
     fun hasNativeProgress(c: Context): Boolean {
-        val m = c.getSharedPreferences("neon_meta", Context.MODE_PRIVATE).all.keys
-        if (m.any { it == "shards" || it == "earned" || it.startsWith("up_") || it.startsWith("skin_") || it.startsWith("wu_") }) return true
-        return c.getSharedPreferences("neon_rift", Context.MODE_PRIVATE).getInt("best_wave", 1) > 1
+        val m = c.getSharedPreferences("neon_meta", Context.MODE_PRIVATE).all
+        for ((k, v) in m) {
+            when {
+                k == "shards" || k == "earned" -> if (((v as? Number)?.toInt() ?: 0) > 0) return true
+                k.startsWith("up_") || k.startsWith("wu_") -> if (((v as? Number)?.toInt() ?: 0) > 0) return true
+                k.startsWith("skin_") && k != "skin_equipped" -> if (v == true) return true
+            }
+        }
+        if (c.getSharedPreferences("neon_rift", Context.MODE_PRIVATE).getInt("best_wave", 1) > 1) return true
+        return nativeStoryUnlocked(c) > 1
+    }
+
+    internal fun nativeStoryUnlocked(c: Context): Int {
+        val t = c.getSharedPreferences("neon_storystate", Context.MODE_PRIVATE).getString("text", null) ?: return 1
+        return Regex("(?m)^unlocked=(\\d+)").find(t)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+    }
+
+    /** owner: older builds could mark the import "done" while the profile was still empty (or imported only part of it): run the flow again once. */
+    private fun migrateFlags(f: android.content.SharedPreferences) {
+        if (f.getInt("ver", 0) >= 2) return
+        f.edit().remove("done").remove("tries").remove("cloud_done").putInt("ver", 2).apply()
     }
 
     fun startIfNeeded(act: Activity) {
         try {
             val f = flags(act)
+            migrateFlags(f)
+            if (hasNativeProgress(act)) { f.edit().putBoolean("done", true).apply(); recoverIfNeeded(act); return }
             if (f.getBoolean("done", false) || f.getInt("tries", 0) >= MAX_TRIES) return
-            if (hasNativeProgress(act)) { f.edit().putBoolean("done", true).apply(); return }
             f.edit().putInt("tries", f.getInt("tries", 0) + 1).apply()
             readDump(act, 0, false) { dump ->
                 if (dump == null) return@readDump                       // load error / timeout: try again on the next start
@@ -51,6 +71,56 @@ object LegacyImport {
                 if (ok) { f.edit().putBoolean("done", true).apply(); act.recreate() }
             }
         } catch (_: Throwable) { }
+    }
+
+    /** A native profile that already has progress but lacks pieces of the original one (story, best wave, achievements...): copy only what is missing, never lower anything. */
+    private fun recoverIfNeeded(act: Activity) {
+        try {
+            val f = flags(act)
+            if (f.getBoolean("rec1", false) || f.getInt("rtries", 0) >= MAX_TRIES) return
+            f.edit().putInt("rtries", f.getInt("rtries", 0) + 1).apply()
+            readDump(act, 0, false) { dump ->
+                if (dump == null) return@readDump
+                if (dump.isEmpty()) { f.edit().putBoolean("rec1", true).apply(); CloudImport.startIfNeeded(act); return@readDump }
+                val changed = try { mergeMissing(act, dump) } catch (_: Throwable) { false }
+                f.edit().putBoolean("rec1", true).apply()
+                if (changed) act.recreate()
+            }
+        } catch (_: Throwable) { }
+    }
+
+    /** Adds what the native profile is missing from the original keys: higher best wave / story, claimed achievements, owned skins / relics / companions. Returns true when something changed. */
+    internal fun mergeMissing(c: Context, d: Map<String, String>): Boolean {
+        var ch = false
+        d["neon_maxWave"]?.toDoubleOrNull()?.let { w ->
+            val p = c.getSharedPreferences("neon_rift", Context.MODE_PRIVATE)
+            if (w.isFinite() && w >= 1 && w.toInt() > p.getInt("best_wave", 1)) { p.edit().putInt("best_wave", w.toInt()).apply(); ch = true }
+        }
+        obj(d, "neon_story_v2")?.let { s ->
+            val un = num(s, "unlocked")?.toInt() ?: 1
+            if (un > nativeStoryUnlocked(c)) storyText(s)?.let { c.getSharedPreferences("neon_storystate", Context.MODE_PRIVATE).edit().putString("text", it).apply(); ch = true }
+        }
+        obj(d, "neon_achievements_v1")?.optJSONObject("claimed")?.let { cl ->
+            val p = c.getSharedPreferences("neon_ach", Context.MODE_PRIVATE); val e = p.edit()
+            for (k in cl.keys()) if (cl.optBoolean(k, false) && !p.getBoolean("claimed_$k", false)) { e.putBoolean("claimed_$k", true); ch = true }
+            e.apply()
+        }
+        obj(d, "neon_meta_v1")?.let { m ->
+            val p = c.getSharedPreferences("neon_meta", Context.MODE_PRIVATE); val e = p.edit()
+            for (sk in strings(m.optJSONArray("ownedSkins"))) if (sk != "default" && !p.getBoolean("skin_$sk", false)) { e.putBoolean("skin_$sk", true); ch = true }
+            e.apply()
+        }
+        obj(d, "neon_relics_v1")?.let { r ->
+            val p = c.getSharedPreferences("neon_relics", Context.MODE_PRIVATE); val e = p.edit()
+            for (id in strings(r.optJSONArray("unlocked"))) { val k = "own_${relicId(id)}"; if (!p.getBoolean(k, false)) { e.putBoolean(k, true); ch = true } }
+            e.apply()
+        }
+        obj(d, "neon_companions_v1")?.let { cp ->
+            val p = c.getSharedPreferences("neon_comps", Context.MODE_PRIVATE); val e = p.edit()
+            for (id in strings(cp.optJSONArray("owned"))) { val k = "own_$id"; if (!p.getBoolean(k, false)) { e.putBoolean(k, true); ch = true } }
+            e.apply()
+        }
+        return ch
     }
 
     private fun readDump(act: Activity, i: Int, failed: Boolean, done: (Map<String, String>?) -> Unit) {

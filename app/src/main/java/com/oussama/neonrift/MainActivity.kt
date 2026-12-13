@@ -278,8 +278,6 @@ class MainActivity : Activity() {
     private var levelUpOverlay: View? = null
     private var seenPoll = 0
     private var gameOverOverlay: View? = null
-    private var perfText: android.widget.TextView? = null
-    private var perfTick = 0
     @Suppress("DEPRECATION")
     private fun buzz(ms: Long) {
         try {
@@ -338,7 +336,6 @@ class MainActivity : Activity() {
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && !storyRecorded) { storyRecorded = true; StoryStore.record(this@MainActivity, storyLevel, s[11].toInt().coerceIn(1, 3)); if (NgPlus.onStoryComplete(this@MainActivity)) android.widget.Toast.makeText(this@MainActivity, "🌟 " + NgStrings.t(selectedLanguage, "ng_title") + " " + NgStrings.t(selectedLanguage, "ng_unlocked"), android.widget.Toast.LENGTH_LONG).show(); StoryStateStore.persist(this@MainActivity); payRunShards(); MetaStore.addShards(this@MainActivity, MetaStore.storyReward(this@MainActivity, storyLevel)) }
                 payRunShards()
                 if (s[3].toInt() > prefs.getInt("best_wave", 1)) prefs.edit().putInt("best_wave", s[3].toInt()).apply()
-                if (++perfTick % 10 == 0) perfText?.let { tv -> view.perf()?.let { q -> if (q[6] > 0) tv.text = "FPS %.0f | wait %.1f hold %.1f | upd %.1f ren %.1f | max %.0f ms\nframes>20ms: %.0f  >27ms: %.0f  longest: %.0f ms (2s)\nbuild %.1f flush %.1f ms | verts %.0f draws %.0f | overdraw x%.1f\nclear %.1f  flush1 %.1f  flush2 %.1f  flush3 %.1f ms".format(q[0], q[1], q[2], q[3], q[4], q[5], q.getOrElse(7) { 0f }, q.getOrElse(8) { 0f }, q.getOrElse(9) { 0f }, q.getOrElse(11) { 0f }, q.getOrElse(10) { 0f }, q.getOrElse(12) { 0f }, q.getOrElse(13) { 0f }, q.getOrElse(14) { 0f }, q.getOrElse(15) { 0f }, q.getOrElse(16) { 0f }, q.getOrElse(17) { 0f }, q.getOrElse(18) { 0f }) } }
                 if (storyLevel > 0 && s.size >= 12 && s[10] > 0.5f && s[7] < 0.5f && gameOverOverlay == null && !reviveBusy) {
                     // level cleared (finishStory): result screen with stars + reward, then Next / Retry / Menu (storyResult.js)
                     payRunShards(); view.runStats()?.let { AchStore.addRun(this@MainActivity, it) }; AchStore.syncUnlocks(this@MainActivity)
@@ -401,11 +398,6 @@ class MainActivity : Activity() {
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
         lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
-        // temporary diagnostics (OWNER 25): live frame stats so the phone can be checked without adb; remove once performance is settled
-        perfText = android.widget.TextView(this).apply {
-            setTextColor(0xCCFFFFFF.toInt()); setBackgroundColor(0x66000000); textSize = 9f; typeface = android.graphics.Typeface.MONOSPACE; setPadding(6, 2, 6, 2)
-            isClickable = false
-        }.also { frame.addView(it, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) }) }
         // original landscape.css: only #dashBtn mirrors with body.joy-right (right/left 120dp, bottom 36dp); nuke stays right in portrait
         val joyR = SettingsStore.str(this, "joyPos") == "right"
         val sideG = if (joyR) Gravity.START else Gravity.END
@@ -576,7 +568,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(hudTick)
         levelUpOverlay = null
         gameOverOverlay = null
-        hudText = null; hudView = null; bannerView = null; perfText = null
+        hudText = null; hudView = null; bannerView = null
         dashButton = null; weaponButton = null; fireButton = null; hudButtons = null
         nukeButton = null
         root = null

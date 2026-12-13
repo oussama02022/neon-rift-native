@@ -164,6 +164,7 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
 
 // Player ship look (owner 75/76): drawn half-size per skin (narrow hulls get a little more so they don't look thin next to enemies),
 // and the bullet colour of each ship (crits stay one shared colour, see drawBullets).
+static constexpr float kShipLen = 0.95f, kShipBeam = 1.22f;  // owner: broader ship: hull length x0.95, beam x1.22 (the sprites are long and thin)
 static constexpr float kShipHalf = 31.0f;  // owner: back to the ORIGINAL on-screen length (about 58 px; the designed sprites fill their quad more than the old art, 40.625 * 0.906)
 static const float kShipScale[8] = {1.0f, 1.04f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 static const float kSkinBullet[8][3] = {{.35f, .85f, 1}, {1, .35f, .3f}, {.6f, .88f, 1}, {.3f, 1, .5f}, {1, .84f, .3f}, {.75f, .45f, 1}, {1, .55f, .15f}, {.7f, .65f, 1}};
@@ -1484,7 +1485,6 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         const float aim = -g.shipAngle();  // main.js p._visAngle (world y is up, the screen y down)
         const int cell = atlasN_ >= 8 ? 47 + (skinIdx_ < 0 || skinIdx_ > 7 ? 0 : skinIdx_) : 14;
         lxBefore(g, fx, ppx, ppy, aim, cell, pc);
-        if (g.playerHp > 0) drawFlames(g, fx, ppx, ppy, aim);
         // dash.js roll (one eased turn) + main.js stretch; translucent while dashing / in the grace time
         float spin = 0, st = 0;
         if (g.dashT > 0) {
@@ -1510,9 +1510,12 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             const float oy = -std::clamp(lxVy_ * .010f, -5.0f, 5.0f) + cs0 * std::sin(tt * 1.3f) * 1.2f * drift;
             const float thrust = 1 + .05f * std::max(0.0f, fwdS_) - .03f * std::max(0.0f, -fwdS_);  // stretch under acceleration
             const float hov = (1 + .014f * std::sin(tt * 2.3f) + .006f * std::sin(tt * 5.1f)) * (1 + .02f * lxKick_);
-            const float hs = kShipHalf * kShipScale[si], hxs = hs * hov * (1 + st) * thrust, hys = hs * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat)) / std::sqrt(thrust);
+            // owner: the ship is a little broader than its sprite (the art is long and thin): lateral x kShipBeam, length x kShipLen
+            const float hs = kShipHalf * kShipScale[si], hxs = hs * kShipLen * hov * (1 + st) * thrust, hys = hs * kShipBeam * hov * (1 - st * .6f) * (1 - .07f * std::fabs(lat)) / std::sqrt(thrust);
             const float sx0 = ppx + ox, sy0 = ppy + oy, sa = aim + yaw;
             const float pul = .5f + .5f * std::sin(tt * 3.2f + si);
+            // owner: the engine flames follow the HULL exactly (same centre, same rotation incl. bank/dash roll, same scale), so they never lag behind it
+            if (g.playerHp > 0) drawFlames(g, fx, sx0, sy0, sa + spin, hxs / (hs * kShipLen), hys / (hs * kShipLen));
             const Col hull = hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis);
             if (si == 7) skinMesh(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
             else quad(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false);
@@ -1534,7 +1537,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
 
 // js/systems/playerFX.js flames(): per-skin nozzles, 4 layered plumes whose length follows the speed (idle ~9 px .. full ~36 px).
 // Drawn before the hull so it shows behind it. JS px -> ours: x0.78125 (40.625 / 52).
-void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim) {
+void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim, float sxk, float syk) {
     (void)g;
     struct Cfg { unsigned hot, mid, out; int n; float nz[3][3]; float len; };
     static const Cfg kCfg[8] = {  // owner: nozzle positions measured on the new ship sprites (tools/make_ship_sprites.py): 128-unit cell x 2.032
@@ -1559,7 +1562,7 @@ void Renderer::drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, flo
         const float flick = .9f + .07f * std::sin(t * 38 + ni * 1.7f) + .04f * std::sin(t * 91 + ni);
         const float lenPx = (9 + power * 27) * cf.len * nz[2] * flick * ks;
         const float sy = (.34f + power * .18f) * nz[2] * (.94f + .06f * std::sin(t * 57 + ni * 2.3f)) * ks;
-        const float ox = nz[0] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f), oy = nz[1] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f);
+        const float ox = nz[0] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f) * kShipLen * sxk, oy = nz[1] * VIS * ks * (kShipHalf * kShipScale[si] / 40.625f) * kShipLen * syk;  // the nozzles ride the hull's own length / beam scale
         const float x = ppx + cs * ox - sn * oy, y = ppy + sn * ox + cs * oy;
         const Layer layers[4] = {{1.0f, 1.0f, mid, out, out, .55f, 1.0f}, {.78f, .7f, mid, mid, out, .8f, .8f},
                                  {.52f, .42f, hot, mid, mid, .95f, .5f}, {.26f, .22f, white, hot, hot, 1.0f, .3f}};

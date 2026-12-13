@@ -21,8 +21,10 @@ object CloudImport {
     fun startIfNeeded(act: Activity) {
         try {
             val f = act.getSharedPreferences("neon_legacy", Context.MODE_PRIVATE)
-            if (f.getBoolean("cloud_done", false)) return
-            if (LegacyImport.hasNativeProgress(act)) { f.edit().putBoolean("cloud_done", true).apply(); return }
+            // owner: with real native progress only the MISSING pieces are copied (story, best wave, achievements...); an empty profile gets the full restore
+            val merge = LegacyImport.hasNativeProgress(act)
+            val flag = if (merge) "cloud_rec1" else "cloud_done"
+            if (f.getBoolean(flag, false)) return
             if (!f.getBoolean("done", false)) return                   // the local import goes first (it is the newer data); it calls us again when it found nothing
             if (!PlayGamesBridge.signedIn) return
             val client = PlayGames.getSnapshotsClient(act)
@@ -32,11 +34,17 @@ object CloudImport {
                         val snap = result.data ?: return@addOnSuccessListener      // conflict: try again next start
                         val bytes = snap.snapshotContents.readFully()
                         client.discardAndClose(snap)
-                        if (bytes == null || bytes.isEmpty()) { f.edit().putBoolean("cloud_done", true).apply(); return@addOnSuccessListener }
+                        if (bytes == null || bytes.isEmpty()) { f.edit().putBoolean(flag, true).apply(); return@addOnSuccessListener }
                         val s = JSONObject(String(bytes, Charsets.UTF_8))
                         if (s.optInt("v", 0) > SNAPSHOT_VERSION) return@addOnSuccessListener   // a newer game wrote it: never touch it
-                        if (LegacyImport.hasNativeProgress(act)) { f.edit().putBoolean("cloud_done", true).apply(); return@addOnSuccessListener }
-                        if (LegacyImport.apply(act, toDump(s))) { f.edit().putBoolean("cloud_done", true).apply(); act.recreate() }
+                        if (merge) {
+                            val changed = LegacyImport.mergeMissing(act, toDump(s))
+                            f.edit().putBoolean(flag, true).apply()
+                            if (changed) act.recreate()
+                        } else {
+                            if (LegacyImport.hasNativeProgress(act)) { f.edit().putBoolean(flag, true).apply(); return@addOnSuccessListener }
+                            if (LegacyImport.apply(act, toDump(s))) { f.edit().putBoolean(flag, true).apply(); act.recreate() }
+                        }
                     } catch (e: Throwable) { Log.w(TAG, "cloud import failed", e) }
                 }
                 .addOnFailureListener { e -> Log.i(TAG, "no cloud save yet / unavailable: ${e.message}") }

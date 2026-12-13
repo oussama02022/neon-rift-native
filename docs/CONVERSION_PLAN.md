@@ -477,3 +477,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-13 | Claude | Owner (متطلبات Play) | (هذا الدمج) | build.gradle/CMake/Manifest/workflows | ⏳ CI | targetSdk 36 + AGP 8.9.1 + Gradle 8.11.1 + Billing 8.0.0 + محاذاة 16KB + إيقاف الرجوع التنبؤي |
 | 2026-12-13 | Claude | Owner (2GB RAM) | (هذا الدمج) | NativeGameView.buildAtlas | ⏳ CI | حجم خلية الأطلس حسب RAM: <=1.6GB 128، <=3.3GB 192، غير ذلك 256 |
 | 2026-12-13 | Claude | Owner (رقم النسخة) | (هذا الدمج) | build.gradle.kts/release.yml/RELEASE.md | ⏳ CI | versionCode 28 (الظاهر 4.1) |
+| 2026-12-13 | Claude | Owner (ضياع التقدم/الأداء/السفينة) | (هذا الدمج) | LegacyImport/CloudImport/MainActivity/Renderer | ⏳ CI | hasNativeProgress الحقيقي + ver=2 + استرجاع الناقص (قصة/موجة/إنجازات)؛ حذف عدّاد الأداء؛ السفينة أعرض؛ اللهب يتبع الهيكل تماماً |
