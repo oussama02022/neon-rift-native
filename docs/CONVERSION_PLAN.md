@@ -472,3 +472,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-12 | Claude | Owner 81 (رفع سحابي) | (هذا الدمج) | CloudSave.kt, MainActivity.kt | ⏳ CI | رفع لقطة Saved Games v2 مع دمج لا يُنقص؛ لم يُجرَّب على جهاز |
 | 2026-12-12 | Claude | Owner (صاروخ + حجم السفن) | (هذا الدمج) | Bullets/Game.h/Renderer | ⏳ CI | الصاروخ: انحراف اللولب (sAge) + توجيه دائم نحو الأقرب؛ السفن عادت لحجم الأصل (≈58px) |
 | 2026-12-12 | Claude | Owner 81 (uuid) | (هذا الدمج) | LegacyImport.kt | ⏳ CI | استيراد neon_player_uuid_v1 إلى neon_iap.uuid ليرسله التحقق من الشراء كما في الأصل |
+| 2026-12-13 | Claude | Owner (حجم الرفقاء) | (هذا الدمج) | Renderer kCompHalf | ⏳ CI | الرفقاء أصغر بنسبة 25% |
