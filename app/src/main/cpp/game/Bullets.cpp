@@ -90,12 +90,34 @@ void Game::updateBullets(float dt) {
         }
         if (!b.enemy && b.spiral != 0 && b.life > 0) {  // corkscrew flight: the heading oscillates around the straight line
             b.sAge += dt;  // owner: integrating cos(life) from a random phase left a constant heading error, so rockets flew off to the side
-            const float speed = std::hypot(b.vx, b.vy), na = std::atan2(b.vy, b.vx) + std::cos(b.sAge * 14.0f) * b.spiral * dt;
+            const float wob = b.spiral * std::max(0.0f, 1.0f - b.sAge / .35f);  // the wobble dies out so the missile can home in
+            const float speed = std::hypot(b.vx, b.vy), na = std::atan2(b.vy, b.vx) + std::cos(b.sAge * 14.0f) * wob * dt;
             b.vx = std::cos(na) * speed; b.vy = std::sin(na) * speed;
         }
         // meta upgrades rocket_guidance (+0.15) / swarm_homing (+0.1) add homing strength: na = cur + diff * strength * dt * 4 (bullet.js)
-        if (!b.enemy && b.life > 0 && (b.kind == KIND_WEAPON + 5 || swarm)) {
-            const float hs = b.kind == KIND_WEAPON + 5 ? std::max(.15f * weaponUp[5][2], b.spiral > 0 ? .35f : 0.f) : .1f * weaponUp[8][1];  // owner: the locked-on rocket always steers to the nearest enemy
+        if (!b.enemy && b.life > 0 && b.kind == KIND_WEAPON + 5 && b.spiral > 0) {
+            // owner: guided missile. It follows its locked target (else the nearest enemy, else the boss) with a turn rate that grows when it
+            // overshoots and when it is close, so it can always bring the target into its path and hit it instead of flying past.
+            float tx = 0, ty = 0; bool have = false;
+            if (b.lockUid >= 0) for (const auto& e : enemies) if (e.uid == b.lockUid && e.hp > 0) { tx = e.x; ty = e.y; have = true; break; }
+            if (!have && b.lockUid == -2 && boss.active) { tx = boss.x; ty = boss.y; have = true; }
+            if (!have) {
+                float bd = 1e9f; int bu = -1;
+                for (const auto& e : enemies) { const float dx = e.x - b.x, dy = e.y - b.y, dd = dx * dx + dy * dy; if (e.hp > 0 && dd < bd) { bd = dd; bu = e.uid; tx = e.x; ty = e.y; have = true; } }
+                if (bu >= 0) b.lockUid = bu;
+                else if (boss.active) { tx = boss.x; ty = boss.y; have = true; b.lockUid = -2; }
+            }
+            if (have) {
+                const float speed = std::hypot(b.vx, b.vy), cur = std::atan2(b.vy, b.vx);
+                const float off = std::remainder(std::atan2(ty - b.y, tx - b.x) - cur, 2 * kPi);
+                const float dist = std::hypot(tx - b.x, ty - b.y) * height * .5f;  // px
+                const float rate = 7.0f + 9.0f * std::min(1.0f, std::fabs(off) / (kPi * .5f)) + (dist < 140.0f ? 10.0f : 0.0f) + 6.0f * weaponUp[5][2];
+                const float diff = std::clamp(off, -rate * dt, rate * dt);
+                b.vx = std::cos(cur + diff) * speed; b.vy = std::sin(cur + diff) * speed;
+            }
+        }
+        if (!b.enemy && b.life > 0 && b.kind == KIND_WEAPON + 8) {
+            const float hs = .1f * weaponUp[8][1];
             int best = -1; float bd = 1e9f;
             for (int i = 0; i < (int)enemies.size(); i++) {
                 const float dx = enemies[i].x - b.x, dy = enemies[i].y - b.y, dd = dx * dx + dy * dy;

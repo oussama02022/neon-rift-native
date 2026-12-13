@@ -164,7 +164,7 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
 
 // Player ship look (owner 75/76): drawn half-size per skin (narrow hulls get a little more so they don't look thin next to enemies),
 // and the bullet colour of each ship (crits stay one shared colour, see drawBullets).
-static constexpr float kShipHalf = 36.8f;  // owner: back to the ORIGINAL on-screen length (about 58 px; the designed sprites fill their quad more than the old art, 40.625 * 0.906)
+static constexpr float kShipHalf = 31.0f;  // owner: back to the ORIGINAL on-screen length (about 58 px; the designed sprites fill their quad more than the old art, 40.625 * 0.906)
 static const float kShipScale[8] = {1.0f, 1.04f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 static const float kSkinBullet[8][3] = {{.35f, .85f, 1}, {1, .35f, .3f}, {.6f, .88f, 1}, {.3f, 1, .5f}, {1, .84f, .3f}, {.75f, .45f, 1}, {1, .55f, .15f}, {.7f, .65f, 1}};
 
@@ -1380,7 +1380,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             spA = std::min(1.0f, sk * 1.8f);
         }
         {   // new full-fill art: drawn at half 32 * per-companion scale; winged ones beat their wings via flapMesh
-            static const float kCompHalf[kCompanionCount] = {14, 14, 14, 13.5f, 12, 18, 14, 13.5f, 13.5f, 16.5f, 13.5f, 15.5f};  // owner: companions smaller (x0.75 of before)
+            static const float kCompHalf[kCompanionCount] = {11, 11, 11, 10.5f, 9.5f, 14, 11, 10.5f, 10.5f, 13, 10.5f, 12};  // owner: companions smaller still (x0.6 of the first version)
             static const float kFlapHz[kCompanionCount] = {22, 0, 18, 0, 0, 12, 9, 0, 0, 7, 0, 6};  // rad/s; 0 = rigid body
             const int ci = g.companionIndex;
             const float hh = kCompHalf[ci] * (1.0f + .035f * std::sin(t * 2.6f + ph));  // idle breathing

@@ -86,7 +86,13 @@ void Game::updatePlayerWeapons(float dt, float aspect) {
                 bb.bounce = secondaryIndex_ == 3 ? 2 : evoNow ? 20 : 8;
                 bb.bounceRange = (secondaryIndex_ == 3 ? 300 : evoNow ? 400 : 260) * (1 + .12f * weaponUp[6][1] * (secondaryIndex_ == 6));  // disc_seek upgrade
             }
-        if (secondaryIndex_ == 5) for (size_t bi = fresh; bi < bullets.size(); bi++) bullets[bi].spiral = 5.0f;
+        if (secondaryIndex_ == 5) {
+            // owner: the rocket is a real guided missile: it keeps the target under the reticle (-2 = the boss) until that target dies
+            int lu = -1; float bd = 1e9f;
+            for (const auto& e : enemies) { const float d = std::hypot(e.x - tx, e.y - ty); if (e.hp > 0 && d < bd) { bd = d; lu = e.uid; } }
+            if (boss.active && std::hypot(boss.x - tx, boss.y - ty) < bd) lu = -2;
+            for (size_t bi = fresh; bi < bullets.size(); bi++) { bullets[bi].spiral = 5.0f; bullets[bi].lockUid = lu; }
+        }
         weaponUpgradesPostFire(fresh, aim);
         emit(EvType::Shot, playerX, playerY, 0, 1, 1, 1, KIND_WEAPON + secondaryIndex_);
         secondaryCharges_--;
