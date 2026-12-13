@@ -12,7 +12,7 @@ android {
         applicationId = "com.oussama.neonrift"
         minSdk = 24
         targetSdk = 36
-        versionCode = 27  // owner: Play shows 4.1; the last upload of the original game was code 26 -> next is 27 (must be higher than every code ever uploaded)
+        versionCode = 28  // owner: Play shows 4.1; the last upload of the original game was code 26 -> 27 was uploaded, next is 28 (must be higher than every code ever uploaded)
         versionName = "4.1"
 
         ndk {
