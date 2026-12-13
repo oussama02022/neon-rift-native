@@ -158,6 +158,21 @@ void Game::updateBullets(float dt) {
                 b.life = 0;
                 hitTimer = .12f;
                 emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+            } else if (!b.mine && b.life > 0) {  // owner 78: enemies now shoot the nearest of player / companion / ally, so those can be hit too
+                if (compDeadT <= 0 && compHp > 0 && compPlaced && std::hypot(b.x - compX, b.y - compY) < (b.r + 14) * 2 / height) {
+                    compHp -= b.damage * .7f; compHitFlash = .3f; compSinceHit = 0; b.life = 0;
+                    if (b.shell) { tankShellImpact(b, false); b.shell = false; }
+                    emit(EvType::Cue, compX, compY, 0, 1, 1, 1, CUE_COMP_HIT);
+                    if (compHp <= 0) { compHp = 0; compDeadT = 20; compFireAnim = 0; emit(EvType::Cue, compX, compY, 0, 1, 1, 1, CUE_COMP_DOWN); }
+                } else {
+                    for (Enemy& al : allies) {
+                        if (al.hp <= 0 || std::hypot(b.x - al.x, b.y - al.y) >= (b.r + al.r) * 2 / height) continue;
+                        al.hp -= b.damage * .7f; b.life = 0;
+                        if (b.shell) { tankShellImpact(b, false); b.shell = false; }
+                        emit(EvType::EnemyHit, al.x, al.y, 4, 1.0f, .62f, .26f, 0, EV_SILENT);
+                        break;
+                    }
+                }
             }
         } else {
             const int hit = enemyGrid_.first(b.x, b.y, b.r * 2 / height, [&](int i) {

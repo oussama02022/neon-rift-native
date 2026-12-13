@@ -192,22 +192,23 @@ void Game::updateEnemies(float dt) {
     std::vector<Enemy> spawned;     // spawned during the loop (hive drones)
     aiDirector();                   // enemyAI.js: grid + attack tokens
     swarmBuzzCd_ = std::max(0.0f, swarmBuzzCd_ - dt);
-    for (auto& e : enemies) {
+    // (per-enemy update, driven by the loops below)
+    auto step = [&](Enemy& e) {
         const float dx = playerX - e.x, dy = playerY - e.y;
         const int bt = behaviorOf(e.type);
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
         e.slow = std::max(0.0f, e.slow - dt);
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
-        if (e.golden) { goldenMove(e, dt); continue; }  // extras.js: replaces enemyUpdate
-        if (storyLevel > 0 && !e.guard && isStoryType(e.type)) { updateStoryEnemy(e, dt, damageMul); continue; }  // storyEnemyUpdate replaces enemyUpdate
+        if (e.golden) { goldenMove(e, dt); return; }  // extras.js: replaces enemyUpdate
+        if (storyLevel > 0 && !e.guard && isStoryType(e.type)) { updateStoryEnemy(e, dt, damageMul); return; }  // storyEnemyUpdate replaces enemyUpdate
         if (e.frozen > 0) {  // frozen solid: no move, no shot, no touch
             e.frozen = std::max(0.0f, e.frozen - dt);
             if (e.type == TANK && e.tk != 0) { e.tk = 0; e.tkCd = 1.5f; e.tkAim = 0; }
-            continue;
+            return;
         }
-        if (e.guard) { updateGuard(e, dt); continue; }
-        if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) continue;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
+        if (e.guard) { updateGuard(e, dt); return; }
+        if (e.type == TANK && storyLevel == 0 && updateTankCannon(e, dt, dpx)) return;  // stands still to aim/recover; story tanks have no cannon  // boss elite guard: own orbit/melee logic (Bosses.cpp)
         if (dpx < 560 && e.frozen <= 0) {  // owner: the field sounds alive: heavy enemies thud as they walk, swarms hum
             if (e.type == TANK || e.type == JUGGERNAUT || e.type == HIVE || e.type == CARRIER || e.type == COMMANDER) {
                 e.sndT -= dt;
@@ -216,13 +217,17 @@ void Game::updateEnemies(float dt) {
         }
         AiEnemyScope aiScope(*this, e, dt);  // enemyAI.js wrapper: remembers the start position / bullet count, then steers or dodges when this iteration ends
         const float c = std::cos(a), s = std::sin(a), sp = e.speed * k * (e.slow > 0 ? .5f : 1.0f);
-        if (dpx < e.r + 16 && !(dashT > 0 || dashGrace > 0)) {  // (owner: enemies the dash passes through do nothing) touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
+        if (dpx < e.r + 16 && (tgtKind_ != 0 || !(dashT > 0 || dashGrace > 0))) {  // (owner: enemies the dash passes through do nothing) touching the player: hit, get shoved back, and skip the AI this frame (enemyUpdate)
             if (e.touchCd <= 0) {
                 ai.touchHit = true;
-                hurtPlayer(e.touch * damageMul);
+                if (tgtKind_ == 0) {
+                    hurtPlayer(e.touch * damageMul);
+                    hitTimer = .12f;
+                    emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
+                } else if (tgtKind_ == 3) {  // a charmed ally bites the hostile it reached
+                    if (allyTgt_) allyTgt_->hp -= e.touch * .8f; else if (boss.active) boss.hp -= e.touch * .3f;
+                }  // (companion / ally victims take the touch damage in updateCompanion / updateAllies)
                 e.touchCd = .5f;
-                hitTimer = .12f;
-                emit(EvType::PlayerHit, playerX, playerY, 16, 1, .2f, .2f);
             }
             e.x -= c * 180.0f * k * dt;
             e.y -= s * 180.0f * k * dt;
@@ -230,7 +235,7 @@ void Game::updateEnemies(float dt) {
                 if (e.type == BOMBER2) explode(e.x, e.y, 120, 35.0f); else explode(e.x, e.y, 90, 25.0f + wave * 2.0f);
                 e.hp = 0;
             }
-            continue;
+            return;
         }
         if (bt == SHOOTER || bt == SNIPER || bt == ORBITER) {
             const float desired = e.type == RANGER ? 300 : (e.type == SORCERER ? 260 : (bt == SHOOTER ? 270 : (bt == SNIPER ? 490 : 180)));
@@ -367,6 +372,45 @@ void Game::updateEnemies(float dt) {
             e.x += c * sp * dt;
             e.y += s * sp * dt;
         }
+    };
+
+    // owner 78: every hostile attacks the NEAREST of the player, the companion and the charmed ally (player-bound code runs unchanged:
+    // the target's position stands in for the player for the duration of this enemy's update, then the real position is restored)
+    const bool compAlive = compDeadT <= 0 && compHp > 0 && compPlaced;
+    for (auto& e : enemies) {
+        const float realPX = playerX, realPY = playerY;  // (a vortex / gravity enemy that targets the player moves the real player: keep that)
+        tgtKind_ = 0;
+        if (!e.golden && !e.guard && !(storyLevel > 0 && isStoryType(e.type)) && (compAlive || !allies.empty())) {
+            float bd = (realPX - e.x) * (realPX - e.x) + (realPY - e.y) * (realPY - e.y), tx = realPX, ty = realPY;
+            if (compAlive) { const float d2 = (compX - e.x) * (compX - e.x) + (compY - e.y) * (compY - e.y); if (d2 < bd) { bd = d2; tx = compX; ty = compY; tgtKind_ = 1; } }
+            for (const Enemy& al : allies) { if (al.hp <= 0) continue; const float d2 = (al.x - e.x) * (al.x - e.x) + (al.y - e.y) * (al.y - e.y); if (d2 < bd) { bd = d2; tx = al.x; ty = al.y; tgtKind_ = 2; } }
+            if (tgtKind_ != 0) { playerX = tx; playerY = ty; }
+        }
+        step(e);
+        if (tgtKind_ != 0) { playerX = realPX; playerY = realPY; }  // discard anything the update did to the stand-in (gravity pull, blink)
+    }
+    tgtKind_ = 0;
+    const float realPX = playerX, realPY = playerY;
+    // charmed allies run the very same enemy AI (their own shots, dashes, cannon ...) against the nearest hostile, or the boss
+    for (auto& al : allies) {
+        al.realAi = false;
+        if (al.hp <= 0 || behaviorOf(al.type) == HEALER || al.golden || (storyLevel > 0 && isStoryType(al.type))) continue;  // those keep the hover fallback
+        Enemy* tg = nullptr; float bd = 1e12f, tx = 0, ty = 0;
+        for (auto& h : enemies) { if (h.hp <= 0) continue; const float d2 = (h.x - al.x) * (h.x - al.x) + (h.y - al.y) * (h.y - al.y); if (d2 < bd) { bd = d2; tg = &h; } }
+        if (tg) { tx = tg->x; ty = tg->y; }
+        else if (boss.active && boss.hp > 0) { tx = boss.x; ty = boss.y; }
+        else continue;
+        tgtKind_ = 3; allyTgt_ = tg; playerX = tx; playerY = ty;
+        const size_t nb = bullets.size(), ns = spawned.size();
+        step(al);
+        playerX = realPX; playerY = realPY; tgtKind_ = 0; allyTgt_ = nullptr;
+        spawned.resize(ns);  // an ally never births hostile drones
+        for (size_t i = nb; i < bullets.size(); i++) {  // its shots fight for us
+            Bullet& b = bullets[i];
+            b.enemy = false; b.seek = false; b.shell = false; b.mine = false; b.kind = KIND_COMPANION;
+            b.damage = std::max(8.0f, std::min(b.damage, 30.0f));
+        }
+        al.realAi = true; al.touchCd = std::max(0.0f, al.touchCd);
     }
     enemies.insert(enemies.end(), spawned.begin(), spawned.end());
 }

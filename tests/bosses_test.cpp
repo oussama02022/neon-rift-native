@@ -17,7 +17,8 @@ static neon::Game withBoss(int wave) {
     neon::Game g(11);
     g.resize(1920, 1080, 1);
     g.start();
-    g.companionIndex = 0;
+    g.companionIndex = 0; g.compMaxHp = g.compHp = neon::kCompanions[0].hp; g.compDeadT = 1e9f;  // owner 78: enemies attack the nearest of player/companion/ally; these tests aim at the player only
+   
     g.spawnLeft = 0;
     g.wave = wave - 1;
     g.enemies.clear();

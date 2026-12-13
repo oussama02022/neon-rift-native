@@ -71,6 +71,9 @@ void AudioBridge::consume(const std::vector<Event>& events, double nowMs, const 
             const float d = std::sqrt(dx * dx + dy * dy);
             atten = 1.0f - .4f * std::min(1.0f, d / 1.5f);  // never below 60 %: far enemies stay audible
         }
+        if (e.type == EvType::Cue && e.a == CUE_COMP_SND) {  // owner: companion sounds are quieter, the phoenix (skill 11 / phoenix_call) most of all
+            atten *= (e.flags == 11 || e.flags == CS_PHOENIX_CALL) ? .28f : .55f;
+        }
         mixer_.trigger(s, nowMs, variant, pan, atten);
     }
 }

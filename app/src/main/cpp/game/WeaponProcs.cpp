@@ -90,8 +90,10 @@ void Game::updateAllies(float dt) {
     for (size_t i = allies.size(); i-- > 0;) {
         Enemy& a = allies[i];
         if (a.hp <= 0) { emit(EvType::Explosion, a.x, a.y, 36, .3f, 1.0f, .55f, 0, EV_SILENT); allies.erase(allies.begin() + (long)i); continue; }
+        const bool realAi = a.realAi; a.realAi = false;
         Enemy* tgt = nullptr; float best = 1e9f;
         for (auto& e : enemies) { if (e.hp <= 0) continue; const float d = std::hypot(e.x - a.x, e.y - a.y); if (d < best) { best = d; tgt = &e; } }
+        if (!realAi) {
         // hover around the player, pushed away from nearby hostiles
         float tx = playerX + std::cos(a.phase += dt * .8f) * 80 * k, ty = playerY + std::sin(a.phase) * 80 * k;
         float fx = 0, fy = 0;
@@ -111,11 +113,11 @@ void Game::updateAllies(float dt) {
             const float ang = std::atan2(tgt->y - a.y, tgt->x - a.x), v = 420 * k;
             bullets.push_back({a.x, a.y, std::cos(ang) * v, std::sin(ang) * v, 1.6f, 5.0f, std::max(8.0f, a.bullet), false, KIND_COMPANION});
         }
+        }
         for (auto& e : enemies) {  // hostiles near the ally turn on it (touch damage only)
             if (e.hp <= 0 || e.golden) continue;
             const float dd = std::hypot(e.x - a.x, e.y - a.y);
             if (dd < (e.r + a.r) * k) a.hp -= e.touch * .35f * dt;
-            else if (dd < 240 * k && e.owner == 0 && dd > .0001f) { e.x += (a.x - e.x) / dd * e.speed * .45f * k * dt; e.y += (a.y - e.y) / dd * e.speed * .45f * k * dt; }
         }
     }
 }

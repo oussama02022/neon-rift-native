@@ -199,6 +199,7 @@ void Game::moveCompanion(float dt) {
             if (!found) for (const Enemy& e : enemies) { if (e.hp <= 0) continue; const float d2 = (e.x - playerX) * (e.x - playerX) + (e.y - playerY) * (e.y - playerY); if (d2 < bd2 && d2 < 450 * 450 * k * k) { bd2 = d2; tx = e.x; ty = e.y; found = true; } }
             if (found) { ang = std::atan2(ty - playerY, tx - playerX); rr = R * .75f; }
         }
+        rr = std::max(rr, 64.0f * k);  // owner: a companion never stands under the ship: at least 64 px from its centre
         gx = playerX + std::cos(ang) * rr; gy = playerY + std::sin(ang) * rr;
     }
     if (melee && tg && std::hypot(tg->x - playerX, tg->y - playerY) < R * 3.2f) {
@@ -277,6 +278,13 @@ void Game::moveCompanion(float dt) {
     const float sm = 1 - std::exp(-7 * dt);
     compVx += (dvx - compVx) * sm; compVy += (dvy - compVy) * sm;
     compX += compVx * dt; compY += compVy * dt;
+    {  // owner: and it is pushed out gently if the dodging / chasing brought it back over the ship (it used to hide beneath it)
+        const float sx = compX - playerX, sy = compY - playerY, sd = std::hypot(sx, sy), minD = 68.0f * k;
+        if (sd < minD) {
+            const float ux = sd > 1e-6f ? sx / sd : std::cos(compDrift), uy = sd > 1e-6f ? sy / sd : std::sin(compDrift), f = std::min(1.0f, dt * 30.0f);
+            compX += ux * (minD - sd) * f; compY += uy * (minD - sd) * f;
+        }
+    }
 }
 
 int Game::compClear(float x, float y, float rPx) {

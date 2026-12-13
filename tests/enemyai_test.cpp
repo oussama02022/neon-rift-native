@@ -16,7 +16,8 @@ static neon::Game quiet() {
     g.resize(1920, 1080, 1);
     g.start();
     g.spawnLeft = 0;
-    g.companionIndex = 0;
+    g.companionIndex = 0; g.compMaxHp = g.compHp = neon::kCompanions[0].hp; g.compDeadT = 1e9f;  // owner 78: enemies attack the nearest of player/companion/ally; these tests aim at the player only
+   
     return g;
 }
 static neon::Enemy dummy(int type, float xPx, float yPx, int uid) {

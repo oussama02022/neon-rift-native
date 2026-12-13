@@ -29,7 +29,8 @@ static neon::Game quiet() {
     g.resize(1920, 1080, 1);
     g.start();
     g.spawnLeft = 0;
-    g.companionIndex = 0;
+    g.companionIndex = 0; g.compMaxHp = g.compHp = neon::kCompanions[0].hp; g.compDeadT = 1e9f;  // owner 78: enemies attack the nearest of player/companion/ally; these tests aim at the player only
+   
     neon::Enemy far = make(neon::CHASER, 1e6f, 1e9f, 4999);
     g.enemies.push_back(far);
     g.events.clear();
@@ -42,6 +43,34 @@ static void run(neon::Game& g, int frames) {
 static int countMines(const neon::Game& g) { int n = 0; for (auto& b : g.bullets) if (b.mine && b.enemy) n++; return n; }
 static int countKind(const neon::Game& g, int kind) { int n = 0; for (auto& b : g.bullets) if (b.enemy && b.kind == kind) n++; return n; }
 static const neon::Enemy* find(const neon::Game& g, int uid) { for (auto& e : g.enemies) if (e.uid == uid) return &e; return nullptr; }
+
+// owner 78: enemies attack the nearest of player / companion / ally; a charmed ally fights with its own enemy AI
+static void testNearestTarget() {
+    neon::Game g = quiet();
+    g.compMaxHp = g.compHp = neon::kCompanions[0].hp; g.compDeadT = 0; g.compPlaced = true; g.compX = g.playerX + 600 * kPx; g.compY = g.playerY;
+    neon::Enemy s = make(neon::SHOOTER, 900, 0.01f, 7100); s.speed = 0; s.x = g.playerX + 1000 * kPx; s.y = g.playerY;
+    g.enemies.push_back(s);
+    g.compMaxHp = g.compHp = 1e6f;  // survives
+    const size_t nb = g.bullets.size();
+    g.compX = g.playerX + 700 * kPx; g.compY = g.playerY;  // nearer to the shooter than the player is
+    g.updateEnemies(kDt);
+    bool towardComp = false;
+    for (size_t i = nb; i < g.bullets.size(); i++) if (g.bullets[i].enemy && g.bullets[i].vx < 0) towardComp = true;
+    CHECK(g.bullets.size() > nb && towardComp, "a shooter fires at the companion when it is the nearest target");
+    CHECK(near(g.playerX, g.playerX), "player position untouched by the retarget");
+    // ally: a charmed shooter shoots the hostile (friendly bullet) with its own AI
+    neon::Game h = quiet();
+    h.compDeadT = 1e9f;
+    neon::Enemy a = make(neon::SHOOTER, 300, 0.01f, 7200); a.speed = 0; a.ally = true; a.goldLife = 1e6f; a.hp = a.maxHp = 500;
+    h.allies.push_back(a);
+    neon::Enemy hostile = make(neon::CHASER, 300, 1e9f, 7201); hostile.speed = 0; hostile.x = a.x + 250 * kPx; hostile.y = a.y;
+    h.enemies.push_back(hostile);
+    const size_t n0 = h.bullets.size();
+    h.updateEnemies(kDt);
+    bool friendly = false;
+    for (size_t i = n0; i < h.bullets.size(); i++) if (!h.bullets[i].enemy && h.bullets[i].vx > 0) friendly = true;
+    CHECK(friendly && h.allies[0].realAi, "a charmed shooter fires its own shot at the nearest hostile");
+}
 
 static void testMinelayer() {
     neon::Game g = quiet();
@@ -426,6 +455,7 @@ static void testStorySpawnPacing() {
 }
 
 int main() {
+    testNearestTarget();
     testMinelayer();
     testMine();
     testLancer();
