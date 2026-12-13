@@ -139,7 +139,7 @@ object BillingBridge {
             QueryProductDetailsParams.Product.newBuilder().setProductId(it.id).setProductType(BillingClient.ProductType.INAPP).build()
         }
         c.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build()) { r, found ->
-            if (r.responseCode == BillingClient.BillingResponseCode.OK) handler.post { found.forEach { details[it.productId] = it } }
+            if (r.responseCode == BillingClient.BillingResponseCode.OK) handler.post { found.productDetailsList.forEach { details[it.productId] = it } }  // Billing 8: the callback carries a QueryProductDetailsResult
         }
     }
 
