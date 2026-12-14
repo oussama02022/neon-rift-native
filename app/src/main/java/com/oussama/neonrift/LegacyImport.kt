@@ -18,7 +18,7 @@ import java.io.ByteArrayInputStream
  * That data stays inside the app's data folder after the update, so a hidden WebView opened on the same origin can read it back. This runs once, on a fresh native
  * profile only (never over native progress), converts the original JSON keys to the native stores and recreates the activity.
  * Imported: shards, total earned, upgrades, weapon upgrades, skins (+equipped), purchases already granted, best wave, relics, companions, claimed achievements, story progress, language.
- * NOT imported yet: achievement counters, daily reward state, daily challenges, weapon evolutions, controls/HUD layout, volumes.
+ * Counters (achievement stats, daily reward, daily-challenge streak) are imported by importCounters. NOT imported: weapon evolutions (per-run in the original), controls/HUD layout, volumes.
  */
 object LegacyImport {
     private const val FLAGS = "neon_legacy"
@@ -118,6 +118,60 @@ object LegacyImport {
         obj(d, "neon_companions_v1")?.let { cp ->
             val p = c.getSharedPreferences("neon_comps", Context.MODE_PRIVATE); val e = p.edit()
             for (id in strings(cp.optJSONArray("owned"))) { val k = "own_$id"; if (!p.getBoolean(k, false)) { e.putBoolean(k, true); ch = true } }
+            e.apply()
+        }
+        if (importCounters(c, d)) ch = true
+        return ch
+    }
+
+    /** Original counters that the native game also tracks: achievement stats, the daily reward state and the daily-challenge streak.
+     *  Never lowers anything: counters take the larger value, and the daily states are copied only while the native one is still untouched. */
+    internal fun importCounters(c: Context, d: Map<String, String>): Boolean {
+        var ch = false
+        val ach = obj(d, "neon_achievements_v1")
+        val st = ach?.optJSONObject("stats")
+        if (st != null) {
+            val p = c.getSharedPreferences("neon_ach", Context.MODE_PRIVATE); val e = p.edit()
+            fun big(key: String, v: Double?) { if (v != null && v.isFinite() && v > 0) { val n = minOf(v, 2_000_000_000.0).toInt(); if (n > p.getInt(key, 0)) { e.putInt(key, n); ch = true } } }
+            big("kills", num(st, "totalKills")); big("boss", num(st, "totalBossKills")); big("nukes", num(st, "nukesFired"))
+            big("nodmg", num(st, "noDamageWaves")); big("bestLevel", num(st, "bestLevel")); big("shop", num(st, "shopPurchases"))
+            big("ads", num(st, "adsWatched")); big("dailyBest", num(st, "dailyBestStreak"))
+            if (st.optBoolean("firstGameDone", false) && !p.getBoolean("firstGame", false)) { e.putBoolean("firstGame", true); ch = true }
+            val wep = listOf("shotgun", "smg", "flame", "railgun", "cryo", "rocket", "disc", "chain", "swarm", "grenade", "sniper", "rift")  // native weapon order
+            val wk = st.optJSONObject("weaponKills"); val wu = st.optJSONObject("weaponsUsed")
+            var mask = p.getInt("wmask", 0)
+            for ((i, w) in wep.withIndex()) {
+                if (wk != null) big("wk_$i", num(wk, w))
+                if (wu != null && wu.optBoolean(w, false) && (mask and (1 shl i)) == 0) { mask = mask or (1 shl i); ch = true }
+            }
+            e.putInt("wmask", mask); e.apply()
+        }
+        obj(d, "neon_daily_v1")?.let { dl ->  // daily reward: day, last claim time, streak, missed days waiting to be recovered
+            val p = c.getSharedPreferences("neon_daily", Context.MODE_PRIVATE)
+            val last = num(dl, "lastClaimTime")?.toLong() ?: 0L
+            if (p.getLong("last", 0L) == 0L && last > 0L && last <= System.currentTimeMillis() + 86_400_000L) {
+                val day = (num(dl, "currentDay")?.toInt() ?: 1).coerceIn(1, 28)
+                val e = p.edit().putLong("last", last).putInt("day", day).putInt("streak", (num(dl, "streak")?.toInt() ?: 0).coerceIn(0, 10_000))
+                val arr = dl.optJSONArray("pendingDays"); val out = JSONArray()
+                if (arr != null) for (i in 0 until minOf(arr.length(), 7)) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val md = o.optInt("day", 0); if (md !in 1..28) continue
+                    out.put(JSONObject().put("day", md).put("shards", DailyStore.reward(md)).put("big", o.optBoolean("isBig", false)))  // rewards are halved natively
+                }
+                e.putString("pending", out.toString()).apply(); ch = true
+            }
+        }
+        obj(d, "neon_dailyChallenges_v1")?.optJSONObject("stats")?.let { sx ->  // daily-challenge streak (date "YYYY-MM-DD" -> yyyymmdd)
+            val p = c.getSharedPreferences("neon_challenge", Context.MODE_PRIVATE)
+            val best = num(sx, "bestStreak")?.toInt() ?: 0
+            val e = p.edit()
+            if (best > p.getInt("best_streak", 0)) { e.putInt("best_streak", best.coerceAtMost(10_000)); ch = true }
+            val ds = sx.optString("lastCompletedDate", "")
+            val m = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$").find(ds)
+            if (m != null && p.getInt("last_done_day", 0) == 0) {
+                val key = m.groupValues[1].toInt() * 10000 + m.groupValues[2].toInt() * 100 + m.groupValues[3].toInt()
+                e.putInt("last_done_day", key).putInt("streak", (num(sx, "currentStreak")?.toInt() ?: 0).coerceIn(0, 10_000)); ch = true
+            }
             e.apply()
         }
         return ch
@@ -257,6 +311,7 @@ object LegacyImport {
             val text = storyText(s)
             if (text != null) { c.getSharedPreferences("neon_storystate", Context.MODE_PRIVATE).edit().putString("text", text).apply(); any = true }
         }
+        if (importCounters(c, d)) any = true
         return any
     }
 

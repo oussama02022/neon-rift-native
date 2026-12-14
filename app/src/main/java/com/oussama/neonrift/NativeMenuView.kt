@@ -68,6 +68,14 @@ class NativeMenuView(
         c.drawPath(path, p)
     }
 
+    // owner: a small yellow dot on the daily-reward / achievements tiles when something is waiting to be claimed (refreshed every few seconds)
+    private var dotAch = false; private var dotDaily = false; private var dotAt = -99f
+    private fun refreshDots() {
+        if (t - dotAt < 3f) return
+        dotAt = t
+        try { dotAch = AchStore.claimable(context) > 0 } catch (_: Throwable) { dotAch = false }
+        try { dotDaily = DailyStore.available(context) } catch (_: Throwable) { dotDaily = false }
+    }
     private fun tile(c: Canvas, r: RectF, a: Action, icon: String, label: String, col: Int) {
         buttons.add(btn(a, r))
         val d = if (pressed == a) .8f else 0f
@@ -81,7 +89,14 @@ class NativeMenuView(
         NeonUi.round(c, tile, 10f, col and 0x00FFFFFF or 0x22000000, col and 0x00FFFFFF or 0x55000000, 1.2f, p)
         NeonIcons.draw(c, icon, tile.centerX(), tile.centerY(), 24f, col, p)
         val lx = if (rtl) tile.left - 9f else tile.right + 9f
-        NeonUi.label(c, label, lx, rr.centerY() + 5f, 14.5f, Color.rgb(203, 213, 225), NeonUi.black, if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)
+        NeonUi.label(c, label, lx, rr.centerY() + 5f, 14.5f, Color.rgb(203, 213, 225), NeonUi.black, if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)        if ((a == Action.ACHIEVEMENTS && dotAch) || (a == Action.REWARDS && dotDaily)) {
+            val dx = if (rtl) rr.left + 11f else rr.right - 11f; val dy = rr.top + 11f
+            val pulse = 1f + .18f * Math.sin(t * 5.0).toFloat()
+            p.reset(); p.isAntiAlias = true
+            p.color = 0x55FFD166; c.drawCircle(dx, dy, 9f * pulse, p)
+            p.color = Color.rgb(255, 209, 102); c.drawCircle(dx, dy, 5.5f, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f; p.color = Color.rgb(10, 14, 22); c.drawCircle(dx, dy, 5.5f, p)
+        }
     }
 
     private fun stat(c: Canvas, r: RectF, icon: String, value: String, col: Int, iconFirst: Boolean) {
@@ -151,6 +166,7 @@ class NativeMenuView(
         NeonUi.round(c, chip, 14.5f, Color.rgb(2, 9, 12), NeonUi.cyan and 0x00FFFFFF or 0x77000000, 1.3f, p, NeonUi.cyan and 0x00FFFFFF or 0x44000000)
         NeonUi.label(c, label, chip.centerX(), chip.centerY() + 5f, 13.5f, NeonUi.text, NeonUi.black, Paint.Align.CENTER, 0f, p)
 
+        refreshDots()
         // tiles 2x2
         val tw = (cw - 10f) / 2f
         val defs = listOf(
@@ -169,7 +185,7 @@ class NativeMenuView(
         val ew = p.measureText(et) + 30f; val ex0 = ex.centerX() - ew / 2f
         NeonIcons.draw(c, "exit", ex0 + 8f, ex.centerY(), 18f, red, p)
         NeonUi.label(c, et, ex0 + 26f, ex.centerY() + 5.5f, 15f, red, NeonUi.black, Paint.Align.LEFT, 0f, p)
-        NeonUi.label(c, "NEON RIFT • v3.5", cx, 766f, 11f, Color.rgb(31, 39, 51), NeonUi.mono, Paint.Align.CENTER, .3f, p)
+        NeonUi.label(c, "NEON RIFT • v4.1", cx, 766f, 11f, Color.rgb(31, 39, 51), NeonUi.mono, Paint.Align.CENTER, .3f, p)
         c.restore()
     }
 
