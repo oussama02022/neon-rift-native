@@ -186,7 +186,7 @@ class NativeMenuView(
         val ew = p.measureText(et) + 30f; val ex0 = ex.centerX() - ew / 2f
         NeonIcons.draw(c, "exit", ex0 + 8f, ex.centerY(), 18f, red, p)
         NeonUi.label(c, et, ex0 + 26f, ex.centerY() + 5.5f, 15f, red, NeonUi.black, Paint.Align.LEFT, 0f, p)
-        NeonUi.label(c, "NEON RIFT • v4.1", cx, 766f, 11f, Color.rgb(31, 39, 51), NeonUi.mono, Paint.Align.CENTER, .3f, p)
+        NeonUi.label(c, "NEON RIFT • v" + BuildConfig.VERSION_NAME.substringBefore("-"), cx, 766f, 11f, Color.rgb(31, 39, 51), NeonUi.mono, Paint.Align.CENTER, .3f, p)
         c.restore()
     }
 
