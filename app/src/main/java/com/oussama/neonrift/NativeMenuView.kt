@@ -89,7 +89,8 @@ class NativeMenuView(
         NeonUi.round(c, tile, 10f, col and 0x00FFFFFF or 0x22000000, col and 0x00FFFFFF or 0x55000000, 1.2f, p)
         NeonIcons.draw(c, icon, tile.centerX(), tile.centerY(), 24f, col, p)
         val lx = if (rtl) tile.left - 9f else tile.right + 9f
-        NeonUi.label(c, label, lx, rr.centerY() + 5f, 14.5f, Color.rgb(203, 213, 225), NeonUi.black, if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)        if ((a == Action.ACHIEVEMENTS && dotAch) || (a == Action.REWARDS && dotDaily)) {
+        NeonUi.label(c, label, lx, rr.centerY() + 5f, 14.5f, Color.rgb(203, 213, 225), NeonUi.black, if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT, 0f, p)
+        if ((a == Action.ACHIEVEMENTS && dotAch) || (a == Action.REWARDS && dotDaily)) {
             val dx = if (rtl) rr.left + 11f else rr.right - 11f; val dy = rr.top + 11f
             val pulse = 1f + .18f * Math.sin(t * 5.0).toFloat()
             p.reset(); p.isAntiAlias = true
