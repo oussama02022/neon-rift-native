@@ -229,6 +229,7 @@ class MainActivity : Activity() {
     private var lastWaveEvent = -1
     private var lastEventsCleared = 0
     private var lastExtraBanner = 0
+    private var lastWaveShown = 0
     private var lastDashCd = 0f
     private var lastSaveSeq = -1
     private var runPrevBest = 0  // best wave before this run (runSummary RS.prevBest)
@@ -327,6 +328,14 @@ class MainActivity : Activity() {
                 challengeItem?.let { ci -> hudText?.let { ht -> val st = NativePlatform.nativeChallengeState(); ht.visibility = View.VISIBLE; ht.text = ci.goals.mapIndexed { gi, g -> (DailyText.goal(g, selectedLanguage)) + "  " + st.getOrElse(9 + gi) { 0f }.toInt().coerceAtMost(g.second) + "/" + g.second }.joinToString("\n") } }
                 view.eventsCleared().let { n -> if (n > lastEventsCleared) bannerView?.show("✔", BannerStrings.t(selectedLanguage, "we_cleared"), Color.rgb(82, 247, 160)); lastEventsCleared = n }
                 view.extraBanner().let { b -> if (b != 0 && b != lastExtraBanner) { lastExtraBanner = b; bannerView?.show(ExtraStrings.t(selectedLanguage, b and 255), "", Color.rgb(255, 209, 102)) } }
+                // js/modes/endless.js: "WAVE N" announcement at every new wave (red on every 10th = boss wave, green on every 5th)
+                if (s.size > 9 && s[9] <= 0f) {
+                    val wv = s[3].toInt()
+                    if (wv != lastWaveShown) {
+                        if (wv > 1) bannerView?.show(HudStrings.wave(selectedLanguage) + " " + wv, "", if (wv % 10 == 0) Color.rgb(255, 107, 134) else if (wv % 5 == 0) Color.rgb(77, 255, 184) else Color.rgb(82, 247, 255), true)
+                        lastWaveShown = wv
+                    }
+                }
                 val we = view.waveEvent()
                 if (we != lastWaveEvent) {
                     lastWaveEvent = we
@@ -396,7 +405,7 @@ class MainActivity : Activity() {
         hudText = hud
         hud.visibility = View.GONE
         hudView = InGameHudView(this, selectedLanguage).also { hv -> frame.addView(hv, FrameLayout.LayoutParams(-1, -1)); hv.setRelics(RelicStore.equippedIndices(this).map { RelicData.list[it].icon to RelicData.list[it].color }) }
-        lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
+        lastWaveShown = 0; lastWaveEvent = -1; lastEventsCleared = 0; lastExtraBanner = 0; lastDashCd = 0f
         bannerView = BannerView(this).also { frame.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         // original landscape.css: only #dashBtn mirrors with body.joy-right (right/left 120dp, bottom 36dp); nuke stays right in portrait
         val joyR = SettingsStore.str(this, "joyPos") == "right"
