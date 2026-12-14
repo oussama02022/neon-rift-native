@@ -985,12 +985,12 @@ void Renderer::lxAfter(const Game& g, const Fx& fx, float ppx, float ppy, float 
             quad(gx, gy, l, 1.2f, aim + .6f + 1.5707963f, 4, C({1, 1, 1}, .55f * kk), true);
         }
     }
-    if (false && pw > .3f) {  // swirl streaks from the wing tips (disabled: owner review, not visible in the original)
+    if (pw > .3f) {  // owner: faint wind streaks off both wing tips while the ship moves (the old full-screen parallax lines stay removed)
         lxAcc_ += lxDt_ * (24 + pw * 26);
         while (lxAcc_ >= 1) {
             lxAcc_ -= 1;
             for (int sd = -1; sd <= 1; sd += 2) {
-                const float PVS = .8f, lx = -14 * PVS, ly = sd * 28 * PVS, mx = (rxR() * .5f) + .34f;
+                const float PVS = .8f, lx = -14 * PVS, ly = sd * 30 * PVS * kShipBeam, mx = (rxR() * .5f) + .34f;
                 lxStreaks_.push_back({jx + cs * lx - sn * ly, jy + sn * lx + cs * ly, -cs * 10, -sn * 10, aim, .26f + pw * .3f, .2f + pw * .14f, 0, mx});
             }
         }

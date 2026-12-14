@@ -81,7 +81,7 @@ void Game::updateAllies(float dt) {
     for (size_t i = enemies.size(); i-- > 0;) {
         if (!enemies[i].defect) continue;
         if (enemies[i].hp > 0 && allies.empty()) {
-            Enemy a = enemies[i]; a.defect = false; a.ally = true; a.goldLife = 1e6f; a.goldVx = a.goldVy = 0; a.frozen = 0; a.guard = false; a.shot = .6f;
+            Enemy a = enemies[i]; a.defect = false; a.ally = true; a.hp = std::min(a.hp, 450.0f); a.maxHp = std::min(a.maxHp, 450.0f);  /* owner: an ally can die (capped health) and then another enemy can be charmed */ a.goldLife = 1e6f; a.goldVx = a.goldVy = 0; a.frozen = 0; a.guard = false; a.shot = .6f;
             allies.push_back(a);
             emit(EvType::Explosion, a.x, a.y, 40, .3f, 1.0f, .55f, 0, EV_SILENT);
             enemies.erase(enemies.begin() + (long)i);
@@ -117,7 +117,7 @@ void Game::updateAllies(float dt) {
         for (auto& e : enemies) {  // hostiles near the ally turn on it (touch damage only)
             if (e.hp <= 0 || e.golden) continue;
             const float dd = std::hypot(e.x - a.x, e.y - a.y);
-            if (dd < (e.r + a.r) * k) a.hp -= e.touch * .35f * dt;
+            if (dd < (e.r + a.r) * k) a.hp -= e.touch * .6f * dt;
         }
     }
 }

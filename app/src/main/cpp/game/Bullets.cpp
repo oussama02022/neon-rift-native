@@ -167,7 +167,7 @@ void Game::updateBullets(float dt) {
                 } else {
                     for (Enemy& al : allies) {
                         if (al.hp <= 0 || std::hypot(b.x - al.x, b.y - al.y) >= (b.r + al.r) * 2 / height) continue;
-                        al.hp -= b.damage * .7f; b.life = 0;
+                        al.hp -= b.damage * 1.0f; b.life = 0;
                         if (b.shell) { tankShellImpact(b, false); b.shell = false; }
                         emit(EvType::EnemyHit, al.x, al.y, 4, 1.0f, .62f, .26f, 0, EV_SILENT);
                         break;
