@@ -1,0 +1,8 @@
+{
+  "0": {"name": "Rift Warden",
+        "body": {"file": "rift_warden_body.png", "key": "green"},
+        "part": {"file": "rift_warden_ring.png", "key": "green", "mode": "ring", "keyall": true}},
+  "1": {"name": "Crimson Tyrant",
+        "body": {"file": "crimson_tyrant_body.png", "key": "green"},
+        "part": {"file": "crimson_tyrant_arms.png", "key": "green", "mode": "arm_left"}}
+}

@@ -73,8 +73,10 @@ void Game::bossShoot(float angle, float speedPx) {
     const float spdMul = 1 + (boss.phase - 1) * .2f;
     const float dmg = boss.bulletDmg * (1 + (boss.phase - 1) * .3f);
     const float sp = std::min(speedPx * spdMul, 400.0f) * k;
-    bullets.push_back({boss.x + std::cos(angle) * boss.r * .7f * k, boss.y + std::sin(angle) * boss.r * .7f * k,
-                       std::cos(angle) * sp, std::sin(angle) * sp, 3.5f, 6, dmg, true, KIND_BOSS});
+    Bullet nb{boss.x + std::cos(angle) * boss.r * .7f * k, boss.y + std::sin(angle) * boss.r * .7f * k,
+              std::cos(angle) * sp, std::sin(angle) * sp, 3.5f, 6, dmg, true, KIND_BOSS};
+    nb.bStyle = boss.story ? 0 : boss.id % 20 + 1;
+    bullets.push_back(nb);
     playCue(CUE_BOSS_SHOOT);
 }
 
@@ -99,6 +101,7 @@ void Game::bossHoming(int count) {
         Bullet b{boss.x + std::cos(aa) * boss.r * .7f * k, boss.y + std::sin(aa) * boss.r * .7f * k,
                  std::cos(aa) * 220 * k, std::sin(aa) * 220 * k, 4.5f, 7, boss.bulletDmg * 1.2f, true, KIND_BOSS};
         b.homing = .5f;
+        b.bStyle = boss.story ? 0 : boss.id % 20 + 1;
         bullets.push_back(b);
     }
 }

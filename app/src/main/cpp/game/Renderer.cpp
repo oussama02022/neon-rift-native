@@ -818,14 +818,17 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
             disc(bx + std::cos(a) * r * 1.5f, by + std::sin(a) * r * 1.5f, 2.5f, C(hexRgb(0x4dffb8), .95f), true);
         }
     }
+    const bool art = atlas_ && atlasN_ >= 9 && bossArtHas(g.boss.id % 20);  // designed art: game/render/BossArt.cpp
+    if (art) bossArtTick(g, fx);
     if (atlas_ && atlasN_ >= 9) {  // rotating ornament layer (bossRealistic.js `orn`, spin per design; speeds up 45% per phase)
         static const float kSpin[20] = {.4f, -.3f, .55f, -.35f, .3f, .5f, -.5f, .25f, -.3f, .35f, .4f, .3f, .6f, -.45f, .5f, -.4f, .5f, .35f, .6f, -.4f};
         float dtv = t - bossSpinT_; bossSpinT_ = t;
         if (!(dtv > 0) || dtv > .1f) dtv = .016f;
         bossSpin_ += dtv * kSpin[g.boss.id % 20] * (1 + .45f * (phase - 1));
-        sprite(55 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), bossSpin_);
+        if (!art) sprite(55 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, 1), bossSpin_);
     }
-    if (atlas_) {
+    if (art) drawBossArt(g, fx, jx, jy, r, entScale, phase, accent, g.boss.phaseFlash > 0 ? .5f + .5f * std::sin(t * 33.3f) : 1.0f);
+    else if (atlas_) {
         sprite(15 + g.boss.id % 20, jx, jy, r * 1.55f * entScale, C({1, 1, 1}, g.boss.phaseFlash > 0 ? .5f + .5f * std::sin(t * 33.3f) : 1.0f), std::sin(t * .9f + ph) * .05f);  // body sways +-0.05 rad
     } else {
         disc(bx, by, r, C(col, 1));
@@ -834,7 +837,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     }
     const float pulse = .5f + .5f * std::sin(t * (2.2f + phase * 1.1f) + ph);  // pulsing core
     glow(bx, by, r * .7f * (1 + .2f * pulse) * 2.2f, C(auraCol, .18f + .22f * pulse));
-    const int n = 2 + phase;  // orbs circle the boss, neighbours in opposite directions
+    const int n = art ? 0 : 2 + phase;  // orbs circle the boss, neighbours in opposite directions (designed bosses carry their own parts)
     for (int i = 0; i < n; i++) {
         const float a = t * (.9f + .2f * phase) * (i % 2 ? -1.0f : 1.0f) + (float)i / n * 2 * kPi + ph;
         const float rr = r * (1.62f + .08f * std::sin(t * 2 + i));
@@ -843,7 +846,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
         glow(sx, sy, r * .30f * s2, C(auraCol, .55f));
         disc(sx, sy, r * .075f * s2, C({1, .85f, .92f}, .9f), true);
     }
-    if (phase >= 2)  // phase dots, drawn over the body
+    if (phase >= 2 && !art)  // phase dots, drawn over the body
         for (int k = 0; k < phase; k++) {
             const float aa = -kPi / 2 + k * (2 * kPi / 3) + t * .5f;
             disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, r * .035f, C({1, 1, 1}, 1), true);
@@ -1703,6 +1706,7 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             continue;
         }
         if (b.enemy) {  // hostile: hot red core with halo
+            if (b.bStyle > 0 && drawBossBullet(g, fx, b, px, py)) continue;  // designed boss bullet look
             const bool lance = b.kind == KIND_LANCER;
             glow(px, py, b.r * (lance ? 4.2f : 3.4f), C(lance ? Rgb{1, .18f, .39f} : Rgb{1, .12f, .2f}, .5f));
             disc(px, py, b.r * 1.05f, C(lance ? Rgb{1, .3f, .5f} : Rgb{1, .15f, .22f}, 1));

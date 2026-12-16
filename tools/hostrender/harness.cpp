@@ -57,7 +57,15 @@ int main(int argc, char** argv) {
     else if (scene == "boss") { g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; seconds = 6; }
     else if (scene.rfind("boss", 0) == 0 && scene.size() > 4) {  // bossN: force boss id N (B3), phase 3
         g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; g.spawnBoss(std::atoi(scene.c_str() + 4)); seconds = 0.5f;
-        g.boss.phase = 3; g.boss.x = g.playerX + .55f; g.boss.y = g.playerY + .1f;
+        g.boss.phase = 3; g.boss.x = g.playerX + .55f; g.boss.y = g.playerY + .1f; g.boss.entrance = 0;
+        if (std::getenv("BOSSBUL")) {  // designed bullet looks: a fan of the boss's own bullet style (+ the "just fired" glow)
+            const int bi = std::atoi(scene.c_str() + 4);
+            for (int i = 0; i < 9; i++) {
+                const float a = 2.3f + i * .12f;
+                neon::Bullet b{g.boss.x + std::cos(a) * .3f, g.boss.y + std::sin(a) * .3f, std::cos(a) * .35f, std::sin(a) * .35f, 3.45f, 6, 10, true, neon::KIND_BOSS};
+                b.bStyle = bi + 1; g.bullets.push_back(b);
+            }
+        }
     }
     else if (scene == "shapes") {  // B2: one of each procedural enemy around the player
         g.enemies.clear(); g.spawnLeft = 0; seconds = 0.2f;

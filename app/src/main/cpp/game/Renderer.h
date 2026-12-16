@@ -100,6 +100,13 @@ private:
     void drawGroundEffects(const Game& g, const Fx& fx);  // fire patches, black holes, meteor warning + crater (under everything)
     void drawMeteorsAir(const Game& g, const Fx& fx);      // falling rock, its tail and the impact ring (above enemies)
     void drawBoss(const Game& g, const Fx& fx);
+    // designed boss art (game/render/BossArt.cpp, docs/BOSS_REDESIGN_PLAN.md): body + animated parts per boss and one bullet look per boss
+    static bool bossArtHas(int id);
+    void bossArtTick(const Game& g, const Fx& fx);
+    void drawBossArt(const Game& g, const Fx& fx, float jx, float jy, float r, float entScale, int phase, Rgb accent, float flashA);
+    bool drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, float px, float py);
+    float baT_ = -1, baFire_ = 0, baKick_[2] = {0, 0};
+    int baSide_ = 0;
     void drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim, float sxk = 1.0f, float syk = 1.0f);  // playerFX.js flames(): per-skin engine plumes
     void drawPlayerSignature(const Game& g, const Fx& fx, float px, float py);
     void drawOrbs(const Game& g, const Fx& fx);

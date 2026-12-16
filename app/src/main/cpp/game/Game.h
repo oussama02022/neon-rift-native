@@ -92,6 +92,7 @@ struct Bullet {
     float spiral = 0;            // rocket: corkscrew turn rate (rad/s) while flying
     float sAge = 0;              // rocket: seconds flown (the corkscrew offset is sin(14 t) * spiral / 14: zero at launch, zero mean)
     float burnD = 0;             // firefly (companions.js burnOnHit): burn damage per 0.5 s tick applied on hit, 0 = none
+    int bStyle = 0;              // VISUAL ONLY: designed-boss bullet look = endless boss id + 1 (0 = shared red dot), see render/BossArt.cpp
 };
 
 struct Orb { float x, y, v; int kind; float ox = NAN, oy = NAN; };  // kind 0 = XP
