@@ -152,6 +152,12 @@ int main(int argc, char** argv) {
             }
         }
         for (int i = 0; i < 3; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // the renderer reads "fresh bullets" and eases its envelopes
+        if (const char* de = std::getenv("BOSSDEATH")) {  // BOSSDEATH=<frames after the kill>: the designed-boss death (parts fly off, hull dissolves)
+            g.boss.hp = g.boss.maxHp * .1f;
+            for (int i = 0; i < 2; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }
+            g.boss.active = false;
+            for (int i = 0, n = std::atoi(de); i < n; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }
+        }
     }
     if (scene == "allen") for (int i = 0; i < 70; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // let the spawn-in animation finish
     r.clearFrame(); r.render(g, fx); glFinish();

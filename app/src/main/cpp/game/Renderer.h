@@ -108,6 +108,14 @@ private:
     float baT_ = -1, baFire_ = 0, baKick_[2] = {0, 0};
     float baHp_ = -1, baHit_ = 0, baPhaseT_ = 0, baBX_ = 0, baLean_ = 0, baSpinX_ = 0;  // hit flash, phase-change wave, lean into the strafe, wind-up spin
     int baSide_ = 0, baPhase_ = 0;
+    // death of a designed boss: its detached parts fly off and the hull dissolves (visual only, fed from the last drawn frame)
+    struct BossDebris { float x, y, vx, vy, ang, vang, sc, vsc, life, life0, H, mir; int cell; };
+    std::vector<BossDebris> baDebris_;
+    bool baWasActive_ = false;
+    int baLastId_ = 0;
+    float baLastX_ = 0, baLastY_ = 0, baLastH_ = 0, baLastAng_ = 0, baLastRing_ = 0, baLastFrac_ = 1, baGhost_ = 0, baDeathT_ = -1;
+    Rgb baLastCol_{1, .3f, .4f};
+    void bossArtDeathStep(const Game& g, const Fx& fx);
     void drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim, float sxk = 1.0f, float syk = 1.0f);  // playerFX.js flames(): per-skin engine plumes
     void drawPlayerSignature(const Game& g, const Fx& fx, float px, float py);
     void drawOrbs(const Game& g, const Fx& fx);

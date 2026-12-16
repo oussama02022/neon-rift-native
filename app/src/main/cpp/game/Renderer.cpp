@@ -1031,6 +1031,7 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
         if (g.playerMaxHp > 0 && g.playerHp > 0) rxDamage(-1, g.playerX * H, -g.playerY * H, 16, g.playerHp / g.playerMaxHp);
         if (g.boss.active && g.boss.maxHp > 0) rxDamage(-2, g.boss.x * H, -g.boss.y * H, g.boss.r, g.boss.hp / g.boss.maxHp);
     }
+    bossArtDeathStep(g, fx);
     drawBoss(g, fx);
 
     std::vector<Enemy> drawList;  // owner 78: charmed allies are drawn with the enemies (green)

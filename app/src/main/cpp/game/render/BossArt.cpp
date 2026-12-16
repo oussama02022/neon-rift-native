@@ -146,6 +146,8 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
         }
         default: break;
     }
+    baWasActive_ = true; baLastId_ = id; baLastX_ = jx; baLastY_ = jy; baLastH_ = bodyH; baLastAng_ = bodyAng; baLastCol_ = accent;
+    baLastRing_ = bossSpin_ + baSpinX_; baLastFrac_ = g.boss.maxHp > 0 ? g.boss.hp / g.boss.maxHp : 1.0f;
     const int cell = 15 + id;
     if (baHit_ > .02f) quad(jx, jy, bodyH, bodyH, bodyAng, 5.0f + cell, CC(1, 1, 1, .4f * baHit_), true);  // white hit flash on the body
     if (baPhaseT_ > .01f) {  // phase change: a shockwave leaving the boss + a flash on the hull
@@ -154,6 +156,47 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
         ringShape(jx, jy, u * (.4f + 1.6f * p), CC(1, 1, 1, .6f * baPhaseT_));
         glow(jx, jy, u * (1.0f + .8f * baPhaseT_), CC(1, 1, 1, .25f * baPhaseT_));
         quad(jx, jy, bodyH, bodyH, bodyAng, 5.0f + cell, CC(1, .9f, .9f, .5f * baPhaseT_), true);
+    }
+}
+
+// When a designed boss dies (it was almost dead on its last drawn frame): the detached parts fly off spinning and fade, the hull
+// lingers as a white-hot ghost that swells and dissolves. Called every frame, drawn under the normal boss pass.
+void Renderer::bossArtDeathStep(const Game& g, const Fx& fx) {
+    const float t = fx.time;
+    float dt = t - baDeathT_;
+    baDeathT_ = t;
+    if (!(dt > 0) || dt > .1f) dt = .016f;
+    if (baWasActive_ && !g.boss.active) {
+        baWasActive_ = false;
+        if (baLastFrac_ < .3f) {
+            const float H = baLastH_, u = .97f * H;
+            baGhost_ = 1.0f;
+            if (baLastId_ == 0) baDebris_.push_back({baLastX_, baLastY_, 0, 0, baLastRing_, 5.0f, .8f * 1.0f, 1.1f, 1.3f, 1.3f, H, 1.0f, 55});
+            if (baLastId_ == 1)
+                for (int side = 0; side < 2; side++) {
+                    const float sg = side ? 1.0f : -1.0f, ca = std::cos(baLastAng_), sa = std::sin(baLastAng_);
+                    const float lx = sg * .716f * u, ly = .116f * u;
+                    baDebris_.push_back({baLastX_ + lx * ca - ly * sa, baLastY_ + lx * sa + ly * ca, sg * 210.0f, 50.0f, baLastAng_, sg * 2.6f, .381f * .97f, .1f, 1.3f, 1.3f, H, -sg, 56});
+                }
+        }
+    }
+    if (baGhost_ > 0) {
+        baGhost_ = std::max(0.0f, baGhost_ - dt * 2.2f);
+        const float p = 1.0f - baGhost_, H = baLastH_ * (1 + .3f * p);
+        quad(baLastX_, baLastY_, H, H, baLastAng_, 5.0f + 15 + baLastId_, CC(1, 1, 1, baGhost_), false);
+        quad(baLastX_, baLastY_, H, H, baLastAng_, 5.0f + 15 + baLastId_, CC(1, .85f, .8f, .8f * baGhost_), true);
+        glow(baLastX_, baLastY_, baLastH_ * (1.2f + p), CC(baLastCol_.r, baLastCol_.g, baLastCol_.b, .5f * baGhost_));
+    }
+    for (size_t i = 0; i < baDebris_.size();) {
+        BossDebris& d = baDebris_[i];
+        d.life -= dt;
+        if (d.life <= 0) { baDebris_[i] = baDebris_.back(); baDebris_.pop_back(); continue; }
+        d.x += d.vx * dt; d.y += d.vy * dt; d.ang += d.vang * dt; d.sc += d.vsc * dt;
+        const float a = std::min(1.0f, d.life / d.life0 * 1.6f), hh = d.cell == 55 ? d.H * d.sc : d.H * d.sc / .97f * .97f;
+        quad(d.x, d.y, hh * d.mir, hh, d.ang, 5.0f + d.cell, CC(1, 1, 1, a), false);
+        quad(d.x, d.y, hh * d.mir, hh, d.ang, 5.0f + d.cell, CC(1, .6f, .5f, .5f * a), true);
+        glow(d.x, d.y, hh * .6f, CC(baLastCol_.r, baLastCol_.g, baLastCol_.b, .35f * a));
+        i++;
     }
 }
 
