@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     else if (scene == "boss") { g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; seconds = 6; }
     else if (scene.rfind("boss", 0) == 0 && scene.size() > 4) {  // bossN: force boss id N (B3), phase 3
         g.wave = 9; g.enemies.clear(); g.spawnLeft = 0; g.spawnBoss(std::atoi(scene.c_str() + 4)); seconds = 0.5f;
-        g.boss.phase = 3; g.boss.x = g.playerX + .55f; g.boss.y = g.playerY + .1f; g.boss.entrance = 0;
+        g.boss.phase = std::getenv("BOSSPHASE") ? std::atoi(std::getenv("BOSSPHASE")) : 3; g.boss.x = g.playerX + .55f; g.boss.y = g.playerY + .1f; g.boss.entrance = 0;
         if (std::getenv("BOSSBUL")) {  // designed bullet looks: a fan of the boss's own bullet style (+ the "just fired" glow)
             const int bi = std::atoi(scene.c_str() + 4);
             for (int i = 0; i < 9; i++) {
@@ -140,6 +140,19 @@ int main(int argc, char** argv) {
         if (scene == "damaged") { if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); } if (scene == "fly" && i == (int)(seconds * 60) - 12) g.dash(); glViewport(0, 0, W, H); r.clearFrame(); r.render(g, fx); }  // realismFX needs frames to emit puffs
     }
     glViewport(0, 0, W, H);
+    if (scene.rfind("boss", 0) == 0 && scene.size() > 4 && g.boss.active) {  // contact-sheet states (tools/hostrender/boss_sheet.sh): BOSSTELE=1 wind-up, BOSSFIRE=1 a volley just left the boss
+        g.boss.entrance = 0; g.boss.phaseFlash = 0;
+        if (std::getenv("BOSSTELE")) g.boss.telegraph = 1;
+        if (std::getenv("BOSSFIRE")) {
+            const int bi = std::atoi(scene.c_str() + 4);
+            for (int i = 0; i < 12; i++) {
+                const float a = 1.2f + i * .43f;
+                neon::Bullet b{g.boss.x + std::cos(a) * .3f, g.boss.y + std::sin(a) * .3f, std::cos(a) * .3f, std::sin(a) * .3f, 3.49f, 6, 10, true, neon::KIND_BOSS};
+                b.bStyle = bi + 1; g.bullets.push_back(b);
+            }
+        }
+        for (int i = 0; i < 3; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // the renderer reads "fresh bullets" and eases its envelopes
+    }
     if (scene == "allen") for (int i = 0; i < 70; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // let the spawn-in animation finish
     r.clearFrame(); r.render(g, fx); glFinish();
     std::fprintf(stderr, "[perf] scene=%s verts=%d draws=%d overdraw=x%.1f build=%.2fms flush=%.2fms\n", scene.c_str(), r.perfVerts, r.perfDraws, r.perfOver, r.perfBuildMs, r.perfFlushMs);

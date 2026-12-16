@@ -106,7 +106,8 @@ private:
     void drawBossArt(const Game& g, const Fx& fx, float jx, float jy, float r, float entScale, int phase, Rgb accent, float flashA);
     bool drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, float px, float py);
     float baT_ = -1, baFire_ = 0, baKick_[2] = {0, 0};
-    int baSide_ = 0;
+    float baHp_ = -1, baHit_ = 0, baPhaseT_ = 0, baBX_ = 0, baLean_ = 0, baSpinX_ = 0;  // hit flash, phase-change wave, lean into the strafe, wind-up spin
+    int baSide_ = 0, baPhase_ = 0;
     void drawFlames(const Game& g, const Fx& fx, float ppx, float ppy, float aim, float sxk = 1.0f, float syk = 1.0f);  // playerFX.js flames(): per-skin engine plumes
     void drawPlayerSignature(const Game& g, const Fx& fx, float px, float py);
     void drawOrbs(const Game& g, const Fx& fx);

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "Renderer.h"
+#include "../Renderer.h"
 
 namespace neon {
 
@@ -27,6 +27,17 @@ void Renderer::bossArtTick(const Game& g, const Fx& fx) {
     bool fresh = false;
     for (const Bullet& b : g.bullets)
         if (b.bStyle == want && b.life > 3.38f) { fresh = true; break; }
+    // hit flash (hp dropped), phase-change wave (phase rose), lean into the horizontal movement, ring wind-up spin
+    if (baHp_ >= 0 && g.boss.hp < baHp_ - .01f) baHit_ = 1.0f;
+    baHp_ = g.boss.hp;
+    baHit_ = std::max(0.0f, baHit_ - dt * 7.0f);
+    if (g.boss.phase > baPhase_ && baPhase_ > 0) baPhaseT_ = 1.0f;
+    baPhase_ = g.boss.phase;
+    baPhaseT_ = std::max(0.0f, baPhaseT_ - dt * 1.3f);
+    const float vel = (g.boss.x - baBX_) * (vh_ * .5f) / dt;  // screen px/s
+    baBX_ = g.boss.x;
+    baLean_ += (std::clamp(vel * .0007f, -.1f, .1f) - baLean_) * std::min(1.0f, dt * 5.0f);
+    if (g.boss.telegraph > 0) baSpinX_ += dt * 5.0f;
     if (fresh) {
         baFire_ = 1.0f;
         baSide_ ^= 1;  // alternate the arms of two-armed bosses
@@ -45,14 +56,16 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
     const float hot = phase >= 3 ? 1.0f + .45f * std::max(0.0f, std::sin(t * 23)) : (phase >= 2 ? 1.3f : 1.0f);  // cracks glow harder per phase
     const Col white = CC(1, 1, 1, flashA);
     const Rgb warm{1.0f, .62f, .3f};
+    float bodyAng = 0, bodyH = H;  // set by the case; the shared hit flash / phase wave use them
     switch (id) {
         case 0: {  // Rift Warden: 8-cannon fortress, a ring of 8 emitter pods turns above it, magma core in the middle
-            const float sway = std::sin(t * .9f + ph) * .03f, br = 1 + .012f * std::sin(t * 1.7f);
+            const float sway = std::sin(t * .9f + ph) * .03f + baLean_, br = 1 + .012f * std::sin(t * 1.7f);
+            bodyAng = sway; bodyH = H * br;
             sprite(15, jx, jy, H * br, white, sway);
             quad(jx, jy, H * br, H * br, sway, 5.0f + 15, CC(1, .5f, .6f, (.07f + .07f * pu) * hot), true);  // emissive parts breathe
             glow(jx, jy, u * .42f * (1 + .12f * pu), CC(accent.r, accent.g, accent.b, (.13f + .13f * pu) * hot));  // magma core
             glow(jx, jy, u * .16f, CC(1, .8f, .85f, .2f + .2f * pu));
-            const float ringK = .8f, spin = bossSpin_;  // smaller than the hull: the pods turn over the armour, the 8 cannon tips stay visible
+            const float ringK = .8f, spin = bossSpin_ + baSpinX_;  // smaller than the hull: the pods turn over the armour, the 8 cannon tips stay visible
             sprite(55, jx, jy, H * br * ringK, white, spin);
             const float pr = .713f * ringK * u;
             for (int k = 0; k < 8; k++) {  // pod lenses
@@ -60,6 +73,20 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
                 const float lp = pulse01(t, 3.0f, k * .8f) * .5f + baFire_ * .9f + tele * .6f;
                 glow(lx, ly, u * (.11f + .1f * baFire_), CC(1, .35f, .48f, std::min(1.0f, .2f + .45f * lp)));
                 disc(lx, ly, u * .025f * (1 + baFire_), CC(1, .92f, .94f, .8f), true);
+            }
+            {  // energy arcs: a flickering tether between neighbouring pods, forked bolts from the core to the pods on a shot / wind-up
+                const float chg = std::min(1.0f, baFire_ + tele * .8f);
+                for (int k = 0; k < 8; k++) {
+                    const float a0 = -kPi / 2 + spin + k * kPi / 4, a1 = a0 + kPi / 4;
+                    const float x0 = jx + std::cos(a0) * pr, y0 = jy + std::sin(a0) * pr, x1 = jx + std::cos(a1) * pr, y1 = jy + std::sin(a1) * pr;
+                    const float fl = .4f + .6f * std::fabs(std::sin(t * 13 + k * 2.1f));
+                    line(x0, y0, x1, y1, 1.6f + 2.0f * chg, CC(1, .4f, .55f, (.18f + .5f * chg) * fl), true);
+                    if (chg > .05f) {
+                        const float mx = (x0 + jx) * .5f + std::sin(t * 40 + k * 5) * u * .05f, my = (y0 + jy) * .5f + std::cos(t * 37 + k * 3) * u * .05f;
+                        line(jx, jy, mx, my, 1.5f + chg, CC(1, .85f, .9f, chg * .8f * fl), true);
+                        line(mx, my, x0, y0, 1.5f + chg, CC(1, .85f, .9f, chg * .8f * fl), true);
+                    }
+                }
             }
             for (int k = 0; k < 8; k++) {  // cannon muzzles: charge while telegraphing, flash on the shot
                 const float a = -kPi / 2 + k * kPi / 4 + sway, mx = jx + std::cos(a) * .86f * u, my = jy + std::sin(a) * .86f * u;
@@ -69,13 +96,23 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             break;
         }
         case 1: {  // Crimson Tyrant: bulk gunship, two gatling arms that kick back alternately, eye + chest core
-            const float sway = std::sin(t * .9f + ph) * .035f, br = 1 + .014f * std::sin(t * 1.3f), ca = std::cos(sway), sa = std::sin(sway);
+            const float sway = std::sin(t * .9f + ph) * .035f + baLean_, br = 1 + .014f * std::sin(t * 1.3f), ca = std::cos(sway), sa = std::sin(sway);
+            bodyAng = sway; bodyH = H * br;
             auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u; oy = jy + (lx * sa + ly * ca) * u; };
+            float cx0_ = 0, cy0_ = 0;
+            if (g.boss.chargeActive) {  // charge attack: speed streaks trailing behind (the boss faces down, so behind = up) and a hot glow in front
+                for (int k = -3; k <= 3; k++) {
+                    const float lx = k * .17f, fl = .5f + .5f * std::sin(t * 50 + k * 3);
+                    float sx, sy, ex, ey; at(lx, -.7f, sx, sy); at(lx, -.7f - (.55f + .25f * fl), ex, ey);
+                    line(sx, sy, ex, ey, 2.5f, CC(1, .35f, .25f, .55f * fl), true);
+                }
+                at(0, .75f, cx0_, cy0_); glow(cx0_, cy0_, u * .45f, CC(1, .3f, .2f, .5f));
+            }
             sprite(16, jx, jy, H * br, white, sway);
-            quad(jx, jy, H * br, H * br, sway, 5.0f + 16, CC(1, .45f, .4f, (.06f + .07f * pu) * hot), true);
+            quad(jx, jy, H * br, H * br, sway, 5.0f + 16, CC(1, .45f, .4f, (.03f + .04f * pu) * hot), true);
             float cx, cy;
-            at(0, -.09f, cx, cy); glow(cx, cy, u * .3f * (1 + .15f * pu), CC(1, .25f, .2f, (.3f + .3f * pu) * hot)); disc(cx, cy, u * .035f, CC(1, .9f, .9f, .8f), true);  // chest core
-            at(0, -.43f, cx, cy); glow(cx, cy, u * .12f, CC(1, .2f, .2f, (.35f + .35f * pu) * hot));                                                                   // visor eye
+            at(0, -.09f, cx, cy); glow(cx, cy, u * .2f * (1 + .15f * pu), CC(1, .25f, .2f, (.14f + .14f * pu) * hot)); disc(cx, cy, u * .035f, CC(1, .9f, .9f, .8f), true);  // chest core
+            at(0, -.43f, cx, cy); glow(cx, cy, u * .1f, CC(1, .2f, .2f, (.25f + .25f * pu) * hot));                                                                   // visor eye
             for (int side = 0; side < 2; side++) {
                 const float sg = side ? 1.0f : -1.0f, kick = baKick_[side];
                 float ax, ay;
@@ -86,6 +123,12 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
                 float mx, my;
                 at(sg * .724f, .329f - kick * .05f, mx, my);
                 const float cg = tele * .5f + kick;  // barrel glow while charging / firing
+                if (tele > .05f && kick <= .05f) {  // spin-up: the barrels start turning during the wind-up
+                    for (int k = 0; k < 8; k++) {
+                        const float ba = t * (14 + 30 * tele) + k * kPi / 4;
+                        disc(mx + std::cos(ba) * u * .075f, my + std::sin(ba) * u * .075f, u * .012f, CC(1, .7f, .5f, .55f * tele), true);
+                    }
+                }
                 glow(mx, my, u * (.11f + .17f * kick), CC(1, .35f, .2f, std::min(1.0f, .12f + cg * .9f)));
                 if (kick > .05f) {  // muzzle flash: bright core, forward rays, a ring of spinning barrel glints
                     disc(mx, my, u * .055f * kick, CC(1, .95f, .8f, kick), true);
@@ -102,6 +145,15 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             break;
         }
         default: break;
+    }
+    const int cell = 15 + id;
+    if (baHit_ > .02f) quad(jx, jy, bodyH, bodyH, bodyAng, 5.0f + cell, CC(1, 1, 1, .4f * baHit_), true);  // white hit flash on the body
+    if (baPhaseT_ > .01f) {  // phase change: a shockwave leaving the boss + a flash on the hull
+        const float p = 1.0f - baPhaseT_;
+        ringShape(jx, jy, u * (.6f + 2.4f * p), CC(accent.r, accent.g, accent.b, .9f * baPhaseT_));
+        ringShape(jx, jy, u * (.4f + 1.6f * p), CC(1, 1, 1, .6f * baPhaseT_));
+        glow(jx, jy, u * (1.0f + .8f * baPhaseT_), CC(1, 1, 1, .25f * baPhaseT_));
+        quad(jx, jy, bodyH, bodyH, bodyAng, 5.0f + cell, CC(1, .9f, .9f, .5f * baPhaseT_), true);
     }
 }
 

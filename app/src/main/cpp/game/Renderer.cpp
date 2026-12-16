@@ -803,7 +803,8 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
     const Rgb col = g.boss.frozen > 0 ? hexRgb(0xa0d8ff) : hexRgb(kBossCol[((g.boss.id % 20) + 20) % 20]);
     const Rgb accent = (.3f * col.r + .59f * col.g + .11f * col.b) * 255.0f < 70.0f ? hexRgb(0x9d7bff) : col;
     const Rgb auraCol = phase >= 3 ? Rgb{1.0f, .125f, .25f} : accent;  // '#ff2040' from phase 3
-    const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f);
+    const bool art = atlas_ && atlasN_ >= 9 && bossArtHas(g.boss.id % 20);  // designed art (game/render/BossArt.cpp): its own glows, so the generic ones are softer
+    const float aAura = (.14f + .06f * std::sin(t * 2 + ph)) * (phase >= 2 ? 1.5f : 1.0f) * (art ? .55f : 1.0f);
     glow(bx, by, r * 3.6f, C(auraCol, aAura * 2.2f));
     // boss.js bossDrawUnique: entrance grows 0.3 -> 1 over 2.5s with a +-3px tremble; the attack wind-up shakes the body +-4px
     const float entScale = g.boss.entrance > 0 ? .3f + (1.0f - g.boss.entrance / 2.5f) * .7f : 1.0f;
@@ -818,7 +819,6 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
             disc(bx + std::cos(a) * r * 1.5f, by + std::sin(a) * r * 1.5f, 2.5f, C(hexRgb(0x4dffb8), .95f), true);
         }
     }
-    const bool art = atlas_ && atlasN_ >= 9 && bossArtHas(g.boss.id % 20);  // designed art: game/render/BossArt.cpp
     if (art) bossArtTick(g, fx);
     if (atlas_ && atlasN_ >= 9) {  // rotating ornament layer (bossRealistic.js `orn`, spin per design; speeds up 45% per phase)
         static const float kSpin[20] = {.4f, -.3f, .55f, -.35f, .3f, .5f, -.5f, .25f, -.3f, .35f, .4f, .3f, .6f, -.45f, .5f, -.4f, .5f, .35f, .6f, -.4f};
@@ -836,7 +836,7 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
         disc(bx, by, r * .22f * (1 + .15f * std::sin(t * 6)), C({1.0f, .55f, .18f}, 1));
     }
     const float pulse = .5f + .5f * std::sin(t * (2.2f + phase * 1.1f) + ph);  // pulsing core
-    glow(bx, by, r * .7f * (1 + .2f * pulse) * 2.2f, C(auraCol, .18f + .22f * pulse));
+    if (!art) glow(bx, by, r * .7f * (1 + .2f * pulse) * 2.2f, C(auraCol, .18f + .22f * pulse));
     const int n = art ? 0 : 2 + phase;  // orbs circle the boss, neighbours in opposite directions (designed bosses carry their own parts)
     for (int i = 0; i < n; i++) {
         const float a = t * (.9f + .2f * phase) * (i % 2 ? -1.0f : 1.0f) + (float)i / n * 2 * kPi + ph;
@@ -851,8 +851,8 @@ void Renderer::drawBoss(const Game& g, const Fx& fx) {
             const float aa = -kPi / 2 + k * (2 * kPi / 3) + t * .5f;
             disc(bx + std::cos(aa) * r * .45f, by + std::sin(aa) * r * .45f, r * .035f, C({1, 1, 1}, 1), true);
         }    // realismFX.bossExtras: two pulsing energy layers over the body and a heat ring (now = ms)
-    glow(bx, by, r * 2.1f * (1 + std::sin(t * 1000 / 700) * .04f), C(auraCol, (.2f + std::sin(t * 1000 / 420) * .08f) * 2.2f));
-    glow(bx, by, r * .85f, C({1, 1, 1}, (.1f + std::sin(t * 1000 / 190 + 1) * .05f) * 2.2f));
+    glow(bx, by, r * 2.1f * (1 + std::sin(t * 1000 / 700) * .04f), C(auraCol, (.2f + std::sin(t * 1000 / 420) * .08f) * 2.2f * (art ? .4f : 1.0f)));
+    if (!art) glow(bx, by, r * .85f, C({1, 1, 1}, (.1f + std::sin(t * 1000 / 190 + 1) * .05f) * 2.2f));
     strokeCircle(bx, by, r * (1.32f + std::sin(t * 1000 / 520) * .04f), 1.6f, C(auraCol, .22f + std::sin(t * 1000 / 520) * .08f));
 }
 
