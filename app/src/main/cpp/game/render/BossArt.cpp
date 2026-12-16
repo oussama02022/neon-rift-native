@@ -224,6 +224,173 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             disc(px, py, b.r * .6f, CC(1, .95f, .85f, .95f), true);
             return true;
         }
+        // ---- the other 18 endless bosses: bullet look only (their bodies are still the generated art, see the plan) ----
+        case 3: {  // Void Sentinel: a hole in space, dark middle with a bright violet rim, pulling light inward
+            const float R = b.r, pu = pulse01(t, 6, ph);
+            glow(px, py, R * 3.4f, CC(.6f, .4f, 1, .38f));
+            disc(px, py, R * 1.45f, CC(.6f, .4f, 1, .95f));
+            disc(px, py, R * 1.12f, CC(.02f, 0, .08f, 1));
+            ringShape(px, py, R * (1.9f - .5f * pu), CC(.75f, .6f, 1, .35f * (1 - pu)));
+            return true;
+        }
+        case 4: {  // Plasma Behemoth: a fat wobbling blob of plasma
+            const float R = b.r;
+            glow(px, py, R * 3.8f, CC(1, .62f, .26f, .45f));
+            for (int k = 0; k < 3; k++) disc(px + std::cos(t * 7 + k * 2.1f + ph) * R * .35f, py + std::sin(t * 6 + k * 2.1f + ph) * R * .35f, R * (1.25f - k * .12f), CC(1, .55f + k * .12f, .15f, .8f), true);
+            disc(px, py, R * .6f, CC(1, .95f, .7f, .95f), true);
+            return true;
+        }
+        case 5: {  // Shadow Monarch: a dark four-point dagger cross with a lilac edge
+            const float R = b.r, a = t * 4 + ph;
+            const float pts[16] = {2.3f, 0, .5f, .5f, 0, 2.3f, -.5f, .5f, -2.3f, 0, -.5f, -.5f, 0, -2.3f, .5f, -.5f};
+            glow(px, py, R * 3.2f, CC(.65f, .42f, 1, .35f));
+            fillPoly(px, py, pts, 8, R * 1.05f, a, CC(.66f, .42f, 1, 1));
+            fillPoly(px, py, pts, 8, R * .8f, a, CC(.1f, .02f, .2f, 1));
+            return true;
+        }
+        case 6: {  // Storm Breaker: a short jagged lightning bolt
+            const float R = b.r, L = R * 4.2f;
+            float x0 = px - ca * L * .5f, y0 = py - sa * L * .5f;
+            glow(px, py, R * 3.2f, CC(.32f, .97f, 1, .4f));
+            for (int k = 1; k <= 4; k++) {
+                const float f = k / 4.0f, j = (k == 4 ? 0 : std::sin(t * 50 + ph + k * 7) * R * .9f);
+                const float x1 = px - ca * L * (.5f - f) - sa * j, y1 = py - sa * L * (.5f - f) + ca * j;
+                line(x0, y0, x1, y1, R * .9f, CC(.4f, 1, 1, .9f), true);
+                line(x0, y0, x1, y1, R * .35f, CC(1, 1, 1, 1), true);
+                x0 = x1; y0 = y1;
+            }
+            return true;
+        }
+        case 7: {  // Inferno Lord: fireball with a flickering flame tail
+            const float R = b.r, fl = .75f + .25f * std::sin(t * 40 + ph);
+            quad(px - ca * R * 3.0f, py - sa * R * 3.0f, R * 3.0f * fl, R * 1.3f, ang, 3, CC(1, .28f, .05f, .8f), true);
+            quad(px - ca * R * 1.8f, py - sa * R * 1.8f, R * 1.9f * fl, R * .8f, ang, 3, CC(1, .75f, .2f, .9f), true);
+            glow(px, py, R * 3.4f, CC(1, .2f, .05f, .5f));
+            disc(px, py, R * 1.15f, CC(1, .45f, .1f, 1), true);
+            disc(px, py, R * .6f, CC(1, .95f, .6f, 1), true);
+            return true;
+        }
+        case 8: {  // Frost Reaper: a spinning six-armed ice crystal
+            const float R = b.r, a = t * 3 + ph;
+            glow(px, py, R * 3.0f, CC(.63f, .85f, 1, .4f));
+            for (int k = 0; k < 3; k++) {
+                const float aa = a + k * kPi / 3, dx = std::cos(aa) * R * 2.0f, dy = std::sin(aa) * R * 2.0f;
+                line(px - dx, py - dy, px + dx, py + dy, R * .55f, CC(.7f, .9f, 1, .95f), true);
+            }
+            disc(px, py, R * .8f, CC(1, 1, 1, .95f), true);
+            return true;
+        }
+        case 9: {  // Thunder Colossus: a crackling spark ball
+            const float R = b.r;
+            glow(px, py, R * 3.4f, CC(1, .9f, .43f, .45f));
+            for (int k = 0; k < 5; k++) {
+                const float aa = t * 30 + k * 1.26f + ph * (k + 1), l = R * (1.4f + .9f * std::fabs(std::sin(t * 20 + k * 3)));
+                line(px, py, px + std::cos(aa) * l, py + std::sin(aa) * l, R * .3f, CC(1, 1, .6f, .85f), true);
+            }
+            disc(px, py, R * 1.0f, CC(1, .92f, .4f, 1), true);
+            disc(px, py, R * .5f, CC(1, 1, 1, 1), true);
+            return true;
+        }
+        case 10: {  // Abyssal Hydra: a glob of green acid that drips behind it
+            const float R = b.r;
+            for (int k = 3; k >= 1; k--) disc(px - ca * R * k * 1.3f, py - sa * R * k * 1.3f + k * R * .2f, R * (.9f - k * .17f), CC(.3f, 1, .7f, .55f - k * .1f), true);
+            glow(px, py, R * 3.0f, CC(.3f, 1, .72f, .4f));
+            disc(px, py, R * 1.35f, CC(.02f, .3f, .2f, 1));
+            disc(px, py, R * 1.1f, CC(.3f, 1, .7f, 1));
+            disc(px - R * .3f, py - R * .3f, R * .35f, CC(.9f, 1, .95f, .9f), true);
+            return true;
+        }
+        case 11: {  // Crystal Emperor: a faceted crystal shard that flashes
+            const float R = b.r, a = ang, fl = pulse01(t, 9, ph);
+            const float pts[12] = {2.2f, 0, 1.0f, .9f, -1.0f, .9f, -2.2f, 0, -1.0f, -.9f, 1.0f, -.9f};
+            glow(px, py, R * 3.2f, CC(.78f, .49f, 1, .4f));
+            fillPoly(px, py, pts, 6, R * 1.1f, a, CC(.4f, .15f, .6f, 1));
+            fillPoly(px, py, pts, 6, R * .8f, a, CC(.8f, .55f, 1, 1));
+            fillPoly(px, py, pts, 6, R * .38f, a, CC(1, 1, 1, .4f + .5f * fl), true);
+            return true;
+        }
+        case 12: {  // Magma Titan: a tumbling molten rock with an ember trail
+            const float R = b.r, a = t * 5 + ph;
+            for (int k = 1; k <= 3; k++) disc(px - ca * R * k * 1.5f, py - sa * R * k * 1.5f, R * (.5f - k * .1f), CC(1, .5f, .1f, .6f - k * .15f), true);
+            float pts[14];
+            for (int k = 0; k < 7; k++) { const float rr = 1.1f + .5f * std::fabs(std::sin(ph + k * 2.3f)); pts[k * 2] = std::cos(k * 0.8976f) * rr; pts[k * 2 + 1] = std::sin(k * 0.8976f) * rr; }
+            glow(px, py, R * 3.0f, CC(1, .36f, .2f, .4f));
+            fillPoly(px, py, pts, 7, R * 1.45f, a, CC(1, .4f, .1f, 1), true);
+            fillPoly(px, py, pts, 7, R * 1.1f, a, CC(.18f, .08f, .06f, 1));
+            return true;
+        }
+        case 13: {  // Spectral Nexus: a pale wisp with a wavy, fading tail
+            const float R = b.r;
+            for (int k = 4; k >= 1; k--) disc(px - ca * R * k * 1.2f - sa * std::sin(t * 8 + k) * R * .6f, py - sa * R * k * 1.2f + ca * std::sin(t * 8 + k) * R * .6f, R * (1.0f - k * .17f), CC(.88f, .88f, 1, .35f - k * .06f), true);
+            glow(px, py, R * 3.0f, CC(.88f, .88f, 1, .4f));
+            disc(px, py, R * 1.1f, CC(.92f, .92f, 1, .85f), true);
+            disc(px, py, R * .5f, CC(1, 1, 1, 1), true);
+            return true;
+        }
+        case 14: {  // Obsidian Warden: a spinning shard of black glass with a cold rim light
+            const float R = b.r, a = t * 6 + ph;
+            const float pts[6] = {2.0f, 0, -1.3f, 1.4f, -1.0f, -1.5f};
+            glow(px, py, R * 2.6f, CC(.48f, .48f, .6f, .3f));
+            fillPoly(px, py, pts, 3, R * 1.1f, a, CC(.62f, .64f, .8f, 1));
+            fillPoly(px, py, pts, 3, R * .85f, a, CC(.04f, .04f, .07f, 1));
+            return true;
+        }
+        case 15: {  // Nova Prime: a small twinkling four-point star
+            const float R = b.r, tw = .7f + .3f * std::sin(t * 25 + ph);
+            const float pts[16] = {2.0f, 0, .4f, .4f, 0, 2.0f, -.4f, .4f, -2.0f, 0, -.4f, -.4f, 0, -2.0f, .4f, -.4f};
+            glow(px, py, R * 3.0f, CC(1, 0, 1, .45f * tw));
+            fillPoly(px, py, pts, 8, R * 1.2f * tw, t * 2, CC(1, .3f, 1, .95f), true);
+            fillPoly(px, py, pts, 8, R * .6f, t * 2 + .4f, CC(1, 1, 1, 1), true);
+            return true;
+        }
+        case 16: {  // Quantum Devourer: a teal orb with three orbiting electrons
+            const float R = b.r;
+            glow(px, py, R * 3.2f, CC(0, 1, .67f, .4f));
+            disc(px, py, R * 1.1f, CC(.05f, .8f, .55f, 1));
+            disc(px, py, R * .6f, CC(.8f, 1, .95f, 1), true);
+            for (int k = 0; k < 3; k++) { const float aa = t * 9 + k * 2.094f + ph; disc(px + std::cos(aa) * R * 2.0f, py + std::sin(aa) * R * 2.0f, R * .38f, CC(.6f, 1, .9f, .95f), true); }
+            return true;
+        }
+        case 17: {  // Chrono Sovereign: a small clock face, a bright ring with turning hands
+            const float R = b.r;
+            glow(px, py, R * 3.0f, CC(.4f, .8f, 1, .35f));
+            disc(px, py, R * 1.4f, CC(.4f, .8f, 1, 1));
+            disc(px, py, R * 1.15f, CC(.04f, .1f, .2f, 1));
+            line(px, py, px + std::cos(t * 12 + ph) * R * 1.0f, py + std::sin(t * 12 + ph) * R * 1.0f, R * .28f, CC(.8f, .95f, 1, 1), true);
+            line(px, py, px + std::cos(t * 2 + ph) * R * .7f, py + std::sin(t * 2 + ph) * R * .7f, R * .28f, CC(.8f, .95f, 1, 1), true);
+            return true;
+        }
+        case 18: {  // Eclipse Archon: a pink crescent blade (a curved row of discs)
+            const float R = b.r;
+            glow(px, py, R * 3.2f, CC(1, .2f, .6f, .4f));
+            for (int k = -4; k <= 4; k++) {  // arc of solid discs, thicker in the middle, tips thin: reads as a crescent facing its travel direction
+                const float aa = ang + k * .3f, rr = R * (.95f - std::fabs(k) * .17f);
+                disc(px + std::cos(aa) * R * 1.9f - ca * R * 1.5f, py + std::sin(aa) * R * 1.9f - sa * R * 1.5f, rr, CC(1, .25f + std::fabs(k) * .08f, .62f, 1));
+            }
+            for (int k = -2; k <= 2; k++) {
+                const float aa = ang + k * .3f;
+                disc(px + std::cos(aa) * R * 1.9f - ca * R * 1.5f, py + std::sin(aa) * R * 1.9f - sa * R * 1.5f, R * (.4f - std::fabs(k) * .1f), CC(1, .9f, .95f, .9f), true);
+            }
+            return true;
+        }
+        case 19: {  // Omega Collapsar: a singularity, black core inside a red ring with dust spiralling in
+            const float R = b.r;
+            glow(px, py, R * 3.4f, CC(1, 0, .4f, .4f));
+            for (int k = 0; k < 4; k++) { const float f = std::fmod(t * 1.6f + k * .25f + ph, 1.0f), aa = t * 8 + k * 1.57f; disc(px + std::cos(aa) * R * (2.4f - 1.6f * f), py + std::sin(aa) * R * (2.4f - 1.6f * f), R * .3f, CC(1, .3f, .5f, f), true); }
+            disc(px, py, R * 1.35f, CC(1, .1f, .4f, 1));
+            disc(px, py, R * 1.0f, CC(0, 0, 0, 1));
+            return true;
+        }
+        case 20: {  // The Rift Itself: a prism shard cycling through every colour
+            const float R = b.r, h = std::fmod(t * .8f + ph * .1f, 1.0f) * 6.0f;
+            auto ch = [&](float o) { return std::clamp(std::fabs(std::fmod(h + o, 6.0f) - 3.0f) - 1.0f, 0.0f, 1.0f); };
+            const Col pc = CC(ch(0), ch(4), ch(2), 1);
+            const float pts[8] = {2.2f, 0, 0, .9f, -1.4f, 0, 0, -.9f};
+            glow(px, py, R * 3.4f, CC(pc.r, pc.g, pc.b, .5f));
+            fillPoly(px, py, pts, 4, R * 1.2f, t * 5 + ph, pc, true);
+            fillPoly(px, py, pts, 4, R * .55f, t * 5 + ph, CC(1, 1, 1, .95f), true);
+            return true;
+        }
         default: return false;
     }
 }
