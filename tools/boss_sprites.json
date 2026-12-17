@@ -1,8 +1,58 @@
 {
-  "0": {"name": "Rift Warden",
-        "body": {"file": "rift_warden_body.png", "key": "green"},
-        "part": {"file": "rift_warden_ring.png", "key": "green", "mode": "ring", "keyall": true}},
-  "1": {"name": "Crimson Tyrant",
-        "body": {"file": "crimson_tyrant_body.png", "key": "green"},
-        "part": {"file": "crimson_tyrant_arms.png", "key": "green", "mode": "arm_left"}}
+  "0": {
+    "name": "Rift Warden",
+    "body": {
+      "file": "rift_warden_body.png",
+      "key": "green"
+    },
+    "part": {
+      "file": "rift_warden_ring.png",
+      "key": "green",
+      "mode": "ring",
+      "keyall": true
+    }
+  },
+  "1": {
+    "name": "Crimson Tyrant",
+    "body": {
+      "file": "crimson_tyrant_body.png",
+      "key": "green"
+    },
+    "part": {
+      "file": "crimson_tyrant_arms.png",
+      "key": "green",
+      "mode": "arm_left"
+    }
+  },
+  "2": {
+    "name": "Void Sentinel",
+    "body": {
+      "file": "void_sentinel_body.png",
+      "key": "green"
+    },
+    "part": {
+      "file": "void_sentinel_shards.png",
+      "key": "green",
+      "mode": "ring"
+    }
+  },
+  "3": {
+    "name": "Plasma Behemoth",
+    "body": {
+      "file": "plasma_behemoth_body.png",
+      "key": "green"
+    }
+  },
+  "4": {
+    "name": "Shadow Monarch",
+    "body": {
+      "file": "shadow_monarch_body.png",
+      "key": "green"
+    },
+    "part": {
+      "file": "shadow_monarch_wings.png",
+      "key": "green",
+      "mode": "arm_left"
+    }
+  }
 }

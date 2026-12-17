@@ -14,7 +14,7 @@ inline Col CC(float r, float g, float b, float a) { return {r, g, b, a}; }
 inline float pulse01(float t, float f, float ph = 0) { return .5f + .5f * std::sin(t * f + ph); }
 }  // namespace
 
-bool Renderer::bossArtHas(int id) { return id == 0 || id == 1; }
+bool Renderer::bossArtHas(int id) { return id >= 0 && id <= 4; }
 
 // Per frame: decay the fire/recoil envelopes and kick them when the boss has just spawned bullets (fresh bullets still have ~full life).
 void Renderer::bossArtTick(const Game& g, const Fx& fx) {
@@ -34,6 +34,7 @@ void Renderer::bossArtTick(const Game& g, const Fx& fx) {
     if (g.boss.phase > baPhase_ && baPhase_ > 0) baPhaseT_ = 1.0f;
     baPhase_ = g.boss.phase;
     baPhaseT_ = std::max(0.0f, baPhaseT_ - dt * 1.3f);
+    baBlink_ = std::max(0.0f, baBlink_ - dt * 2.6f);
     const float vel = (g.boss.x - baBX_) * (vh_ * .5f) / dt;  // screen px/s
     baBX_ = g.boss.x;
     baLean_ += (std::clamp(vel * .0007f, -.1f, .1f) - baLean_) * std::min(1.0f, dt * 5.0f);
@@ -144,6 +145,98 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             }
             break;
         }
+        case 2: {  // Void Sentinel: obelisk tower, a violet eye in a split diamond, four shards orbit it and link up with energy when it fires
+            const float sway = std::sin(t * .8f + ph) * .025f + baLean_, br = 1 + .012f * std::sin(t * 1.5f);
+            bodyAng = sway; bodyH = H * br;
+            const float ca = std::cos(sway), sa = std::sin(sway), chg = std::min(1.0f, baFire_ + tele * .8f);
+            auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u; oy = jy + (lx * sa + ly * ca) * u; };
+            sprite(17, jx, jy, H * br, white, sway);
+            quad(jx, jy, H * br, H * br, sway, 5.0f + 17, CC(.7f, .45f, 1, (.06f + .06f * pu) * hot), true);  // glowing seams breathe
+            float ex, ey; at(0, -.25f, ex, ey);
+            glow(ex, ey, u * .2f * (1 + .15f * pu + .5f * chg), CC(.62f, .35f, 1, std::min(1.0f, (.25f + .25f * pu) * hot + .4f * chg)));  // the eye
+            disc(ex, ey, u * (.03f + .03f * chg), CC(.95f, .85f, 1, .8f), true);
+            const float ringK = .85f, spin = bossSpin_ * .8f + baSpinX_, pr = .606f * ringK * u;  // shards turn over the hull; the bottom cannon stays visible
+            sprite(57, jx, jy, H * br * ringK, white, spin);
+            float sx[4], sy[4];
+            for (int k = 0; k < 4; k++) {
+                const float a = -kPi / 2 + spin + k * kPi / 2; sx[k] = jx + std::cos(a) * pr; sy[k] = jy + std::sin(a) * pr;
+                glow(sx[k], sy[k], u * (.1f + .09f * baFire_), CC(.65f, .38f, 1, std::min(1.0f, .18f + .35f * pulse01(t, 3.0f, k * 1.6f) + baFire_ * .6f + tele * .4f)));
+            }
+            for (int k = 0; k < 4; k++) {  // energy square between the shards, brighter when charging; arcs from the eye to each shard on a shot
+                const int k2 = (k + 1) & 3;
+                const float fl = .45f + .55f * std::fabs(std::sin(t * 12 + k * 2.3f));
+                line(sx[k], sy[k], sx[k2], sy[k2], 1.5f + 2.0f * chg, CC(.7f, .45f, 1, (.12f + .5f * chg) * fl), true);
+                if (chg > .05f) line(ex, ey, sx[k], sy[k], 1.5f + 1.5f * chg, CC(.9f, .8f, 1, chg * .7f * fl), true);
+            }
+            float mx, my; at(0, .93f, mx, my);  // bottom cannon
+            if (chg > .02f) { glow(mx, my, u * (.1f + .15f * baFire_), CC(.7f, .4f, 1, std::min(1.0f, chg))); disc(mx, my, u * .04f * chg, CC(1, 1, 1, chg), true); }
+            break;
+        }
+        case 3: {  // Plasma Behemoth: wide barge, two boiling plasma tanks that vent steam, a long emitter strip that charges before the wall
+            const float sway = std::sin(t * .6f + ph) * .018f + baLean_ * .6f, br = 1 + .014f * std::sin(t * 1.1f);
+            bodyAng = sway; bodyH = H * br;
+            const float ca = std::cos(sway), sa = std::sin(sway), chg = std::min(1.0f, baFire_ + tele * .9f);
+            auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u; oy = jy + (lx * sa + ly * ca) * u; };
+            sprite(18, jx, jy, H * br, white, sway);
+            quad(jx, jy, H * br, H * br, sway, 5.0f + 18, CC(1, .6f, .2f, (.05f + .06f * pu) * hot), true);
+            for (int side = 0; side < 2; side++) {
+                const float sg = side ? 1.0f : -1.0f;
+                float tx, ty; at(sg * .56f, 0.0f, tx, ty);  // plasma tank: slow boil + fast flicker
+                const float boil = pulse01(t, 2.5f + phase * .8f, side * 1.7f) * .6f + .4f * std::fabs(std::sin(t * 9 + side * 3));
+                glow(tx, ty, u * (.2f + .05f * boil), CC(1, .55f, .12f, std::min(1.0f, (.14f + .2f * boil) * hot + .2f * chg)));
+                for (int k = 0; k < 5; k++) {  // vent steam drifting up (away from the player)
+                    const float p = std::fmod(t * .55f + k * .2f + side * .1f, 1.0f);
+                    float vx, vy; at(sg * (.56f + (k % 2 ? .06f : -.06f) * p), -.55f - p * .4f, vx, vy);
+                    disc(vx, vy, u * (.02f + .05f * p), CC(1, .78f, .55f, (1 - p) * .28f * (.6f + .4f * hot)), true);
+                }
+                float jx2, jy2; at(sg * .93f, .1f, jx2, jy2);  // side thruster
+                glow(jx2, jy2, u * .06f, CC(1, .6f, .2f, .35f + .2f * pu));
+            }
+            {  // emitter strip: glows along its length, floods and fires a flash on the shot
+                for (int k = -3; k <= 3; k++) {
+                    float sx, sy; at(k * .16f, .475f, sx, sy);
+                    glow(sx, sy, u * (.07f + .1f * chg), CC(1, .6f, .15f, std::min(1.0f, .12f + .15f * pulse01(t, 3.0f, k * .5f) + chg * .7f)));
+                }
+                if (baFire_ > .05f) {
+                    float ax, ay, bx, by; at(-.52f, .52f, ax, ay); at(.52f, .52f, bx, by);
+                    line(ax, ay, bx, by, 2 + 3 * baFire_, CC(1, .8f, .5f, .75f * baFire_), true);
+                    float fx, fy; at(0, .62f, fx, fy); glow(fx, fy, u * (.25f + .3f * baFire_), CC(1, .55f, .15f, .6f * baFire_));
+                }
+            }
+            break;
+        }
+        case 4: {  // Shadow Monarch: obsidian crowned hull, two blade wings that flap (hard on a wind-up), blink afterimage when it teleports
+            if (baWasActive_ && baLastId_ == 4 && std::hypot(jx - baLastX_, jy - baLastY_) > vh_ * .2f) {  // jumped: teleport
+                baBlink_ = 1.0f; baGhostX_ = baLastX_; baGhostY_ = baLastY_;
+            }
+            const float sway = std::sin(t * .9f + ph) * .03f + baLean_, br = 1 + .012f * std::sin(t * 1.4f);
+            bodyAng = sway; bodyH = H * br;
+            const float ca = std::cos(sway), sa = std::sin(sway), chg = std::min(1.0f, baFire_ + tele * .8f);
+            auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u; oy = jy + (lx * sa + ly * ca) * u; };
+            if (baBlink_ > .02f) {  // afterimage at the spot it left: the hull and wings fade out violet
+                const float b = baBlink_;
+                sprite(19, baGhostX_, baGhostY_, H, CC(.8f, .55f, 1, .55f * b), sway);
+                glow(baGhostX_, baGhostY_, u * (.9f + .4f * (1 - b)), CC(.6f, .35f, 1, .35f * b));
+                ringShape(jx, jy, u * (.3f + 1.6f * (1 - b)), CC(.7f, .45f, 1, .8f * b));  // and a ripple where it arrives
+            }
+            const float flap = std::sin(t * (2.4f + 5.0f * chg)) * (.1f + .12f * chg) + .08f * baBlink_;
+            const float wsc = .7f, hs = wsc * 420.0f / 627.0f * u;  // wing cell half-size (840 px source, 627 px = u)
+            for (int side = 0; side < 2; side++) {
+                const float sg = side ? 1.0f : -1.0f, ang = -sg * flap;
+                float rx, ry; at(sg * .38f, -.12f, rx, ry);  // shoulder on the hull
+                const float ox = sg * 331 * wsc / 627 * u, oy = 285 * wsc / 627 * u;  // wing-cell centre relative to its shoulder
+                const float cs = std::cos(sway + ang), sn = std::sin(sway + ang);
+                const float wx = rx + ox * cs - oy * sn, wy = ry + ox * sn + oy * cs;
+                quad(wx, wy, -sg * hs, hs, sway + ang, 5.0f + 59, CC(1, 1, 1, flashA * (1 - .4f * baBlink_)), false);
+                quad(wx, wy, -sg * hs, hs, sway + ang, 5.0f + 59, CC(.7f, .4f, 1, (.05f + .07f * pu + .12f * chg) * hot), true);
+            }
+            sprite(19, jx, jy, H * br, white, sway);
+            quad(jx, jy, H * br, H * br, sway, 5.0f + 19, CC(.7f, .4f, 1, (.05f + .06f * pu) * hot), true);
+            float cx, cy; at(0, -.115f, cx, cy);
+            glow(cx, cy, u * .16f * (1 + .15f * pu + .4f * chg), CC(.7f, .35f, 1, std::min(1.0f, (.22f + .22f * pu) * hot + .3f * chg)));
+            disc(cx, cy, u * .028f, CC(1, .9f, 1, .8f), true);
+            break;
+        }
         default: break;
     }
     baWasActive_ = true; baLastId_ = id; baLastX_ = jx; baLastY_ = jy; baLastH_ = bodyH; baLastAng_ = bodyAng; baLastCol_ = accent;
@@ -171,6 +264,13 @@ void Renderer::bossArtDeathStep(const Game& g, const Fx& fx) {
         if (baLastFrac_ < .3f) {
             const float H = baLastH_, u = .97f * H;
             baGhost_ = 1.0f;
+            if (baLastId_ == 2) baDebris_.push_back({baLastX_, baLastY_, 0, 0, baLastRing_, 4.0f, .85f, 1.1f, 1.3f, 1.3f, H, 1.0f, 57});
+            if (baLastId_ == 4)
+                for (int side = 0; side < 2; side++) {
+                    const float sg = side ? 1.0f : -1.0f, ca = std::cos(baLastAng_), sa = std::sin(baLastAng_);
+                    const float lx = sg * (.38f + .5f) * u, ly = .1f * u;
+                    baDebris_.push_back({baLastX_ + lx * ca - ly * sa, baLastY_ + lx * sa + ly * ca, sg * 230.0f, 40.0f, baLastAng_, sg * 2.2f, .455f, .1f, 1.3f, 1.3f, H, -sg, 59});
+                }
             if (baLastId_ == 0) baDebris_.push_back({baLastX_, baLastY_, 0, 0, baLastRing_, 5.0f, .8f * 1.0f, 1.1f, 1.3f, 1.3f, H, 1.0f, 55});
             if (baLastId_ == 1)
                 for (int side = 0; side < 2; side++) {
@@ -192,7 +292,7 @@ void Renderer::bossArtDeathStep(const Game& g, const Fx& fx) {
         d.life -= dt;
         if (d.life <= 0) { baDebris_[i] = baDebris_.back(); baDebris_.pop_back(); continue; }
         d.x += d.vx * dt; d.y += d.vy * dt; d.ang += d.vang * dt; d.sc += d.vsc * dt;
-        const float a = std::min(1.0f, d.life / d.life0 * 1.6f), hh = d.cell == 55 ? d.H * d.sc : d.H * d.sc / .97f * .97f;
+        const float a = std::min(1.0f, d.life / d.life0 * 1.6f), hh = (d.cell == 55 || d.cell == 57) ? d.H * d.sc : d.H * d.sc / .97f * .97f;
         quad(d.x, d.y, hh * d.mir, hh, d.ang, 5.0f + d.cell, CC(1, 1, 1, a), false);
         quad(d.x, d.y, hh * d.mir, hh, d.ang, 5.0f + d.cell, CC(1, .6f, .5f, .5f * a), true);
         glow(d.x, d.y, hh * .6f, CC(baLastCol_.r, baLastCol_.g, baLastCol_.b, .35f * a));

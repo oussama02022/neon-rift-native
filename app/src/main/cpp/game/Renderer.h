@@ -113,6 +113,7 @@ private:
     std::vector<BossDebris> baDebris_;
     bool baWasActive_ = false;
     int baLastId_ = 0;
+    float baBlink_ = 0, baGhostX_ = 0, baGhostY_ = 0;  // Shadow Monarch: teleport afterimage
     float baLastX_ = 0, baLastY_ = 0, baLastH_ = 0, baLastAng_ = 0, baLastRing_ = 0, baLastFrac_ = 1, baGhost_ = 0, baDeathT_ = -1;
     Rgb baLastCol_{1, .3f, .4f};
     void bossArtDeathStep(const Game& g, const Fx& fx);
