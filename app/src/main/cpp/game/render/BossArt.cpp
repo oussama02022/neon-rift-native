@@ -239,6 +239,55 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
         }
         default: break;
     }
+    {  // attack readability: a warning drawn from the boss's own pattern during the 0.35 s wind-up, and a shockwave when the volley leaves
+        const float k = g.boss.telegraph > 0 ? std::clamp(1.0f - g.boss.telegraph / .35f, 0.0f, 1.0f) : 0.0f;
+        float plx, ply; toPx(g, g.playerX, g.playerY, plx, ply);
+        const Col ac = CC(accent.r, accent.g, accent.b, 1);
+        auto dashed = [&](float x0, float y0, float x1, float y1, float w, Col c) {
+            const float len = std::hypot(x1 - x0, y1 - y0), seg = u * .14f;
+            for (float d = 0; d < len; d += seg * 2) { const float e = std::min(len, d + seg); line(x0 + (x1 - x0) * d / len, y0 + (y1 - y0) * d / len, x0 + (x1 - x0) * e / len, y0 + (y1 - y0) * e / len, w, c, true); }
+        };
+        if (k > 0) {
+            const float spin = bossSpin_ + baSpinX_;
+            switch (id) {
+                case 0:  // 16 rays + a spiral ring: where the radial burst will go
+                    for (int i = 0; i < 16; i++) {
+                        const float a = spin + i * kPi / 8, r0 = u * 1.0f, r1 = u * (1.0f + .9f * k);
+                        line(jx + std::cos(a) * r0, jy + std::sin(a) * r0, jx + std::cos(a) * r1, jy + std::sin(a) * r1, 2.0f, CC(1, .3f, .45f, .5f * k), true);
+                    }
+                    break;
+                case 1:  // lock-on: a dashed line to the player and a closing reticle
+                    dashed(jx, jy + u * .5f, plx, ply, 2.0f, CC(1, .3f, .2f, .55f * k));
+                    ringShape(plx, ply, u * (.55f - .3f * k), CC(1, .35f, .25f, .85f * k));
+                    for (int i = 0; i < 4; i++) { const float a = i * kPi / 2 + k * 2; line(plx + std::cos(a) * u * .08f, ply + std::sin(a) * u * .08f, plx + std::cos(a) * u * .2f, ply + std::sin(a) * u * .2f, 2.0f, CC(1, .5f, .4f, .8f * k), true); }
+                    break;
+                case 2:  // four spiral arms: the pinwheel's path
+                    for (int arm = 0; arm < 4; arm++)
+                        for (int i = 0; i < 12; i++) {
+                            const float f = i / 11.0f, r = u * (.9f + .9f * f * k), a = spin + arm * kPi / 2 + f * 1.6f;
+                            disc(jx + std::cos(a) * r, jy + std::sin(a) * r, u * .028f, CC(.75f, .55f, 1, (1 - f * .5f) * .9f * k), true);
+                        }
+                    break;
+                case 3:  // columns down from the emitter strip: the wall's lanes, and the strip floods
+                    for (int i = -4; i <= 4; i++) line(jx + i * u * .13f, jy + u * .55f, jx + i * u * .13f, jy + u * (.55f + 2.4f * k), 2.0f, CC(1, .6f, .2f, .4f * k), true);
+                    line(jx - u * .6f, jy + u * .55f, jx + u * .6f, jy + u * .55f, 2.0f + 3 * k, CC(1, .75f, .35f, .7f * k), true);
+                    break;
+                case 4:  // cross of four rays from the hull + a ring closing on the player (it blinks next to you)
+                    for (int i = 0; i < 4; i++) {
+                        const float a = i * kPi / 2 + .0f;
+                        line(jx + std::cos(a) * u * .8f, jy + std::sin(a) * u * .8f, jx + std::cos(a) * u * (.8f + 1.8f * k), jy + std::sin(a) * u * (.8f + 1.8f * k), 2.5f, CC(.75f, .5f, 1, .6f * k), true);
+                    }
+                    ringShape(plx, ply, u * (.95f - .55f * k), CC(.75f, .5f, 1, .6f * k));
+                    break;
+                default: break;
+            }
+        }
+        if (baFire_ > .02f) {  // volley shockwave
+            const float p = 1.0f - baFire_;
+            ringShape(jx, jy, u * (.75f + 1.4f * p), CC(ac.r, ac.g, ac.b, .55f * baFire_));
+            glow(jx, jy, u * (1.0f + .5f * p), CC(ac.r, ac.g, ac.b, .07f * baFire_));
+        }
+    }
     baWasActive_ = true; baLastId_ = id; baLastX_ = jx; baLastY_ = jy; baLastH_ = bodyH; baLastAng_ = bodyAng; baLastCol_ = accent;
     baLastRing_ = bossSpin_ + baSpinX_; baLastFrac_ = g.boss.maxHp > 0 ? g.boss.hp / g.boss.maxHp : 1.0f;
     const int cell = 15 + id;
@@ -311,6 +360,7 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             const float pts[8] = {2.0f, 0, 0, .8f, -1.3f, 0, 0, -.8f};
             quad(px - ca * R * 3.2f, py - sa * R * 3.2f, R * 3.2f, R * .75f, ang, 3, CC(1, .3f, .45f, .5f), true);  // soft rose streak behind the shard
             glow(px, py, R * 3.6f, CC(1, .3f, .45f, .5f));
+            for (int i = 2; i >= 1; i--) fillPoly(px - ca * R * 2.4f * i, py - sa * R * 2.4f * i, pts, 4, R * (1.0f - .2f * i), ang + i * .5f, CC(1, .3f, .45f, .32f / i), true);  // afterimages
             fillPoly(px, py, pts, 4, R * 1.35f, ang, CC(.25f, .02f, .08f, 1));        // dark rim
             fillPoly(px, py, pts, 4, R * 1.1f, ang, CC(1, .3f, .45f, 1));             // body
             fillPoly(px, py, pts, 4, R * .5f, ang + std::sin(t * 9 + ph) * .3f, CC(1, .92f, .95f, .95f), true);  // hot core
@@ -322,6 +372,10 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             quad(px - ca * L * .36f, py - sa * L * .36f, L * .36f, b.r * .45f, ang, 3, CC(1, .95f, .8f, .95f), true);
             glow(px, py, b.r * 3.0f, CC(1, .3f, .12f, .5f));
             disc(px, py, b.r * .6f, CC(1, .95f, .85f, .95f), true);
+            for (int k = 0; k < 2; k++) {  // hot sparks thrown off the tracer
+                const float f = std::fmod(t * 6 + k * .5f + ph, 1.0f), side = k ? 1.0f : -1.0f;
+                disc(px - ca * b.r * (1.5f + 4.0f * f) - sa * side * b.r * 1.6f * f, py - sa * b.r * (1.5f + 4.0f * f) + ca * side * b.r * 1.6f * f, b.r * .22f * (1 - f), CC(1, .75f, .4f, .8f * (1 - f)), true);
+            }
             return true;
         }
         // ---- the other 18 endless bosses: bullet look only (their bodies are still the generated art, see the plan) ----
@@ -331,6 +385,11 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             disc(px, py, R * 1.45f, CC(.6f, .4f, 1, .95f));
             disc(px, py, R * 1.12f, CC(.02f, 0, .08f, 1));
             ringShape(px, py, R * (1.9f - .5f * pu), CC(.75f, .6f, 1, .35f * (1 - pu)));
+            quad(px - ca * R * 2.6f, py - sa * R * 2.6f, R * 2.6f, R * .9f, ang, 3, CC(.6f, .4f, 1, .32f), true);  // faint violet wake
+            for (int k = 0; k < 4; k++) {  // light pulled into the hole
+                const float f = std::fmod(t * 1.8f + k * .25f, 1.0f), a2 = t * 4 + k * 1.57f + ph, rr = R * (3.1f - 2.0f * f);
+                disc(px + std::cos(a2) * rr, py + std::sin(a2) * rr, R * .16f, CC(.8f, .65f, 1, .6f * f), true);
+            }
             return true;
         }
         case 4: {  // Plasma Behemoth: a fat wobbling blob of plasma
@@ -338,6 +397,12 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             glow(px, py, R * 3.8f, CC(1, .62f, .26f, .45f));
             for (int k = 0; k < 3; k++) disc(px + std::cos(t * 7 + k * 2.1f + ph) * R * .35f, py + std::sin(t * 6 + k * 2.1f + ph) * R * .35f, R * (1.25f - k * .12f), CC(1, .55f + k * .12f, .15f, .8f), true);
             disc(px, py, R * .6f, CC(1, .95f, .7f, .95f), true);
+            const float L = R * 3.5f + spd * .03f;
+            quad(px - ca * L * .55f, py - sa * L * .55f, L * .55f, R * .95f, ang, 3, CC(1, .5f, .12f, .42f), true);  // comet tail
+            for (int k = 0; k < 3; k++) {  // droplets shed behind
+                const float f = std::fmod(t * 2.2f + k * .33f + ph, 1.0f);
+                disc(px - ca * R * (1.4f + 3.2f * f) + std::sin(t * 9 + k) * R * .35f, py - sa * R * (1.4f + 3.2f * f) + std::cos(t * 8 + k) * R * .35f, R * .28f * (1 - f), CC(1, .6f, .2f, .6f * (1 - f)), true);
+            }
             return true;
         }
         case 5: {  // Shadow Monarch: a dark four-point dagger cross with a lilac edge
@@ -345,6 +410,7 @@ bool Renderer::drawBossBullet(const Game& g, const Fx& fx, const Bullet& b, floa
             const float pts[16] = {2.3f, 0, .5f, .5f, 0, 2.3f, -.5f, .5f, -2.3f, 0, -.5f, -.5f, 0, -2.3f, .5f, -.5f};
             glow(px, py, R * 3.2f, CC(.65f, .42f, 1, .35f));
             fillPoly(px, py, pts, 8, R * 1.05f, a, CC(.66f, .42f, 1, 1));
+            for (int i = 3; i >= 1; i--) fillPoly(px - ca * R * 1.9f * i, py - sa * R * 1.9f * i, pts, 8, R * (1.0f - .16f * i), a - i * .35f, CC(.66f, .42f, 1, .3f / i), true);  // blur of shadow copies
             fillPoly(px, py, pts, 8, R * .8f, a, CC(.1f, .02f, .2f, 1));
             return true;
         }

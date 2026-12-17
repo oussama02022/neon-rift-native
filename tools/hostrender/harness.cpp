@@ -142,7 +142,7 @@ int main(int argc, char** argv) {
     glViewport(0, 0, W, H);
     if (scene.rfind("boss", 0) == 0 && scene.size() > 4 && g.boss.active) {  // contact-sheet states (tools/hostrender/boss_sheet.sh): BOSSTELE=1 wind-up, BOSSFIRE=1 a volley just left the boss
         g.boss.entrance = 0; g.boss.phaseFlash = 0;
-        if (std::getenv("BOSSTELE")) g.boss.telegraph = 1;
+        if (std::getenv("BOSSTELE")) g.boss.telegraph = .12f;  // the real wind-up counts .35 -> 0
         if (std::getenv("BOSSFIRE")) {
             const int bi = std::atoi(scene.c_str() + 4);
             for (int i = 0; i < 12; i++) {
