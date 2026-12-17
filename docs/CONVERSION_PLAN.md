@@ -491,3 +491,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-16 | Claude | Owner (موت الزعماء المصمَّمين) | (هذا الدمج) | render/BossArt.cpp bossArtDeathStep، Renderer.cpp، tools/hostrender/harness.cpp | ⏳ CI | تطاير الحلقة/الذراعين وذوبان البدن عند قتل الزعيم 0 و1. بصري فقط. لم يجرَّب على جهاز |
 | 2026-12-17 | Claude | Owner (رصاص الزعماء) | (هذا الدمج) | render/BossArt.cpp | ⏳ CI | أشكال رصاص فريدة للزعماء 2..19 (بصري فقط) |
 | 2026-12-17 | Claude | Owner (خطة زعماء القصة) | (هذا الدمج) | docs/BOSS_REDESIGN_PLAN.md | ✅ docs | توسيع §7 لزعماء القصة العشرين |
+| 2026-12-17 | Claude | Owner (حجز زعماء) | (هذا الدمج) | docs/BOSS_REDESIGN_PLAN.md | ✅ docs | حجز الزعماء 2 و3 و4 (🔧) |
