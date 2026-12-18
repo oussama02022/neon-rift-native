@@ -134,9 +134,9 @@ design itself (if the boss is green use flat solid MAGENTA #FF00FF as the backgr
 | 2 | VOID SENTINEL<br>حارس الفراغ | `#9b6cff` | pinwheel<br>حلزون 24 طلقة | مسلّة/برج بعين بنفسجية في ماسة مشقوقة وألواح عائمة | 4 شظايا مسلّة تدور حول الجسم | كرة فراغ داكنة الوسط بحافة بنفسجية ساطعة | 🟡 Claude 2026-12-17 |
 | 3 | PLASMA BEHEMOTH<br>عملاق البلازما | `#ff9f43` | wall<br>24 طلقة + انفجار | بارجة عريضة بخزانات بلازما وشريط باعث طويل | خزانات تنفّس بخار وتنبض؛ فتحات تتوهج قبل الجدار | كتلة بلازما برتقالية سمينة تتمايل | 🟡 Claude 2026-12-17 |
 | 4 | SHADOW MONARCH<br>ملك الظلال | `#a86bff` | cross<br>انتقال فوري قرب اللاعب | سفينة ملكية داكنة بتاج وأجنحة كعباءة | أجنحة/شفرات التاج ترفرف وتتلاشى عند الانتقال | خنجر هلالي بنفسجي داكن على شكل صليب | 🟡 Claude 2026-12-17 |
-| 5 | STORM BREAKER<br>مُهشّم العواصف | `#52f7ff` | shockwave<br>موجة 30 طلقة | طرّاد سماوي بتوربينات وحلقات باعثة | حلقات توربين تدور بسرعات مختلفة وتزداد بالمراحل | صاعقة متعرّجة قصيرة مع حلقات نبض | ⬜ |
-| 6 | INFERNO LORD<br>سيد الجحيم | `#ff2200` | twin_spiral<br>20 طلقة + بقع نار | سفينة شيطانية بقرنين ومنفذ فرن متوهج | قرنان لهبان يتمايلان؛ فم الفرن يتوهج | كرة نار بذيل لهب يومض | ⬜ |
-| 7 | FROST REAPER<br>حاصد الصقيع | `#a0d8ff` | spiral_in<br>18 طلقة شعاعية | منجل جليدي بلوري بشفرات وبلورات | شفرات المنجل تدور ببطء مع ضباب صقيع | شظية ثلج سداسية تدور مع ضباب | ⬜ |
+| 5 | STORM BREAKER<br>مُهشّم العواصف | `#52f7ff` | shockwave<br>موجة 30 طلقة | طرّاد سماوي بتوربينات وحلقات باعثة | حلقات توربين تدور بسرعات مختلفة وتزداد بالمراحل | صاعقة متعرّجة قصيرة مع حلقات نبض | 🔧 Claude 2026-12-19 (حركة وتحذير وتأثيرات بالكود مدموجة؛ بانتظار صور المالك للجسم) |
+| 6 | INFERNO LORD<br>سيد الجحيم | `#ff2200` | twin_spiral<br>20 طلقة + بقع نار | سفينة شيطانية بقرنين ومنفذ فرن متوهج | قرنان لهبان يتمايلان؛ فم الفرن يتوهج | كرة نار بذيل لهب يومض | 🔧 Claude 2026-12-19 (حركة وتحذير وتأثيرات بالكود مدموجة؛ بانتظار صور المالك للجسم) |
+| 7 | FROST REAPER<br>حاصد الصقيع | `#a0d8ff` | spiral_in<br>18 طلقة شعاعية | منجل جليدي بلوري بشفرات وبلورات | شفرات المنجل تدور ببطء مع ضباب صقيع | شظية ثلج سداسية تدور مع ضباب | 🔧 Claude 2026-12-19 (حركة وتحذير وتأثيرات بالكود مدموجة؛ بانتظار صور المالك للجسم) |
 | 8 | THUNDER COLOSSUS<br>عملاق الرعد | `#ffe66d` | laser_lines<br>5 طلقات + رمح ليزر | عملاق ملفات تسلا أصفر بأقطاب | ملفات تسلا تنفث أقواساً كهربائية | كرة شرر صفراء بأقواس صغيرة | ⬜ |
 | 9 | ABYSSAL HYDRA<br>الهيدرا الهاوية | `#4dffb8` | minions<br>استدعاء سرب | وحش ميكانيكي بخمسة رؤوس أفعوانية | كل رأس يتمايل مستقلاً ويفتح فكّه عند الإطلاق | كتلة حمض خضراء بقطرات تتساقط | ⬜ |
 | 10 | CRYSTAL EMPEROR<br>الإمبراطور الكريستالي | `#c77dff` | pinwheel<br>حلزونان متعاكسان | عرش بلوري بتاج من بلورات عائمة | بلورات التاج تدور وتلمع بالتناوب | شظية بلورية متعددة الأوجه تومض | ⬜ |
@@ -151,6 +151,14 @@ design itself (if the boss is green use flat solid MAGENTA #FF00FF as the backgr
 | 19 | THE RIFT ITSELF<br>الصدع نفسه | `#ffffff` | final<br>فوضى: تبديل النمط | شق في الفضاء بقشرة بيضاء متشظية وحواف قوس قزح | شظايا تدور وتتباعد وتعود؛ الشق يتنفس | شظية منشورية تتبدّل ألوانها | ⬜ |
 
 ملاحظة الترتيب: ترتيب ظهورهم في اللعبة (`kEndlessOrder`) = 0, 1, 3, 2, 4, 5, 7, 6, 8, 9, 10..19 (الـid ثابت، والظهور بترتيب مختلف قليلاً).
+
+### 6ب. نصوص الصور للزعماء 5 و6 و7 (للمالك، أرسلها بعد النص الموحَّد في §3)
+
+- **Boss 5 STORM BREAKER** (accent `#52F7FF`): `Boss 5: a storm-breaker sky cruiser with a wide armoured hull, three concentric turbine housings sunk into the deck (the turbines' blades are NOT drawn, only the dark empty housings), thick cables and capacitor coils, a bright cyan emitter core in the centre, small vents on the rim. Accent colour: cyan #52F7FF.` ثم للأجزاء: `Now the SAME boss, but ONLY three separate turbine rotor rings (concentric, different radii, each with bladed spokes), flat on the green background, same scale and style.`
+- **Boss 6 INFERNO LORD** (accent `#FF2200`): `Boss 6: a demonic furnace warship, dark scorched armour with glowing molten seams, two huge curved horns at the top and a round furnace mouth full of white-orange fire in the centre, ember vents along the rim. Accent colour: red-orange #FF2200.` ثم: `Now the SAME boss, but ONLY the two detachable curved horns (left and right, drawn as one symmetric pair), same scale and style.`
+- **Boss 7 FROST REAPER** (accent `#A0D8FF`): `Boss 7: a crystalline frost scythe-ship, a hexagonal ice-crystal core with six long curved scythe blades radiating from it like a snowflake, frosted metal plating, pale blue emissive veins and small floating ice shards. Accent colour: icy blue #A0D8FF.` ثم: `Now the SAME boss, but ONLY the six curved scythe blades as one ring of blades (no core), same scale and style.`
+
+بعد وصول الصور: قصّها بـ`make_boss_sprites.py` (§2 الخطوة 3) فيحلّ الجسم الجديد محلّ القرص الحالي، ثم عدّل مواضع التأثيرات في الحالات 5..7 داخل `drawBossArt()` لتطابق الأجزاء الجديدة.
 
 ## 7. زعماء القصة (20) — مكلَّف بهم مساهم آخر (يحدده المالك)
 
@@ -229,3 +237,4 @@ design itself (if the boss is green use flat solid MAGENTA #FF00FF as the backgr
 | 2026-12-17 | Claude | حجزت الزعماء 2 و3 و4 | 🔧 بانتظار صور المالك (الجسم + الأجزاء المنفصلة). الرصاص الخاص بها مدموج أصلاً. |
 | 2026-12-17 | Claude | زعماء 2 و3 و4 مدموجة | Void Sentinel: مسلّة + 4 شظايا تدور وتتصل بطاقة. Plasma Behemoth: خزانان يغليان وبخار وشريط باعث يشحن ويومض. Shadow Monarch: جناحان يرفرفان (أقوى عند التحذير) وصورة ظلية تتلاشى عند الانتقال الفوري. لكلٍّ موت خاص (الشظايا/الجناحان تتطاير). ينتظرون تجربة المالك على جهاز. |
 | 2026-12-17 | Claude | تحسين الضربات للزعماء 0..4 | تحذير مرسوم لكل نمط أثناء الـ0.35 ثانية (أشعة شعاعية / قفل على اللاعب / أذرع لولبية / ممرات الجدار / صليب وحلقة عند اللاعب)، وموجة صدمة عند خروج الطلقات، وذيول وصور لاحقة وشرارات للرصاص. بصري فقط. |
+| 2026-12-19 | Claude | حجزت الزعماء 5 و6 و7 | حركة وتحذير وتأثيرات بالكود: Storm Breaker (ثلاث حلقات توربين تدور + صواعق متفرعة + تحذير موجة)، Inferno Lord (ألسنة لهب على الحافة + لبّ فرن يتنفس + تحذير حلزونين)، Frost Reaper (دوران بطيء + شفرات جليد تدور + ضباب + تحذير أشعة متقاربة). الجسم ما زال الرسم القديم بانتظار صور المالك (نصوصها في §6ب). |

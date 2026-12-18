@@ -14,7 +14,7 @@ inline Col CC(float r, float g, float b, float a) { return {r, g, b, a}; }
 inline float pulse01(float t, float f, float ph = 0) { return .5f + .5f * std::sin(t * f + ph); }
 }  // namespace
 
-bool Renderer::bossArtHas(int id) { return id >= 0 && id <= 4; }
+bool Renderer::bossArtHas(int id) { return id >= 0 && id <= 7; }
 
 // Per frame: decay the fire/recoil envelopes and kick them when the boss has just spawned bullets (fresh bullets still have ~full life).
 void Renderer::bossArtTick(const Game& g, const Fx& fx) {
@@ -237,6 +237,71 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             disc(cx, cy, u * .028f, CC(1, .9f, 1, .8f), true);
             break;
         }
+        case 5: {  // Storm Breaker: three turbine rings spin at different speeds (faster in later phases / on a wind-up) with lightning forking to the rim
+            const float sway = std::sin(t * 1.1f + ph) * .02f + baLean_, br = 1 + .01f * std::sin(t * 1.7f);
+            bodyAng = sway; bodyH = H * br;
+            const float chg = std::min(1.0f, baFire_ + tele * .8f), sp = 1.0f + .6f * (phase - 1) + 2.0f * chg;
+            sprite(20, jx, jy, H * br, white, sway);
+            const float rr[3] = {.42f, .66f, .86f}; const int nb[3] = {10, 14, 18};
+            for (int k = 0; k < 3; k++) {
+                const float dir = k % 2 ? -1.0f : 1.0f, a0 = t * sp * dir * (.8f + .5f * k) + k;
+                for (int i = 0; i < nb[k]; i++) {
+                    const float a = a0 + i * 2 * kPi / nb[k], r0 = u * (rr[k] - .035f), r1 = u * (rr[k] + .035f);
+                    line(jx + std::cos(a) * r0, jy + std::sin(a) * r0, jx + std::cos(a + .09f * dir) * r1, jy + std::sin(a + .09f * dir) * r1, 2.2f, CC(.65f, 1, 1, (.35f + .35f * pu + .3f * chg) * hot), true);
+                }
+            }
+            auto hash = [](float x) { const float v = std::sin(x * 12.9898f) * 43758.5453f; return v - std::floor(v); };
+            const int nb2 = 2 + phase + (chg > .3f ? 2 : 0), slot = (int)(t * 9);  // new bolts about nine times a second
+            for (int b = 0; b < nb2; b++) {
+                const float a = hash(slot * 7.1f + b * 3.3f) * 2 * kPi, len = u * (.5f + .45f * hash(slot * 1.7f + b));
+                float x = jx + std::cos(a) * u * .15f, y = jy + std::sin(a) * u * .15f;
+                for (int sgm = 1; sgm <= 6; sgm++) {
+                    const float f = sgm / 6.0f, jit = (hash(slot * 5.3f + b * 9.1f + sgm) - .5f) * .35f;
+                    const float nx = jx + std::cos(a + jit) * (u * .15f + len * f), ny = jy + std::sin(a + jit) * (u * .15f + len * f);
+                    line(x, y, nx, ny, 2.4f - f * 1.2f, CC(.8f, 1, 1, (.85f - .4f * f) * (.6f + .4f * chg)), true);
+                    x = nx; y = ny;
+                }
+            }
+            glow(jx, jy, u * (.28f + .08f * pu + .2f * chg), CC(.5f, 1, 1, std::min(1.0f, (.25f + .2f * pu) * hot + .3f * chg)));
+            break;
+        }
+        case 6: {  // Inferno Lord: flame tongues lick round the rim, the furnace core heaves, heat rings ripple out
+            const float sway = std::sin(t * .8f + ph) * .025f + baLean_, br = 1 + .014f * std::sin(t * 2.1f);
+            bodyAng = sway; bodyH = H * br;
+            const float chg = std::min(1.0f, baFire_ + tele * .8f);
+            sprite(21, jx, jy, H * br, white, sway);
+            const int nt = 14;
+            for (int i = 0; i < nt; i++) {
+                const float a = i * 2 * kPi / nt + t * .12f, fl = .5f + .5f * std::sin(t * (7.0f + (i % 3)) + i * 1.9f);
+                const float r0 = u * .9f, r1 = u * (.98f + (.07f + .05f * phase) * fl + .12f * chg);
+                const float x0 = jx + std::cos(a) * r0, y0 = jy + std::sin(a) * r0, x1 = jx + std::cos(a + .05f * fl) * r1, y1 = jy + std::sin(a + .05f * fl) * r1;
+                line(x0, y0, x1, y1, 5.0f, CC(1, .45f, .1f, .55f * hot), true);
+                line(x0, y0, jx + std::cos(a) * (r0 + (r1 - r0) * .7f), jy + std::sin(a) * (r0 + (r1 - r0) * .7f), 2.4f, CC(1, .9f, .4f, .8f), true);
+                glow(x1, y1, u * .07f * (.6f + fl), CC(1, .5f, .15f, .35f * hot));
+            }
+            const float heave = 1 + .08f * std::sin(t * (3.0f + phase)) + .25f * chg;
+            glow(jx, jy, u * .34f * heave, CC(1, .75f, .25f, std::min(1.0f, (.3f + .15f * pu) * hot + .3f * chg)));
+            disc(jx, jy, u * .06f * heave, CC(1, 1, .8f, .85f), true);
+            for (int k = 0; k < 2; k++) { const float f = std::fmod(t * .5f + k * .5f, 1.0f); ringShape(jx, jy, u * (.35f + .6f * f), CC(1, .6f, .2f, .22f * (1 - f) * hot)); }
+            break;
+        }
+        case 7: {  // Frost Reaper: the crystal turns slowly (faster on a wind-up), blade glints orbit the rim, frost mist drifts outward
+            const float chg = std::min(1.0f, baFire_ + tele * .8f), br = 1 + .012f * std::sin(t * 1.5f);
+            const float spin = t * (.22f + .5f * (phase - 1) * .3f) + baSpinX_ * .25f;
+            bodyAng = spin * .0f; bodyH = H * br;
+            sprite(22, jx, jy, H * br, white, std::sin(t * .7f + ph) * .03f + baLean_);
+            for (int i = 0; i < 6; i++) {  // six ice-blade glints orbiting the rim
+                const float a = spin + i * kPi / 3, r0 = u * .78f, r1 = u * (.96f + .06f * std::sin(t * 2 + i));
+                line(jx + std::cos(a) * r0, jy + std::sin(a) * r0, jx + std::cos(a) * r1, jy + std::sin(a) * r1, 3.0f, CC(.8f, .95f, 1, (.35f + .3f * chg) * hot), true);
+                glow(jx + std::cos(a) * r1, jy + std::sin(a) * r1, u * .08f, CC(.7f, .9f, 1, .5f * hot));
+            }
+            for (int m = 0; m < 9; m++) {  // mist
+                const float f = std::fmod(t * .22f + m * .111f, 1.0f), a = m * 2.4f + t * .1f, r = u * (.5f + .7f * f);
+                glow(jx + std::cos(a) * r, jy + std::sin(a) * r, u * (.12f + .1f * f), CC(.75f, .92f, 1, .16f * (1 - f)));
+            }
+            glow(jx, jy, u * (.3f + .06f * pu + .15f * chg), CC(.8f, .95f, 1, std::min(1.0f, (.28f + .2f * pu) * hot + .3f * chg)));
+            break;
+        }
         default: break;
     }
     {  // attack readability: a warning drawn from the boss's own pattern during the 0.35 s wind-up, and a shockwave when the volley leaves
@@ -278,6 +343,23 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
                         line(jx + std::cos(a) * u * .8f, jy + std::sin(a) * u * .8f, jx + std::cos(a) * u * (.8f + 1.8f * k), jy + std::sin(a) * u * (.8f + 1.8f * k), 2.5f, CC(.75f, .5f, 1, .6f * k), true);
                     }
                     ringShape(plx, ply, u * (.95f - .55f * k), CC(.75f, .5f, 1, .6f * k));
+                    break;
+                case 5:  // shockwave: three rings tighten onto the hull and tick marks mark the 30 bullets
+                    for (int q = 0; q < 3; q++) ringShape(jx, jy, u * (.9f + (2.0f - .6f * q) * (1 - k)), CC(.5f, 1, 1, (.25f + .25f * k) * (1 - q * .2f)));
+                    for (int i = 0; i < 30; i++) { const float a = i * kPi / 15; line(jx + std::cos(a) * u * .95f, jy + std::sin(a) * u * .95f, jx + std::cos(a) * u * (.95f + .22f * k), jy + std::sin(a) * u * (.95f + .22f * k), 2.0f, CC(.6f, 1, 1, .6f * k), true); }
+                    break;
+                case 6:  // twin spiral: two opposite arms of embers curl out of the furnace
+                    for (int arm = 0; arm < 2; arm++)
+                        for (int i = 0; i < 14; i++) {
+                            const float f = i / 13.0f, r = u * (.9f + 1.0f * f * k), a = spin + arm * kPi + f * 2.0f;
+                            disc(jx + std::cos(a) * r, jy + std::sin(a) * r, u * .03f, CC(1, .55f - .2f * f, .1f, (1 - f * .5f) * .9f * k), true);
+                        }
+                    break;
+                case 7:  // spiral-in: eighteen frost rays converge towards the hull
+                    for (int i = 0; i < 18; i++) {
+                        const float a = i * kPi / 9 + spin * .3f, r0 = u * (2.1f - 1.0f * k), r1 = r0 + u * .35f;
+                        line(jx + std::cos(a) * r0, jy + std::sin(a) * r0, jx + std::cos(a) * r1, jy + std::sin(a) * r1, 2.2f, CC(.75f, .92f, 1, .6f * k), true);
+                    }
                     break;
                 default: break;
             }
