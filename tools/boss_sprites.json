@@ -54,5 +54,40 @@
       "key": "green",
       "mode": "arm_left"
     }
+  },
+  "5": {
+    "name": "Storm Breaker",
+    "body": {
+      "file": "storm_breaker_body.png",
+      "key": "green",
+      "keyall": true
+    },
+    "part": {
+      "file": "storm_breaker_turbine.png",
+      "key": "green",
+      "mode": "ring",
+      "keyall": true
+    }
+  },
+  "6": {
+    "name": "Inferno Lord",
+    "body": {
+      "file": "inferno_lord_body.png",
+      "key": "green"
+    }
+  },
+  "7": {
+    "name": "Frost Reaper",
+    "body": {
+      "file": "frost_reaper_body.png",
+      "key": "green",
+      "keyall": true
+    },
+    "part": {
+      "file": "frost_reaper_blades.png",
+      "key": "green",
+      "mode": "ring",
+      "keyall": true
+    }
   }
 }

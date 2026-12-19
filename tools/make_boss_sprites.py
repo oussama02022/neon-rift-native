@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cuts the designed boss renders (flat green / magenta key background, top-down, nose UP = towards the top of the screen) into
-atlas cells.   usage: tools/make_boss_sprites.py --src DIR [--preview DIR]
+atlas cells.   usage: tools/make_boss_sprites.py --src DIR [--preview DIR] [--only 5,6,7]
 
 tools/boss_sprites.json: {"<endless boss id 0..19>": {"name", "body": {"file","key"}, "part": {"file","key","mode"}}}
   body -> app/src/main/assets/sprites/boss_<id>.png     (256x256 RGBA, atlas cell 15+id)
@@ -68,8 +68,10 @@ if __name__ == "__main__":
     src = sys.argv[sys.argv.index("--src") + 1]
     prev = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
     cfg = json.load(open("tools/boss_sprites.json"))
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None  # e.g. --only 5,6,7
     for idx, c in sorted(cfg.items(), key=lambda kv: int(kv[0])):
-        body = keyed(os.path.join(src, c["body"]["file"]), c["body"]["key"])
+        if only and idx not in only: continue
+        body = keyed(os.path.join(src, c["body"]["file"]), c["body"]["key"], c["body"].get("keyall", False))
         side = max(body.size)
         outs = {"boss": frame_cell(body, side)}
         if "part" in c:
