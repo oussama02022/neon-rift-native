@@ -277,6 +277,10 @@ bool define(Sfx id, const std::string& who, Synth& s) {
         case Sfx::BossShoot: { const float v = s.rv(.05f); T(Tone(330 * v).to(120 * v).dur(.15f).saw().vol(.08f).lp(1500)); T(Tone(90).to(50).dur(.13f).vol(.11f)); break; }
         case Sfx::Lifesteal: T(Tone(E5).to(A5).dur(.12f).vol(.12f)); T(Tone(A5).at(.06f).dur(.1f).vol(.09f)); break;
         case Sfx::MoveHum: N(Noise(.34f, .035f, LP, 520).to(380).atk(.08f)); T(Tone(92).to(78).dur(.3f).tri().vol(.035f)); break;  // owner: very soft engine hum
+        case Sfx::Synergy: {  // docs/SYNERGY_PLAN.md: a short bright two-note chime; each reaction (variant 1..6) sits a step higher
+            const float f = 740.0f * std::pow(1.0595f, 2.0f * (float)(who.empty() ? 0 : (who[0] - '1') % 6));
+            T(Tone(f).dur(.09f).tri().vol(.07f)); T(Tone(f * 1.5f).at(.06f).dur(.14f).tri().vol(.06f)); N(Noise(.05f, .03f, BP, 4500).q(1.2f)); break;
+        }
         case Sfx::Heartbeat: T(Tone(70).to(45).dur(.14f).vol(.2f).lp(180)); T(Tone(62).to(42).at(.2f).dur(.16f).vol(.15f).lp(180)); break;  // owner: lub-dub
         // owner: enemy voices, all synthesized: the tank's cannon, the sniper's rail, dasher wind-up, heavy steps, swarm hum
         case Sfx::TankAim: T(Tone(110).to(260).dur(.42f).saw().vol(.05f).lp(700).lpTo(1500)); T(Tone(60).to(90).dur(.4f).tri().vol(.06f)); break;
@@ -417,6 +421,7 @@ int synthMissingSfx(Mixer& mixer) {
     for (int k = 0; k < kPickupKinds; k++) put(Sfx::ExtraPickup, k, kPickupNames[k]);
     const char* const events[] = {"frenzy", "gold", "supply", "ambush", "meteor", "hunt"};  // extras.js sfx('extra_event', id)
     for (int i = 0; i < 6; i++) put(Sfx::ExtraEvent, i, events[i]);
+    for (int i = 1; i <= 6; i++) put(Sfx::Synergy, i, std::string(1, (char)('0' + i)));  // one chime per reaction
     return added;
 }
 

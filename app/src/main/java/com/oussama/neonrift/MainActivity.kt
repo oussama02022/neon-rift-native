@@ -313,6 +313,7 @@ class MainActivity : Activity() {
                 val ar = selectedLanguage == "ar"
                 hudView?.golden = view.golden()
                 hudView?.setYieldPoints(view.yieldPoints())
+                hudView?.synergy = view.synergyCounts()
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
                 if ((++seenPoll) % 20 == 0) InfoSeen.merge(this@MainActivity, view.seenMasks())  // info.js infoMarkSeen, throttled
                 weaponButton?.let { b ->

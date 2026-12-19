@@ -587,6 +587,16 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.synergyOn = on == JNI_TRUE;  // docs/SYNERGY_PLAN.md: endless mode only (Game::synergyActive gates the rest)
 }
 
+// docs/SYNERGY_PLAN.md: active items per element tag (all zero while synergies are off / not in endless mode)
+extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSynergyCounts(JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    jint v[neon::kSynTagCount] = {};
+    if (g_game.synergyActive()) for (int i = 0; i < neon::kSynTagCount; i++) v[i] = g_game.synCount[i];
+    jintArray out = env->NewIntArray(neon::kSynTagCount);
+    env->SetIntArrayRegion(out, 0, neon::kSynTagCount, v);
+    return out;
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetShake(JNIEnv*, jobject, jfloat k) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_fx.shakeScale = k < 0 ? 0 : (k > 1 ? 1 : k);  // owner: screen-shake intensity setting (visual only)

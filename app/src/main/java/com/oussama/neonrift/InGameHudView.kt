@@ -43,6 +43,7 @@ class InGameHudView(context: Context, private var language: String) : View(conte
     }
 
     private var boss: FloatArray? = null
+    var synergy: IntArray? = null  // NativeGameView.synergyCounts(): items per element (fire, frost, shock, blast, pierce, gravity, life, guard)
     var golden: FloatArray? = null  // NativeGameView.golden(); set before update()
     // enemyPointer.js: arrow toward the nearest enemy when none has been within shooting range (600) for over a second
     private var near: FloatArray? = null
@@ -184,6 +185,22 @@ class InGameHudView(context: Context, private var language: String) : View(conte
                 NeonUi.round(c, pr, 8f, Color.argb(153, 2, 2, 4), Color.argb(136, 255, 209, 102), 1f, p)
                 NeonUi.label(c, txt, pr.left + 9f, pr.centerY() + 4f, 12f, gold, NeonUi.black, Paint.Align.LEFT, .05f, p)
                 c.restore()
+            }
+        }
+        synergy?.let { sy ->  // synergy resonance: one chip per element with 2+ active items (docs/SYNERGY_PLAN.md), above the companion badge
+            val icons = arrayOf("\uD83D\uDD25", "\u2744\uFE0F", "\u26A1", "\uD83D\uDCA5", "\uD83C\uDFAF", "\uD83C\uDF00", "\u2764\uFE0F", "\uD83D\uDEE1\uFE0F")
+            val cols = intArrayOf(Color.rgb(255, 120, 60), Color.rgb(140, 210, 255), Color.rgb(255, 230, 90), Color.rgb(255, 170, 70), Color.rgb(200, 200, 255), Color.rgb(170, 110, 255), Color.rgb(255, 110, 160), Color.rgb(110, 230, 200))
+            val h = height / this.d
+            var cx = 10f
+            for (i in 0 until minOf(8, sy.size)) {
+                if (sy[i] < 2) continue
+                val r = RectF(cx, h - 280f, cx + 34f, h - 258f)
+                fade(c, 7, r) {
+                    NeonUi.round(c, r, 8f, Color.argb(153, 2, 4, 8), cols[i], if (sy[i] >= 3) 1.6f else 1f, p)
+                    NeonUi.label(c, icons[i], r.left + 11f, r.centerY() + 5f, 11f, cols[i], NeonUi.black, Paint.Align.CENTER, 0f, p)
+                    NeonUi.label(c, sy[i].toString(), r.right - 9f, r.centerY() + 4f, 10f, Color.WHITE, NeonUi.black, Paint.Align.CENTER, 0f, p)
+                }
+                cx += 38f
             }
         }
         comp?.let { cp ->  // companionHud badge: icon + name + hp bar (bottom-left, above the joystick area)
