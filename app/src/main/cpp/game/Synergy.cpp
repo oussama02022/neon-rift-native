@@ -33,7 +33,8 @@ void Game::synergyOnHit(const Bullet& b, Enemy& e) {
     if (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount) src = kSynWeapon[b.kind - KIND_WEAPON];
     else if (b.kind == KIND_COMPANION && companionIndex >= 0 && companionIndex < kCompanionCount) src = kSynComp[companionIndex];
     else if (b.kind == KIND_PRIMARY && skin > 0 && skin < kSkinCount) src = kSynSkin[skin];
-    if (!src) return;
+    const bool kinetic = !src && (b.kind == KIND_PRIMARY || (b.kind >= KIND_WEAPON && b.kind < KIND_WEAPON + kWeaponCount));  // untagged player rounds (pistol, smg, disc): only shatter frozen enemies
+    if (!src && !kinetic) return;
     const float kk = 2.0f / height;
     if (synCombos) {  // named combos (docs/SYNERGY_PLAN.md §6); deterministic, small, capped
         const float cap0 = e.maxHp * kSynCapFrac;
@@ -54,12 +55,12 @@ void Game::synergyOnHit(const Bullet& b, Enemy& e) {
     const float k = 2.0f / height, cap = e.maxHp * kSynCapFrac;
     const float x = e.x, y = e.y;
     int rx = 0;  // which reaction fired (cue variant)
-    auto done = [&] { e.synCd = kSynCooldown; synBudget_--; emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_SYNERGY, rx); };
+    auto done = [&] { e.synCd = kSynCooldown; synBudget_--; if (rx >= 1 && rx <= 6) synFired[rx]++; emit(EvType::Cue, x, y, 0, 1, 1, 1, CUE_SYNERGY, rx); };
     // resonance: 2 items of the same element = +10%, 3 or more = +25% (best element of the hit's source)
     float res = 1;
     for (int t = 0; t < kSynTagCount; t++) if (src & (1u << t)) res = std::max(res, synCount[t] >= 3 ? 1.25f : synCount[t] == 2 ? 1.10f : 1.0f);
     auto extra = [&](float d) { const float v = std::min(d * res, cap); if (v > 0) e.hp -= v; };
-    if (frozen && (src & (SYN_BLAST | SYN_PIERCE))) {  // 1. shatter
+    if (frozen && ((src & (SYN_BLAST | SYN_PIERCE)) || kinetic)) {  // 1. shatter
         rx = 1;
         const float dfm = (synCombos >> SC_DEEPFREEZE & 1) ? 1.5f : 1.0f;
         extra(b.damage * .6f * dfm); e.frozen = 0;

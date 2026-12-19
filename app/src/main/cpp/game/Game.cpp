@@ -163,7 +163,7 @@ void Game::beginWave() {
 
 void Game::start() {
     if (chal.active) challengeEnd();
-    synCombos = 0; synHits_ = synHits2_ = 0; synHeal_ = 0; for (int& c : synCount) c = 0;
+    synCombos = 0; for (int& f : synFired) f = 0; synHits_ = synHits2_ = 0; synHeal_ = 0; for (int& c : synCount) c = 0;
     relicsEndRun();
     resetSkinAbility();
     ai = AiState{};  // enemyAI.js reader/brain restart with the run

@@ -353,6 +353,7 @@ public:
     bool synergyOn = false;
     unsigned synCombos = 0;           // active named combos (bit = SynCombo), refreshed with the counts
     unsigned synFound = 0;            // combos that were active at some point this session (the app persists them)
+    int synFired[7] = {};             // reactions fired per kind 1..6 (index 0 unused); balance probe / stats
     int synHits_ = 0, synHits2_ = 0; float synHeal_ = 0;
     int synBudget_ = 0;               // reactions left this update
     int synCount[kSynTagCount] = {};  // active items per tag (weapon + relics + companion + ship), refreshed twice a second
