@@ -237,3 +237,19 @@ inline constexpr WaveEventDef kWaveEvents[kWaveEventCount] = {
     {"horde", 1.8f, .55f, .95f, .9f, .7f, .6f, 0, false, 1, .48f, .35f}, {"surround", 1, 1, 1, 1, 1, 1, 8, false, 1, .30f, .43f},
     {"bounty", .8f, 1.15f, 1, 1, 3, 1, 0, false, 1, .88f, .40f},         {"supply", .9f, .9f, 1, 1, 1, 1.1f, 0, true, .49f, 1, .69f}};
 }  // namespace neon
+
+// ---- Synergies (docs/SYNERGY_PLAN.md): element tags per weapon / relic / companion / ship; status reactions read them ----
+namespace neon {
+enum SynTag : unsigned { SYN_FIRE = 1, SYN_FROST = 2, SYN_SHOCK = 4, SYN_BLAST = 8, SYN_PIERCE = 16, SYN_GRAV = 32, SYN_LIFE = 64, SYN_GUARD = 128 };
+inline constexpr int kSynTagCount = 8;
+// weapons: shotgun smg flame railgun cryo rocket disc chain swarm grenade sniper rift
+inline constexpr unsigned kSynWeapon[kWeaponCount] = {SYN_BLAST, 0, SYN_FIRE, SYN_PIERCE, SYN_FROST, SYN_FIRE | SYN_BLAST, 0, SYN_SHOCK, SYN_BLAST, SYN_BLAST, SYN_PIERCE, SYN_GRAV};
+// relics (kRelics order)
+inline constexpr unsigned kSynRelic[kRelicCount] = {0, 0, 0, 0, 0, 0, 0, SYN_PIERCE, SYN_FIRE | SYN_BLAST, 0, SYN_SHOCK, SYN_FROST, 0, SYN_PIERCE, SYN_GUARD, SYN_LIFE, 0, SYN_BLAST, SYN_GUARD, SYN_SHOCK, SYN_PIERCE, SYN_GUARD};
+// companions (kCompanions order): pixie drone firefly medic aegis bat wolf frost mortar owl tesla phoenix
+inline constexpr unsigned kSynComp[kCompanionCount] = {0, 0, 0, SYN_LIFE | SYN_GUARD, SYN_GUARD, SYN_LIFE, 0, SYN_FROST, SYN_BLAST, SYN_PIERCE, SYN_SHOCK, SYN_FIRE};
+// ships: default crimson frost emerald golden void inferno spectral
+inline constexpr unsigned kSynSkin[kSkinCount] = {0, SYN_FIRE, SYN_FROST, SYN_LIFE, SYN_PIERCE, SYN_GRAV, SYN_FIRE | SYN_BLAST, SYN_SHOCK};
+inline constexpr float kSynCooldown = .5f, kSynCapFrac = .25f;  // per-enemy reaction cooldown; one reaction deals at most 25% of the enemy's max HP
+inline constexpr int kSynPerFrame = 6;
+}  // namespace neon

@@ -310,6 +310,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
     fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetSkin(idx: Int)
+    fun setSynergies(on: Boolean) = try { nativeSetSynergies(on) } catch (e: UnsatisfiedLinkError) {}
+    private external fun nativeSetSynergies(on: Boolean)
     fun setShake(k: Float) = try { nativeSetShake(k) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetShake(k: Float)
     fun setDashAuto(on: Boolean) = try { nativeSetDashAuto(on) } catch (e: UnsatisfiedLinkError) {}

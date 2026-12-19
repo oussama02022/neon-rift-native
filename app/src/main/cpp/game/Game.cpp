@@ -323,6 +323,8 @@ void Game::update(float dt) {
     if (relicOfferT_ > 0 && (relicOfferT_ -= dt) <= 0) { relicPending = true; return; }  // relicsOfferChoice: 600 ms later
     dt = std::clamp(dt, 0.0f, .05f);
     runTime += dt;
+    synBudget_ = kSynPerFrame;
+    if (synergyOn && (synT_ -= dt) <= 0) { synT_ = .5f; synergyRefresh(); }
     if (combo.n > 0) { combo.t -= dt; if (combo.t <= 0) { combo.n = 0; combo.t = 0; } }
     const float hpBefore = playerHp;
     if (dashCd > 0 && dashCd <= dt) emit(EvType::Cue, playerX, playerY, 0, 1, 1, 1, CUE_DASH_READY);

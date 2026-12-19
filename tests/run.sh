@@ -69,6 +69,10 @@ echo "== bosses_test =="
 g++ $FLAGS -I$G tests/bosses_test.cpp $UNITS -o "$OUT/bosses_test"
 "$OUT/bosses_test"
 
+echo "== synergy_test =="
+g++ $FLAGS -Iapp/src/main/cpp -I$G tests/synergy_test.cpp $UNITS -o "$OUT/synergy_test"
+"$OUT/synergy_test"
+
 echo "== weaponprocs_test =="
 g++ $FLAGS -Iapp/src/main/cpp -I$G tests/weaponprocs_test.cpp $UNITS -o "$OUT/weaponprocs_test"
 "$OUT/weaponprocs_test"

@@ -198,6 +198,7 @@ void Game::updateEnemies(float dt) {
         const int bt = behaviorOf(e.type);
         const float d = std::max(.001f, std::hypot(dx, dy)), a = std::atan2(dy, dx), dpx = d / k;
         e.slow = std::max(0.0f, e.slow - dt);
+        if (e.synCd > 0) e.synCd -= dt;
         if (e.burn > 0) { e.burn -= dt; e.hp -= 5.0f * dt; }
         e.touchCd = std::max(0.0f, e.touchCd - dt);
         if (e.golden) { goldenMove(e, dt); return; }  // extras.js: replaces enemyUpdate

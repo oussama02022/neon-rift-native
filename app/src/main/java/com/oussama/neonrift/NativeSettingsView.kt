@@ -216,6 +216,7 @@ class NativeSettingsView(
                 if (showLanguage) { dropdown(s("language"), languageNames[language] ?: language, 5, null); sep() }
                 segRow("difficulty", "difficulty", listOf("normal" to "diff_normal", "hard" to "diff_hard", "nightmare" to "diff_nightmare"))
                 hint(s("diffHint")); y += 4f; sep()
+                toggle("synergies", "synergies", last = true); y += 4f; sep()
                 toggle("dashAuto", "dash_title", last = true)
                 SettingsHints.t(language, "dash_sub").takeIf { it.isNotEmpty() }?.let { hint(it) }; y += 2f; sep()
                 toggle("autoPause", "autoPause_title", last = true)

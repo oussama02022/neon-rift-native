@@ -13,6 +13,7 @@ add_library(neonrift SHARED
     game/StoryBosses.cpp
     game/Companions.cpp
     game/Weapons.cpp
+    game/Synergy.cpp
     game/Bullets.cpp
     game/Orbs.cpp
     game/Progression.cpp

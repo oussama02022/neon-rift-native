@@ -582,6 +582,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_game.dashAuto = on == JNI_TRUE;
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetSynergies(JNIEnv*, jobject, jboolean on) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_game.synergyOn = on == JNI_TRUE;  // docs/SYNERGY_PLAN.md: endless mode only (Game::synergyActive gates the rest)
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetShake(JNIEnv*, jobject, jfloat k) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_fx.shakeScale = k < 0 ? 0 : (k > 1 ? 1 : k);  // owner: screen-shake intensity setting (visual only)

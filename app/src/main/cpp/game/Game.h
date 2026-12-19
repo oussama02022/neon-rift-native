@@ -60,6 +60,7 @@ struct Enemy {
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
     WpStatus wp = WpStatus();
+    float synCd = 0;             // synergy reaction cooldown
     float burnT = 0, burnD = 0, burnTick = 0;  // companionApplyBurn: 3 s, tick every 0.5 s
 };
 
@@ -348,6 +349,13 @@ public:
         for (int e = 0; e < kEvoCount; e++) if (kEvos[e].relic == relic) return e;
         return -1;
     }
+    // Synergies (docs/SYNERGY_PLAN.md). Off by default in the core (the tests and the original rules are untouched); the app turns it on from the setting.
+    bool synergyOn = false;
+    int synBudget_ = 0;               // reactions left this update
+    int synCount[kSynTagCount] = {};  // active items per tag (weapon + relics + companion + ship), refreshed twice a second
+    bool synergyActive() const { return synergyOn && storyLevel == 0 && !chal.active && dailyMutator < 0; }
+    void synergyRefresh();
+    void synergyOnHit(const Bullet& b, Enemy& e);
     bool relicEvolvesCurrent(int relic) const { const int e = relicEvolution(relic); return e >= 0 && kEvos[e].weapon == secondaryIndex_; }
     bool offerRelicChoice();
     void pickRelic(int slot);
@@ -601,6 +609,7 @@ private:
 
     std::mt19937 rng_;
     float spawnTimer_ = .2f, fireTimer_ = 0;
+    float synT_ = 0;
     int secondaryIndex_ = -1, secondaryCharges_ = 0;  // -1: pistol only
     float lastAim_ = 0;
     float rocketLockT_ = -1, rocketLockX_ = 0, rocketLockY_ = 0;  // rocket: aiming lock-on (reticle) before the launch

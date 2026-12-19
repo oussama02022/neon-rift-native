@@ -195,6 +195,7 @@ void Game::updateBullets(float dt) {
                     e.burnT = 3.0f; e.burnD = std::max(e.burnD, b.burnD);
                 }
                 weaponProcOnHit(b, &e);
+                if (!b.enemy && synergyOn) synergyOnHit(b, e);
                 hitWith(b, e.x, e.y, e.uid);
                 if (b.pierce > 0) { b.pierce--; b.lastUid = e.uid; }
                 else b.life = 0;

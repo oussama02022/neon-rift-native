@@ -14,7 +14,8 @@ object ExtraSettingsStrings {
             "مختلط",
             "يدوي: السلاح الثانوي لا يُطلق إلا عند الضغط على زر الإطلاق. مختلط: يُطلق تلقائياً ويمكنك الضغط لإطلاق إضافي.",
             "الاهتزاز عند الإصابة وقتل الزعيم",
-            "شدّة اهتزاز الشاشة"
+            "شدّة اهتزاز الشاشة",
+            "التآزرات (تفاعل الأسلحة والقطع)"
         ),
         "en" to listOf(
             "Weapons & player volume",
@@ -27,7 +28,8 @@ object ExtraSettingsStrings {
             "Hybrid",
             "Manual: the secondary weapon only fires while you hold the fire button. Hybrid: it fires automatically and you can hold the button for extra shots.",
             "Vibration on hit and boss kill",
-            "Screen shake"
+            "Screen shake",
+            "Synergies (element reactions)"
         ),
         "es" to listOf(
             "Volumen de armas y jugador",
@@ -40,7 +42,8 @@ object ExtraSettingsStrings {
             "Híbrido",
             "Manual: el arma secundaria solo dispara mientras mantienes el botón. Híbrido: dispara sola y puedes mantener el botón para disparos extra.",
             "Vibración al recibir daño y al matar jefes",
-            "Vibración de pantalla"
+            "Vibración de pantalla",
+            "Sinergias (reacciones elementales)"
         ),
         "zh" to listOf(
             "武器与玩家音量",
@@ -53,7 +56,8 @@ object ExtraSettingsStrings {
             "混合",
             "手动：仅在按住射击按钮时副武器才会开火。混合：自动开火，按住按钮可额外射击。",
             "受伤和击杀首领时震动",
-            "屏幕震动强度"
+            "屏幕震动强度",
+            "协同效果（元素反应）"
         ),
         "ja" to listOf(
             "武器とプレイヤーの音量",
@@ -66,7 +70,8 @@ object ExtraSettingsStrings {
             "ハイブリッド",
             "マニュアル：発射ボタンを押している間だけサブ武器が撃てます。ハイブリッド：自動で撃ち、ボタンで追加射撃ができます。",
             "被弾・ボス撃破時に振動",
-            "画面の揺れ"
+            "画面の揺れ",
+            "シナジー（属性反応）"
         ),
         "fr" to listOf(
             "Volume des armes et du joueur",
@@ -79,7 +84,8 @@ object ExtraSettingsStrings {
             "Hybride",
             "Manuel : l'arme secondaire ne tire que lorsque vous maintenez le bouton de tir. Hybride : elle tire seule et vous pouvez maintenir le bouton pour des tirs supplémentaires.",
             "Vibration lors des dégâts et de la mort d'un boss",
-            "Secousses de l'écran"
+            "Secousses de l'écran",
+            "Synergies (réactions élémentaires)"
         ),
         "pt" to listOf(
             "Volume de armas e jogador",
@@ -92,7 +98,8 @@ object ExtraSettingsStrings {
             "Híbrido",
             "Manual: a arma secundária só dispara enquanto você segura o botão de tiro. Híbrido: dispara sozinha e você pode segurar o botão para tiros extras.",
             "Vibração ao ser atingido e ao derrotar chefes",
-            "Tremor da tela"
+            "Tremor da tela",
+            "Sinergias (reações elementais)"
         ),
         "ru" to listOf(
             "Громкость оружия и игрока",
@@ -105,7 +112,8 @@ object ExtraSettingsStrings {
             "Гибрид",
             "Ручной: запасное оружие стреляет только при зажатой кнопке огня. Гибрид: стреляет само, а зажатая кнопка даёт дополнительные выстрелы.",
             "Вибрация при уроне и убийстве босса",
-            "Тряска экрана"
+            "Тряска экрана",
+            "Синергии (реакции стихий)"
         ),
         "de" to listOf(
             "Lautstärke Waffen & Spieler",
@@ -118,7 +126,8 @@ object ExtraSettingsStrings {
             "Hybrid",
             "Manuell: Die Nebenwaffe feuert nur, solange du die Feuertaste hältst. Hybrid: Sie feuert automatisch, mit gehaltener Taste zusätzliche Schüsse.",
             "Vibration bei Treffern und Boss-Kills",
-            "Bildschirmwackeln"
+            "Bildschirmwackeln",
+            "Synergien (Elementreaktionen)"
         ),
         "id" to listOf(
             "Volume senjata & pemain",
@@ -131,7 +140,8 @@ object ExtraSettingsStrings {
             "Hibrida",
             "Manual: senjata sekunder hanya menembak saat tombol tembak ditahan. Hibrida: menembak otomatis, tahan tombol untuk tembakan tambahan.",
             "Getar saat terkena serangan dan bos mati",
-            "Guncangan layar"
+            "Guncangan layar",
+            "Sinergi (reaksi elemen)"
         ),
         "hi" to listOf(
             "हथियार और खिलाड़ी की आवाज़",
@@ -144,7 +154,8 @@ object ExtraSettingsStrings {
             "हाइब्रिड",
             "मैनुअल: सेकेंडरी हथियार तभी चलता है जब आप फ़ायर बटन दबाए रखते हैं। हाइब्रिड: यह अपने आप चलता है और बटन दबाने पर अतिरिक्त शॉट मिलते हैं।",
             "चोट लगने और बॉस के मरने पर कंपन",
-            "स्क्रीन कंपन"
+            "स्क्रीन कंपन",
+            "तालमेल (तत्व प्रतिक्रियाएँ)"
         ),
         "tr" to listOf(
             "Silah ve oyuncu sesi",
@@ -157,10 +168,11 @@ object ExtraSettingsStrings {
             "Hibrit",
             "Manuel: ikincil silah yalnızca ateş düğmesini basılı tuttuğunuzda ateş eder. Hibrit: otomatik ateş eder, düğmeye basılı tutarak ekstra atış yaparsınız.",
             "Hasar alınca ve boss ölünce titreşim",
-            "Ekran sarsıntısı"
+            "Ekran sarsıntısı",
+            "Sinerjiler (element tepkimeleri)"
         ),
     )
-    private val keys = listOf("sfxPlayerVolume", "sfxEnemyVolume", "sfxCompanionVolume", "sfxUiVolume", "fireMode_title", "fireMode_auto", "fireMode_manual", "fireMode_hybrid", "fireMode_hint", "haptics", "shakeIntensity")
+    private val keys = listOf("sfxPlayerVolume", "sfxEnemyVolume", "sfxCompanionVolume", "sfxUiVolume", "fireMode_title", "fireMode_auto", "fireMode_manual", "fireMode_hybrid", "fireMode_hint", "haptics", "shakeIntensity", "synergies")
     /** the text, or [k] itself when unknown */
     fun t(lang: String, k: String): String { val i = keys.indexOf(k); if (i < 0) return k; return (T[lang] ?: T["en"]!!)[i] }
 }
