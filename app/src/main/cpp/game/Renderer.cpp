@@ -1701,6 +1701,7 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
             continue;
         }
         if (b.shell) {  // tank shell: heavy orange round
+            disc(px, py, b.r * 1.5f, C({.04f, .02f, 0}, .5f));
             glow(px, py, b.r * 3.0f, C({1, .62f, .26f}, .55f));
             disc(px, py, b.r * 1.0f, C({1, .5f, .15f}, 1));
             disc(px, py, b.r * .5f, C({1, .92f, .7f}, .95f), true);
@@ -1709,6 +1710,7 @@ void Renderer::drawBullets(const Game& g, const Fx& fx) {
         if (b.enemy) {  // hostile: hot red core with halo
             if (b.bStyle > 0 && drawBossBullet(g, fx, b, px, py)) continue;  // designed boss bullet look
             const bool lance = b.kind == KIND_LANCER;
+            disc(px, py, b.r * 1.5f, C({.02f, .0f, .04f}, .5f));  // dark rim: hostile rounds stay readable against dense waves and bright effects
             glow(px, py, b.r * (lance ? 4.2f : 3.4f), C(lance ? Rgb{1, .18f, .39f} : Rgb{1, .12f, .2f}, .5f));
             disc(px, py, b.r * 1.05f, C(lance ? Rgb{1, .3f, .5f} : Rgb{1, .15f, .22f}, 1));
             disc(px, py, b.r * .5f, C({1, .85f, .85f}, .95f), true);

@@ -410,6 +410,7 @@ class MainActivity : Activity() {
         view.setRelics(RelicStore.equippedIndices(this))
         view.setSkin(SkinStore.equipped(this))
         view.setDashAuto(SettingsStore.bool(this, "dashAuto"))
+        view.setShake(SettingsStore.int(this, "shakeIntensity") / 100f)
         view.setCompanion(CompStore.activeIndex(this))  // -1 = none equipped
         view.setWeaponUpgrades(WeaponData.list.flatMap { w -> w.ups.map { WeaponStore.level(this, w.id, it.key) } }.toIntArray())
         if (challenge != null) NativePlatform.nativeStartChallenge(challenge.line, (System.nanoTime() and 0x7fffffffL).toInt()) else if (story > 0) { view.startStory(story, NgPlus.current(this)); StoryLoadoutStore.apply(this, view, story) } else if (daily > 0) view.startDaily(daily) else if (resume && NativePlatform.nativeRunLoad(RunSaveStore.text(this) ?: "")) { /* save.js loadGame: wave and build restored */ } else view.startEndless()
@@ -577,6 +578,7 @@ class MainActivity : Activity() {
     private fun applyDashSetting() {
         val auto = SettingsStore.bool(this, "dashAuto")
         gameView?.setDashAuto(auto)
+        gameView?.setShake(SettingsStore.int(this, "shakeIntensity") / 100f)
         dashButton?.visibility = if (auto) View.GONE else View.VISIBLE
     }
 

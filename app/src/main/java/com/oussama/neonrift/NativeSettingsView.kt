@@ -171,6 +171,7 @@ class NativeSettingsView(
             "sound" -> {
                 begin(s("stgTab_sound"), "speaker")
                 toggle("sound", "sound"); toggle("music", "music"); toggle("haptics", "haptics")
+                slider("shakeIntensity", "shakeIntensity", 0, 100, 10); sep()
                 slider("musicVolume", "musicVolume", 0, 100, 5); sep()
                 slider("sfxVolume", "sfxVolume", 0, 100, 5); sep()
                 slider("sfxPlayerVolume", "sfxPlayerVolume", 0, 100, 5); sep()

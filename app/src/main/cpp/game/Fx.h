@@ -82,6 +82,7 @@ public:
     std::vector<BgLight> bgLights;
     float biomeFlash = 0;    // 0..1 flash on biome change
 
+    float shakeScale = 1;  // setting: 0..1 multiplier on the visible shake
     float shake = 0, shakeX = 0, shakeY = 0;  // NDC offset
     float damageFlash = 0;                    // red vignette pulse
     float lowHp = 0;                          // 0..1 red pulse when HP is low

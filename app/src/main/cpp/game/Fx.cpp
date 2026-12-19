@@ -238,8 +238,8 @@ void Fx::update(float dt, Game& g) {
     damageFlash = std::max(0.0f, damageFlash - dt * 3.0f);
     waveBanner = std::max(0.0f, waveBanner - dt);
     shake *= std::exp(-dt * 9.0f);
-    shakeX = shake > .0004f ? frand(-1, 1) * shake : 0;
-    shakeY = shake > .0004f ? frand(-1, 1) * shake : 0;
+    shakeX = shake > .0004f ? frand(-1, 1) * shake * shakeScale : 0;
+    shakeY = shake > .0004f ? frand(-1, 1) * shake * shakeScale : 0;
     lowHp = g.playerHp < 35 ? (1 - g.playerHp / 35.0f) * (.55f + .45f * std::sin(time * 6.0f)) : 0;
 
     // ---- bullet trails (flame embers, rocket smoke, companion sparkle) + ship thrust ----

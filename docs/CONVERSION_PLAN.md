@@ -495,3 +495,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-17 | Claude | Owner (زعماء 2-4) | (هذا الدمج) | render/BossArt.cpp + sprites boss_2..4, bossorn_2/4 | ⏳ CI | تصميم وحركة وموت الزعماء 2 و3 و4 (بصري فقط) |
 | 2026-12-17 | Claude | Owner (ضربات الزعماء) | (هذا الدمج) | render/BossArt.cpp, tools/hostrender/harness.cpp | ⏳ CI | تحذيرات هجوم لكل زعيم 0..4 وموجة صدمة وذيول رصاص (بصري فقط) |
 | 2026-12-19 | Claude | Owner (زعماء 5-7) | (هذا الدمج) | render/BossArt.cpp + sprites boss_5..7, bossorn_5/7, tools/make_boss_sprites.py | ⏳ CI | دمج صور الزعماء 5 و6 و7 + حركة بالكود (توربينات، لهب، حلقة شفرات جليد) |
+| 2026-12-19 | Claude | Owner (وضوح الموجات + اهتزاز) | (هذا الدمج) | Fx.cpp/h, Renderer.cpp, native-lib.cpp, Settings*.kt, MainActivity.kt | ⏳ CI | شريط شدة اهتزاز الشاشة (0-100، 12 لغة) + حافة داكنة حول رصاص الأعداء لوضوحه وسط الزحام |
