@@ -60,7 +60,7 @@ struct Enemy {
     bool noAi = false;       // object that is not in enemyAI's kind tables in JS (e.g. 'shifter_mini' children)
     float val = -1;          // XP value override (< 0 = kEnemyDefs[type].val)
     WpStatus wp = WpStatus();
-    float synCd = 0;             // synergy reaction cooldown
+    float synCd = 0, synMark = 0;  // synergy reaction cooldown; marksman mark (seconds left)
     float burnT = 0, burnD = 0, burnTick = 0;  // companionApplyBurn: 3 s, tick every 0.5 s
 };
 
@@ -351,6 +351,9 @@ public:
     }
     // Synergies (docs/SYNERGY_PLAN.md). Off by default in the core (the tests and the original rules are untouched); the app turns it on from the setting.
     bool synergyOn = false;
+    unsigned synCombos = 0;           // active named combos (bit = SynCombo), refreshed with the counts
+    unsigned synFound = 0;            // combos that were active at some point this session (the app persists them)
+    int synHits_ = 0, synHits2_ = 0; float synHeal_ = 0;
     int synBudget_ = 0;               // reactions left this update
     int synCount[kSynTagCount] = {};  // active items per tag (weapon + relics + companion + ship), refreshed twice a second
     bool synergyActive() const { return synergyOn && storyLevel == 0 && !chal.active && dailyMutator < 0; }

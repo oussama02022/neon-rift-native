@@ -44,5 +44,15 @@ int main() {
     g.synBudget_ = 0; e = spawn(g, 0, 0); e->frozen = 2; g.synergyOnHit(mk(KIND_WEAPON + 9, 100), *e); assert(e->hp == 1000);
     // a plain enemy with no status takes nothing extra
     g.synBudget_ = 6; e = spawn(g, 0, 0); g.synergyOnHit(mk(KIND_WEAPON + 9, 100), *e); assert(e->hp == 1000);
+    // named combos
+    g.start(); g.synergyOn = true; g.setSecondary(4); g.companionIndex = 7; g.pickupRelic(11); g.synergyRefresh();
+    assert(g.synCombos & (1u << SC_DEEPFREEZE) && (g.synFound & (1u << SC_DEEPFREEZE)));
+    g.synBudget_ = 6; e = spawn(g, 0, 0); e->frozen = 2; g.synergyOnHit(mk(KIND_WEAPON + 5, 100), *e); const float dfHp = e->hp;
+    g.start(); g.synergyOn = true; g.synBudget_ = 6; e = spawn(g, 0, 0); e->frozen = 2; g.synergyOnHit(mk(KIND_WEAPON + 5, 100), *e); assert(dfHp < e->hp);  // deep freeze hits harder than plain shatter
+    g.start(); g.synergyOn = true; g.setSecondary(10); g.companionIndex = 9; g.pickupRelic(13); g.synergyRefresh(); assert(g.synCombos & (1u << SC_MARKSMAN));
+    g.synBudget_ = 6; e = spawn(g, 0, 0); Bullet cb = mk(KIND_WEAPON + 10, 100); cb.crit = true; g.synergyOnHit(cb, *e); assert(e->synMark > 3);
+    g.synergyOnHit(mk(KIND_WEAPON + 10, 100), *e); assert(e->hp < 1000);
+    g.start(); g.synergyOn = true; g.setSecondary(2); g.companionIndex = 11; g.synergyRefresh(); assert(g.synCombos & (1u << SC_PHOENIX));
+    g.playerHp = 10; e = spawn(g, 0, 0); g.synergyOnHit(mk(KIND_WEAPON + 2, 10), *e); assert(g.playerHp > 10);
     std::puts("synergy_test OK");
 }

@@ -163,6 +163,7 @@ void Game::beginWave() {
 
 void Game::start() {
     if (chal.active) challengeEnd();
+    synCombos = 0; synHits_ = synHits2_ = 0; synHeal_ = 0; for (int& c : synCount) c = 0;
     relicsEndRun();
     resetSkinAbility();
     ai = AiState{};  // enemyAI.js reader/brain restart with the run
@@ -324,6 +325,7 @@ void Game::update(float dt) {
     dt = std::clamp(dt, 0.0f, .05f);
     runTime += dt;
     synBudget_ = kSynPerFrame;
+    if (synHeal_ > 0) synHeal_ -= dt;
     if (synergyOn && (synT_ -= dt) <= 0) { synT_ = .5f; synergyRefresh(); }
     if (combo.n > 0) { combo.t -= dt; if (combo.t <= 0) { combo.n = 0; combo.t = 0; } }
     const float hpBefore = playerHp;

@@ -187,6 +187,8 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun runSummary(): IntArray? = try { nativeRunSummary() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeRunSummary(): IntArray
     fun setCompanion(idx: Int) = try { nativeSetCompanion(idx) } catch (e: UnsatisfiedLinkError) { }
+    fun synergyFound(): Int = try { nativeSynergyFound() } catch (e: UnsatisfiedLinkError) { 0 }
+    private external fun nativeSynergyFound(): Int
     fun synergyCounts(): IntArray? = try { nativeSynergyCounts() } catch (e: UnsatisfiedLinkError) { null }
     private external fun nativeSynergyCounts(): IntArray
     fun companionHud(): FloatArray? = try { nativeCompanionHud() } catch (e: UnsatisfiedLinkError) { null }

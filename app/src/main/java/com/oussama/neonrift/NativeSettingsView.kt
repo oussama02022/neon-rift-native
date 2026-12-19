@@ -216,7 +216,11 @@ class NativeSettingsView(
                 if (showLanguage) { dropdown(s("language"), languageNames[language] ?: language, 5, null); sep() }
                 segRow("difficulty", "difficulty", listOf("normal" to "diff_normal", "hard" to "diff_hard", "nightmare" to "diff_nightmare"))
                 hint(s("diffHint")); y += 4f; sep()
-                toggle("synergies", "synergies", last = true); y += 4f; sep()
+                toggle("synergies", "synergies", last = true); y += 4f
+                val seenCombos = SettingsStore.int(context, "synCombosFound")
+                hint(SynergyStrings.title(language) + " " + Integer.bitCount(seenCombos and ((1 shl SynergyStrings.COUNT) - 1)) + "/" + SynergyStrings.COUNT)
+                for (i in 0 until SynergyStrings.COUNT) hint(if ((seenCombos shr i) and 1 == 1) "✓ " + SynergyStrings.name(language, i) + " — " + SynergyStrings.desc(language, i) else "🔒 ???")
+                y += 4f; sep()
                 toggle("dashAuto", "dash_title", last = true)
                 SettingsHints.t(language, "dash_sub").takeIf { it.isNotEmpty() }?.let { hint(it) }; y += 2f; sep()
                 toggle("autoPause", "autoPause_title", last = true)

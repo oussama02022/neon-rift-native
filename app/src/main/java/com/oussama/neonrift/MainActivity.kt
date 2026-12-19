@@ -314,6 +314,14 @@ class MainActivity : Activity() {
                 hudView?.golden = view.golden()
                 hudView?.setYieldPoints(view.yieldPoints())
                 hudView?.synergy = view.synergyCounts()
+                run {  // a named synergy combo became active for the first time: remember it and say so
+                    val found = view.synergyFound(); val known = SettingsStore.int(this@MainActivity, "synCombosFound")
+                    if (found and known.inv() != 0) {
+                        for (i in 0 until SynergyStrings.COUNT) if ((found shr i) and 1 == 1 && (known shr i) and 1 == 0)
+                            android.widget.Toast.makeText(this@MainActivity, "✨ " + SynergyStrings.name(selectedLanguage, i) + " — " + SynergyStrings.desc(selectedLanguage, i), android.widget.Toast.LENGTH_LONG).show()
+                        SettingsStore.setInt(this@MainActivity, "synCombosFound", known or found)
+                    }
+                }
                 hudView?.update(s, view.boss(), view.nearestEnemy(), view.powers(), view.companionHud())
                 if ((++seenPoll) % 20 == 0) InfoSeen.merge(this@MainActivity, view.seenMasks())  // info.js infoMarkSeen, throttled
                 weaponButton?.let { b ->

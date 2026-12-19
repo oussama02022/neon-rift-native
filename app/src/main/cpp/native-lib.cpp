@@ -597,6 +597,12 @@ extern "C" JNIEXPORT jintArray JNICALL Java_com_oussama_neonrift_NativeGameView_
     return out;
 }
 
+// bit mask of the named combos that were active at some point this run (docs/SYNERGY_PLAN.md S4)
+extern "C" JNIEXPORT jint JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSynergyFound(JNIEnv*, jobject) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    return (jint)g_game.synFound;
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetShake(JNIEnv*, jobject, jfloat k) {
     std::lock_guard<std::mutex> lock(g_mu);
     g_fx.shakeScale = k < 0 ? 0 : (k > 1 ? 1 : k);  // owner: screen-shake intensity setting (visual only)

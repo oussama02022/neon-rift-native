@@ -498,3 +498,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-19 | Claude | Owner (وضوح الموجات + اهتزاز) | (هذا الدمج) | Fx.cpp/h, Renderer.cpp, native-lib.cpp, Settings*.kt, MainActivity.kt | ⏳ CI | شريط شدة اهتزاز الشاشة (0-100، 12 لغة) + حافة داكنة حول رصاص الأعداء لوضوحه وسط الزحام |
 | 2026-12-19 | Claude | Owner (تآزرات S1+S2) | (هذا الدمج) | Synergy.cpp, Data.h, Game.h, Bullets.cpp, Enemies.cpp, Game.cpp, native-lib.cpp, Settings*.kt, tests/synergy_test.cpp | ⏳ CI | وسوم + 6 ردود فعل عنصرية + مفتاح إعدادات (docs/SYNERGY_PLAN.md) |
 | 2026-12-19 | Claude | Owner (تآزرات S3) | (هذا الدمج) | Synergy.cpp, audio/*, native-lib.cpp, InGameHudView.kt, MainActivity.kt | ⏳ CI | صوت الردود + الرنين + شارات الـHUD |
+| 2026-12-19 | Claude | Owner (تآزرات S4) | (هذا الدمج) | Synergy.cpp, SynergyStrings.kt, NativeSettingsView.kt, MainActivity.kt, native-lib.cpp | ⏳ CI | 7 تركيبات مسمّاة + اكتشافها وقائمتها |
