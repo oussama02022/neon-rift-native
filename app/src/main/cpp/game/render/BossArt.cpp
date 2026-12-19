@@ -238,9 +238,11 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             break;
         }
         case 5: {  // Storm Breaker: three turbines spin in the deck housings (own speed and direction, faster per phase / on a wind-up), lightning leaps from the core
-            const float sway = std::sin(t * 1.1f + ph) * .02f + baLean_, br = 1 + .01f * std::sin(t * 1.7f);
+            const float chg0 = std::min(1.0f, baFire_ + tele * .8f);
+            const float sway = std::sin(t * 1.1f + ph) * .02f + baLean_ + tele * std::sin(t * 55.0f) * .012f + .01f * baFire_ * std::sin(t * 30.0f);
+            const float br = 1 + .01f * std::sin(t * 1.7f) + .045f * baFire_ - .03f * tele + .006f * std::sin(t * 2.9f) * (phase - 1);  // recoil pop on a shot, tightens while charging
             bodyAng = sway; bodyH = H * br;
-            const float chg = std::min(1.0f, baFire_ + tele * .8f), sp = 1.0f + .6f * (phase - 1) + 2.4f * chg;
+            const float chg = chg0, sp = 1.0f + .6f * (phase - 1) + 2.4f * chg;
             const float ca = std::cos(sway), sa = std::sin(sway);
             auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u * br; oy = jy + (lx * sa + ly * ca) * u * br; };
             sprite(20, jx, jy, H * br, white, sway);
@@ -268,9 +270,10 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
             break;
         }
         case 6: {  // Inferno Lord: the lava seams pulse, embers rise off the horns, the furnace heaves and sends out heat rings
-            const float sway = std::sin(t * .8f + ph) * .025f + baLean_, br = 1 + .014f * std::sin(t * 2.1f);
-            bodyAng = sway; bodyH = H * br;
             const float chg = std::min(1.0f, baFire_ + tele * .8f);
+            const float sway = std::sin(t * .8f + ph) * .025f + baLean_ + tele * std::sin(t * 41.0f) * .014f;
+            const float br = 1 + .014f * std::sin(t * 2.1f) + .018f * std::sin(t * (4.0f + 2 * phase)) * (.3f + chg) + .06f * baFire_ - .03f * tele;  // furnace heaves faster each phase, swells on a shot
+            bodyAng = sway; bodyH = H * br;
             const float ca = std::cos(sway), sa = std::sin(sway);
             auto at = [&](float lx, float ly, float& ox, float& oy) { ox = jx + (lx * ca - ly * sa) * u * br; oy = jy + (lx * sa + ly * ca) * u * br; };
             sprite(21, jx, jy, H * br, white, sway);
@@ -289,9 +292,13 @@ void Renderer::drawBossArt(const Game& g, const Fx& fx, float jx, float jy, floa
         }
         case 7: {  // Frost Reaper: a ring of six ice blades turns behind the hull (faster on a wind-up), frost mist drifts off, the crystal core pulses
             const float chg = std::min(1.0f, baFire_ + tele * .8f), br = 1 + .012f * std::sin(t * 1.5f);
-            const float sway = std::sin(t * .7f + ph) * .03f + baLean_, spin = t * (.35f + .25f * (phase - 1)) + baSpinX_ * .35f;
+            const float sway = std::sin(t * .7f + ph) * .03f + std::sin(t * 1.9f + 1.0f) * .012f + baLean_, spin = t * (.35f + .25f * (phase - 1)) + baSpinX_ * .35f;
             bodyAng = sway; bodyH = H * br;
-            const float rs = H * br * .9f;
+            const float rs = H * br * (.9f + .035f * std::sin(t * 2.0f) + .09f * chg);  // the ring breathes and flares on a wind-up
+            {  // faint counter-rotating echo of the ring
+                const float rs2 = rs * .72f;
+                quad(jx, jy, rs2, rs2, -spin * 1.6f, 5.0f + 62, CC(.55f, .8f, 1, (.10f + .12f * chg) * hot), true);
+            }
             quad(jx, jy, rs, rs, spin, 5.0f + 62, CC(1, 1, 1, flashA * .95f), false);  // blade ring, behind the hull
             quad(jx, jy, rs, rs, spin, 5.0f + 62, CC(.6f, .85f, 1, (.06f + .08f * pu + .1f * chg) * hot), true);
             sprite(22, jx, jy, H * br, white, sway);
