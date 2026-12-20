@@ -253,5 +253,5 @@ inline constexpr unsigned kSynSkin[kSkinCount] = {0, SYN_FIRE, SYN_FROST, SYN_LI
 inline constexpr float kSynCooldown = .5f, kSynCapFrac = .25f;  // per-enemy reaction cooldown; one reaction deals at most 25% of the enemy's max HP
 inline constexpr int kSynPerFrame = 6;
 // named combos: bit index = id. needs: weapon (secondary) index list, relic index list, companion, skin; -1 = not needed.
-enum SynCombo { SC_DEEPFREEZE, SC_STORMNET, SC_BARRAGE, SC_PHOENIX, SC_BLOODBANK, SC_HORIZON, SC_MARKSMAN, kSynComboCount };
+enum SynCombo { SC_DEEPFREEZE, SC_STORMNET, SC_BARRAGE, SC_PHOENIX, SC_BLOODBANK, SC_HORIZON, SC_MARKSMAN, SC_IRONWALL, kSynComboCount };
 }  // namespace neon

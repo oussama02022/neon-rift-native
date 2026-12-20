@@ -13,7 +13,7 @@ static Enemy* spawn(Game& g, float x, float y) {
 static Bullet mk(int kind, float dmg) { Bullet b{}; b.kind = kind; b.damage = dmg; b.life = 1; return b; }
 
 int main() {
-    Game g; g.start();
+    Game g(7); g.resize(2400, 1080, 2.75f); g.start();
     // gating: off by default
     assert(!g.synergyOn && !g.synergyActive());
     g.synergyOn = true; assert(g.synergyActive());
@@ -54,5 +54,13 @@ int main() {
     g.synergyOnHit(mk(KIND_WEAPON + 10, 100), *e); assert(e->hp < 1000);
     g.start(); g.synergyOn = true; g.setSecondary(2); g.companionIndex = 11; g.synergyRefresh(); assert(g.synCombos & (1u << SC_PHOENIX));
     g.playerHp = 10; e = spawn(g, 0, 0); g.synergyOnHit(mk(KIND_WEAPON + 2, 10), *e); assert(g.playerHp > 10);
+    // iron wall: the aegis companion throws a blocked bolt back as a player bolt
+    g.start(); g.synergyOn = true; g.companionIndex = 4; g.companionOn = true; g.pickupRelic(14); g.synergyRefresh(); assert(g.synCombos & (1u << SC_IRONWALL));
+    for (int i = 0; i < 30; i++) g.update(1.0f / 60);  // let the companion settle
+    g.bullets.clear();
+    { Bullet eb{}; eb.x = g.playerX + .3f; eb.y = g.playerY; eb.vx = -.3f; eb.vy = 0; eb.life = 2; eb.r = 5; eb.damage = 10; eb.enemy = true; g.bullets.push_back(eb); }
+    bool reflected = false;
+    for (int i = 0; i < 30 && !reflected; i++) { g.update(1.0f / 60); for (const Bullet& b : g.bullets) if (!b.enemy && b.kind == KIND_COMPANION && b.vx > 0 && b.damage >= 15) reflected = true; }
+    assert(reflected);
     std::puts("synergy_test OK");
 }

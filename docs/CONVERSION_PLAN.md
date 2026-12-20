@@ -499,3 +499,4 @@ tests/run.sh            تشغيل كل الاختبارات المضيفة بأ
 | 2026-12-19 | Claude | Owner (تآزرات S1+S2) | (هذا الدمج) | Synergy.cpp, Data.h, Game.h, Bullets.cpp, Enemies.cpp, Game.cpp, native-lib.cpp, Settings*.kt, tests/synergy_test.cpp | ⏳ CI | وسوم + 6 ردود فعل عنصرية + مفتاح إعدادات (docs/SYNERGY_PLAN.md) |
 | 2026-12-19 | Claude | Owner (تآزرات S3) | (هذا الدمج) | Synergy.cpp, audio/*, native-lib.cpp, InGameHudView.kt, MainActivity.kt | ⏳ CI | صوت الردود + الرنين + شارات الـHUD |
 | 2026-12-19 | Claude | Owner (تآزرات S4) | (هذا الدمج) | Synergy.cpp, SynergyStrings.kt, NativeSettingsView.kt, MainActivity.kt, native-lib.cpp | ⏳ CI | 7 تركيبات مسمّاة + اكتشافها وقائمتها |
+| 2026-12-20 | Claude | Owner (Iron Wall + مرئيات) | (هذا الدمج) | Companions.cpp, Fx.cpp, Synergy.cpp, Data.h, SynergyStrings.kt, tests/synergy_test.cpp | ⏳ CI | تركيبة Iron Wall وتأثير بصري لكل رد فعل |

@@ -78,6 +78,13 @@ void Game::updateCompanion(float dt) {
         const Bullet b = bullets[best];
         emit(EvType::Explosion, b.x, b.y, 6, comp.cr, comp.cg, comp.cb, 0, EV_SILENT);
         bullets.erase(bullets.begin() + best);
+        if (synergyActive() && (synCombos >> SC_IRONWALL & 1) && !b.shell && std::hypot(b.vx, b.vy) > 1e-4f) {  // iron wall (docs/SYNERGY_PLAN.md): the blocked bolt flies back as a player bolt
+            Bullet r{};
+            r.x = b.x; r.y = b.y; r.vx = -b.vx; r.vy = -b.vy; r.life = 1.2f; r.r = std::max(3.0f, b.r); r.damage = std::max(8.0f, b.damage * 1.5f);
+            r.enemy = false; r.kind = KIND_COMPANION; r.pierce = 0; r.lastUid = -1;
+            bullets.push_back(r);
+            emit(EvType::Explosion, b.x, b.y, 14, .43f, .9f, .75f, 0, EV_SILENT);
+        }
         emit(EvType::Cue, cx, cy, 0, 1, 1, 1, CUE_COMP_SND, CS_AEGIS_BLOCK);
         companionTimer_ = comp.interval; compFireAnim = .25f;
         return;

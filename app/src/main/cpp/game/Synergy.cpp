@@ -23,6 +23,7 @@ void Game::synergyRefresh() {
     if (R(15) && c == 3) synCombos |= 1u << SC_BLOODBANK;
     if (w == 11 && skin == 5) synCombos |= 1u << SC_HORIZON;
     if (w == 10 && c == 9 && R(13)) synCombos |= 1u << SC_MARKSMAN;
+    if (c == 4 && R(14)) synCombos |= 1u << SC_IRONWALL;
     synFound |= synCombos;
 }
 

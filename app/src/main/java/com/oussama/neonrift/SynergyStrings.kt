@@ -2,20 +2,20 @@ package com.oussama.neonrift
 
 /** Named synergy combos (docs/SYNERGY_PLAN.md §6): names and one-line descriptions in the 12 languages; order = SynCombo in Data.h. */
 object SynergyStrings {
-    const val COUNT = 7
+    const val COUNT = 8
     private val NAMES = mapOf(
-        "ar" to listOf("التجميد العميق", "شبكة العاصفة", "وابل المدفعية", "نار العنقاء", "بنك الدم", "أفق الحدث", "سلسلة القنّاص"),
-        "en" to listOf("Deep Freeze", "Storm Network", "Artillery Barrage", "Phoenix Fire", "Blood Bank", "Event Horizon", "Marksman's Chain"),
-        "es" to listOf("Congelación profunda", "Red de tormenta", "Descarga de artillería", "Fuego del fénix", "Banco de sangre", "Horizonte de sucesos", "Cadena del tirador"),
-        "zh" to listOf("深度冰冻", "风暴网络", "炮兵弹幕", "凤凰之火", "血库", "事件视界", "神射链"),
-        "ja" to listOf("ディープフリーズ", "ストームネットワーク", "砲撃の嵐", "フェニックスファイア", "ブラッドバンク", "イベントホライズン", "狙撃手の連鎖"),
-        "fr" to listOf("Gel profond", "Réseau d'orage", "Barrage d'artillerie", "Feu du phénix", "Banque de sang", "Horizon des événements", "Chaîne du tireur"),
-        "pt" to listOf("Congelamento profundo", "Rede de tempestade", "Barragem de artilharia", "Fogo da fênix", "Banco de sangue", "Horizonte de eventos", "Corrente do atirador"),
-        "ru" to listOf("Глубокая заморозка", "Грозовая сеть", "Артобстрел", "Огонь феникса", "Банк крови", "Горизонт событий", "Цепь стрелка"),
-        "de" to listOf("Tiefenfrost", "Sturmnetz", "Artillerie-Sperrfeuer", "Phönixfeuer", "Blutbank", "Ereignishorizont", "Scharfschützenkette"),
-        "id" to listOf("Pembekuan Dalam", "Jaringan Badai", "Tembakan Artileri", "Api Phoenix", "Bank Darah", "Cakrawala Peristiwa", "Rantai Penembak Jitu"),
-        "hi" to listOf("गहरा हिमीकरण", "तूफ़ान नेटवर्क", "तोपखाने की बौछार", "फ़ीनिक्स अग्नि", "रक्त बैंक", "इवेंट होराइज़न", "निशानेबाज़ की कड़ी"),
-        "tr" to listOf("Derin Dondurma", "Fırtına Ağı", "Topçu Yağmuru", "Anka Ateşi", "Kan Bankası", "Olay Ufku", "Keskin Nişancı Zinciri"),
+        "ar" to listOf("التجميد العميق", "شبكة العاصفة", "وابل المدفعية", "نار العنقاء", "بنك الدم", "أفق الحدث", "سلسلة القنّاص", "الجدار الحديدي"),
+        "en" to listOf("Deep Freeze", "Storm Network", "Artillery Barrage", "Phoenix Fire", "Blood Bank", "Event Horizon", "Marksman's Chain", "Iron Wall"),
+        "es" to listOf("Congelación profunda", "Red de tormenta", "Descarga de artillería", "Fuego del fénix", "Banco de sangre", "Horizonte de sucesos", "Cadena del tirador", "Muro de hierro"),
+        "zh" to listOf("深度冰冻", "风暴网络", "炮兵弹幕", "凤凰之火", "血库", "事件视界", "神射链", "钢铁之墙"),
+        "ja" to listOf("ディープフリーズ", "ストームネットワーク", "砲撃の嵐", "フェニックスファイア", "ブラッドバンク", "イベントホライズン", "狙撃手の連鎖", "鉄壁"),
+        "fr" to listOf("Gel profond", "Réseau d'orage", "Barrage d'artillerie", "Feu du phénix", "Banque de sang", "Horizon des événements", "Chaîne du tireur", "Mur de fer"),
+        "pt" to listOf("Congelamento profundo", "Rede de tempestade", "Barragem de artilharia", "Fogo da fênix", "Banco de sangue", "Horizonte de eventos", "Corrente do atirador", "Muralha de ferro"),
+        "ru" to listOf("Глубокая заморозка", "Грозовая сеть", "Артобстрел", "Огонь феникса", "Банк крови", "Горизонт событий", "Цепь стрелка", "Железная стена"),
+        "de" to listOf("Tiefenfrost", "Sturmnetz", "Artillerie-Sperrfeuer", "Phönixfeuer", "Blutbank", "Ereignishorizont", "Scharfschützenkette", "Eisenwand"),
+        "id" to listOf("Pembekuan Dalam", "Jaringan Badai", "Tembakan Artileri", "Api Phoenix", "Bank Darah", "Cakrawala Peristiwa", "Rantai Penembak Jitu", "Dinding Besi"),
+        "hi" to listOf("गहरा हिमीकरण", "तूफ़ान नेटवर्क", "तोपखाने की बौछार", "फ़ीनिक्स अग्नि", "रक्त बैंक", "इवेंट होराइज़न", "निशानेबाज़ की कड़ी", "लौह दीवार"),
+        "tr" to listOf("Derin Dondurma", "Fırtına Ağı", "Topçu Yağmuru", "Anka Ateşi", "Kan Bankası", "Olay Ufku", "Keskin Nişancı Zinciri", "Demir Duvar"),
     )
     private val DESCS = mapOf(
         "ar" to listOf(
@@ -25,7 +25,8 @@ object SynergyStrings {
             "إصابات النار تشفيك قليلاً.",
             "كل إصابة رابعة تشفيك إضافياً.",
             "إصابات الجاذبية تسحق كل عدو قريب.",
-            "الضربة الحرجة تعلّم العدو: +20% ضرر عليه 4 ث."),
+            "الضربة الحرجة تعلّم العدو: +20% ضرر عليه 4 ث.",
+            "مرافق الدرع يردّ الرصاص المحجوب نحو الأعداء."),
         "en" to listOf(
             "Frozen enemies shatter in a wider, stronger burst.",
             "Arcs on slowed or frozen enemies jump to 4 targets, farther.",
@@ -33,7 +34,8 @@ object SynergyStrings {
             "Fire hits mend you a little.",
             "Every 4th hit heals you extra.",
             "Gravity hits crush every enemy nearby.",
-            "Crits mark an enemy: +20% damage for 4 s."),
+            "Crits mark an enemy: +20% damage for 4 s.",
+            "The Aegis companion throws blocked bullets back at enemies."),
         "es" to listOf(
             "Los enemigos congelados estallan con más fuerza y alcance.",
             "Los arcos sobre enemigos lentos o congelados saltan a 4 objetivos, más lejos.",
@@ -41,7 +43,8 @@ object SynergyStrings {
             "Los impactos de fuego te curan un poco.",
             "Cada 4.º impacto te cura extra.",
             "Los impactos de gravedad aplastan a los enemigos cercanos.",
-            "Los críticos marcan al enemigo: +20 % de daño durante 4 s."),
+            "Los críticos marcan al enemigo: +20 % de daño durante 4 s.",
+            "El compañero Aegis devuelve las balas bloqueadas a los enemigos."),
         "zh" to listOf(
             "冰冻的敌人会以更大更强的冲击碎裂。",
             "对减速或冰冻敌人的电弧可跳至4个目标，距离更远。",
@@ -49,7 +52,8 @@ object SynergyStrings {
             "火焰命中会少量治疗你。",
             "每第4次命中额外治疗你。",
             "引力命中会碾压附近所有敌人。",
-            "暴击标记敌人：4秒内受到的伤害+20%。"),
+            "暴击标记敌人：4秒内受到的伤害+20%。",
+            "神盾伙伴会把挡下的子弹反射给敌人。"),
         "ja" to listOf(
             "凍った敵がより広く強く砕け散る。",
             "減速・凍結した敵への放電が4体へ、より遠くまで飛ぶ。",
@@ -57,7 +61,8 @@ object SynergyStrings {
             "炎ヒットで少し回復する。",
             "4回ヒットごとに追加で回復する。",
             "重力ヒットが周囲の敵を押し潰す。",
-            "クリティカルで敵にマーク：4秒間ダメージ+20%。"),
+            "クリティカルで敵にマーク：4秒間ダメージ+20%。",
+            "イージスの仲間が防いだ弾を敵へ撃ち返す。"),
         "fr" to listOf(
             "Les ennemis gelés éclatent plus fort et plus large.",
             "Les arcs sur ennemis ralentis ou gelés sautent sur 4 cibles, plus loin.",
@@ -65,7 +70,8 @@ object SynergyStrings {
             "Les coups de feu vous soignent un peu.",
             "Un coup sur 4 vous soigne en plus.",
             "Les coups de gravité écrasent tous les ennemis proches.",
-            "Les critiques marquent l'ennemi : +20 % de dégâts pendant 4 s."),
+            "Les critiques marquent l'ennemi : +20 % de dégâts pendant 4 s.",
+            "Le compagnon Égide renvoie les balles bloquées vers les ennemis."),
         "pt" to listOf(
             "Inimigos congelados estilhaçam com mais força e alcance.",
             "Arcos em inimigos lentos ou congelados saltam para 4 alvos, mais longe.",
@@ -73,7 +79,8 @@ object SynergyStrings {
             "Impactos de fogo curam você um pouco.",
             "A cada 4.º impacto você cura extra.",
             "Impactos de gravidade esmagam os inimigos próximos.",
-            "Críticos marcam o inimigo: +20% de dano por 4 s."),
+            "Críticos marcam o inimigo: +20% de dano por 4 s.",
+            "O companheiro Égide devolve as balas bloqueadas aos inimigos."),
         "ru" to listOf(
             "Замороженные враги разлетаются сильнее и шире.",
             "Дуги по замедленным или замороженным врагам прыгают на 4 цели и дальше.",
@@ -81,7 +88,8 @@ object SynergyStrings {
             "Огненные попадания немного лечат вас.",
             "Каждое 4-е попадание лечит дополнительно.",
             "Попадания гравитации давят всех врагов рядом.",
-            "Криты отмечают врага: +20% урона в течение 4 с."),
+            "Криты отмечают врага: +20% урона в течение 4 с.",
+            "Спутник «Эгида» возвращает заблокированные пули во врагов."),
         "de" to listOf(
             "Gefrorene Gegner zerspringen mit größerer, stärkerer Wucht.",
             "Blitze auf verlangsamte oder gefrorene Gegner springen auf 4 Ziele, weiter.",
@@ -89,7 +97,8 @@ object SynergyStrings {
             "Feuertreffer heilen dich ein wenig.",
             "Jeder 4. Treffer heilt zusätzlich.",
             "Gravitationstreffer zerquetschen alle Gegner in der Nähe.",
-            "Krits markieren den Gegner: +20 % Schaden für 4 s."),
+            "Krits markieren den Gegner: +20 % Schaden für 4 s.",
+            "Der Ägis-Begleiter wirft abgeblockte Kugeln auf Gegner zurück."),
         "id" to listOf(
             "Musuh beku pecah dengan ledakan lebih luas dan kuat.",
             "Busur pada musuh lambat atau beku melompat ke 4 target, lebih jauh.",
@@ -97,7 +106,8 @@ object SynergyStrings {
             "Tembakan api menyembuhkanmu sedikit.",
             "Setiap tembakan ke-4 menyembuhkan ekstra.",
             "Tembakan gravitasi menghancurkan semua musuh di dekat.",
-            "Kritis menandai musuh: +20% damage selama 4 dtk."),
+            "Kritis menandai musuh: +20% damage selama 4 dtk.",
+            "Pendamping Aegis melempar balik peluru yang diblokir ke musuh."),
         "hi" to listOf(
             "जमे हुए दुश्मन ज़्यादा बड़े और तेज़ धमाके से टूटते हैं।",
             "धीमे या जमे दुश्मनों पर बिजली 4 लक्ष्यों तक, और दूर तक जाती है।",
@@ -105,7 +115,8 @@ object SynergyStrings {
             "आग के वार आपको थोड़ा ठीक करते हैं।",
             "हर 4वें वार पर अतिरिक्त इलाज मिलता है।",
             "गुरुत्व के वार आसपास के हर दुश्मन को कुचलते हैं।",
-            "क्रिट दुश्मन को चिह्नित करता है: 4 सेकंड +20% नुकसान।"),
+            "क्रिट दुश्मन को चिह्नित करता है: 4 सेकंड +20% नुकसान।",
+            "एजिस साथी रोकी गई गोलियाँ दुश्मनों पर लौटा देता है।"),
         "tr" to listOf(
             "Donmuş düşmanlar daha geniş ve güçlü patlamayla parçalanır.",
             "Yavaş veya donmuş düşmanlardaki yaylar 4 hedefe, daha uzağa atlar.",
@@ -113,7 +124,8 @@ object SynergyStrings {
             "Ateş isabetleri seni biraz iyileştirir.",
             "Her 4. isabet ekstra iyileştirir.",
             "Yerçekimi isabetleri yakındaki tüm düşmanları ezer.",
-            "Kritikler düşmanı işaretler: 4 sn boyunca +%20 hasar."),
+            "Kritikler düşmanı işaretler: 4 sn boyunca +%20 hasar.",
+            "Aegis yoldaşı engellenen mermileri düşmanlara geri fırlatır."),
     )
     private val TITLE = mapOf(
         "ar" to "التآزرات",

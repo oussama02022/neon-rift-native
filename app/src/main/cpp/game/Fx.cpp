@@ -108,7 +108,17 @@ void Fx::update(float dt, Game& g) {
     for (const Event& e : g.events) {
         const Rgb c{e.cr, e.cg, e.cb};
         switch (e.type) {
-            case EvType::Cue: break;  // audio only
+            case EvType::Cue:  // audio; the synergy reactions also get their own look (docs/SYNERGY_PLAN.md)
+                if (e.a == CUE_SYNERGY) switch (e.flags) {
+                    case 1: burst(g, e.x, e.y, 14, 340, 3.5f, Rgb{.7f, .9f, 1}, .45f); ring(e.x, e.y, 6, 90, Rgb{.85f, .95f, 1}, .3f); break;   // shatter: ice shards
+                    case 2: burst(g, e.x, e.y, 10, 140, 7.0f, Rgb{1, .95f, .85f}, .7f); ring(e.x, e.y, 8, 120, Rgb{1, .6f, .2f}, .4f); break;      // thermal shock: steam
+                    case 3: burst(g, e.x, e.y, 12, 380, 2.5f, Rgb{1, .95f, .4f}, .3f); ring(e.x, e.y, 6, 70, Rgb{1, .9f, .3f}, .25f); break;       // conduct: sparks
+                    case 4: burst(g, e.x, e.y, 18, 300, 4.0f, Rgb{1, .7f, .2f}, .45f); burst(g, e.x, e.y, 8, 200, 3.0f, Rgb{1, 1, 1}, .3f); ring(e.x, e.y, 8, 130, Rgb{1, .8f, .3f}, .35f); break;  // overload
+                    case 5: burst(g, e.x, e.y, 12, 120, 8.0f, Rgb{.4f, 1, .5f}, .8f); ring(e.x, e.y, 8, 100, Rgb{.35f, 1, .45f}, .6f); break;     // toxic flare: green cloud
+                    case 6: ring(e.x, e.y, 10, 200, Rgb{.7f, .4f, 1}, .55f); ring(e.x, e.y, 6, 120, Rgb{.9f, .7f, 1}, .4f); burst(g, e.x, e.y, 16, 200, 4.0f, Rgb{.7f, .4f, 1}, .6f); break;  // collapse
+                    default: break;
+                }
+                break;
             case EvType::Shot: {
                 sfx |= 1u<<0;
                 lastShot = time; lastShotKind = e.a; lastShotAim = g.lastAim();
