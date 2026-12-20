@@ -1,5 +1,6 @@
 #!/bin/bash
 # Renders sample frames of the native game on the host (Mesa llvmpipe): tools/hostrender/run.sh [outdir]
+# Boss clip: BOSSVIDEO=out.mp4 BOSSNAME="5 STORM BREAKER" EGL_PLATFORM=surfaceless hostrender boss5 x.ppm 2400 1080 2.75 atlas.rgba  (15 s, 30 fps, needs ffmpeg)
 set -e
 cd "$(dirname "$0")/../.."
 OUT=${1:-/tmp/hostrender}; mkdir -p "$OUT"

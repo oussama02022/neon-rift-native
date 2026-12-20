@@ -139,6 +139,56 @@ int main(int argc, char** argv) {
         g.playerHp = std::max(g.playerHp, g.playerMaxHp * .6f);
         if (scene == "damaged") { if (scene == "damaged") { g.playerHp = 20; for (auto& e : g.enemies) e.hp = std::min(e.hp, 40.0f); } if (scene == "fly" && i == (int)(seconds * 60) - 12) g.dash(); glViewport(0, 0, W, H); r.clearFrame(); r.render(g, fx); }  // realismFX needs frames to emit puffs
     }
+    if (const char* vid = std::getenv("BOSSVIDEO"); vid && scene.rfind("boss", 0) == 0 && scene.size() > 4 && g.boss.active) {
+        // BOSSVIDEO=<out.mp4> [BOSSNAME=<label>]: a scripted 15 s clip of one designed boss (phase 1 -> 2 -> 3, three wind-ups + volleys, death), 30 fps.
+        const int bi = std::atoi(scene.c_str() + 4), CW = 900, CH = 660, x0 = W / 2 - 120, y0 = H / 2 - 330;
+        const char* nm = std::getenv("BOSSNAME") ? std::getenv("BOSSNAME") : scene.c_str();
+        char cmd[2048];
+        std::snprintf(cmd, sizeof cmd,
+            "ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s %dx%d -r 30 -i - -vf \"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%s':x=20:y=18:fontsize=34:fontcolor=white:box=1:boxcolor=black@0.5:boxborderw=8,"
+            "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='PHASE 1':x=20:y=%d:fontsize=28:fontcolor=0x9fe8ff:enable='between(t,0,4)',"
+            "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='PHASE 2':x=20:y=%d:fontsize=28:fontcolor=0xffd36b:enable='between(t,4,8)',"
+            "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='PHASE 3':x=20:y=%d:fontsize=28:fontcolor=0xff7b7b:enable='between(t,8,12.5)',"
+            "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='DEFEATED':x=20:y=%d:fontsize=28:fontcolor=white:enable='gte(t,12.6)'\" -c:v libx264 -pix_fmt yuv420p -crf 26 \"%s\"",
+            CW, CH, nm, CH - 56, CH - 56, CH - 56, CH - 56, vid);
+        FILE* pipe = popen(cmd, "w");
+        if (!pipe) { std::fprintf(stderr, "no ffmpeg\n"); return 1; }
+        const float tele0[6] = {1.2f, 2.8f, 5.2f, 6.8f, 9.2f, 10.8f};
+        std::vector<unsigned char> buf((size_t)W * H * 4), row((size_t)CW * CH * 3);
+        const int frames = 450;
+        for (int f = 0; f < frames; f++) {
+            const float t = f / 30.0f;
+            g.boss.entrance = 0; g.boss.phaseFlash = 0;
+            if (t < 12.5f) { g.boss.active = true; g.boss.phase = t < 4 ? 1 : t < 8 ? 2 : 3; }
+            for (int sub = 0; sub < 2; sub++) {
+                for (int k2 = 0; k2 < 6; k2++) {
+                    if (std::fabs(t + sub / 60.0f - tele0[k2]) < 1 / 120.0f) g.boss.telegraph = .35f;
+                    if (std::fabs(t + sub / 60.0f - (tele0[k2] + .35f)) < 1 / 120.0f) {
+                        for (int i = 0; i < 14; i++) {
+                            const float a = 1.2f + i * .45f;
+                            neon::Bullet b{g.boss.x + std::cos(a) * .3f, g.boss.y + std::sin(a) * .3f, std::cos(a) * .45f, std::sin(a) * .45f, 3.49f, 6, 10, true, neon::KIND_BOSS};
+                            b.bStyle = bi + 1; g.bullets.push_back(b);
+                        }
+                    }
+                }
+                if (g.boss.telegraph > 0) g.boss.telegraph = std::max(0.0f, g.boss.telegraph - dt);
+                for (auto& b : g.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }
+                for (size_t i = g.bullets.size(); i-- > 0;) if (g.bullets[i].life <= 0) g.bullets.erase(g.bullets.begin() + (long)i);
+                if (f == 375 && sub == 0) g.boss.hp = g.boss.maxHp * .1f;
+                if (f == 378 && sub == 0) g.boss.active = false;  // the death animation starts
+                fx.update(dt, g);
+            }
+            r.clearFrame(); r.render(g, fx); glFinish();
+            glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());
+            for (int y = 0; y < CH; y++) for (int x = 0; x < CW; x++) {
+                const unsigned char* sp = &buf[((size_t)(H - 1 - (y0 + y)) * W + (x0 + x)) * 4];
+                unsigned char* dp = &row[((size_t)y * CW + x) * 3]; dp[0] = sp[0]; dp[1] = sp[1]; dp[2] = sp[2];
+            }
+            std::fwrite(row.data(), 1, row.size(), pipe);
+        }
+        pclose(pipe);
+        return 0;
+    }
     glViewport(0, 0, W, H);
     if (scene.rfind("boss", 0) == 0 && scene.size() > 4 && g.boss.active) {  // contact-sheet states (tools/hostrender/boss_sheet.sh): BOSSTELE=1 wind-up, BOSSFIRE=1 a volley just left the boss
         g.boss.entrance = 0; g.boss.phaseFlash = 0;
