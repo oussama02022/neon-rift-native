@@ -14,15 +14,16 @@ namespace neon {
 
 namespace {
 constexpr const char* TAG = "NeonRiftNative";
-constexpr int kStride = 9;  // x y | u v kind | r g b a
+constexpr int kStride = 11;  // x y | u v kind | r g b a | lx ly (object-space light dir, lit sprites only)
 
 const char* kVertexSrc = R"(#version 300 es
 layout(location=0) in vec2 a_pos;
 layout(location=1) in vec3 a_uvk;
 layout(location=2) in vec4 a_col;
+layout(location=3) in vec2 a_lt;
 uniform vec2 u_off;
-out vec3 v_uvk; out vec4 v_col;
-void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })";
+out vec3 v_uvk; out vec4 v_col; out vec2 v_lt;
+void main(){ v_uvk=a_uvk; v_col=a_col; v_lt=a_lt; gl_Position=vec4(a_pos+u_off,0.0,1.0); })";
 
 // kind: 0 disc, 1 soft glow, 2 ring, 3 streak (head at u=+1), 4 flat/vertex colour, 5+cell atlas sprite.
 // kind + 200 marks an additive primitive. Normal and additive draws share ONE blend state (ONE, ONE_MINUS_SRC_ALPHA) with
@@ -30,16 +31,32 @@ void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })
 // per-mode blend functions, but a whole layer is now a single draw call instead of one per blend-mode switch.
 const char* kFragmentSrc = R"(#version 300 es
 precision mediump float;
-in vec3 v_uvk; in vec4 v_col; out vec4 o;
+in vec3 v_uvk; in vec4 v_col; in vec2 v_lt; out vec4 o;
 uniform sampler2D u_tex; uniform sampler2D u_tex2; uniform float u_n; uniform float u_n2;
+uniform sampler2D u_lit; uniform vec4 u_litp;  // 2.5D lit sprites: x=rows, y=quality (1 medium, 2 high), z=emissive gain, w=light height
 void main(){
   float k=v_uvk.z;
-  float big=k>=900.0?1.0:0.0;  // kind + 1000: a cell of the high-resolution boss atlas (u_tex2)
+  float lit=k>=1400.0?1.0:0.0;  // kind 1500 + asset: a 2.5D lit sprite (albedo | normal | emissive rows of u_lit)
+  k-=lit*1500.0;
+  float big=(lit<0.5&&k>=900.0)?1.0:0.0;  // kind + 1000: a cell of the high-resolution boss atlas (u_tex2)
   k-=big*1000.0;
   float add=k>=150.0?1.0:0.0;
   k-=add*200.0;
   vec4 c;
-  if(k>4.5){ float cell=floor(k-4.5); float nn=big>0.5?u_n2:u_n; float cx=mod(cell,nn); float cy=floor(cell/nn);
+  if(lit>0.5){
+    float row=floor(k+0.5); vec2 l=clamp(v_uvk.xy*0.5+0.5,0.003,0.997);
+    float ry=(row+l.y)/u_litp.x;
+    vec4 a=texture(u_lit,vec2(l.x/3.0,ry));
+    if(row>2.5){ c=vec4(a.rgb*v_col.rgb,a.a*v_col.a); } else {  // row 3: pre-lit floor, a single fetch
+    vec4 nm=texture(u_lit,vec2((1.0+l.x)/3.0,ry));
+    vec3 N=normalize(nm.rgb*2.0-1.0);
+    vec3 L=normalize(vec3(v_lt,u_litp.w));
+    float diff=max(dot(N,L),0.0);
+    vec3 col=a.rgb*(0.40+0.80*diff);
+    if(u_litp.y>1.5){ vec3 Hh=normalize(L+vec3(0.0,0.0,1.0)); col+=vec3(0.85,0.92,1.0)*pow(max(dot(N,Hh),0.0),26.0)*nm.a*0.75; }
+    vec3 em=texture(u_lit,vec2((2.0+l.x)/3.0,ry)).rgb*u_litp.z;
+    c=vec4((col+em)*v_col.rgb, a.a*v_col.a); }
+  } else if(k>4.5){ float cell=floor(k-4.5); float nn=big>0.5?u_n2:u_n; float cx=mod(cell,nn); float cy=floor(cell/nn);
     vec2 l=clamp(v_uvk.xy*0.5+0.5,0.004,0.996); vec4 t=big>0.5?texture(u_tex2,(vec2(cx,cy)+l)/nn):texture(u_tex,(vec2(cx,cy)+l)/nn);
     c=vec4(t.rgb/max(t.a,0.001)*v_col.rgb, t.a*v_col.a);
   } else {
@@ -98,6 +115,7 @@ bool Renderer::init() {
     offsetU_ = glGetUniformLocation(program_, "u_off");
     texU_ = glGetUniformLocation(program_, "u_tex");
     nU_ = glGetUniformLocation(program_, "u_n");
+    litU_ = glGetUniformLocation(program_, "u_lit"); litPU_ = glGetUniformLocation(program_, "u_litp");
     tex2U_ = glGetUniformLocation(program_, "u_tex2"); n2U_ = glGetUniformLocation(program_, "u_n2");
     glGenBuffers(1, &vbo_);
     glGenBuffers(4, vboRing_);
@@ -113,6 +131,10 @@ void Renderer::flush() {
     glUniform1i(texU_, 0);
     glUniform1f(nU_, (float)(atlasN_ > 0 ? atlasN_ : 1));
     glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, bossAtlas_ ? bossAtlas_ : atlas_); glActiveTexture(GL_TEXTURE0);  // boss atlas (or the main one when there is none)
+    if (litAtlas_ && litQ_ > 0) {
+        glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, litAtlas_); glActiveTexture(GL_TEXTURE0);
+        glUniform1i(litU_, 2); glUniform4f(litPU_, (float)litRows_, (float)litQ_, litQ_ > 1 ? 1.0f : .8f, kLightZ);
+    } else if (litU_ >= 0) { glUniform1i(litU_, 1); glUniform4f(litPU_, 1, 1, 1, kLightZ); }  // sampler must never point at a missing texture
     glUniform1i(tex2U_, 1); glUniform1f(n2U_, (float)(bossAtlasN_ > 0 ? bossAtlasN_ : 1));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // premultiplied output for both normal and additive primitives (see the fragment shader)
     const auto tf0 = std::chrono::steady_clock::now();
@@ -126,10 +148,13 @@ void Renderer::flush() {
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (const void*)(2 * sizeof(float)));
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, stride, (const void*)(5 * sizeof(float)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, stride, (const void*)(9 * sizeof(float)));
     glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(verts_.size() / kStride));
     glDisableVertexAttribArray(0);
     glDisableVertexAttribArray(1);
     glDisableVertexAttribArray(2);
+    glDisableVertexAttribArray(3);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     perfVerts += (int)(verts_.size() / kStride); perfDraws++;
     for (size_t i = 0; i + 3 * kStride <= verts_.size(); i += 3 * kStride) {  // NDC area (full screen = 4), clipped to the screen box per triangle bounds
@@ -149,7 +174,7 @@ void Renderer::flush() {
 void Renderer::setMode(bool additive) { additive_ = additive; }
 
 void Renderer::push(float px, float py, float u, float v, float kind, Col c) {
-    const float data[kStride] = {px / vw_ * 2.0f - 1.0f, 1.0f - py / vh_ * 2.0f, u, v, kind + (additive_ ? 200.0f : 0.0f), c.r, c.g, c.b, c.a};
+    const float data[kStride] = {px / vw_ * 2.0f - 1.0f, 1.0f - py / vh_ * 2.0f, u, v, kind + (additive_ ? 200.0f : 0.0f), c.r, c.g, c.b, c.a, curLx_, curLy_};
     verts_.insert(verts_.end(), data, data + kStride);
 }
 
@@ -171,6 +196,31 @@ void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kin
     }
 }
 
+
+// ---- 2.5D lit sprites (visual-25d): one fixed key light (from the upper left, high), maps baked by tools/asset25d.
+// World light direction on screen (y down) and its height; objects rotate, so the light is rotated into each sprite's own frame per vertex.
+static constexpr float kLightX = -0.50f, kLightY = -0.62f;
+
+void Renderer::litQuad(float cx, float cy, float hx, float hy, float ang, int asset, Col c, bool additive) {
+    const float ca = std::cos(ang), sa = std::sin(ang);  // world -> object: rotate by -ang
+    curLx_ = kLightX * ca + kLightY * sa; curLy_ = -kLightX * sa + kLightY * ca;
+    quad(cx, cy, hx, hy, ang, 1500.0f + (float)asset, c, additive);
+    curLx_ = curLy_ = 0;
+}
+
+// Soft contact shadow under a lit object: a dark soft glow pushed away from the light (cheap: one batched quad).
+void Renderer::litShadow(float cx, float cy, float rx, float ry, float ang, float depth, float alpha) {
+    quad(cx - kLightX * depth, cy - kLightY * depth, rx, ry, ang, 1, C({0, 0, 0}, alpha), false);
+}
+
+// Arena floor: seamless deck-plate tile (512 px cell = 480 px period + 16 px wrapped gutter), scrolls 1:1 with the world.
+void Renderer::drawFloor(const Game& g, float W, float H) {
+    const float S = H * 0.46f, hs = S * .5f * (512.0f / 480.0f);
+    auto wrap = [&](float v) { return std::fmod(std::fmod(v, S) + S, S) - S; };
+    const float x0 = wrap(W * .5f - g.playerX * H * .5f), y0 = wrap(H * .5f + g.playerY * H * .5f);
+    for (float y = y0; y < H + S; y += S)
+        for (float x = x0; x < W + S; x += S) litQuad(x + S * .5f, y + S * .5f, hs, hs, 0, LA_FLOORLIT, C({.62f, .62f, .62f}, 1), false);  // dimmed: the floor must stay behind the gameplay (OLED look)
+}
 
 // Player ship look (owner 75/76): drawn half-size per skin (narrow hulls get a little more so they don't look thin next to enemies),
 // and the bullet colour of each ship (crits stay one shared colour, see drawBullets).
@@ -293,8 +343,15 @@ void Renderer::drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float p
             quad(bx - cr * len * .3f, by - sr * len * .3f, len * .3f, wid * .45f, rot, 1, C({1, 1, 1}, .7f * al), true);
         }
     }
-    quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(tint, al), false);
-    quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(lighten(c, .35f), lit * al), true);  // emissive parts breathe
+    const bool lit25 = litOn() && e.type == TANK;  // visual-25d prototype: the baked 3D tank
+    if (lit25) {
+        const float lh = half * .66f;  // the baked model fills its quad edge to edge (the legacy sprite does not): same on-screen footprint
+        litShadow(cx, cy, lh * .95f, lh * .85f, rot, 6.0f, .50f * al);
+        litQuad(cx, cy, lh, lh * sy, rot, LA_TANK, C(tint, al), false);
+    } else {
+        quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(tint, al), false);
+        quad(cx, cy, half, half * sy, rot, 5.0f + (float)cell, C(lighten(c, .35f), lit * al), true);  // emissive parts breathe
+    }
     {   // hit flash: a short white pass (and a tiny pop) whenever the enemy lost hp since the last frame
         if (hpSeen_.size() > 600) hpSeen_.clear();
         auto it = hpSeen_.find(e.uid);
@@ -302,7 +359,7 @@ void Renderer::drawEnemyArt(const Game& g, const Fx& fx, const Enemy& e, float p
         if (e.hp < it->second.first - .01f) it->second.second = t + .10f;
         it->second.first = e.hp;
         const float k = std::clamp((it->second.second - t) / .10f, 0.0f, 1.0f);
-        if (k > 0) quad(cx, cy, half * (1 + .05f * k), half * sy * (1 + .05f * k), rot, 5.0f + (float)cell, C({1, 1, 1}, .65f * k * al), true);
+        if (k > 0) { if (lit25) litQuad(cx, cy, half * .66f * (1 + .05f * k), half * .66f * sy * (1 + .05f * k), rot, LA_TANK, C({1, 1, 1}, .65f * k * al), true); else quad(cx, cy, half * (1 + .05f * k), half * sy * (1 + .05f * k), rot, 5.0f + (float)cell, C({1, 1, 1}, .65f * k * al), true); }
     }
     const float fx0 = std::cos(face), fy0 = std::sin(face);
     switch (e.type) {  // telegraphs
@@ -591,6 +648,7 @@ void Renderer::drawBackground(const Game& g, const Fx& fx) {
                    c = hexRgb(sc.glow), c2 = hexRgb(sc.c2);
     auto wr = [](float v, float m) { return std::fmod(std::fmod(v, m) + m, m); };
     rect(0, 0, W, H, C(ci, 1), C(ci, 1), C(co, 1), C(co, 1), false);
+    if (litOn()) drawFloor(g, W, H);  // visual-25d: lit deck plates over the field (the nebula banks still drift above them)
     const float wprog = std::clamp((float)((g.wave - 1) % kWavesPerBiome) / (float)(kWavesPerBiome - 1), 0.0f, 1.0f);  // progress through the biome
     const float atmo = .8f + .5f * wprog;  // the world slowly intensifies as the biome goes on
     {  // OLED depth: slow volumetric nebula banks (soft overlapping lobes) drifting at different parallax depths over the black field
@@ -1531,9 +1589,14 @@ void Renderer::drawWorld(const Game& g, const Fx& fx) {
             // owner: the engine flames follow the HULL exactly (same centre, same rotation incl. bank/dash roll, same scale), so they never lag behind it
             if (g.playerHp > 0) drawFlames(g, fx, sx0, sy0, sa + spin, hxs / (hs * kShipLen), hys / (hs * kShipLen));
             const Col hull = hit ? C({1, .35f, .6f}, vis) : C({1, 1, 1}, vis);
-            if (si == 7) skinMesh(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
+            const bool lit25 = litOn() && si == 0;  // visual-25d: the default hull is the baked 3D model
+            if (lit25) {
+                litShadow(sx0, sy0, hxs * .95f, hys * .9f, sa + spin, 9.0f, .50f * vis);
+                litQuad(sx0, sy0, hxs, hys, sa + spin, LA_SHIP, hull, false);
+            }
+            else if (si == 7) skinMesh(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false, tt, 1.0f);
             else quad(sx0, sy0, hxs, hys, sa + spin, 5.0f + (float)cell, hull, false);
-            if (!hit) {
+            if (!hit && !lit25) {
                 static const float kLit[8][3] = {{.4f, .85f, 1}, {1, .45f, .35f}, {.55f, .85f, 1}, {.4f, 1, .7f}, {1, .85f, .45f}, {.75f, .5f, 1}, {1, .6f, .25f}, {.7f, .65f, 1}};
                 const Col lit = C({kLit[si][0], kLit[si][1], kLit[si][2]}, (.10f + .10f * pul) * vis);
                 if (si == 7) { skinMesh(sx0, sy0, hxs * 1.04f, hys * 1.04f, sa + spin, 5.0f + (float)cell, lit, true, tt + 1.3f, 1.35f); }

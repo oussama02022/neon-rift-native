@@ -1,0 +1,21 @@
+name: Assets 2.5D
+# Manual only (does not run on push). Rebuilds the lit-sprite maps and checks they match what is committed.
+on: workflow_dispatch
+jobs:
+  numpy-bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy pillow
+      - run: python3 tools/asset25d/bake.py --all
+      - name: Committed maps are up to date
+        run: git diff --stat --exit-code -- app/src/main/assets/lit25
+  blender-bake:
+    runs-on: ubuntu-latest
+    continue-on-error: true   # the Blender script is not validated yet (see tools/asset25d/bake_blender.py)
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: for m in ship_default enemy_tank; do blender -b -P tools/asset25d/bake_blender.py -- $m /tmp/blender_out 512; done
+      - uses: actions/upload-artifact@v4
+        with: { name: blender-maps, path: /tmp/blender_out }

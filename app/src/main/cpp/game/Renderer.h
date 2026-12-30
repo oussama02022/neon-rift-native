@@ -27,6 +27,11 @@ public:
     void setSkin(int idx) { skinIdx_ = idx; }
     void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
     // high-resolution boss atlas (cells 0..7 = boss_<id> bodies, 8..15 = bossorn_<id> layers, 512 px); mask bit i = cell i is filled
+    // visual-25d: lit-sprite atlas (3 columns albedo|normal|emissive x rows assets) and quality 0 off / 1 medium / 2 high
+    void setLitAtlas(GLuint tex, int rows) { litAtlas_ = tex; litRows_ = rows; }
+    void setLitQuality(int q) { litQ_ = q < 0 ? 0 : (q > 2 ? 2 : q); }
+    bool litOn() const { return litAtlas_ && litQ_ > 0; }
+    enum LitAsset { LA_SHIP = 0, LA_TANK = 1, LA_FLOOR = 2, LA_FLOORLIT = 3, LA_COUNT = 4 };  // LA_FLOORLIT: the floor with its (fixed) lighting baked in
     void setBossAtlas(GLuint tex, int cellsPerRow, unsigned mask) { bossAtlas_ = tex; bossAtlasN_ = cellsPerRow; bossHiMask_ = tex ? mask : 0; }
     TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
 
@@ -133,6 +138,11 @@ private:
     GLuint vboRing_[4] = {0, 0, 0, 0};  // rotated per flush so an upload never touches a buffer the GPU may still be reading
     int vboNext_ = 0;
     GLint offsetU_ = -1, texU_ = -1, nU_ = -1, tex2U_ = -1, n2U_ = -1;
+    GLuint litAtlas_ = 0; int litRows_ = LA_COUNT, litQ_ = 0; GLint litU_ = -1, litPU_ = -1; float curLx_ = 0, curLy_ = 0;
+    static constexpr float kLightZ = 0.72f;
+    void litQuad(float cx, float cy, float hx, float hy, float ang, int asset, Col c, bool additive);
+    void litShadow(float cx, float cy, float rx, float ry, float ang, float depth, float alpha);
+    void drawFloor(const Game& g, float W, float H);
     GLuint bossAtlas_ = 0; int bossAtlasN_ = 0; unsigned bossHiMask_ = 0;
     GLuint atlas_ = 0;
     int atlasN_ = 0;

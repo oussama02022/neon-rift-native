@@ -174,7 +174,7 @@ def bake(name, size=256, out='.'):
 def bake_tile(name, size=512, out='.'):
     """seamless floor tile (wraps in both axes)."""
     spec = M.TILES[name]
-    n = size
+    n = 480  # period; the 512 px cell holds it plus a 16 px wrapped gutter (bilinear / mip safe, tiles without seams)
     ax = np.arange(n) / n
     X, Y = np.meshgrid(ax, ax)
     cells = spec['cells']  # panels per tile side
@@ -214,18 +214,27 @@ def bake_tile(name, size=512, out='.'):
     strip = ((ix * 5 + iy * 11) % 7 == 2) & (edge < 0.0035) & (edge > 0.0012)
     em[strip] = np.array(spec['emit'], float) * .9
     for ox, oy in ((.5, .5),):
-        led = ((ix * 3 + iy * 5) % 4 == 1) & (np.hypot(fx - ox, fy - oy) < 0.06)
+        led = ((ix * 3 + iy * 5) % 4 == 1) & (np.hypot(fx - ox, fy - oy) < 0.022)
         em[led] = np.array(spec['emit2'], float)
     a8 = lambda v: np.clip(v * 255 + .5, 0, 255).astype(np.uint8)
+    pad = lambda arr: np.pad(arr, ((16, 16), (16, 16)) + ((0, 0),) * (arr.ndim - 2), mode='wrap')
     os.makedirs(out, exist_ok=True)
-    Image.fromarray(np.dstack([a8(alb), np.full((n, n), 255, np.uint8)]), 'RGBA').save(f'{out}/{name}_a.png')
-    Image.fromarray(np.dstack([a8(nx * .5 + .5), a8(ny * .5 + .5), a8(nz * .5 + .5), a8(metal)]), 'RGBA').save(f'{out}/{name}_n.png')
-    Image.fromarray(a8(em)).save(f'{out}/{name}_e.png')
+    Image.fromarray(np.dstack([a8(pad(alb)), np.full((n + 32, n + 32), 255, np.uint8)]), 'RGBA').save(f'{out}/{name}_a.png')
+    Image.fromarray(np.dstack([a8(pad(nx * .5 + .5)), a8(pad(ny * .5 + .5)), a8(pad(nz * .5 + .5)), a8(pad(metal))]), 'RGBA').save(f'{out}/{name}_n.png')
+    Image.fromarray(a8(pad(em))).save(f'{out}/{name}_e.png')
+    # pre-lit variant: the floor never rotates and the key light is fixed, so the exact in-shader lighting (diffuse + spec + emissive) can be
+    # baked once -> the game draws the floor with ONE texture fetch instead of three
+    L = np.array([-0.50, -0.62, 0.72]); L /= np.linalg.norm(L)
+    Hh = L + np.array([0, 0, 1.0]); Hh /= np.linalg.norm(Hh)
+    N = np.stack([nx, ny, nz], -1)
+    diff = np.clip((N * L).sum(-1), 0, 1); spec = np.clip((N * Hh).sum(-1), 0, 1) ** 26 * metal * 0.75
+    lit = alb * (0.40 + 0.80 * diff)[..., None] + spec[..., None] * np.array([0.85, 0.92, 1.0]) + em
+    Image.fromarray(np.dstack([a8(pad(np.clip(lit, 0, 1))), np.full((n + 32, n + 32), 255, np.uint8)]), 'RGBA').save(f'{out}/floor_prelit_a.png')
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('model', nargs='?'); ap.add_argument('--size', type=int, default=256)
+    ap.add_argument('model', nargs='?'); ap.add_argument('--size', type=int, default=512)
     ap.add_argument('--out', default='app/src/main/assets/lit25'); ap.add_argument('--all', action='store_true')
     a = ap.parse_args()
     names = list(M.MODELS) if a.all else [a.model]
