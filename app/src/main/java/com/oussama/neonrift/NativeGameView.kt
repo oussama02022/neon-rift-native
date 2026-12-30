@@ -238,7 +238,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeSetAssetManager(context.assets)
             nativeInit()
-            buildAtlas(); buildBossAtlas()
+            buildAtlas(); buildBossAtlas(); buildLitAtlas()
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
@@ -353,6 +353,48 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
+    /** visual-25d: -1 = by device class (high >3.3 GB RAM, medium >1.6 GB, else legacy art), 0 legacy, 1 medium, 2 high. */
+    var litQualityOverride = -1
+    private val litAssets = listOf("ship_default", "enemy_tank", "floor_deck", "floor_prelit")  // row order = Renderer::LitAsset
+
+    /** Lit-sprite atlas: 3 columns (albedo | normal | emissive) x one row per asset, 512 px cells, straight (non-premultiplied) RGBA. */
+    private fun buildLitAtlas() {
+        try {
+            val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val totalMb = am?.let { val mi = android.app.ActivityManager.MemoryInfo(); it.getMemoryInfo(mi); mi.totalMem / 1048576L } ?: 4096L
+            val lowRam = am?.let { it.isLowRamDevice || it.memoryClass < 96 } ?: false
+            val maxTex = IntArray(1).also { GLES30.glGetIntegerv(GLES30.GL_MAX_TEXTURE_SIZE, it, 0) }[0]
+            var q = if (lowRam || totalMb <= 1600 || maxTex < 2048) 0 else if (totalMb <= 3300) 1 else 2
+            if (litQualityOverride >= 0) q = litQualityOverride
+            if (q == 0) { nativeSetLitAtlas(0, 1, 0); return }
+            val cell = 512; val rows = litAssets.size
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[0])
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA, cell * 3, cell * rows, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, null)
+            val buf = java.nio.ByteBuffer.allocateDirect(cell * cell * 4).order(java.nio.ByteOrder.nativeOrder())
+            val opts = BitmapFactory.Options().apply { inPremultiplied = false }  // normals / albedo must stay straight RGBA
+            GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 4)
+            for ((r, name) in litAssets.withIndex()) for ((c, k) in listOf("a", "n", "e").withIndex()) {
+                try { context.assets.open("lit25/${name}_$k.png").use { st ->
+                    val bmp = BitmapFactory.decodeStream(st, null, opts) ?: return@use
+                    if (bmp.width != cell || bmp.height != cell) { bmp.recycle(); return@use }
+                    buf.clear(); bmp.copyPixelsToBuffer(buf); buf.position(0)
+                    GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, c * cell, r * cell, cell, cell, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, buf)
+                    bmp.recycle()
+                } } catch (e: java.io.IOException) { /* floor_prelit has only the albedo column */ }
+            }
+            GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
+            nativeSetLitAtlas(ids[0], rows, q)
+        } catch (e: Throwable) {
+            try { nativeSetLitAtlas(0, 1, 0) } catch (e2: Throwable) {}
+        }
+    }
+
     private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
     fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetSkin(idx: Int)
@@ -363,6 +405,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun setDashAuto(on: Boolean) = try { nativeSetDashAuto(on) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetDashAuto(on: Boolean)
     private external fun nativeSetAtlas(tex: Int, cells: Int)
+    private external fun nativeSetLitAtlas(tex: Int, rows: Int, quality: Int)
     private external fun nativeSetBossAtlas(tex: Int, cells: Int, mask: Int)
     private external fun nativeArtOverlay(buf: java.nio.ByteBuffer, cell: Int, cells: Int)
     private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)

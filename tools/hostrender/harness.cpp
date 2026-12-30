@@ -1,3 +1,5 @@
+#include <chrono>
+#include <algorithm>
 // Host render harness: runs the real Game + Fx + Renderer on Mesa software GLES and writes screenshots (PPM).
 // Usage: hostrender <scene> <out.ppm> [width height density] ; scenes: start, mid, boss, late
 #include "art/ArtAtlas.h"
@@ -49,6 +51,15 @@ int main(int argc, char** argv) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ATLASPX, ATLASPX, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
         r.setAtlas(tex, 12);
+        if (const char* lq = std::getenv("LITQ"); lq && std::atoi(lq) > 0) {  // visual-25d lit atlas: 3 columns (albedo|normal|emissive) x LA_COUNT rows of 512 px cells
+            const int rows = 4; std::vector<unsigned char> lp((size_t)1536 * 512 * rows * 4);
+            if (FILE* f = std::fopen((std::string(atlasPath) + ".lit.rgba").c_str(), "rb")) { if (std::fread(lp.data(), 1, lp.size(), f) != lp.size()) std::fprintf(stderr, "short lit atlas\n"); std::fclose(f); }
+            GLuint lt; glGenTextures(1, &lt); glBindTexture(GL_TEXTURE_2D, lt);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1536, 512 * rows, 0, GL_RGBA, GL_UNSIGNED_BYTE, lp.data()); glGenerateMipmap(GL_TEXTURE_2D);
+            r.setLitAtlas(lt, rows); r.setLitQuality(std::atoi(lq));
+        }
         if (!std::getenv("NOBOSSHI")) {  // high-resolution boss atlas next to the main one (<atlas>.boss.rgba / .boss.mask), as the app builds it
             std::vector<unsigned char> hp(2048 * 2048 * 4); unsigned mask = 0;
             if (FILE* f = std::fopen((std::string(atlasPath) + ".boss.rgba").c_str(), "rb")) { if (std::fread(hp.data(), 1, hp.size(), f) == hp.size()) { if (FILE* m = std::fopen((std::string(atlasPath) + ".boss.mask").c_str(), "r")) { std::fscanf(m, "%u", &mask); std::fclose(m); } } std::fclose(f); }
@@ -78,6 +89,14 @@ int main(int argc, char** argv) {
                 neon::Bullet b{g.boss.x + std::cos(a) * .3f, g.boss.y + std::sin(a) * .3f, std::cos(a) * .35f, std::sin(a) * .35f, 3.45f, 6, 10, true, neon::KIND_BOSS};
                 b.bStyle = bi + 1; g.bullets.push_back(b);
             }
+        }
+    }
+    else if (scene == "lit25") {  // visual-25d prototype: the player + a few TANKs (the baked 3D enemy); LITQ=0 legacy / 1 medium / 2 high
+        g.enemies.clear(); g.spawnLeft = 0; seconds = 0.2f; g.wave = 1;
+        const float xs[4] = {.34f, -.42f, .12f, -.1f}, ys[4] = {.05f, -.12f, -.26f, .27f};
+        for (int i = 0; i < 4; i++) {
+            neon::Enemy e{}; e.type = neon::TANK; e.r = 17; e.hp = e.maxHp = 400; e.phase = (float)i; e.x = g.playerX + xs[i]; e.y = g.playerY + ys[i];
+            g.enemies.push_back(e);
         }
     }
     else if (scene == "shapes") {  // B2: one of each procedural enemy around the player
@@ -222,8 +241,13 @@ int main(int argc, char** argv) {
             for (int i = 0, n = std::atoi(de); i < n; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }
         }
     }
-    if (scene == "allen") for (int i = 0; i < 70; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // let the spawn-in animation finish
+    if (scene == "allen" || scene == "lit25") for (int i = 0; i < 70; i++) { fx.update(dt, g); r.clearFrame(); r.render(g, fx); }  // let the spawn-in animation finish
     r.clearFrame(); r.render(g, fx); glFinish();
+    if (std::getenv("PERFLOOP")) {  // relative shader/fill cost on the software rasterizer (CPU, not a phone GPU): median of 15 frames with glFinish
+        std::vector<double> v;
+        for (int i = 0; i < 15; i++) { auto t0 = std::chrono::steady_clock::now(); glViewport(0, 0, W, H); r.clearFrame(); r.render(g, fx); glFinish(); v.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); }
+        std::sort(v.begin(), v.end()); std::fprintf(stderr, "[frame] median=%.1fms min=%.1fms\n", v[7], v[0]);
+    }
     std::fprintf(stderr, "[perf] scene=%s verts=%d draws=%d overdraw=x%.1f build=%.2fms flush=%.2fms\n", scene.c_str(), r.perfVerts, r.perfDraws, r.perfOver, r.perfBuildMs, r.perfFlushMs);
     std::vector<unsigned char> buf((size_t)W * H * 4);
     glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, buf.data());

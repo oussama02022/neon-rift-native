@@ -22,3 +22,13 @@ for i in range(16):
     if not os.path.exists(f): continue
     hi.paste(Image.open(f).convert("RGBA"), ((i % 4) * 512, (i // 4) * 512)); mask |= 1 << i
 open(out + ".boss.rgba", "wb").write(hi.tobytes()); open(out + ".boss.mask", "w").write(str(mask))
+
+# visual-25d lit atlas: rows = ship_default, enemy_tank, floor_deck; columns = albedo | normal | emissive (512 px cells) -> <out>.lit.rgba
+LIT = ["ship_default", "enemy_tank", "floor_deck", "floor_prelit"]
+lit_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../app/src/main/assets/lit25")
+la = Image.new("RGBA", (1536, 512 * len(LIT)), (0, 0, 0, 0))
+for r_, nm in enumerate(LIT):
+    for c_, k in enumerate("ane"):
+        f = os.path.join(lit_dir, f"{nm}_{k}.png")
+        if os.path.exists(f): la.paste(Image.open(f).convert("RGBA"), (c_ * 512, r_ * 512))
+open(out + ".lit.rgba", "wb").write(la.tobytes())

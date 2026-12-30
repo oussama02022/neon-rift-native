@@ -39,6 +39,9 @@ void glGetShaderInfoLog(GLuint, GLsizei, GLsizei*, char*); void glDeleteShader(G
 void glLinkProgram(GLuint); void glGetProgramiv(GLuint, GLenum, GLint*); void glGenBuffers(GLsizei, GLuint*); void glBindBuffer(GLenum, GLuint);
 void glBufferData(GLenum, GLsizeiptr, const void*, GLenum); GLint glGetUniformLocation(GLuint, const char*); void glUniform2f(GLint, float, float);
 void glUniform1i(GLint, GLint); void glUniform1f(GLint, float); void glEnableVertexAttribArray(GLuint); void glDisableVertexAttribArray(GLuint);
+#define GL_TEXTURE2 0x84C2
+#define GL_LINEAR_MIPMAP_LINEAR 0x2703
+void glUniform4f(GLint, float, float, float, float); void glGenerateMipmap(GLenum);
 void glVertexAttribPointer(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*); void glDrawArrays(GLenum, GLint, GLsizei); void glClear(GLbitfield);
 void glUseProgram(GLuint); void glViewport(int, int, int, int); void glBlendFunc(GLenum, GLenum); void glBindTexture(GLenum, GLuint); void glActiveTexture(GLenum);
 void glGenTextures(GLsizei, GLuint*); void glDeleteTextures(GLsizei, const GLuint*); void glPixelStorei(GLenum, GLint); void glTexParameteri(GLenum, GLenum, GLint); void glTexImage2D(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
