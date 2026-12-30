@@ -31,16 +31,14 @@ void main(){ v_uvk=a_uvk; v_col=a_col; gl_Position=vec4(a_pos+u_off,0.0,1.0); })
 const char* kFragmentSrc = R"(#version 300 es
 precision mediump float;
 in vec3 v_uvk; in vec4 v_col; out vec4 o;
-uniform sampler2D u_tex; uniform sampler2D u_tex2; uniform float u_n; uniform float u_n2;
+uniform sampler2D u_tex; uniform float u_n;
 void main(){
   float k=v_uvk.z;
-  float big=k>=900.0?1.0:0.0;  // kind + 1000: a cell of the high-resolution boss atlas (u_tex2)
-  k-=big*1000.0;
   float add=k>=150.0?1.0:0.0;
   k-=add*200.0;
   vec4 c;
-  if(k>4.5){ float cell=floor(k-4.5); float nn=big>0.5?u_n2:u_n; float cx=mod(cell,nn); float cy=floor(cell/nn);
-    vec2 l=clamp(v_uvk.xy*0.5+0.5,0.004,0.996); vec4 t=big>0.5?texture(u_tex2,(vec2(cx,cy)+l)/nn):texture(u_tex,(vec2(cx,cy)+l)/nn);
+  if(k>4.5){ float cell=floor(k-4.5); float cx=mod(cell,u_n); float cy=floor(cell/u_n);
+    vec2 l=clamp(v_uvk.xy*0.5+0.5,0.004,0.996); vec4 t=texture(u_tex,(vec2(cx,cy)+l)/u_n);
     c=vec4(t.rgb/max(t.a,0.001)*v_col.rgb, t.a*v_col.a);
   } else {
     vec2 uv=v_uvk.xy; float d=length(uv); float a=1.0;
@@ -98,7 +96,6 @@ bool Renderer::init() {
     offsetU_ = glGetUniformLocation(program_, "u_off");
     texU_ = glGetUniformLocation(program_, "u_tex");
     nU_ = glGetUniformLocation(program_, "u_n");
-    tex2U_ = glGetUniformLocation(program_, "u_tex2"); n2U_ = glGetUniformLocation(program_, "u_n2");
     glGenBuffers(1, &vbo_);
     glGenBuffers(4, vboRing_);
     verts_.reserve(kStride * 6 * 4096);
@@ -112,8 +109,6 @@ void Renderer::flush() {
     if (atlas_) { glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, atlas_); }
     glUniform1i(texU_, 0);
     glUniform1f(nU_, (float)(atlasN_ > 0 ? atlasN_ : 1));
-    glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, bossAtlas_ ? bossAtlas_ : atlas_); glActiveTexture(GL_TEXTURE0);  // boss atlas (or the main one when there is none)
-    glUniform1i(tex2U_, 1); glUniform1f(n2U_, (float)(bossAtlasN_ > 0 ? bossAtlasN_ : 1));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // premultiplied output for both normal and additive primitives (see the fragment shader)
     const auto tf0 = std::chrono::steady_clock::now();
     glBindBuffer(GL_ARRAY_BUFFER, vboRing_[vboNext_]);
@@ -155,11 +150,6 @@ void Renderer::push(float px, float py, float u, float v, float kind, Col c) {
 
 void Renderer::quad(float cx, float cy, float hx, float hy, float ang, float kind, Col c, bool additive) {
     if (c.a <= 0.003f) return;
-    if (bossHiMask_) {  // designed bosses with a 512 px render: body (atlas cell 15+id) / detached layer (55+id) come from the boss atlas
-        const int bc = (int)kind - 5;
-        if (bc >= 15 && bc < 23 && (bossHiMask_ >> (bc - 15) & 1)) kind = 1005.0f + (float)(bc - 15);
-        else if (bc >= 55 && bc < 63 && (bossHiMask_ >> (8 + bc - 55) & 1)) kind = 1005.0f + (float)(8 + bc - 55);
-    }
     setMode(additive);
     const float ca = std::cos(ang), sa = std::sin(ang);
     static const float lx[4] = {-1, 1, 1, -1}, ly[4] = {-1, -1, 1, 1};

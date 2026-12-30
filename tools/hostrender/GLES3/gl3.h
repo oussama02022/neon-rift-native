@@ -21,7 +21,6 @@ typedef unsigned char GLboolean; typedef ptrdiff_t GLsizeiptr; typedef unsigned 
 #define GL_ONE_MINUS_SRC_ALPHA 0x0303
 #define GL_TEXTURE_2D 0x0DE1
 #define GL_TEXTURE0 0x84C0
-#define GL_TEXTURE1 0x84C1
 #define GL_RGBA 0x1908
 #define GL_UNSIGNED_BYTE 0x1401
 #define GL_TEXTURE_MIN_FILTER 0x2801

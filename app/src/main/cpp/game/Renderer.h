@@ -26,8 +26,6 @@ public:
     double perfFlushMs = 0, perfBuildMs = 0; int perfVerts = 0, perfDraws = 0; float perfOver = 0; double perfClearMs = 0, perfF[3] = {0, 0, 0};  // glClear time and the first three flush() times of the frame  // perfOver: summed triangle area / screen area (1.0 = every pixel shaded once)
     void setSkin(int idx) { skinIdx_ = idx; }
     void setAtlas(GLuint tex, int cellsPerRow) { atlas_ = tex; atlasN_ = cellsPerRow; }  // sprite atlas made by Kotlin
-    // high-resolution boss atlas (cells 0..7 = boss_<id> bodies, 8..15 = bossorn_<id> layers, 512 px); mask bit i = cell i is filled
-    void setBossAtlas(GLuint tex, int cellsPerRow, unsigned mask) { bossAtlas_ = tex; bossAtlasN_ = cellsPerRow; bossHiMask_ = tex ? mask : 0; }
     TextureManager& textures() { return textures_; }  // PNG/atlas textures (B1)
 
 private:
@@ -132,8 +130,7 @@ private:
     GLuint program_ = 0, vbo_ = 0;
     GLuint vboRing_[4] = {0, 0, 0, 0};  // rotated per flush so an upload never touches a buffer the GPU may still be reading
     int vboNext_ = 0;
-    GLint offsetU_ = -1, texU_ = -1, nU_ = -1, tex2U_ = -1, n2U_ = -1;
-    GLuint bossAtlas_ = 0; int bossAtlasN_ = 0; unsigned bossHiMask_ = 0;
+    GLint offsetU_ = -1, texU_ = -1, nU_ = -1;
     GLuint atlas_ = 0;
     int atlasN_ = 0;
     float shockT_[3] = {-9, -9, -9}, shockX_[3] = {0, 0, 0}, shockY_[3] = {0, 0, 0};  // playerSignature.js dash shock rings
