@@ -1,0 +1,583 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.oussama.neonrift"
+4    android:versionCode="30"
+5    android:versionName="4.1" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:3:5-67
+11-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:3:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:4:5-79
+12-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:4:22-76
+13    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+13-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:5:5-79
+13-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:5:22-76
+14    <uses-permission android:name="android.permission.VIBRATE" />
+14-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:6:5-66
+14-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:6:22-63
+15
+16    <queries> <!-- owner: only these exact packages may be looked up (cheat-tool detection in SecurityGuard); no QUERY_ALL_PACKAGES -->
+16-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:7:5-18:15
+17        <package android:name="com.chelpus.lackypatch" />
+17-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:8:9-58
+17-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:8:18-55
+18        <package android:name="com.dimonvideo.luckypatcher" />
+18-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:9:9-63
+18-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:9:18-60
+19        <package android:name="com.forpda.lp" />
+19-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:10:9-49
+19-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:10:18-46
+20        <package android:name="com.android.vending.billing.InAppBillingService.LUCK" />
+20-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:11:9-88
+20-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:11:18-85
+21        <package android:name="com.android.vending.billing.InAppBillingService.COIN" />
+21-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:12:9-88
+21-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:12:18-85
+22        <package android:name="com.android.vending.billing.InAppBillingService.CLON" />
+22-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:13:9-88
+22-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:13:18-85
+23        <package android:name="catch_.me_.if_.you_.can_" />
+23-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:14:9-60
+23-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:14:18-57
+24        <package android:name="com.cih.game_cih" />
+24-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:15:9-52
+24-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:15:18-49
+25        <package android:name="com.freedom.android" />
+25-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:16:9-55
+25-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:16:18-52
+26        <package android:name="cc.madkite.freedom" />
+26-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:17:9-54
+26-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:17:18-51
+27        <!-- For browser content -->
+28        <intent>
+28-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:38:9-44:18
+29            <action android:name="android.intent.action.VIEW" />
+29-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:39:13-65
+29-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:39:21-62
+30
+31            <category android:name="android.intent.category.BROWSABLE" />
+31-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:41:13-74
+31-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:41:23-71
+32
+33            <data android:scheme="https" />
+33-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:13-44
+33-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:19-41
+34        </intent> <!-- End of browser content -->
+35        <!-- For CustomTabsService -->
+36        <intent>
+36-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:47:9-49:18
+37            <action android:name="android.support.customtabs.action.CustomTabsService" />
+37-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:48:13-90
+37-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:48:21-87
+38        </intent> <!-- End of CustomTabsService -->
+39        <!-- For MRAID capabilities -->
+40        <intent>
+40-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:52:9-56:18
+41            <action android:name="android.intent.action.INSERT" />
+41-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:53:13-67
+41-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:53:21-64
+42
+43            <data android:mimeType="vnd.android.cursor.dir/event" />
+43-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:13-44
+44        </intent>
+45        <intent>
+45-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:57:9-61:18
+46            <action android:name="android.intent.action.VIEW" />
+46-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:39:13-65
+46-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:39:21-62
+47
+48            <data android:scheme="sms" />
+48-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:13-44
+48-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:19-41
+49        </intent>
+50        <intent>
+50-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:62:9-66:18
+51            <action android:name="android.intent.action.DIAL" />
+51-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:63:13-65
+51-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:63:21-62
+52
+53            <data android:path="tel:" />
+53-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:43:13-44
+54        </intent>
+55
+56        <package android:name="com.google.android.gms" />
+56-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:8:9-58
+56-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:8:18-55
+57        <package android:name="com.android.vending" />
+57-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:9:9-55
+57-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:9:18-52
+58
+59        <intent>
+59-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:13:9-15:18
+60            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
+60-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:14:13-91
+60-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:14:21-88
+61        </intent>
+62        <intent>
+62-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:16:9-18:18
+63            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
+63-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:17:13-116
+63-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:17:21-113
+64        </intent>
+65    </queries>
+66
+67    <uses-permission android:name="com.android.vending.BILLING" />
+67-->[com.android.billingclient:billing-ktx:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/14f7ec862e25c6c25e8b91c57f2f0297/transformed/billing-ktx-8.0.0/AndroidManifest.xml:9:5-67
+67-->[com.android.billingclient:billing-ktx:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/14f7ec862e25c6c25e8b91c57f2f0297/transformed/billing-ktx-8.0.0/AndroidManifest.xml:9:22-64
+68    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" />
+68-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:27:5-82
+68-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:27:22-79
+69    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
+69-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:28:5-88
+69-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:28:22-85
+70    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" />
+70-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:29:5-83
+70-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:29:22-80
+71    <uses-permission android:name="android.permission.WAKE_LOCK" />
+71-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:25:5-68
+71-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:25:22-65
+72    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+72-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:28:5-77
+72-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:28:22-74
+73
+74    <application
+75        android:name="com.oussama.neonrift.NeonRiftApp"
+75-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:22:9-36
+76        android:allowBackup="false"
+76-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:23:9-36
+77        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+77-->[androidx.core:core:1.8.0] /home/runner/.gradle/caches/8.11.1/transforms/4975728e8d4d99be9ac6e6f06dde04e9/transformed/core-1.8.0/AndroidManifest.xml:24:18-86
+78        android:enableOnBackInvokedCallback="false"
+78-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:21:9-52
+79        android:extractNativeLibs="false"
+80        android:icon="@mipmap/ic_launcher"
+80-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:24:9-43
+81        android:label="Neon Rift"
+81-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:26:9-36
+82        android:roundIcon="@mipmap/ic_launcher_round"
+82-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:25:9-54
+83        android:theme="@style/AppTheme"
+83-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:27:9-40
+84        android:usesCleartextTraffic="false" >
+84-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:28:9-45
+85        <meta-data
+85-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:29:9-31:64
+86            android:name="com.google.android.gms.games.APP_ID"
+86-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:30:13-63
+87            android:value="@string/game_services_project_id" />
+87-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:31:13-61
+88        <meta-data
+88-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:32:9-34:70
+89            android:name="com.google.android.gms.ads.APPLICATION_ID"
+89-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:33:13-69
+90            android:value="ca-app-pub-9189273976407767~3957141977" />
+90-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:34:13-67
+91
+92        <activity
+92-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:35:9-44:20
+93            android:name="com.oussama.neonrift.MainActivity"
+93-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:36:13-41
+94            android:configChanges="orientation|screenSize|keyboardHidden"
+94-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:37:13-74
+95            android:exported="true"
+95-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:38:13-36
+96            android:screenOrientation="sensorPortrait" >
+96-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:39:13-55
+97            <intent-filter>
+97-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:40:13-43:29
+98                <action android:name="android.intent.action.MAIN" />
+98-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:41:17-69
+98-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:41:25-66
+99
+100                <category android:name="android.intent.category.LAUNCHER" />
+100-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:42:17-77
+100-->/home/runner/work/neon-rift-native/neon-rift-native/app/src/main/AndroidManifest.xml:42:27-74
+101            </intent-filter>
+102        </activity>
+103
+104        <uses-library
+104-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /home/runner/.gradle/caches/8.11.1/transforms/7ce1822995b67eec6a6c68bf4296baa9/transformed/ads-adservices-1.0.0-beta05/AndroidManifest.xml:23:9-25:40
+105            android:name="android.ext.adservices"
+105-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /home/runner/.gradle/caches/8.11.1/transforms/7ce1822995b67eec6a6c68bf4296baa9/transformed/ads-adservices-1.0.0-beta05/AndroidManifest.xml:24:13-50
+106            android:required="false" /> <!-- Include the AdActivity and InAppPurchaseActivity configChanges and themes. -->
+106-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /home/runner/.gradle/caches/8.11.1/transforms/7ce1822995b67eec6a6c68bf4296baa9/transformed/ads-adservices-1.0.0-beta05/AndroidManifest.xml:25:13-37
+107        <activity
+107-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:73:9-78:43
+108            android:name="com.google.android.gms.ads.AdActivity"
+108-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:74:13-65
+109            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+109-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:75:13-122
+110            android:exported="false"
+110-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:76:13-37
+111            android:theme="@android:style/Theme.Translucent" />
+111-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:77:13-61
+112
+113        <provider
+113-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:80:9-85:43
+114            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+114-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:81:13-76
+115            android:authorities="com.oussama.neonrift.mobileadsinitprovider"
+115-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:82:13-73
+116            android:exported="false"
+116-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:83:13-37
+117            android:initOrder="100" />
+117-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:84:13-36
+118
+119        <service
+119-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:87:9-91:43
+120            android:name="com.google.android.gms.ads.AdService"
+120-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:88:13-64
+121            android:enabled="true"
+121-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:89:13-35
+122            android:exported="false" />
+122-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:90:13-37
+123
+124        <activity
+124-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:93:9-97:43
+125            android:name="com.google.android.gms.ads.OutOfContextTestingActivity"
+125-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:94:13-82
+126            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+126-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:95:13-122
+127            android:exported="false" />
+127-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:96:13-37
+128        <activity
+128-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:98:9-105:43
+129            android:name="com.google.android.gms.ads.NotificationHandlerActivity"
+129-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:99:13-82
+130            android:excludeFromRecents="true"
+130-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:100:13-46
+131            android:exported="false"
+131-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:101:13-37
+132            android:launchMode="singleTask"
+132-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:102:13-44
+133            android:taskAffinity=""
+133-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:103:13-36
+134            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+134-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:104:13-72
+135
+136        <property
+136-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:107:9-109:62
+137            android:name="android.adservices.AD_SERVICES_CONFIG"
+137-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:108:13-65
+138            android:resource="@xml/gma_ad_services_config" />
+138-->[com.google.android.gms:play-services-ads-lite:23.6.0] /home/runner/.gradle/caches/8.11.1/transforms/f1fa85768a1a33ad61371de81f97267c/transformed/play-services-ads-lite-23.6.0/AndroidManifest.xml:109:13-59
+139
+140        <provider
+140-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:31:9-39:20
+141            android:name="androidx.startup.InitializationProvider"
+141-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:32:13-67
+142            android:authorities="com.oussama.neonrift.androidx-startup"
+142-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:33:13-68
+143            android:exported="false" >
+143-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:34:13-37
+144            <meta-data
+144-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:36:13-38:52
+145                android:name="androidx.work.WorkManagerInitializer"
+145-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:37:17-68
+146                android:value="androidx.startup" />
+146-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:38:17-49
+147        </provider>
+148
+149        <service
+149-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:41:9-46:35
+150            android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
+150-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:42:13-88
+151            android:directBootAware="false"
+151-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:43:13-44
+152            android:enabled="@bool/enable_system_alarm_service_default"
+152-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:44:13-72
+153            android:exported="false" />
+153-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:45:13-37
+154        <service
+154-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:47:9-53:35
+155            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+155-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:48:13-84
+156            android:directBootAware="false"
+156-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:49:13-44
+157            android:enabled="@bool/enable_system_job_service_default"
+157-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:50:13-70
+158            android:exported="true"
+158-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:51:13-36
+159            android:permission="android.permission.BIND_JOB_SERVICE" />
+159-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:52:13-69
+160        <service
+160-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:54:9-59:35
+161            android:name="androidx.work.impl.foreground.SystemForegroundService"
+161-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:55:13-81
+162            android:directBootAware="false"
+162-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:56:13-44
+163            android:enabled="@bool/enable_system_foreground_service_default"
+163-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:57:13-77
+164            android:exported="false" />
+164-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:58:13-37
+165
+166        <receiver
+166-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:61:9-66:35
+167            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+167-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:62:13-88
+168            android:directBootAware="false"
+168-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:63:13-44
+169            android:enabled="true"
+169-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:64:13-35
+170            android:exported="false" />
+170-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:65:13-37
+171        <receiver
+171-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:67:9-77:20
+172            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy"
+172-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:68:13-106
+173            android:directBootAware="false"
+173-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:69:13-44
+174            android:enabled="false"
+174-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:70:13-36
+175            android:exported="false" >
+175-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:71:13-37
+176            <intent-filter>
+176-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:73:13-76:29
+177                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+177-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:74:17-87
+177-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:74:25-84
+178                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+178-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:75:17-90
+178-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:75:25-87
+179            </intent-filter>
+180        </receiver>
+181        <receiver
+181-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:78:9-88:20
+182            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy"
+182-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:79:13-104
+183            android:directBootAware="false"
+183-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:80:13-44
+184            android:enabled="false"
+184-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:81:13-36
+185            android:exported="false" >
+185-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:82:13-37
+186            <intent-filter>
+186-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:84:13-87:29
+187                <action android:name="android.intent.action.BATTERY_OKAY" />
+187-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:85:17-77
+187-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:85:25-74
+188                <action android:name="android.intent.action.BATTERY_LOW" />
+188-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:86:17-76
+188-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:86:25-73
+189            </intent-filter>
+190        </receiver>
+191        <receiver
+191-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:89:9-99:20
+192            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy"
+192-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:90:13-104
+193            android:directBootAware="false"
+193-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:91:13-44
+194            android:enabled="false"
+194-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:92:13-36
+195            android:exported="false" >
+195-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:93:13-37
+196            <intent-filter>
+196-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:95:13-98:29
+197                <action android:name="android.intent.action.DEVICE_STORAGE_LOW" />
+197-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:96:17-83
+197-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:96:25-80
+198                <action android:name="android.intent.action.DEVICE_STORAGE_OK" />
+198-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:97:17-82
+198-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:97:25-79
+199            </intent-filter>
+200        </receiver>
+201        <receiver
+201-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:100:9-109:20
+202            android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy"
+202-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:101:13-103
+203            android:directBootAware="false"
+203-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:102:13-44
+204            android:enabled="false"
+204-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:103:13-36
+205            android:exported="false" >
+205-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:104:13-37
+206            <intent-filter>
+206-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:106:13-108:29
+207                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+207-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:107:17-79
+207-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:107:25-76
+208            </intent-filter>
+209        </receiver>
+210        <receiver
+210-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:110:9-121:20
+211            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+211-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:111:13-88
+212            android:directBootAware="false"
+212-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:112:13-44
+213            android:enabled="false"
+213-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:113:13-36
+214            android:exported="false" >
+214-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:114:13-37
+215            <intent-filter>
+215-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:116:13-120:29
+216                <action android:name="android.intent.action.BOOT_COMPLETED" />
+216-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:117:17-79
+216-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:117:25-76
+217                <action android:name="android.intent.action.TIME_SET" />
+217-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:118:17-73
+217-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:118:25-70
+218                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+218-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:119:17-81
+218-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:119:25-78
+219            </intent-filter>
+220        </receiver>
+221        <receiver
+221-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:122:9-131:20
+222            android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver"
+222-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:123:13-99
+223            android:directBootAware="false"
+223-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:124:13-44
+224            android:enabled="@bool/enable_system_alarm_service_default"
+224-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:125:13-72
+225            android:exported="false" >
+225-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:126:13-37
+226            <intent-filter>
+226-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:128:13-130:29
+227                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies" />
+227-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:129:17-98
+227-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:129:25-95
+228            </intent-filter>
+229        </receiver>
+230        <receiver
+230-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:132:9-142:20
+231            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+231-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:133:13-78
+232            android:directBootAware="false"
+232-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:134:13-44
+233            android:enabled="true"
+233-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:135:13-35
+234            android:exported="true"
+234-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:136:13-36
+235            android:permission="android.permission.DUMP" >
+235-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:137:13-57
+236            <intent-filter>
+236-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:139:13-141:29
+237                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+237-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:140:17-88
+237-->[androidx.work:work-runtime:2.7.0] /home/runner/.gradle/caches/8.11.1/transforms/2cf13ca4f4ef9a969c491a15d516a7e1/transformed/work-runtime-2.7.0/AndroidManifest.xml:140:25-85
+238            </intent-filter>
+239        </receiver>
+240
+241        <provider
+241-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:13:9-17:38
+242            android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+242-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:14:13-87
+243            android:authorities="com.oussama.neonrift.playgamesinitprovider"
+243-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:15:13-73
+244            android:exported="false"
+244-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:16:13-37
+245            android:initOrder="99" />
+245-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:17:13-35
+246
+247        <activity
+247-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:19:9-22:62
+248            android:name="com.google.android.gms.games.internal.v2.resolution.GamesResolutionActivity"
+248-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:20:13-103
+249            android:exported="false"
+249-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:21:13-37
+250            android:theme="@style/Theme.Games.Transparent" />
+250-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:22:13-59
+251        <activity
+251-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:23:9-26:62
+252            android:name="com.google.android.gms.games.internal.v2.appshortcuts.PlayGamesAppShortcutsActivity"
+252-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:24:13-111
+253            android:exported="true"
+253-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:25:13-36
+254            android:theme="@style/Theme.Games.Transparent" />
+254-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:26:13-59
+255
+256        <meta-data
+256-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:28:9-30:62
+257            android:name="com.google.android.gms.games.version"
+257-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:29:13-64
+258            android:value="@string/play_games_sdk_version" />
+258-->[com.google.android.gms:play-services-games-v2:21.0.0] /home/runner/.gradle/caches/8.11.1/transforms/7c72114678dc1cd5681c676360fe298e/transformed/play-services-games-v2-21.0.0/AndroidManifest.xml:30:13-59
+259        <meta-data
+259-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:22:9-24:37
+260            android:name="com.google.android.play.billingclient.version"
+260-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:23:13-73
+261            android:value="8.0.0" />
+261-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:24:13-34
+262
+263        <activity
+263-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:26:9-30:75
+264            android:name="com.android.billingclient.api.ProxyBillingActivity"
+264-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:27:13-78
+265            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+265-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:28:13-96
+266            android:exported="false"
+266-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:29:13-37
+267            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+267-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:30:13-72
+268        <activity
+268-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:31:9-35:75
+269            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+269-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:32:13-80
+270            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+270-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:33:13-96
+271            android:exported="false"
+271-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:34:13-37
+272            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+272-->[com.android.billingclient:billing:8.0.0] /home/runner/.gradle/caches/8.11.1/transforms/8bb0f8b8a076a78787b5a72564aed45f/transformed/billing-8.0.0/AndroidManifest.xml:35:13-72
+273        <activity
+273-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9686d65861133d6c033f080b8a0dd062/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+274            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+274-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9686d65861133d6c033f080b8a0dd062/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+275            android:exported="false"
+275-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9686d65861133d6c033f080b8a0dd062/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+276            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+276-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9686d65861133d6c033f080b8a0dd062/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+277
+278        <meta-data
+278-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/2a1825250ae2048dcc00961421029dd9/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+279            android:name="com.google.android.gms.version"
+279-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/2a1825250ae2048dcc00961421029dd9/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+280            android:value="@integer/google_play_services_version" />
+280-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/2a1825250ae2048dcc00961421029dd9/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+281
+282        <service
+282-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
+283            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+283-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
+284            android:exported="false" >
+284-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
+285            <meta-data
+285-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
+286                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+286-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
+287                android:value="cct" />
+287-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/26488619e483e194b5bd7ffe720c4195/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
+288        </service>
+289        <service
+289-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
+290            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+290-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
+291            android:exported="false"
+291-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
+292            android:permission="android.permission.BIND_JOB_SERVICE" >
+292-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
+293        </service>
+294
+295        <receiver
+295-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
+296            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+296-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
+297            android:exported="false" />
+297-->[com.google.android.datatransport:transport-runtime:3.1.8] /home/runner/.gradle/caches/8.11.1/transforms/f3376a3edf15efd4df20f0891254f008/transformed/transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
+298
+299        <service
+299-->[androidx.room:room-runtime:2.2.5] /home/runner/.gradle/caches/8.11.1/transforms/e12155181574981f5ea59518d4329fc0/transformed/room-runtime-2.2.5/AndroidManifest.xml:25:9-28:40
+300            android:name="androidx.room.MultiInstanceInvalidationService"
+300-->[androidx.room:room-runtime:2.2.5] /home/runner/.gradle/caches/8.11.1/transforms/e12155181574981f5ea59518d4329fc0/transformed/room-runtime-2.2.5/AndroidManifest.xml:26:13-74
+301            android:directBootAware="true"
+301-->[androidx.room:room-runtime:2.2.5] /home/runner/.gradle/caches/8.11.1/transforms/e12155181574981f5ea59518d4329fc0/transformed/room-runtime-2.2.5/AndroidManifest.xml:27:13-43
+302            android:exported="false" />
+302-->[androidx.room:room-runtime:2.2.5] /home/runner/.gradle/caches/8.11.1/transforms/e12155181574981f5ea59518d4329fc0/transformed/room-runtime-2.2.5/AndroidManifest.xml:28:13-37
+303    </application>
+304
+305</manifest>
