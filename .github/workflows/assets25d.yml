@@ -1,6 +1,10 @@
 name: Assets 2.5D
-# Manual only (does not run on push). Rebuilds the lit-sprite maps and checks they match what is committed.
-on: workflow_dispatch
+# Runs on pushes to visual-25d that touch tools/asset25d, or manually. Rebuilds the lit-sprite maps and checks they match what is committed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ visual-25d ]
+    paths: [ 'tools/asset25d/**', '.github/workflows/assets25d.yml' ]
 jobs:
   numpy-bake:
     runs-on: ubuntu-latest
