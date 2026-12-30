@@ -545,6 +545,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativ
     g_renderer.setAtlas((GLuint)tex, cells);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeSetBossAtlas(JNIEnv*, jobject, jint tex, jint cells, jint mask) {
+    std::lock_guard<std::mutex> lock(g_mu);
+    g_renderer.setBossAtlas((GLuint)tex, cells, (unsigned)mask);  // 512 px boss art; mask = which of the 16 cells are filled
+}
+
 // Draws the C++-generated sprites (game/art) over the atlas bitmap that Kotlin assembled (direct RGBA buffer, premultiplied).
 extern "C" JNIEXPORT void JNICALL Java_com_oussama_neonrift_NativeGameView_nativeArtOverlay(JNIEnv* env, jobject, jobject buf, jint cell, jint cells) {
     auto* p = static_cast<uint8_t*>(env->GetDirectBufferAddress(buf));

@@ -238,7 +238,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
             nativeSetAssetManager(context.assets)
             nativeInit()
-            buildAtlas()
+            buildAtlas(); buildBossAtlas()
         }
 
         override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
@@ -311,6 +311,48 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
         }
     }
 
+    /** High-resolution boss art: bosshi_<id> (body) and bossornhi_<id> (detached layer) are 512 px renders packed into a 4x4 texture
+     *  (cells 0..7 bodies, 8..15 layers) that the renderer samples instead of the 128-256 px cells of the main atlas. Skipped on low-RAM devices
+     *  (about 32 MB peak); bosses without a hi-res file keep using the main atlas. */
+    private fun buildBossAtlas() {
+        try {
+            val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            val totalMb = am?.let { val mi = android.app.ActivityManager.MemoryInfo(); it.getMemoryInfo(mi); mi.totalMem / 1048576L } ?: 4096L
+            val lowRam = am?.let { it.isLowRamDevice || it.memoryClass < 96 } ?: false
+            val maxTex = IntArray(1).also { GLES30.glGetIntegerv(GLES30.GL_MAX_TEXTURE_SIZE, it, 0) }[0]
+            if (lowRam || totalMb <= 1600 || maxTex < 2048) { nativeSetBossAtlas(0, 1, 0); return }
+            val n = 4; val cell = 512
+            val sheet = Bitmap.createBitmap(cell * n, cell * n, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(sheet); val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+            var mask = 0
+            for (i in 0 until 16) {
+                val name = if (i < 8) "bosshi_$i" else "bossornhi_${i - 8}"
+                try {
+                    context.assets.open("sprites/$name.png").use { st ->
+                        val bmp = BitmapFactory.decodeStream(st) ?: return@use
+                        val x = (i % n) * cell; val y = (i / n) * cell
+                        canvas.drawBitmap(bmp, null, Rect(x, y, x + cell, y + cell), paint)
+                        bmp.recycle(); mask = mask or (1 shl i)
+                    }
+                } catch (e: java.io.IOException) { /* this boss has no hi-res render */ }
+            }
+            if (mask == 0) { sheet.recycle(); nativeSetBossAtlas(0, 1, 0); return }
+            val ids = IntArray(1)
+            GLES30.glGenTextures(1, ids, 0)
+            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, ids[0])
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, sheet, 0)
+            GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
+            sheet.recycle()
+            nativeSetBossAtlas(ids[0], n, mask)
+        } catch (e: Throwable) {
+            try { nativeSetBossAtlas(0, 1, 0) } catch (e2: Throwable) {}
+        }
+    }
+
     private val skinIds = listOf("default", "crimson", "frost", "emerald", "golden", "void", "inferno", "spectral")
     fun setSkin(id: String) = try { nativeSetSkin(maxOf(0, skinIds.indexOf(id))) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetSkin(idx: Int)
@@ -321,6 +363,7 @@ class NativeGameView(context: Context) : GLSurfaceView(context), View.OnTouchLis
     fun setDashAuto(on: Boolean) = try { nativeSetDashAuto(on) } catch (e: UnsatisfiedLinkError) {}
     private external fun nativeSetDashAuto(on: Boolean)
     private external fun nativeSetAtlas(tex: Int, cells: Int)
+    private external fun nativeSetBossAtlas(tex: Int, cells: Int, mask: Int)
     private external fun nativeArtOverlay(buf: java.nio.ByteBuffer, cell: Int, cells: Int)
     private external fun nativeSetAssetManager(assets: android.content.res.AssetManager)
     private external fun nativeInit()
