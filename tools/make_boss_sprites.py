@@ -19,6 +19,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 CELL = 256
+HI = 512      # high-resolution copy (bosshi_<id>.png / bossornhi_<id>.png) packed by the app into a separate boss atlas
 FRAME = 0.97
 
 def keydist(a, key):
@@ -47,20 +48,31 @@ def keyed(path, key, keyall=False):
         r = np.minimum(r, np.maximum(m, g)); b = np.minimum(b, np.maximum(m, g))
     return Image.fromarray(np.dstack([r, g, b, alpha * 255]).clip(0, 255).astype(np.uint8), "RGBA")
 
-def frame_cell(img, side):
+def bleed(img):
+    """Fully transparent pixels still carry the key colour in their RGB; resizing (and the GPU's linear filter) mixes it into the edge as a green
+    fringe. Give every transparent pixel the colour of its nearest opaque neighbour first."""
+    a = np.asarray(img).copy()
+    solid = a[..., 3] > 8
+    if solid.all() or not solid.any(): return img
+    idx = ndi.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    rgb = a[..., :3][idx[0], idx[1]]
+    a[..., :3] = np.where(solid[..., None], a[..., :3], rgb)
+    return Image.fromarray(a, "RGBA")
+
+def frame_cell(img, side, cell=CELL):
     """whole source square -> FRAME of the cell, centred (source `side` px is the reference so body and ring share a scale)."""
-    k = CELL * FRAME / side
+    k = cell * FRAME / side
     w, h = max(1, round(img.width * k)), max(1, round(img.height * k))
-    out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
-    out.alpha_composite(img.resize((w, h), Image.LANCZOS), ((CELL - w) // 2, (CELL - h) // 2))
+    out = Image.new("RGBA", (cell, cell), (0, 0, 0, 0))
+    out.alpha_composite(bleed(img).resize((w, h), Image.LANCZOS), ((cell - w) // 2, (cell - h) // 2))
     return out
 
-def tight_cell(img):
+def tight_cell(img, cell=CELL):
     img = img.crop(img.getbbox())
-    k = CELL * .96 / max(img.size)
-    img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
-    out = Image.new("RGBA", (CELL, CELL), (0, 0, 0, 0))
-    out.alpha_composite(img, ((CELL - img.width) // 2, (CELL - img.height) // 2))
+    k = cell * .96 / max(img.size)
+    img = bleed(img).resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (cell, cell), (0, 0, 0, 0))
+    out.alpha_composite(img, ((cell - img.width) // 2, (cell - img.height) // 2))
     return out
 
 if __name__ == "__main__":
@@ -73,12 +85,12 @@ if __name__ == "__main__":
         if only and idx not in only: continue
         body = keyed(os.path.join(src, c["body"]["file"]), c["body"]["key"], c["body"].get("keyall", False))
         side = max(body.size)
-        outs = {"boss": frame_cell(body, side)}
+        outs = {"boss": frame_cell(body, side), "bosshi": frame_cell(body, side, HI)}
         if "part" in c:
             p = c["part"]; part = keyed(os.path.join(src, p["file"]), p["key"], p.get("keyall", False)); mode = p.get("mode", "ring")
-            if mode == "ring": outs["bossorn"] = frame_cell(part, side)
-            elif mode == "arm_left": outs["bossorn"] = tight_cell(part.crop((0, 0, part.width // 2, part.height)))
-            else: outs["bossorn"] = tight_cell(part)
+            if mode == "ring": outs["bossorn"] = frame_cell(part, side); outs["bossornhi"] = frame_cell(part, side, HI)
+            elif mode == "arm_left": q = part.crop((0, 0, part.width // 2, part.height)); outs["bossorn"] = tight_cell(q); outs["bossornhi"] = tight_cell(q, HI)
+            else: outs["bossorn"] = tight_cell(part); outs["bossornhi"] = tight_cell(part, HI)
         for k, im in outs.items():
             im.save(f"app/src/main/assets/sprites/{k}_{idx}.png", optimize=True)
             if prev:

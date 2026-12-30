@@ -40,14 +40,27 @@ int main(int argc, char** argv) {
     neon::Renderer r;
     if (!r.init()) { std::fprintf(stderr, "renderer init failed\n"); return 1; }
     if (atlasPath) {
-        std::vector<unsigned char> px(1536 * 1536 * 4);
+        const int CELLPX = std::getenv("ATLASCELL") ? std::atoi(std::getenv("ATLASCELL")) : 128, ATLASPX = CELLPX * 12;
+        std::vector<unsigned char> px((size_t)ATLASPX * ATLASPX * 4);
         if (FILE* f = std::fopen(atlasPath, "rb")) { if (std::fread(px.data(), 1, px.size(), f) != px.size()) std::fprintf(stderr, "short atlas\n"); std::fclose(f); }
-        art::renderAtlasCells(px.data(), 128, 12, false);  // sprites drawn by C++ code
+        art::renderAtlasCells(px.data(), CELLPX, 12, false);  // sprites drawn by C++ code
         GLuint tex; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1536, 1536, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
-        r.setAtlas(tex, 12); if (const char* sk = std::getenv("SKIN")) r.setSkin(std::atoi(sk));
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ATLASPX, ATLASPX, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+        r.setAtlas(tex, 12);
+        if (!std::getenv("NOBOSSHI")) {  // high-resolution boss atlas next to the main one (<atlas>.boss.rgba / .boss.mask), as the app builds it
+            std::vector<unsigned char> hp(2048 * 2048 * 4); unsigned mask = 0;
+            if (FILE* f = std::fopen((std::string(atlasPath) + ".boss.rgba").c_str(), "rb")) { if (std::fread(hp.data(), 1, hp.size(), f) == hp.size()) { if (FILE* m = std::fopen((std::string(atlasPath) + ".boss.mask").c_str(), "r")) { std::fscanf(m, "%u", &mask); std::fclose(m); } } std::fclose(f); }
+            if (mask) {
+                GLuint ht; glGenTextures(1, &ht); glBindTexture(GL_TEXTURE_2D, ht);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 2048, 2048, 0, GL_RGBA, GL_UNSIGNED_BYTE, hp.data());
+                r.setBossAtlas(ht, 4, mask);
+            }
+        }
+        if (const char* sk = std::getenv("SKIN")) r.setSkin(std::atoi(sk));
     }
     neon::Game g(7); g.resize(W, H, density); glViewport(0, 0, W, H);
     neon::Fx fx; g.start(); fx.reset(g);
